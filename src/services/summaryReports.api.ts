@@ -119,3 +119,25 @@ export const exportSummaryReport = async (filters: SummaryFilters) => {
   });
   return response.data;
 };
+
+export interface AttendanceReportExportPayload {
+  format: 'csv' | 'xlsx' | 'pdf' | 'html';
+  filters: SummaryFilters & {
+    supervisorId?: string;
+    userMode?: string;
+    filterSummary?: {
+      usersLabel?: string;
+      officeLabel?: string;
+      departmentLabel?: string;
+      roleLabel?: string;
+      supervisorLabel?: string;
+    };
+  };
+}
+
+export const exportAttendanceReport = async (payload: AttendanceReportExportPayload): Promise<Blob> => {
+  const response = await api.post('/reports/summary/attendance/export', payload, {
+    responseType: 'blob',
+  });
+  return response.data;
+};

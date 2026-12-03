@@ -12,7 +12,10 @@ interface ReportPageShellProps {
   filters?: ReactNode;
   children: ReactNode;
   onExportCsv?: () => void;
+  onPrintPdf?: () => void;
   onExportInteractive?: () => void;
+  isExportingCsv?: boolean;
+  isExportingPdf?: boolean;
   isExportingInteractive?: boolean;
 }
 
@@ -23,7 +26,10 @@ const ReportPageShell: React.FC<ReportPageShellProps> = ({
   filters,
   children,
   onExportCsv,
+  onPrintPdf,
   onExportInteractive,
+  isExportingCsv = false,
+  isExportingPdf = false,
   isExportingInteractive = false,
 }) => {
   const user = useAuthStore((state) => state.user);
@@ -50,23 +56,25 @@ const ReportPageShell: React.FC<ReportPageShellProps> = ({
             <div className="flex flex-wrap items-center gap-2 shrink-0">
               <button
                 type="button"
-                onClick={printReport}
-                className="inline-flex items-center justify-center gap-1.5 h-8.5 px-3 rounded-lg border border-gray-200 bg-white text-xs font-semibold text-gray-700 shadow-2xs hover:bg-gray-50 hover:text-gray-900 transition-colors cursor-pointer"
-                title="Print report or save as PDF"
+                onClick={onPrintPdf || printReport}
+                disabled={isExportingPdf}
+                className="inline-flex items-center justify-center gap-1.5 h-8.5 px-3 rounded-lg border border-gray-200 bg-white text-xs font-semibold text-gray-700 shadow-2xs hover:bg-gray-50 hover:text-gray-900 transition-colors cursor-pointer disabled:opacity-60"
+                title="Print complete filtered report or save as PDF"
               >
                 <Printer size={14} className="text-gray-500" />
-                <span>Print / PDF</span>
+                <span>{isExportingPdf ? 'Preparing PDF...' : 'Print / PDF'}</span>
               </button>
 
               {onExportCsv ? (
                 <button
                   type="button"
                   onClick={onExportCsv}
-                  className="inline-flex items-center justify-center gap-1.5 h-8.5 px-3 rounded-lg border border-gray-200 bg-white text-xs font-semibold text-gray-700 shadow-2xs hover:bg-gray-50 hover:text-gray-900 transition-colors cursor-pointer"
-                  title="Export report data as spreadsheet"
+                  disabled={isExportingCsv}
+                  className="inline-flex items-center justify-center gap-1.5 h-8.5 px-3 rounded-lg border border-gray-200 bg-white text-xs font-semibold text-gray-700 shadow-2xs hover:bg-gray-50 hover:text-gray-900 transition-colors cursor-pointer disabled:opacity-60"
+                  title="Export complete filtered report data as spreadsheet"
                 >
                   <FileSpreadsheet size={14} className="text-emerald-600" />
-                  <span>Export Excel</span>
+                  <span>{isExportingCsv ? 'Exporting...' : 'Export Excel'}</span>
                 </button>
               ) : null}
 
