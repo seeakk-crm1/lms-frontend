@@ -85,18 +85,29 @@ const ManagementSummaryPage: React.FC = () => {
     setTimelinePage(1);
   }, [filterSignature]);
 
-  const queryFilters = useMemo(
-    () => ({
-      ...apiFilters,
+  const hasAppliedFilters = Boolean(filters.startDate || filters.endDate);
+
+  const queryFilters = useMemo(() => {
+    const { page: _ignoredPage, limit: _ignoredLimit, ...rest } = apiFilters;
+    return {
+      ...rest,
       timelinePage,
       timelineLimit: 100,
-    }),
-    [apiFilters, timelinePage],
-  );
+    };
+  }, [apiFilters, timelinePage]);
 
-  const { data, isLoading, isFetching } = useQuery({
+  const { data, isLoading, isFetching, isError, refetch } = useQuery({
     queryKey: ['reports', 'employee-activity-summary', queryFilters],
-    queryFn: () => fetchEmployeeActivitySummary(queryFilters),
+    queryFn: ({ signal }) => fetchEmployeeActivitySummary(queryFilters, signal),
+    enabled: hasAppliedFilters,
+    refetchOnWindowFocus: false,
+    retry: (failureCount, err: any) => {
+      const status = err?.response?.status;
+      if (!status && err?.message === 'Network Error') return false;
+      // Do not retry deterministic client, authorization, validation, or 500 errors
+      if (status && (status < 500 || status === 500 || status === 501)) return false;
+      return failureCount < 1;
+    },
   });
 
   const buildExportPayload = (format: 'pdf' | 'html') => {
@@ -192,6 +203,9 @@ const ManagementSummaryPage: React.FC = () => {
         data={data}
         isLoading={isLoading}
         isFetching={isFetching}
+        isError={isError}
+        hasAppliedFilters={hasAppliedFilters}
+        onRetry={() => void refetch()}
         timelinePage={timelinePage}
         onTimelinePageChange={setTimelinePage}
       />

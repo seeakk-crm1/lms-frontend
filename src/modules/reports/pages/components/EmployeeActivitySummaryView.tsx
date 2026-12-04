@@ -21,6 +21,7 @@ import {
   TrendingUp,
   UserCheck,
   Users,
+  RefreshCw,
 } from 'lucide-react';
 import type {
   ActivityTimelineCategory,
@@ -34,6 +35,9 @@ interface EmployeeActivitySummaryViewProps {
   data?: EmployeeActivitySummaryResponse | null;
   isLoading: boolean;
   isFetching?: boolean;
+  isError?: boolean;
+  hasAppliedFilters?: boolean;
+  onRetry?: () => void;
   timelinePage: number;
   onTimelinePageChange: (page: number) => void;
 }
@@ -217,6 +221,9 @@ const EmployeeActivitySummaryView: React.FC<EmployeeActivitySummaryViewProps> = 
   data,
   isLoading,
   isFetching,
+  isError,
+  hasAppliedFilters = true,
+  onRetry,
   timelinePage,
   onTimelinePageChange,
 }) => {
@@ -277,10 +284,21 @@ const EmployeeActivitySummaryView: React.FC<EmployeeActivitySummaryViewProps> = 
     return Array.from(groups.entries());
   }, [filteredTimelineItems]);
 
+  if (!hasAppliedFilters) {
+    return (
+      <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-600 shadow-sm">
+        Select your report filters to view employee activity.
+      </div>
+    );
+  }
+
   if (isLoading) {
     return (
       <div className="space-y-4">
-        <div className="h-24 rounded-2xl bg-slate-100 animate-pulse" />
+        <div className="rounded-2xl border border-slate-200 bg-white px-5 py-4 text-sm font-medium text-slate-600 flex items-center gap-2.5 shadow-sm">
+          <div className="w-4 h-4 rounded-full border-2 border-emerald-500 border-t-transparent animate-spin" />
+          <span>Loading employee activity summary...</span>
+        </div>
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           {[1, 2, 3, 4].map((idx) => (
             <div key={idx} className="h-28 rounded-2xl bg-slate-100 animate-pulse" />
@@ -291,15 +309,54 @@ const EmployeeActivitySummaryView: React.FC<EmployeeActivitySummaryViewProps> = 
     );
   }
 
+  if (isError) {
+    return (
+      <div className="rounded-2xl border border-rose-200 bg-rose-50/40 p-10 text-center space-y-3 shadow-sm">
+        <div className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-rose-100 text-rose-600 mx-auto">
+          <AlertTriangle size={20} />
+        </div>
+        <p className="text-sm font-semibold text-slate-800">
+          Unable to load Summary Report. Please try again.
+        </p>
+        {onRetry && (
+          <button
+            type="button"
+            onClick={onRetry}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition-colors"
+          >
+            <RefreshCw size={14} />
+            Retry
+          </button>
+        )}
+      </div>
+    );
+  }
+
   if (!data) {
     return (
-      <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500">
-        Select a date range and user scope above to view the employee activity summary.
+      <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500 shadow-sm">
+        No activities found for the selected users and date range.
       </div>
     );
   }
 
   const { period, scope, combined, employees, timeline } = data;
+  const isCompletelyEmpty =
+    timeline.total === 0 &&
+    combined.attendance.daysAttended === 0 &&
+    combined.attendance.totalWorkingHours === 0 &&
+    combined.followups.dueInPeriod === 0 &&
+    combined.followups.createdInPeriod === 0 &&
+    combined.followups.completed === 0 &&
+    combined.followups.extended === 0 &&
+    combined.followups.overdueBacklog === 0 &&
+    combined.leadActivity.leadsCreated === 0 &&
+    combined.leadActivity.leadsEdited === 0 &&
+    combined.leadActivity.stageChangesCount === 0 &&
+    combined.leadActivity.lobMovementsCount === 0 &&
+    combined.leadActivity.assignmentActionsCount === 0 &&
+    combined.leadActivity.remarksAddedCount === 0 &&
+    combined.calls.totalAttempts === 0;
   const singleEmployee = employees.length === 1 ? employees[0] : null;
   const periodLabel =
     period.startDate === period.endDate ? period.startDate : `${period.startDate} to ${period.endDate}`;
@@ -336,10 +393,16 @@ const EmployeeActivitySummaryView: React.FC<EmployeeActivitySummaryViewProps> = 
             TZ: {period.timeZone}
           </span>
           <span className="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 font-semibold">
-            {timeline.total} recorded event{timeline.total === 1 ? '' : 's'}
+            Total Timeline Events: {timeline.total}
           </span>
         </div>
       </div>
+
+      {isCompletelyEmpty && (
+        <div className="rounded-xl border border-slate-200 bg-slate-50 px-5 py-3.5 text-xs font-medium text-slate-600 text-center">
+          No activities found for the selected users and date range.
+        </div>
+      )}
 
       {/* SECTION 1: Working Hours & Attendance */}
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
@@ -854,7 +917,7 @@ const EmployeeActivitySummaryView: React.FC<EmployeeActivitySummaryViewProps> = 
             </p>
           </div>
           <span className="text-xs font-semibold text-slate-500">
-            Showing {filteredTimelineItems.length} of {timeline.total} event{timeline.total === 1 ? '' : 's'}
+            Currently Loaded: {filteredTimelineItems.length} • Total Timeline Events: {timeline.total}
           </span>
         </div>
 

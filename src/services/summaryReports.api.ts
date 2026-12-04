@@ -319,9 +319,12 @@ export const fetchCompanySummary = async (filters: SummaryFilters) => {
 
 export const fetchEmployeeActivitySummary = async (
   filters: EmployeeSummaryQueryFilters,
+  signal?: AbortSignal,
 ): Promise<EmployeeActivitySummaryResponse> => {
   const query = buildQuery(filters);
-  const { data } = await api.post(`/reports/summary/employee-activity?${query}`, filters);
+  const { data } = await api.post(`/reports/summary/employee-activity?${query}`, filters, {
+    signal,
+  });
   return data?.data ?? data;
 };
 
@@ -329,10 +332,10 @@ export const exportSummaryReport = async (
   payload:
     | SummaryFilters
     | {
-        filters: SummaryFilters;
-        format?: 'html' | 'pdf';
-        filterSummary?: Record<string, string>;
-      },
+      filters: SummaryFilters;
+      format?: 'html' | 'pdf';
+      filterSummary?: Record<string, string>;
+    },
 ) => {
   const normalized = 'filters' in payload ? payload : { filters: payload, format: 'html' as const };
   const query = buildQuery(normalized.filters);
