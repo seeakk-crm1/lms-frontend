@@ -88,14 +88,28 @@ export const getMetaPagesForConnection = async (connectionId: string): Promise<a
   return response.data.data;
 };
 
-export const getMetaPageForms = async (pageConnectionId: string): Promise<any[]> => {
-  const response = await api.get(`/integrations/meta/pages/${pageConnectionId}/forms`);
-  return response.data.data;
+export const getMetaPageForms = async (
+  pageConnectionId: string,
+  options?: { signal?: AbortSignal; forceRefresh?: boolean },
+): Promise<any[]> => {
+  const response = await api.get(`/integrations/meta/pages/${pageConnectionId}/forms`, {
+    params: options?.forceRefresh ? { _t: Date.now() } : undefined,
+    signal: options?.signal,
+    _suppressGlobalErrorToast: true,
+  } as any);
+  return Array.isArray(response.data?.data) ? response.data.data : [];
 };
 
-export const getMetaFormFields = async (pageConnectionId: string, metaFormId: string): Promise<any[]> => {
-  const response = await api.get(`/integrations/meta/pages/${pageConnectionId}/forms/${metaFormId}/fields`);
-  return response.data.data;
+export const getMetaFormFields = async (
+  pageConnectionId: string,
+  metaFormId: string,
+  options?: { signal?: AbortSignal },
+): Promise<any[]> => {
+  const response = await api.get(`/integrations/meta/pages/${pageConnectionId}/forms/${metaFormId}/fields`, {
+    signal: options?.signal,
+    _suppressGlobalErrorToast: true,
+  } as any);
+  return Array.isArray(response.data?.data) ? response.data.data : [];
 };
 
 export const subscribeMetaPage = async (pageConnectionId: string): Promise<any> => {

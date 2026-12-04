@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Facebook,
   CheckCircle2,
@@ -103,7 +103,16 @@ const MetaAdsSettingsPage: React.FC = () => {
   const [availableMetaFields, setAvailableMetaFields] = useState<Array<{ key: string; label: string; type: string }>>([]);
   const [fetchingForms, setFetchingForms] = useState(false);
   const [fetchingFields, setFetchingFields] = useState(false);
+  const [formsStatus, setFormsStatus] = useState<'idle' | 'loading' | 'loaded' | 'empty' | 'permission_error' | 'error'>('idle');
+  const [formsFeedback, setFormsFeedback] = useState<string>('');
+  const [fieldsFeedback, setFieldsFeedback] = useState<string | null>(null);
   const [subscribingPageId, setSubscribingPageId] = useState<string | null>(null);
+
+  const pagesReqSeqRef = useRef(0);
+  const formsReqSeqRef = useRef(0);
+  const fieldsReqSeqRef = useRef(0);
+  const formsAbortRef = useRef<AbortController | null>(null);
+  const fieldsAbortRef = useRef<AbortController | null>(null);
 
   // Automation Mapping & Setup State
   const [formEnabled, setFormEnabled] = useState(true);
@@ -208,41 +217,227 @@ const MetaAdsSettingsPage: React.FC = () => {
   };
 
   // Dependent Dropdown Handlers
+  const buildAutoMappingsForFields = (fields: Array<{ key: string; label?: string }>): MetaFieldMappingItem[] => {
+    if (!Array.isArray(fields) || fields.length === 0) return [];
+    const autoMappings: MetaFieldMappingItem[] = [];
+    for (const f of fields) {
+      const keyLower = String(f.key || '').toLowerCase();
+      const suggestedSeeakkKey = DEFAULT_AUTO_MAPPING[keyLower];
+      if (suggestedSeeakkKey) {
+        autoMappings.push({
+          metaFieldName: f.key,
+          metaFieldLabel: f.label || f.key,
+          seeakkFieldKey: suggestedSeeakkKey,
+        });
+      }
+    }
+    if (autoMappings.length === 0) {
+      autoMappings.push({
+        metaFieldName: fields[0].key,
+        metaFieldLabel: fields[0].label || fields[0].key,
+        seeakkFieldKey: 'name',
+      });
+    }
+    return autoMappings;
+  };
+
+  const classifyFormsError = (err: any): { status: 'permission_error' | 'error'; message: string } => {
+    const httpStatus = err?.response?.status;
+    const errorCode = String(err?.response?.data?.errorCode || '');
+    const apiMsg = String(err?.response?.data?.message || err?.response?.data?.error?.message || err?.message || '');
+    if (
+      httpStatus === 401 ||
+      httpStatus === 403 ||
+      errorCode === 'META_INSUFFICIENT_PERMISSIONS' ||
+      errorCode === 'META_TOKEN_INVALID' ||
+      /permission|leads_retrieval|pages_manage_ads|leads access|expired meta token|reconnect/i.test(apiMsg)
+    ) {
+      return {
+        status: 'permission_error',
+        message: 'Insufficient permissions to retrieve forms.',
+      };
+    }
+    return {
+      status: 'error',
+      message: 'Failed to load forms.',
+    };
+  };
+
   const handleConnectionChange = async (connId: string) => {
+    const reqId = ++pagesReqSeqRef.current;
+    formsReqSeqRef.current += 1;
+    fieldsReqSeqRef.current += 1;
+    formsAbortRef.current?.abort();
+    fieldsAbortRef.current?.abort();
+
     setSelectedConnectionId(connId);
     setSelectedPageConnectionId('');
     setAvailablePages([]);
     setSelectedMetaFormId('');
+    setSelectedFormName('');
     setAvailableForms([]);
+    setFetchingForms(false);
+    setFormsStatus('idle');
+    setFormsFeedback('');
     setAvailableMetaFields([]);
+    setFetchingFields(false);
+    setFieldsFeedback(null);
     setFieldMappings([]);
 
     if (connId) {
       try {
         const pages = await getMetaPagesForConnection(connId);
+        if (reqId !== pagesReqSeqRef.current) return;
         setAvailablePages(pages || []);
       } catch (err) {
+        if (reqId !== pagesReqSeqRef.current) return;
         console.error('Failed to load pages for connection:', err);
       }
     }
   };
 
+  const loadFormsForPage = async (
+    pageConnId: string,
+    options?: { forceRefresh?: boolean; preserveFormId?: string; preserveMappings?: boolean },
+  ): Promise<any[]> => {
+    const reqId = ++formsReqSeqRef.current;
+    formsAbortRef.current?.abort();
+    const controller = new AbortController();
+    formsAbortRef.current = controller;
+
+    if (!pageConnId) {
+      setFetchingForms(false);
+      setFormsStatus('idle');
+      setFormsFeedback('');
+      setAvailableForms([]);
+      return [];
+    }
+
+    setFetchingForms(true);
+    setFormsStatus('loading');
+    setFormsFeedback('');
+
+    try {
+      const forms = await getMetaPageForms(pageConnId, {
+        signal: controller.signal,
+        forceRefresh: options?.forceRefresh,
+      });
+      if (reqId !== formsReqSeqRef.current) return [];
+
+      const safeForms = Array.isArray(forms) ? forms : [];
+      setAvailableForms(safeForms);
+
+      if (safeForms.length === 0) {
+        setFormsStatus('empty');
+        setFormsFeedback('No published forms found for this Page.');
+        setSelectedMetaFormId('');
+        setSelectedFormName('');
+        setAvailableMetaFields([]);
+        if (!options?.preserveMappings) setFieldMappings([]);
+      } else {
+        setFormsStatus('loaded');
+        setFormsFeedback('Forms loaded successfully.');
+        if (options?.preserveFormId) {
+          const stillExists = safeForms.find(
+            (f) => String(f.metaFormId || f.id) === String(options.preserveFormId),
+          );
+          if (!stillExists) {
+            setSelectedMetaFormId('');
+            setSelectedFormName('');
+            setAvailableMetaFields([]);
+            if (!options?.preserveMappings) setFieldMappings([]);
+          }
+        }
+      }
+
+      return safeForms;
+    } catch (err: any) {
+      if (err?.name === 'CanceledError' || err?.code === 'ERR_CANCELED' || reqId !== formsReqSeqRef.current) {
+        return [];
+      }
+      console.error('Failed to load forms for page:', err);
+      const classified = classifyFormsError(err);
+      setAvailableForms([]);
+      setFormsStatus(classified.status);
+      setFormsFeedback(classified.message);
+      if (!options?.preserveMappings) {
+        setSelectedMetaFormId('');
+        setSelectedFormName('');
+        setAvailableMetaFields([]);
+        setFieldMappings([]);
+      }
+      return [];
+    } finally {
+      if (reqId === formsReqSeqRef.current) {
+        setFetchingForms(false);
+      }
+    }
+  };
+
   const handlePageChange = async (pageConnId: string) => {
+    fieldsReqSeqRef.current += 1;
+    fieldsAbortRef.current?.abort();
+
     setSelectedPageConnectionId(pageConnId);
     setSelectedMetaFormId('');
+    setSelectedFormName('');
     setAvailableForms([]);
     setAvailableMetaFields([]);
+    setFetchingFields(false);
+    setFieldsFeedback(null);
     setFieldMappings([]);
 
     if (pageConnId) {
-      setFetchingForms(true);
-      try {
-        const forms = await getMetaPageForms(pageConnId);
-        setAvailableForms(forms || []);
-      } catch (err) {
-        console.error('Failed to load forms for page:', err);
-      } finally {
-        setFetchingForms(false);
+      await loadFormsForPage(pageConnId);
+    } else {
+      formsReqSeqRef.current += 1;
+      formsAbortRef.current?.abort();
+      setFetchingForms(false);
+      setFormsStatus('idle');
+      setFormsFeedback('');
+    }
+  };
+
+  const loadFormFields = async (
+    pageConnId: string,
+    metaFormId: string,
+    options?: { keepExistingMappings?: boolean },
+  ) => {
+    const reqId = ++fieldsReqSeqRef.current;
+    fieldsAbortRef.current?.abort();
+    const controller = new AbortController();
+    fieldsAbortRef.current = controller;
+
+    if (!pageConnId || !metaFormId) {
+      setFetchingFields(false);
+      setAvailableMetaFields([]);
+      setFieldsFeedback(null);
+      return;
+    }
+
+    setFetchingFields(true);
+    setFieldsFeedback(null);
+    try {
+      const fields = await getMetaFormFields(pageConnId, metaFormId, { signal: controller.signal });
+      if (reqId !== fieldsReqSeqRef.current) return;
+
+      const safeFields = Array.isArray(fields) ? fields : [];
+      setAvailableMetaFields(safeFields);
+
+      if (!options?.keepExistingMappings && safeFields.length > 0) {
+        setFieldMappings(buildAutoMappingsForFields(safeFields));
+      }
+    } catch (err: any) {
+      if (err?.name === 'CanceledError' || err?.code === 'ERR_CANCELED' || reqId !== fieldsReqSeqRef.current) {
+        return;
+      }
+      console.error('Failed to fetch Meta form fields:', err);
+      const classified = classifyFormsError(err);
+      setAvailableMetaFields([]);
+      setFieldsFeedback(classified.status === 'permission_error' ? 'Insufficient permissions to load form questions.' : 'Failed to load form questions.');
+    } finally {
+      if (reqId === fieldsReqSeqRef.current) {
+        setFetchingFields(false);
       }
     }
   };
@@ -250,55 +445,40 @@ const MetaAdsSettingsPage: React.FC = () => {
   const handleFormChange = async (metaFormId: string) => {
     setSelectedMetaFormId(metaFormId);
     const formObj = availableForms.find((f) => String(f.metaFormId || f.id) === String(metaFormId));
-    if (formObj) {
-      setSelectedFormName(formObj.name || formObj.formName || 'Meta Form');
-    }
+    setSelectedFormName(formObj ? (formObj.name || formObj.formName || 'Meta Form') : '');
+    setAvailableMetaFields([]);
+    setFieldsFeedback(null);
+    setFieldMappings([]);
 
     if (selectedPageConnectionId && metaFormId) {
-      setFetchingFields(true);
-      try {
-        const fields = await getMetaFormFields(selectedPageConnectionId, metaFormId);
-        setAvailableMetaFields(fields || []);
-
-        // Auto-populate initial mappings if none exist
-        if (fieldMappings.length === 0 && Array.isArray(fields) && fields.length > 0) {
-          const autoMappings: MetaFieldMappingItem[] = [];
-          for (const f of fields) {
-            const keyLower = f.key.toLowerCase();
-            const suggestedSeeakkKey = DEFAULT_AUTO_MAPPING[keyLower];
-            if (suggestedSeeakkKey) {
-              autoMappings.push({
-                metaFieldName: f.key,
-                metaFieldLabel: f.label || f.key,
-                seeakkFieldKey: suggestedSeeakkKey,
-              });
-            }
-          }
-
-          if (autoMappings.length === 0) {
-            autoMappings.push({
-              metaFieldName: fields[0].key,
-              metaFieldLabel: fields[0].label || fields[0].key,
-              seeakkFieldKey: 'name',
-            });
-          }
-          setFieldMappings(autoMappings);
-        }
-      } catch (err) {
-        console.error('Failed to fetch Meta form fields:', err);
-      } finally {
-        setFetchingFields(false);
-      }
+      await loadFormFields(selectedPageConnectionId, metaFormId);
+    } else {
+      fieldsReqSeqRef.current += 1;
+      fieldsAbortRef.current?.abort();
+      setFetchingFields(false);
     }
   };
 
   const handleOpenCreate = () => {
+    pagesReqSeqRef.current += 1;
+    formsReqSeqRef.current += 1;
+    fieldsReqSeqRef.current += 1;
+    formsAbortRef.current?.abort();
+    fieldsAbortRef.current?.abort();
+
     setEditingAutomationId(null);
     setWorkflowName('');
-    setSelectedConnectionId(connections[0]?.id || '');
-    if (connections[0]?.id) {
-      void handleConnectionChange(connections[0].id);
-    }
+    setSelectedPageConnectionId('');
+    setAvailablePages([]);
+    setSelectedMetaFormId('');
+    setSelectedFormName('');
+    setAvailableForms([]);
+    setFetchingForms(false);
+    setFormsStatus('idle');
+    setFormsFeedback('');
+    setAvailableMetaFields([]);
+    setFetchingFields(false);
+    setFieldsFeedback(null);
     setFormEnabled(true);
     setSelectedStageId(stages[0]?.id || '');
     setSelectedSourceId(sources[0]?.id || '');
@@ -307,9 +487,20 @@ const MetaAdsSettingsPage: React.FC = () => {
     setRoundRobinUserIds([]);
     setFieldMappings([]);
     setIsModalOpen(true);
+
+    const firstConnId = connections[0]?.id || '';
+    setSelectedConnectionId(firstConnId);
+    if (firstConnId) {
+      void handleConnectionChange(firstConnId);
+    }
   };
 
   const handleOpenEdit = async (auto: any) => {
+    formsReqSeqRef.current += 1;
+    fieldsReqSeqRef.current += 1;
+    formsAbortRef.current?.abort();
+    fieldsAbortRef.current?.abort();
+
     setEditingAutomationId(auto.id);
     setWorkflowName(auto.name || auto.formName || '');
     setFormEnabled(Boolean(auto.enabled));
@@ -319,42 +510,47 @@ const MetaAdsSettingsPage: React.FC = () => {
     setAssignmentUserId(auto.assignmentUser?.id || auto.assignmentUserId || '');
     setRoundRobinUserIds(auto.roundRobinUserIds || []);
 
-    const connId = auto.metaConnectionId || connections[0]?.id || '';
-    setSelectedConnectionId(connId);
-
-    if (connId) {
-      const pageList = await getMetaPagesForConnection(connId);
-      setAvailablePages(pageList || []);
-    }
-
-    const pageConnId = auto.metaPageConnectionId || '';
-    setSelectedPageConnectionId(pageConnId);
-
-    if (pageConnId) {
-      setFetchingForms(true);
-      const formList = await getMetaPageForms(pageConnId);
-      setAvailableForms(formList || []);
-      setFetchingForms(false);
-
-      const formId = auto.metaFormId || '';
-      setSelectedMetaFormId(formId);
-      setSelectedFormName(auto.formName || '');
-
-      if (formId) {
-        setFetchingFields(true);
-        const fieldList = await getMetaFormFields(pageConnId, formId);
-        setAvailableMetaFields(fieldList || []);
-        setFetchingFields(false);
-      }
-    }
-
     const mappings: MetaFieldMappingItem[] = (auto.fieldMappings || []).map((m: any) => ({
       metaFieldName: m.metaFieldName,
       metaFieldLabel: m.metaFieldLabel || m.metaFieldName,
       seeakkFieldKey: m.seeakkFieldKey,
     }));
     setFieldMappings(mappings);
+
+    const connId = auto.metaConnectionId || connections[0]?.id || '';
+    setSelectedConnectionId(connId);
+    setAvailablePages([]);
+    setAvailableForms([]);
+    setAvailableMetaFields([]);
+    setFormsStatus('idle');
+    setFormsFeedback('');
+    setFieldsFeedback(null);
+
+    const pageConnId = auto.metaPageConnectionId || '';
+    const formId = auto.metaFormId || '';
+    setSelectedPageConnectionId(pageConnId);
+    setSelectedMetaFormId(formId);
+    setSelectedFormName(auto.formName || '');
     setIsModalOpen(true);
+
+    if (connId) {
+      const pageReqId = ++pagesReqSeqRef.current;
+      try {
+        const pageList = await getMetaPagesForConnection(connId);
+        if (pageReqId === pagesReqSeqRef.current) {
+          setAvailablePages(pageList || []);
+        }
+      } catch (err) {
+        console.error('Failed to load pages for edit modal:', err);
+      }
+    }
+
+    if (pageConnId) {
+      await loadFormsForPage(pageConnId, { preserveFormId: formId, preserveMappings: true });
+      if (formId) {
+        await loadFormFields(pageConnId, formId, { keepExistingMappings: mappings.length > 0 });
+      }
+    }
   };
 
   const handleSaveAutomation = async () => {
@@ -990,9 +1186,15 @@ const MetaAdsSettingsPage: React.FC = () => {
                     {selectedPageConnectionId && (
                       <button
                         type="button"
-                        onClick={() => void handlePageChange(selectedPageConnectionId)}
+                        onClick={() =>
+                          void loadFormsForPage(selectedPageConnectionId, {
+                            forceRefresh: true,
+                            preserveFormId: selectedMetaFormId,
+                            preserveMappings: true,
+                          })
+                        }
                         disabled={fetchingForms}
-                        className="text-[11px] text-blue-600 hover:text-blue-800 font-bold flex items-center gap-1 cursor-pointer"
+                        className="text-[11px] text-blue-600 hover:text-blue-800 font-bold flex items-center gap-1 cursor-pointer disabled:opacity-50"
                       >
                         <RefreshCw size={11} className={fetchingForms ? 'animate-spin' : ''} /> Refresh Live Forms
                       </button>
@@ -1005,7 +1207,15 @@ const MetaAdsSettingsPage: React.FC = () => {
                     className="w-full text-xs p-3 rounded-xl border border-slate-200 bg-white font-medium text-slate-900 outline-none focus:border-blue-500 disabled:bg-slate-100 disabled:opacity-60"
                   >
                     <option value="">
-                      {fetchingForms ? 'Loading forms from Meta Graph API...' : 'Select Lead Form...'}
+                      {fetchingForms
+                        ? 'Loading forms from Meta Graph API...'
+                        : formsStatus === 'empty'
+                          ? 'No published forms found for this Page.'
+                          : formsStatus === 'permission_error'
+                            ? 'Insufficient permissions to retrieve forms.'
+                            : formsStatus === 'error'
+                              ? 'Failed to load forms.'
+                              : 'Select Lead Form...'}
                     </option>
                     {availableForms.map((f) => (
                       <option key={f.id || f.metaFormId} value={f.metaFormId || f.id}>
@@ -1013,6 +1223,74 @@ const MetaAdsSettingsPage: React.FC = () => {
                       </option>
                     ))}
                   </select>
+
+                  {selectedPageConnectionId && !fetchingForms && formsStatus !== 'idle' && (
+                    <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                      {formsStatus === 'loaded' && (
+                        <span className="inline-flex items-center gap-1.5 text-emerald-700 font-semibold">
+                          <CheckCircle2 size={13} />
+                          {formsFeedback} ({availableForms.length} form{availableForms.length === 1 ? '' : 's'})
+                        </span>
+                      )}
+
+                      {formsStatus === 'empty' && (
+                        <div className="w-full rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-amber-800 flex items-center justify-between gap-2">
+                          <span className="inline-flex items-center gap-1.5 font-medium">
+                            <AlertCircle size={13} className="shrink-0" />
+                            No published forms found for this Page.
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => void loadFormsForPage(selectedPageConnectionId, { forceRefresh: true })}
+                            className="font-bold text-amber-900 hover:underline shrink-0 cursor-pointer"
+                          >
+                            Retry
+                          </button>
+                        </div>
+                      )}
+
+                      {formsStatus === 'permission_error' && (
+                        <div className="w-full rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-rose-700 flex flex-wrap items-center justify-between gap-2">
+                          <span className="inline-flex items-center gap-1.5 font-semibold">
+                            <XCircle size={13} className="shrink-0" />
+                            Insufficient permissions to retrieve forms. Check Meta Leads Access Manager / Page tasks or reconnect.
+                          </span>
+                          <div className="flex items-center gap-3 shrink-0">
+                            <button
+                              type="button"
+                              onClick={handleConnectMeta}
+                              className="font-bold text-blue-700 hover:underline cursor-pointer"
+                            >
+                              Reconnect
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => void loadFormsForPage(selectedPageConnectionId, { forceRefresh: true })}
+                              className="font-bold text-rose-800 hover:underline cursor-pointer"
+                            >
+                              Retry
+                            </button>
+                          </div>
+                        </div>
+                      )}
+
+                      {formsStatus === 'error' && (
+                        <div className="w-full rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-rose-700 flex items-center justify-between gap-2">
+                          <span className="inline-flex items-center gap-1.5 font-semibold">
+                            <XCircle size={13} className="shrink-0" />
+                            Failed to load forms.
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => void loadFormsForPage(selectedPageConnectionId, { forceRefresh: true })}
+                            className="font-bold text-rose-800 hover:underline cursor-pointer"
+                          >
+                            Retry
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 {/* 4. Field Mapping Builder */}
@@ -1047,6 +1325,19 @@ const MetaAdsSettingsPage: React.FC = () => {
 
                   {fetchingFields ? (
                     <div className="py-6 text-center text-xs text-slate-400">Loading form question schema from Meta...</div>
+                  ) : fieldsFeedback ? (
+                    <div className="py-4 px-4 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 flex items-center justify-between gap-2">
+                      <span>{fieldsFeedback}</span>
+                      {selectedPageConnectionId && selectedMetaFormId && (
+                        <button
+                          type="button"
+                          onClick={() => void loadFormFields(selectedPageConnectionId, selectedMetaFormId)}
+                          className="font-bold text-rose-800 hover:underline cursor-pointer"
+                        >
+                          Retry
+                        </button>
+                      )}
+                    </div>
                   ) : fieldMappings.length === 0 ? (
                     <div className="py-6 text-center text-xs text-slate-400 italic">
                       Select a Lead Form to load questions, or click "Add Row" to manually configure field mapping.
