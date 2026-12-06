@@ -189,6 +189,40 @@ const MetaAdsSettingsPage: React.FC = () => {
   };
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const connectedParam = params.get('connected');
+    const connectionStatus = params.get('meta_connection');
+    const reason = params.get('reason') || '';
+
+    if (connectedParam === 'true') {
+      setMessage({ text: 'Meta Business account connected successfully.', type: 'success' });
+      window.history.replaceState({}, '', window.location.pathname);
+    } else if (connectionStatus === 'failed') {
+      const reasonMessages: Record<string, string> = {
+        oauth_scope_error:
+          'Meta rejected the requested OAuth permissions. Check Meta App Use Cases / Facebook Login for Business Config ID and retry.',
+        oauth_redirect_error:
+          'Meta OAuth redirect URI / domain mismatch. Verify Valid OAuth Redirect URIs in your Meta App.',
+        oauth_app_restricted:
+          'Meta App rejected this Facebook account. If the Meta App is in Development mode, add this user as a Tester/Developer/Admin.',
+        oauth_cancelled: 'Meta authorization was cancelled before completion.',
+        oauth_denied: 'Meta authorization did not complete. Please approve Page & Lead Ads permissions and retry.',
+        state_expired: 'Meta login session expired before completion. Please click Connect Meta Account again.',
+        invalid_state: 'Meta OAuth callback state verification failed. Please retry connecting.',
+        missing_code: 'Meta did not return an authorization code. Please retry connecting.',
+        token_exchange_failed:
+          'Meta authorization code exchange failed. Verify Meta App ID, App Secret, and OAuth Redirect URI on the backend.',
+        app_config_error: 'Meta integration credentials are not properly configured on the backend server.',
+        db_save_failed: 'Connected to Meta, but failed storing workspace credentials securely. Please retry.',
+        callback_failed: 'Failed to connect Meta account. Please check backend logs and retry.',
+      };
+      setMessage({
+        text: reasonMessages[reason] || reasonMessages.callback_failed,
+        type: 'error',
+      });
+      window.history.replaceState({}, '', window.location.pathname);
+    }
+
     void loadData();
   }, []);
 
@@ -759,9 +793,8 @@ const MetaAdsSettingsPage: React.FC = () => {
 
         {message && (
           <div
-            className={`p-4 rounded-xl text-xs font-semibold flex items-center gap-2 ${
-              message.type === 'success' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'
-            }`}
+            className={`p-4 rounded-xl text-xs font-semibold flex items-center gap-2 ${message.type === 'success' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'
+              }`}
           >
             {message.type === 'success' ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />}
             {message.text}
@@ -807,27 +840,24 @@ const MetaAdsSettingsPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setActiveTab('automations')}
-                className={`pb-3 text-xs font-bold transition border-b-2 flex items-center gap-2 cursor-pointer ${
-                  activeTab === 'automations' ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-700'
-                }`}
+                className={`pb-3 text-xs font-bold transition border-b-2 flex items-center gap-2 cursor-pointer ${activeTab === 'automations' ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-700'
+                  }`}
               >
                 <Workflow size={14} /> Meta Lead Automations ({automations.length})
               </button>
               <button
                 type="button"
                 onClick={() => setActiveTab('pages')}
-                className={`pb-3 text-xs font-bold transition border-b-2 flex items-center gap-2 cursor-pointer ${
-                  activeTab === 'pages' ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-700'
-                }`}
+                className={`pb-3 text-xs font-bold transition border-b-2 flex items-center gap-2 cursor-pointer ${activeTab === 'pages' ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-700'
+                  }`}
               >
                 <Layers size={14} /> Connected Accounts &amp; Pages ({connections.length})
               </button>
               <button
                 type="button"
                 onClick={() => setActiveTab('activity')}
-                className={`pb-3 text-xs font-bold transition border-b-2 flex items-center gap-2 cursor-pointer ${
-                  activeTab === 'activity' ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-700'
-                }`}
+                className={`pb-3 text-xs font-bold transition border-b-2 flex items-center gap-2 cursor-pointer ${activeTab === 'activity' ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-700'
+                  }`}
               >
                 <Activity size={14} /> Sync Activity ({syncLogs.length})
               </button>
@@ -896,11 +926,10 @@ const MetaAdsSettingsPage: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => handleToggleActive(auto.id, auto.enabled)}
-                              className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border transition cursor-pointer ${
-                                auto.enabled
-                                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
-                                  : 'bg-slate-100 text-slate-500 border-slate-200 hover:bg-slate-200'
-                              }`}
+                              className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border transition cursor-pointer ${auto.enabled
+                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
+                                : 'bg-slate-100 text-slate-500 border-slate-200 hover:bg-slate-200'
+                                }`}
                             >
                               {auto.enabled ? '● Active' : '○ Inactive'}
                             </button>
@@ -1059,15 +1088,14 @@ const MetaAdsSettingsPage: React.FC = () => {
                           <td className="p-3 font-mono text-slate-800">{log.metaLeadId}</td>
                           <td className="p-3">
                             <span
-                              className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                                log.status === 'IMPORTED'
-                                  ? 'bg-emerald-100 text-emerald-800'
-                                  : log.status === 'PROCESSING'
+                              className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${log.status === 'IMPORTED'
+                                ? 'bg-emerald-100 text-emerald-800'
+                                : log.status === 'PROCESSING'
                                   ? 'bg-blue-100 text-blue-800'
                                   : log.status === 'DUPLICATE'
-                                  ? 'bg-purple-100 text-purple-800'
-                                  : 'bg-rose-100 text-rose-800'
-                              }`}
+                                    ? 'bg-purple-100 text-purple-800'
+                                    : 'bg-rose-100 text-rose-800'
+                                }`}
                             >
                               {log.status}
                             </span>
@@ -1462,11 +1490,10 @@ const MetaAdsSettingsPage: React.FC = () => {
                           key={type}
                           type="button"
                           onClick={() => setAssignmentType(type)}
-                          className={`p-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
-                            assignmentType === type
-                              ? 'bg-blue-50 border-blue-600 text-blue-600'
-                              : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
-                          }`}
+                          className={`p-2 rounded-xl text-xs font-bold border transition cursor-pointer ${assignmentType === type
+                            ? 'bg-blue-50 border-blue-600 text-blue-600'
+                            : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
+                            }`}
                         >
                           {type === 'UNASSIGNED' ? 'Unassigned' : type === 'SPECIFIC_USER' ? 'Specific User' : 'Round Robin'}
                         </button>
