@@ -8,6 +8,7 @@ import {
   MapPin,
   Pencil,
   Phone,
+  Share2,
   Star,
   Tag,
   X,
@@ -18,7 +19,10 @@ import type { LeadListItem } from '../../../types/lead.types';
 import FollowUpBadge from './FollowUpBadge';
 import { stageBadgeStyle } from '../../../utils/leadStageColor';
 import WhatsAppActionButton from '../../../components/common/WhatsAppActionButton';
+import ShareLeadContactModal from '../../../components/common/ShareLeadContactModal';
 import { LEAD_WHATSAPP_PERMISSIONS } from '../../../constants/whatsappPermissions';
+import useAuthStore from '../../../store/useAuthStore';
+import { hasAnyPermission } from '../../../utils/permission.util';
 import LeadAvatar from './LeadAvatar';
 import { formatPhoneWithFlag } from '../../../utils/phoneUtils';
 import { getImageUrl } from '../../../utils/getImageUrl';
@@ -58,7 +62,13 @@ const LeadViewDrawer: React.FC<LeadViewDrawerProps> = ({
   onToggleStar,
 }) => {
   const callTracking = useCallTracking();
+  const permissions = useAuthStore((s) => s.user?.permissions || []);
+  const canShareContact = useMemo(
+    () => hasAnyPermission(permissions, [...LEAD_WHATSAPP_PERMISSIONS]),
+    [permissions],
+  );
   const [activeTab, setActiveTab] = useState<'overview' | 'history'>(initialTab);
+  const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const { data, isLoading } = useLeadDetailQuery(lead?.id, isOpen);
   const resolvedLead = (data || lead) as LeadListItem | null;
   const isClosedLead = Boolean(
@@ -66,9 +76,16 @@ const LeadViewDrawer: React.FC<LeadViewDrawerProps> = ({
   );
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) {
+      setIsShareModalOpen(false);
+      return;
+    }
     setActiveTab(initialTab);
   }, [initialTab, isOpen]);
+
+  useEffect(() => {
+    setIsShareModalOpen(false);
+  }, [lead?.id]);
 
   const timeline = useMemo(() => {
     if (!resolvedLead) return [];
@@ -249,9 +266,22 @@ const LeadViewDrawer: React.FC<LeadViewDrawerProps> = ({
               ) : activeTab === 'overview' ? (
                 <div className="space-y-4">
                   <section className="rounded-2xl border border-gray-100 bg-gray-50/50 p-4">
-                    <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.18em] text-gray-400">
-                      Contact
-                    </p>
+                    <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-gray-400">
+                        Contact
+                      </p>
+                      {canShareContact && !resolvedLead.deletedAt && (
+                        <button
+                          type="button"
+                          onClick={() => setIsShareModalOpen(true)}
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700 transition-colors hover:bg-emerald-100 cursor-pointer"
+                          aria-label="Share Contact to WhatsApp"
+                        >
+                          <Share2 className="h-3.5 w-3.5" />
+                          <span>Share Contact to WhatsApp</span>
+                        </button>
+                      )}
+                    </div>
                     <div className="space-y-2.5 text-sm text-gray-700">
                       <div className="flex items-center gap-2.5">
                         <Mail className="h-4 w-4 shrink-0 text-gray-400" />
@@ -508,6 +538,13 @@ const LeadViewDrawer: React.FC<LeadViewDrawerProps> = ({
               currentSubstageName={callTracking.activeSession.currentSubstageName}
             />
           )}
+
+          <ShareLeadContactModal
+            isOpen={isShareModalOpen}
+            lead={resolvedLead}
+            onClose={() => setIsShareModalOpen(false)}
+            source="Lead Details"
+          />
         </div>
       ) : null}
     </AnimatePresence>

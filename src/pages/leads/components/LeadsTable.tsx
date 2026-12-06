@@ -4,12 +4,15 @@ import { formatCurrency } from '@/utils/currency';
 import { formatPhoneWithFlag } from '@/utils/phoneUtils';
 
 import { motion } from 'framer-motion';
-import { Archive, ChevronLeft, ChevronRight, Pencil, Star, History } from 'lucide-react';
+import { Archive, ChevronLeft, ChevronRight, Pencil, Star, History, Share2 } from 'lucide-react';
 import type { LeadListItem } from '../../../types/lead.types';
 import FollowUpBadge from './FollowUpBadge';
 import { stageBadgeStyle } from '../../../utils/leadStageColor';
 import WhatsAppActionButton from '../../../components/common/WhatsAppActionButton';
+import ShareLeadContactModal from '../../../components/common/ShareLeadContactModal';
 import { LEAD_WHATSAPP_PERMISSIONS } from '../../../constants/whatsappPermissions';
+import useAuthStore from '../../../store/useAuthStore';
+import { hasAnyPermission } from '../../../utils/permission.util';
 import LeadAvatar from './LeadAvatar';
 import { getImageUrl } from '../../../utils/getImageUrl';
 import { CallButton } from '../../../components/calls/CallButton';
@@ -67,6 +70,12 @@ const LeadsTable: React.FC<LeadsTableProps> = ({
   onDelete,
 }) => {
   const callTracking = useCallTracking();
+  const permissions = useAuthStore((s) => s.user?.permissions || []);
+  const canShareContact = useMemo(
+    () => hasAnyPermission(permissions, [...LEAD_WHATSAPP_PERMISSIONS]),
+    [permissions],
+  );
+  const [shareLead, setShareLead] = useState<LeadListItem | null>(null);
 
   const activeColumns = useMemo(() => {
     if (visibleColumns && visibleColumns.length > 0) {
@@ -503,6 +512,17 @@ const LeadsTable: React.FC<LeadsTableProps> = ({
                               variant="icon"
                               onInitiate={callTracking.startCall}
                             />
+                            {canShareContact && (
+                              <button
+                                type="button"
+                                onClick={() => setShareLead(lead)}
+                                title={`Share Contact: ${lead.name}`}
+                                className="h-7 w-7 flex items-center justify-center rounded-lg text-gray-400 hover:text-emerald-600 hover:bg-emerald-50 transition-colors cursor-pointer"
+                                aria-label={`Share Contact for ${lead.name}`}
+                              >
+                                <Share2 className="h-3.5 w-3.5" />
+                              </button>
+                            )}
                             <button
                               type="button"
                               onClick={() => onEdit(lead)}
@@ -617,6 +637,13 @@ const LeadsTable: React.FC<LeadsTableProps> = ({
           currentSubstageName={callTracking.activeSession.currentSubstageName}
         />
       )}
+
+      <ShareLeadContactModal
+        isOpen={Boolean(shareLead)}
+        lead={shareLead}
+        onClose={() => setShareLead(null)}
+        source="All Leads"
+      />
     </div>
   );
 };
