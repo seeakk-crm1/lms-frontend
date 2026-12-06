@@ -101,6 +101,9 @@ const MetaAdsSettingsPage: React.FC = () => {
   const [selectedMetaFormId, setSelectedMetaFormId] = useState('');
   const [selectedFormName, setSelectedFormName] = useState('');
   const [availableMetaFields, setAvailableMetaFields] = useState<Array<{ key: string; label: string; type: string }>>([]);
+  const [fetchingPages, setFetchingPages] = useState(false);
+  const [pagesStatus, setPagesStatus] = useState<'idle' | 'loading' | 'loaded' | 'empty' | 'permission_error' | 'error'>('idle');
+  const [pagesFeedback, setPagesFeedback] = useState<string>('');
   const [fetchingForms, setFetchingForms] = useState(false);
   const [fetchingFields, setFetchingFields] = useState(false);
   const [formsStatus, setFormsStatus] = useState<'idle' | 'loading' | 'loaded' | 'empty' | 'permission_error' | 'error'>('idle');
@@ -111,6 +114,7 @@ const MetaAdsSettingsPage: React.FC = () => {
   const pagesReqSeqRef = useRef(0);
   const formsReqSeqRef = useRef(0);
   const fieldsReqSeqRef = useRef(0);
+  const pagesAbortRef = useRef<AbortController | null>(null);
   const formsAbortRef = useRef<AbortController | null>(null);
   const fieldsAbortRef = useRef<AbortController | null>(null);
 
@@ -297,10 +301,109 @@ const MetaAdsSettingsPage: React.FC = () => {
     };
   };
 
-  const handleConnectionChange = async (connId: string) => {
+  const loadPagesForConnection = async (
+    connId: string,
+    options?: { forceRefresh?: boolean; preservePageId?: string; preserveMappings?: boolean },
+  ): Promise<any[]> => {
     const reqId = ++pagesReqSeqRef.current;
+    pagesAbortRef.current?.abort();
+    const controller = new AbortController();
+    pagesAbortRef.current = controller;
+
+    if (!connId) {
+      setFetchingPages(false);
+      setPagesStatus('idle');
+      setPagesFeedback('');
+      setAvailablePages([]);
+      return [];
+    }
+
+    setFetchingPages(true);
+    setPagesStatus('loading');
+    setPagesFeedback('Loading authorized Pages...');
+
+    try {
+      const pages = await getMetaPagesForConnection(connId, {
+        signal: controller.signal,
+        forceRefresh: options?.forceRefresh,
+      });
+      if (reqId !== pagesReqSeqRef.current) return [];
+
+      const safePages = Array.isArray(pages) ? pages : [];
+      setAvailablePages(safePages);
+
+      if (safePages.length === 0) {
+        setPagesStatus('empty');
+        setPagesFeedback('No Pages authorized for this connection.');
+        setSelectedPageConnectionId('');
+        setSelectedMetaFormId('');
+        setSelectedFormName('');
+        setAvailableForms([]);
+        setFormsStatus('idle');
+        setFormsFeedback('');
+        setAvailableMetaFields([]);
+        if (!options?.preserveMappings) setFieldMappings([]);
+      } else {
+        setPagesStatus('loaded');
+        setPagesFeedback(`${safePages.length} authorized Page${safePages.length === 1 ? '' : 's'} loaded.`);
+        if (options?.preservePageId) {
+          const stillExists = safePages.find((p) => String(p.id) === String(options.preservePageId));
+          if (!stillExists) {
+            setSelectedPageConnectionId('');
+            setSelectedMetaFormId('');
+            setSelectedFormName('');
+            setAvailableForms([]);
+            setFormsStatus('idle');
+            setFormsFeedback('');
+            setAvailableMetaFields([]);
+            if (!options?.preserveMappings) setFieldMappings([]);
+          }
+        }
+      }
+
+      // Sync updated account display name / connectedPagesCount silently after live backend discovery
+      void Promise.all([getMetaConnections(), getMetaStatus()])
+        .then(([freshConns, freshStatus]) => {
+          if (Array.isArray(freshConns)) setConnections(freshConns);
+          if (freshStatus) setStatus(freshStatus);
+        })
+        .catch(() => {});
+
+      return safePages;
+    } catch (err: any) {
+      if (err?.name === 'CanceledError' || err?.code === 'ERR_CANCELED' || reqId !== pagesReqSeqRef.current) {
+        return [];
+      }
+      console.error('Failed to load pages for connection:', err);
+      const classified = classifyFormsError(err);
+      setAvailablePages([]);
+      setPagesStatus(classified.status);
+      setPagesFeedback(
+        classified.status === 'permission_error'
+          ? 'Meta permission or asset-access error when loading Pages.'
+          : 'Failed to load authorized Pages.',
+      );
+      if (!options?.preserveMappings) {
+        setSelectedPageConnectionId('');
+        setSelectedMetaFormId('');
+        setSelectedFormName('');
+        setAvailableForms([]);
+        setAvailableMetaFields([]);
+        setFieldMappings([]);
+      }
+      return [];
+    } finally {
+      if (reqId === pagesReqSeqRef.current) {
+        setFetchingPages(false);
+      }
+    }
+  };
+
+  const handleConnectionChange = async (connId: string) => {
+    pagesReqSeqRef.current += 1;
     formsReqSeqRef.current += 1;
     fieldsReqSeqRef.current += 1;
+    pagesAbortRef.current?.abort();
     formsAbortRef.current?.abort();
     fieldsAbortRef.current?.abort();
 
@@ -319,14 +422,11 @@ const MetaAdsSettingsPage: React.FC = () => {
     setFieldMappings([]);
 
     if (connId) {
-      try {
-        const pages = await getMetaPagesForConnection(connId);
-        if (reqId !== pagesReqSeqRef.current) return;
-        setAvailablePages(pages || []);
-      } catch (err) {
-        if (reqId !== pagesReqSeqRef.current) return;
-        console.error('Failed to load pages for connection:', err);
-      }
+      await loadPagesForConnection(connId);
+    } else {
+      setFetchingPages(false);
+      setPagesStatus('idle');
+      setPagesFeedback('');
     }
   };
 
@@ -497,6 +597,7 @@ const MetaAdsSettingsPage: React.FC = () => {
     pagesReqSeqRef.current += 1;
     formsReqSeqRef.current += 1;
     fieldsReqSeqRef.current += 1;
+    pagesAbortRef.current?.abort();
     formsAbortRef.current?.abort();
     fieldsAbortRef.current?.abort();
 
@@ -504,6 +605,9 @@ const MetaAdsSettingsPage: React.FC = () => {
     setWorkflowName('');
     setSelectedPageConnectionId('');
     setAvailablePages([]);
+    setFetchingPages(false);
+    setPagesStatus('idle');
+    setPagesFeedback('');
     setSelectedMetaFormId('');
     setSelectedFormName('');
     setAvailableForms([]);
@@ -530,8 +634,10 @@ const MetaAdsSettingsPage: React.FC = () => {
   };
 
   const handleOpenEdit = async (auto: any) => {
+    pagesReqSeqRef.current += 1;
     formsReqSeqRef.current += 1;
     fieldsReqSeqRef.current += 1;
+    pagesAbortRef.current?.abort();
     formsAbortRef.current?.abort();
     fieldsAbortRef.current?.abort();
 
@@ -554,6 +660,9 @@ const MetaAdsSettingsPage: React.FC = () => {
     const connId = auto.metaConnectionId || connections[0]?.id || '';
     setSelectedConnectionId(connId);
     setAvailablePages([]);
+    setFetchingPages(false);
+    setPagesStatus('idle');
+    setPagesFeedback('');
     setAvailableForms([]);
     setAvailableMetaFields([]);
     setFormsStatus('idle');
@@ -568,15 +677,7 @@ const MetaAdsSettingsPage: React.FC = () => {
     setIsModalOpen(true);
 
     if (connId) {
-      const pageReqId = ++pagesReqSeqRef.current;
-      try {
-        const pageList = await getMetaPagesForConnection(connId);
-        if (pageReqId === pagesReqSeqRef.current) {
-          setAvailablePages(pageList || []);
-        }
-      } catch (err) {
-        console.error('Failed to load pages for edit modal:', err);
-      }
+      await loadPagesForConnection(connId, { preservePageId: pageConnId, preserveMappings: true });
     }
 
     if (pageConnId) {
@@ -1186,22 +1287,129 @@ const MetaAdsSettingsPage: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-                      3. Facebook Page <span className="text-rose-500">*</span>
-                    </label>
+                    <div className="flex items-center justify-between mb-1.5">
+                      <label className="block text-xs font-bold uppercase tracking-wider text-slate-600">
+                        3. Facebook Page <span className="text-rose-500">*</span>
+                      </label>
+                      {selectedConnectionId && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            void loadPagesForConnection(selectedConnectionId, {
+                              forceRefresh: true,
+                              preservePageId: selectedPageConnectionId,
+                              preserveMappings: true,
+                            })
+                          }
+                          disabled={fetchingPages}
+                          className="text-[11px] text-blue-600 hover:text-blue-800 font-bold flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                        >
+                          <RefreshCw size={11} className={fetchingPages ? 'animate-spin' : ''} /> Refresh Pages
+                        </button>
+                      )}
+                    </div>
                     <select
                       value={selectedPageConnectionId}
                       onChange={(e) => void handlePageChange(e.target.value)}
-                      disabled={!selectedConnectionId || availablePages.length === 0}
+                      disabled={!selectedConnectionId || fetchingPages || availablePages.length === 0}
                       className="w-full text-xs p-3 rounded-xl border border-slate-200 bg-white font-medium text-slate-900 outline-none focus:border-blue-500 disabled:bg-slate-100 disabled:opacity-60"
                     >
-                      <option value="">Select Facebook Page...</option>
+                      <option value="">
+                        {!selectedConnectionId
+                          ? 'Select Meta Connection first...'
+                          : fetchingPages
+                            ? 'Loading authorized Pages...'
+                            : pagesStatus === 'empty'
+                              ? 'No Pages authorized for this connection.'
+                              : pagesStatus === 'permission_error'
+                                ? 'Meta permission or asset-access error.'
+                                : pagesStatus === 'error'
+                                  ? 'Failed to load Pages.'
+                                  : 'Select Facebook Page...'}
+                      </option>
                       {availablePages.map((p) => (
                         <option key={p.id} value={p.id}>
                           {p.pageName} (ID: {p.metaPageId})
                         </option>
                       ))}
                     </select>
+
+                    {selectedConnectionId && !fetchingPages && pagesStatus !== 'idle' && (
+                      <div className="mt-2 text-[11px]">
+                        {pagesStatus === 'loaded' && (
+                          <span className="inline-flex items-center gap-1.5 text-emerald-700 font-semibold">
+                            <CheckCircle2 size={13} />
+                            {pagesFeedback}
+                          </span>
+                        )}
+
+                        {pagesStatus === 'empty' && (
+                          <div className="w-full rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-amber-800 flex flex-wrap items-center justify-between gap-2">
+                            <span className="inline-flex items-center gap-1.5 font-medium">
+                              <AlertCircle size={13} className="shrink-0" />
+                              No Pages authorized for this connection.
+                            </span>
+                            <div className="flex items-center gap-3 shrink-0">
+                              <button
+                                type="button"
+                                onClick={handleConnectMeta}
+                                className="font-bold text-blue-700 hover:underline cursor-pointer"
+                              >
+                                Reconnect
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => void loadPagesForConnection(selectedConnectionId, { forceRefresh: true })}
+                                className="font-bold text-amber-900 hover:underline cursor-pointer"
+                              >
+                                Retry
+                              </button>
+                            </div>
+                          </div>
+                        )}
+
+                        {pagesStatus === 'permission_error' && (
+                          <div className="w-full rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-rose-700 flex flex-wrap items-center justify-between gap-2">
+                            <span className="inline-flex items-center gap-1.5 font-semibold">
+                              <XCircle size={13} className="shrink-0" />
+                              Insufficient permissions or asset access to list Pages. Reconnect and select your Pages.
+                            </span>
+                            <div className="flex items-center gap-3 shrink-0">
+                              <button
+                                type="button"
+                                onClick={handleConnectMeta}
+                                className="font-bold text-blue-700 hover:underline cursor-pointer"
+                              >
+                                Reconnect
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => void loadPagesForConnection(selectedConnectionId, { forceRefresh: true })}
+                                className="font-bold text-rose-800 hover:underline cursor-pointer"
+                              >
+                                Retry
+                              </button>
+                            </div>
+                          </div>
+                        )}
+
+                        {pagesStatus === 'error' && (
+                          <div className="w-full rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-rose-700 flex items-center justify-between gap-2">
+                            <span className="inline-flex items-center gap-1.5 font-semibold">
+                              <XCircle size={13} className="shrink-0" />
+                              Failed to load authorized Pages.
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => void loadPagesForConnection(selectedConnectionId, { forceRefresh: true })}
+                              className="font-bold text-rose-800 hover:underline cursor-pointer"
+                            >
+                              Retry
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    )}
                   </div>
                 </div>
 

@@ -83,9 +83,16 @@ export const getMetaConnections = async (): Promise<any[]> => {
   return response.data.data;
 };
 
-export const getMetaPagesForConnection = async (connectionId: string): Promise<any[]> => {
-  const response = await api.get(`/integrations/meta/connections/${connectionId}/pages`);
-  return response.data.data;
+export const getMetaPagesForConnection = async (
+  connectionId: string,
+  options?: { signal?: AbortSignal; forceRefresh?: boolean },
+): Promise<any[]> => {
+  const response = await api.get(`/integrations/meta/connections/${connectionId}/pages`, {
+    params: options?.forceRefresh ? { refresh: 'true', _t: Date.now() } : undefined,
+    signal: options?.signal,
+    _suppressGlobalErrorToast: true,
+  } as any);
+  return Array.isArray(response.data?.data) ? response.data.data : [];
 };
 
 export const getMetaPageForms = async (
