@@ -16,6 +16,7 @@ const API_URL = ENV.API_URL;
 interface CustomAxiosRequestConfig extends InternalAxiosRequestConfig {
   _retry?: boolean;
   _suppressGlobalErrorToast?: boolean;
+  _skipRetry?: boolean;
 }
 
 const api = axios.create({
@@ -127,12 +128,22 @@ axiosRetry(api, {
   retries: 3,
   retryDelay: axiosRetry.exponentialDelay,
   retryCondition: (error: AxiosError) => {
-    // Retry on 502, 503, 504 and network interruptions
+    const config = error.config as CustomAxiosRequestConfig | undefined;
+    if (axios.isCancel(error) || error.code === 'ERR_CANCELED') return false;
+    if (config?._skipRetry) return false;
+
+    // Retry on genuine proxy 502/503/504 and network interruptions, never on structured deterministic backend errors
     if (!error.response && error.message === 'Network Error') return true;
     if (error.code === 'ECONNABORTED' || error.message.includes('timeout')) return true;
     const status = error.response?.status;
-    if (status && [502, 503, 504].includes(status)) return true;
-    // Do NOT retry 400, 401, 403, 404, 500 (since 500 usually implies hard backend crash, but we only retry transient ones)
+    if (status && [502, 503, 504].includes(status)) {
+      const payload = error.response?.data as { errorCode?: unknown; success?: unknown } | undefined;
+      if (payload && (Boolean(payload.errorCode) || payload.success === false)) {
+        return false;
+      }
+      return true;
+    }
+    // Do NOT retry 400, 401, 403, 404, 500
     return false;
   },
 });

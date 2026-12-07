@@ -367,7 +367,7 @@ const MetaAdsSettingsPage: React.FC = () => {
           if (Array.isArray(freshConns)) setConnections(freshConns);
           if (freshStatus) setStatus(freshStatus);
         })
-        .catch(() => {});
+        .catch(() => { });
 
       return safePages;
     } catch (err: any) {
@@ -376,12 +376,16 @@ const MetaAdsSettingsPage: React.FC = () => {
       }
       console.error('Failed to load pages for connection:', err);
       const classified = classifyFormsError(err);
+      const errorCode = String(err?.response?.data?.errorCode || '');
+      const backendMessage = String(err?.response?.data?.message || '').trim();
       setAvailablePages([]);
       setPagesStatus(classified.status);
       setPagesFeedback(
         classified.status === 'permission_error'
-          ? 'Meta permission or asset-access error when loading Pages.'
-          : 'Failed to load authorized Pages.',
+          ? backendMessage || 'Meta permission or asset-access error when loading Pages.'
+          : errorCode === 'META_APP_PROOF_REQUIRED' || errorCode === 'META_GRAPH_REQUEST_ERROR'
+            ? backendMessage
+            : 'Failed to load authorized Pages.',
       );
       if (!options?.preserveMappings) {
         setSelectedPageConnectionId('');

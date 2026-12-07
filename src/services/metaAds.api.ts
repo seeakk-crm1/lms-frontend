@@ -91,6 +91,7 @@ export const getMetaPagesForConnection = async (
     params: options?.forceRefresh ? { refresh: 'true', _t: Date.now() } : undefined,
     signal: options?.signal,
     _suppressGlobalErrorToast: true,
+    _skipRetry: true,
   } as any);
   return Array.isArray(response.data?.data) ? response.data.data : [];
 };
@@ -103,6 +104,7 @@ export const getMetaPageForms = async (
     params: options?.forceRefresh ? { _t: Date.now() } : undefined,
     signal: options?.signal,
     _suppressGlobalErrorToast: true,
+    _skipRetry: true,
   } as any);
   return Array.isArray(response.data?.data) ? response.data.data : [];
 };
@@ -115,6 +117,7 @@ export const getMetaFormFields = async (
   const response = await api.get(`/integrations/meta/pages/${pageConnectionId}/forms/${metaFormId}/fields`, {
     signal: options?.signal,
     _suppressGlobalErrorToast: true,
+    _skipRetry: true,
   } as any);
   return Array.isArray(response.data?.data) ? response.data.data : [];
 };
