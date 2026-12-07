@@ -113,6 +113,7 @@ const LeadStageFormModal: React.FC<LeadStageFormModalProps> = ({
   const [isRulesDropdownOpen, setIsRulesDropdownOpen] = useState(false);
   const [ruleSearchTerm, setRuleSearchTerm] = useState('');
   const [substageInput, setSubstageInput] = useState('');
+  const isSubmittingRef = React.useRef(false);
 
   const activeStageRulesQuery = useQuery({
     queryKey: ['stage-rules', 'active-for-lead-stage-modal'],
@@ -266,22 +267,28 @@ const LeadStageFormModal: React.FC<LeadStageFormModalProps> = ({
   );
 
   const formSubmit = async (data: LeadStageFormValues) => {
-    const payload: any = {
-      ...data,
-      name: data.name.trim(),
-      stageShortForm: data.stageShortForm || null,
-      showInCalendar: Boolean(data.showInCalendar),
-      ruleAssignments: Array.from(new Map(data.ruleAssignments.map((rule) => [rule.ruleId, rule])).values()),
-    };
+    if (isSubmitting || isSubmittingRef.current) return;
+    isSubmittingRef.current = true;
+    try {
+      const payload: any = {
+        ...data,
+        name: data.name.trim(),
+        stageShortForm: data.stageShortForm || null,
+        showInCalendar: Boolean(data.showInCalendar),
+        ruleAssignments: Array.from(new Map(data.ruleAssignments.map((rule) => [rule.ruleId, rule])).values()),
+      };
 
-    if (!payload.isApprovalRequired) {
-      delete payload.approvalRuleId;
-      delete payload.approvalRules;
-      delete payload.approverRuleId;
-      delete payload.approvalConfiguration;
+      if (!payload.isApprovalRequired) {
+        delete payload.approvalRuleId;
+        delete payload.approvalRules;
+        delete payload.approverRuleId;
+        delete payload.approvalConfiguration;
+      }
+
+      await onSubmit(payload);
+    } finally {
+      isSubmittingRef.current = false;
     }
-
-    await onSubmit(payload);
   };
 
   const modalSkeleton = useMemo(

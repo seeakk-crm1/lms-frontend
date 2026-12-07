@@ -55,7 +55,9 @@ export const getLeads = async (params: Record<string, unknown>, signal?: AbortSi
 };
 
 export const createLead = async (payload: LeadCreatePayload) => {
-  const response = await api.post('/leads', payload);
+  const response = await api.post('/leads', payload, {
+    _suppressGlobalErrorToast: true,
+  } as any);
   return response.data;
 };
 
@@ -70,7 +72,9 @@ export const getLeadRemarks = async (id: string) => {
 };
 
 export const updateLead = async (id: string, payload: LeadUpdatePayload) => {
-  const response = await api.put(`/leads/${id}`, payload);
+  const response = await api.put(`/leads/${id}`, payload, {
+    _suppressGlobalErrorToast: true,
+  } as any);
   return response.data;
 };
 

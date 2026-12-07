@@ -300,10 +300,12 @@ export const useCreateLeadMutation = () => {
       const message = error?.response?.data?.message;
       if (status === 422) return;
       if (status === 409) {
-        toast.error(message || 'A lead with the same contact details already exists.');
+        toast.error(message || 'A lead with the same contact details already exists.', { id: 'lead-save-error' });
         return;
       }
-      toast.error(message || 'Failed to create lead');
+      toast.error(message && message !== 'Internal Server Error' ? message : 'Failed to create lead', {
+        id: 'lead-save-error',
+      });
     },
   });
 };
@@ -339,10 +341,14 @@ export const useUpdateLeadMutation = () => {
       const message = error?.response?.data?.message;
       if (status === 422) return;
       if (status === 409) {
-        toast.error(message || 'Request could not be completed due to a conflicting lead update.');
+        toast.error(message || 'Request could not be completed due to a conflicting lead update.', {
+          id: 'lead-save-error',
+        });
         return;
       }
-      toast.error(message || 'Failed to update lead');
+      toast.error(message && message !== 'Internal Server Error' ? message : 'Failed to update lead', {
+        id: 'lead-save-error',
+      });
     },
   });
 };

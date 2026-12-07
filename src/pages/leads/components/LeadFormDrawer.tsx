@@ -1341,7 +1341,7 @@ const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, sel
             toast.error('Validation failed.');
           }
         } else {
-          toast.error(error?.response?.data?.message || 'Could not save lead.');
+          toast.error(error?.response?.data?.message || 'Could not save lead.', { id: 'lead-save-error' });
         }
       }
     } finally {

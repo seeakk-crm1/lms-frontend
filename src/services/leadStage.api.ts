@@ -63,16 +63,22 @@ export const getLeadStages = async (params?: LeadStageFilters & { page?: number;
 };
 
 export const createLeadStage = async (data: CreateLeadStageInput) => {
-  const response = await api.post('/master/lead-stages', toApiPayload(data));
+  const response = await api.post('/master/lead-stages', toApiPayload(data), {
+    _suppressGlobalErrorToast: true,
+  } as any);
   return mapFromApi(response.data.data);
 };
 
 export const updateLeadStage = async (id: string, data: UpdateLeadStageInput) => {
-  const response = await api.put(`/master/lead-stages/${id}`, toApiPayload(data));
+  const response = await api.put(`/master/lead-stages/${id}`, toApiPayload(data), {
+    _suppressGlobalErrorToast: true,
+  } as any);
   return mapFromApi(response.data.data);
 };
 
 export const deleteLeadStage = async (id: string) => {
-  const response = await api.delete(`/master/lead-stages/${id}`);
+  const response = await api.delete(`/master/lead-stages/${id}`, {
+    _suppressGlobalErrorToast: true,
+  } as any);
   return response.data;
 };

@@ -27,6 +27,14 @@ const refreshLeadStageConsumers = (queryClient: ReturnType<typeof useQueryClient
   invalidateLeadStageConsumers(queryClient);
 };
 
+const getStageMutationErrorMessage = (error: any, fallback: string): string => {
+  const msg = String(error?.response?.data?.message || error?.message || '').trim();
+  if (!msg || msg === 'Internal Server Error') {
+    return fallback;
+  }
+  return msg;
+};
+
 export const useCreateLeadStageMutation = () => {
   const queryClient = useQueryClient();
 
@@ -64,7 +72,9 @@ export const useCreateLeadStageMutation = () => {
       if (context?.previous) {
         context.previous.forEach(([queryKey, data]) => queryClient.setQueryData(queryKey, data));
       }
-      toast.error(error?.response?.data?.message || 'Failed to create lead stage');
+      toast.error(getStageMutationErrorMessage(error, 'Failed to create lead stage.'), {
+        id: 'lead-stage-mutation-error',
+      });
     },
     onSuccess: (createdStage) => {
       queryClient.setQueriesData<ListLeadStagesResponse>({ queryKey: ['lead-stages'] }, (oldData) =>
@@ -125,7 +135,9 @@ export const useUpdateLeadStageMutation = () => {
       if (context?.previousLeadStages) {
         context.previousLeadStages.forEach(([queryKey, data]) => queryClient.setQueryData(queryKey, data));
       }
-      toast.error(error?.response?.data?.message || 'Failed to update lead stage');
+      toast.error(getStageMutationErrorMessage(error, 'Failed to update lead stage.'), {
+        id: 'lead-stage-mutation-error',
+      });
     },
     onSuccess: (updatedStage) => {
       queryClient.setQueriesData<ListLeadStagesResponse>({ queryKey: ['lead-stages'] }, (oldData) =>
@@ -159,7 +171,9 @@ export const useDeleteLeadStageMutation = () => {
       if (context?.previous) {
         context.previous.forEach(([queryKey, data]) => queryClient.setQueryData(queryKey, data));
       }
-      toast.error(error?.response?.data?.message || 'Failed to delete lead stage');
+      toast.error(getStageMutationErrorMessage(error, 'Failed to delete lead stage.'), {
+        id: 'lead-stage-mutation-error',
+      });
     },
     onSuccess: () => {
       invalidateLeadStageConsumers(queryClient);
