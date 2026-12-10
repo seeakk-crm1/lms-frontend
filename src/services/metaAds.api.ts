@@ -96,6 +96,60 @@ export const getMetaPagesForConnection = async (
   return Array.isArray(response.data?.data) ? response.data.data : [];
 };
 
+export type MetaPagesDiagnosticReason =
+  | 'MISSING_PAGES_PERMISSION'
+  | 'NO_GRANTED_PAGES'
+  | 'PAGES_WITHOUT_USABLE_TOKEN'
+  | 'META_ERROR';
+
+/** Optional, non-sensitive explanation the backend adds when a Page sync saved 0 Pages. */
+export interface MetaPagesDiagnostics {
+  reason: MetaPagesDiagnosticReason;
+  tokenType: string;
+  pagesShowListGranted: boolean | null;
+  counts: { discovered: number; tokenless: number; saved: number; pathA: number; pathB: number; pathC: number; pathD: number };
+  metaErrorCode?: number;
+  metaErrorSubcode?: number;
+  identityLookupFailed: boolean;
+  identityMetaErrorCode?: number;
+  identityMetaErrorSubcode?: number;
+}
+
+/** Same request as getMetaPagesForConnection, also returning the optional `diagnostics` field. */
+export const getMetaPagesForConnectionWithDiagnostics = async (
+  connectionId: string,
+  options?: { signal?: AbortSignal; forceRefresh?: boolean },
+): Promise<{ pages: any[]; diagnostics: MetaPagesDiagnostics | null }> => {
+  const response = await api.get(`/integrations/meta/connections/${connectionId}/pages`, {
+    params: options?.forceRefresh ? { refresh: 'true', _t: Date.now() } : undefined,
+    signal: options?.signal,
+    _suppressGlobalErrorToast: true,
+    _skipRetry: true,
+  } as any);
+  const diagnostics = response.data?.diagnostics;
+  return {
+    pages: Array.isArray(response.data?.data) ? response.data.data : [],
+    diagnostics: diagnostics && typeof diagnostics === 'object' && typeof diagnostics.reason === 'string' ? diagnostics : null,
+  };
+};
+
+/** Short, plain-language reason for 0 saved Pages (no IDs or names are ever included). */
+export const describeMetaPagesDiagnostics = (d: MetaPagesDiagnostics | null | undefined): string => {
+  if (!d) return '';
+  const code = d.metaErrorCode ? ` (Meta code ${d.metaErrorCode}${d.metaErrorSubcode ? `/${d.metaErrorSubcode}` : ''})` : '';
+  switch (d.reason) {
+    case 'MISSING_PAGES_PERMISSION':
+      return 'Meta did not grant the "Show a list of Pages" (pages_show_list) permission. Reconnect and allow access to your Pages.';
+    case 'NO_GRANTED_PAGES':
+      return 'Meta returned no Pages for this account. Reconnect and select at least one Page.';
+    case 'PAGES_WITHOUT_USABLE_TOKEN':
+      return `Meta returned ${d.counts?.tokenless || 'some'} Page(s) but no Page access token${code}. Check that this Facebook user has a task on the Page in Business settings, then Reconnect.`;
+    case 'META_ERROR':
+    default:
+      return `Meta returned an error while listing Pages${code}. Retry, or Reconnect.`;
+  }
+};
+
 export const getMetaPageForms = async (
   pageConnectionId: string,
   options?: { signal?: AbortSignal; forceRefresh?: boolean },

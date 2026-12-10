@@ -26,7 +26,9 @@ import {
 import {
   getMetaStatus,
   getMetaConnections,
-  getMetaPagesForConnection,
+  getMetaPagesForConnectionWithDiagnostics,
+  describeMetaPagesDiagnostics,
+  type MetaPagesDiagnostics,
   getMetaPageForms,
   getMetaFormFields,
   subscribeMetaPage,
@@ -85,7 +87,7 @@ const MetaAdsSettingsPage: React.FC = () => {
 
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<'automations' | 'pages' | 'activity'>('automations');
-  const [message, setMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
+  const [message, setMessage] = useState<{ text: string; type: 'success' | 'error' | 'warning' } | null>(null);
 
   // Modal / Form State for Create & Edit Automation
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -104,6 +106,7 @@ const MetaAdsSettingsPage: React.FC = () => {
   const [fetchingPages, setFetchingPages] = useState(false);
   const [pagesStatus, setPagesStatus] = useState<'idle' | 'loading' | 'loaded' | 'empty' | 'permission_error' | 'error'>('idle');
   const [pagesFeedback, setPagesFeedback] = useState<string>('');
+  const [pagesDiagnostics, setPagesDiagnostics] = useState<MetaPagesDiagnostics | null>(null);
   const [fetchingForms, setFetchingForms] = useState(false);
   const [fetchingFields, setFetchingFields] = useState(false);
   const [formsStatus, setFormsStatus] = useState<'idle' | 'loading' | 'loaded' | 'empty' | 'permission_error' | 'error'>('idle');
@@ -199,8 +202,8 @@ const MetaAdsSettingsPage: React.FC = () => {
     const reason = params.get('reason') || '';
 
     if (connectedParam === 'true') {
-      setMessage({ text: 'Meta Business account connected successfully.', type: 'success' });
       window.history.replaceState({}, '', window.location.pathname);
+      void verifyPagesAfterConnect();
     } else if (connectionStatus === 'failed') {
       const reasonMessages: Record<string, string> = {
         oauth_scope_error:
@@ -229,6 +232,38 @@ const MetaAdsSettingsPage: React.FC = () => {
 
     void loadData();
   }, []);
+
+  // After OAuth, only report success when at least one Page was actually saved.
+  const verifyPagesAfterConnect = async () => {
+    try {
+      const conns = await getMetaConnections();
+      const results = await Promise.all(
+        (Array.isArray(conns) ? conns : []).map((c: any) => getMetaPagesForConnectionWithDiagnostics(String(c.id))),
+      );
+      const savedPages = results.reduce((sum, r) => sum + r.pages.length, 0);
+      if (savedPages > 0) {
+        setMessage({ text: 'Meta Business account connected successfully.', type: 'success' });
+      } else {
+        const reason = describeMetaPagesDiagnostics(results.find((r) => r.diagnostics)?.diagnostics);
+        setMessage({
+          text: `Meta account connected, but no Facebook Pages were saved yet.${reason ? ` ${reason}` : ''}`,
+          type: 'warning',
+        });
+      }
+      // The pages call may have just synced Pages: refresh account list/counts silently.
+      void Promise.all([getMetaConnections(), getMetaStatus()])
+        .then(([freshConns, freshStatus]) => {
+          if (Array.isArray(freshConns)) setConnections(freshConns);
+          if (freshStatus) setStatus(freshStatus);
+        })
+        .catch(() => { });
+    } catch {
+      setMessage({
+        text: 'Meta account connected, but Facebook Pages could not be loaded yet. Open an automation and use Refresh Pages.',
+        type: 'warning',
+      });
+    }
+  };
 
   const handleConnectMeta = async () => {
     try {
@@ -321,13 +356,15 @@ const MetaAdsSettingsPage: React.FC = () => {
     setFetchingPages(true);
     setPagesStatus('loading');
     setPagesFeedback('Loading authorized Pages...');
+    setPagesDiagnostics(null);
 
     try {
-      const pages = await getMetaPagesForConnection(connId, {
+      const { pages, diagnostics } = await getMetaPagesForConnectionWithDiagnostics(connId, {
         signal: controller.signal,
         forceRefresh: options?.forceRefresh,
       });
       if (reqId !== pagesReqSeqRef.current) return [];
+      setPagesDiagnostics(diagnostics);
 
       const safePages = Array.isArray(pages) ? pages : [];
       setAvailablePages(safePages);
@@ -898,7 +935,11 @@ const MetaAdsSettingsPage: React.FC = () => {
 
         {message && (
           <div
-            className={`p-4 rounded-xl text-xs font-semibold flex items-center gap-2 ${message.type === 'success' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'
+            className={`p-4 rounded-xl text-xs font-semibold flex items-center gap-2 ${message.type === 'success'
+              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+              : message.type === 'warning'
+                ? 'bg-amber-50 text-amber-800 border border-amber-200'
+                : 'bg-rose-50 text-rose-700 border border-rose-200'
               }`}
           >
             {message.type === 'success' ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />}
@@ -1349,9 +1390,16 @@ const MetaAdsSettingsPage: React.FC = () => {
 
                         {pagesStatus === 'empty' && (
                           <div className="w-full rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-amber-800 flex flex-wrap items-center justify-between gap-2">
-                            <span className="inline-flex items-center gap-1.5 font-medium">
-                              <AlertCircle size={13} className="shrink-0" />
-                              No Pages authorized for this connection.
+                            <span className="inline-flex items-start gap-1.5 font-medium">
+                              <AlertCircle size={13} className="shrink-0 mt-0.5" />
+                              <span>
+                                No Pages authorized for this connection.
+                                {pagesDiagnostics && (
+                                  <span className="block font-normal text-amber-700">
+                                    {describeMetaPagesDiagnostics(pagesDiagnostics)}
+                                  </span>
+                                )}
+                              </span>
                             </span>
                             <div className="flex items-center gap-3 shrink-0">
                               <button
