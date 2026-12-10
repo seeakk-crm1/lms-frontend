@@ -103,9 +103,17 @@ export interface LeadFilters {
   officeId?: string;
   status?: 'OPEN' | 'CLOSED' | 'LOB' | 'ACTIVE' | 'ARCHIVED';
   starred?: 'ALL' | 'STARRED' | 'DUPLICATES';
+  callActivity?: LeadCallActivityFilter;
   createdFrom?: string;
   createdTo?: string;
 }
+
+/**
+ * Call Activity filter, evaluated server-side (`callActivity` query param), shared with Seeakk Mobile.
+ * A qualifying attempt is a submitted call outcome (Connected or Not connected) on an outgoing call
+ * session for the lead, by any user. Incoming-only recordings and dialled calls without an outcome do not count.
+ */
+export type LeadCallActivityFilter = 'ALL' | 'NEVER_ATTEMPTED' | 'ATTEMPTED';
 
 export type LeadClosureType = 'WON' | 'LOST' | 'CANCELLED';
 

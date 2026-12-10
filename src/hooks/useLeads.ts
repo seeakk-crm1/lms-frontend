@@ -27,6 +27,7 @@ import type {
   LeadUpdatePayload,
   ListLeadsResponse,
 } from '../types/lead.types';
+import { toCallActivityParam } from '../utils/leadCallActivityFilter';
 
 type LeadMutationInput = {
   id?: string;
@@ -134,6 +135,7 @@ export const useLeadsQuery = () => {
         officeId: filters.officeId || undefined,
         status: filters.status || undefined,
         starred: filters.starred && filters.starred !== 'ALL' ? filters.starred : undefined,
+        callActivity: toCallActivityParam(filters.callActivity),
         createdFrom: filters.createdFrom || undefined,
         createdTo: filters.createdTo || undefined,
       }, signal),

@@ -45,6 +45,7 @@ import {
 } from '../../hooks/useLeads';
 import { useMutation } from '@tanstack/react-query';
 import { LeadListItem } from '../../types/lead.types';
+import { toCallActivityParam } from '../../utils/leadCallActivityFilter';
 import { lazyWithChunkRecovery } from '../../utils/chunkLoadRecovery';
 import useAuthStore from '../../store/useAuthStore';
 import { formatCurrency, getActiveCurrencyCode } from '../../utils/currency';
@@ -134,6 +135,7 @@ const LeadsPage: React.FC = () => {
           officeId: showOfficeFilter ? filters.officeId || undefined : undefined,
           status: filters.status || undefined,
           starred: filters.starred && filters.starred !== 'ALL' ? filters.starred : undefined,
+          callActivity: toCallActivityParam(filters.callActivity),
           includeArchived: exportIncludeArchived,
         },
       }),
@@ -227,6 +229,7 @@ const LeadsPage: React.FC = () => {
       source: undefined,
       status: undefined,
       starred: 'ALL',
+      callActivity: 'ALL',
       createdFrom: undefined,
       createdTo: undefined,
     });
@@ -294,12 +297,13 @@ const LeadsPage: React.FC = () => {
       officeId: showOfficeFilter ? filters.officeId || undefined : undefined,
       status: filters.status || undefined,
       starred: filters.starred && filters.starred !== 'ALL' ? filters.starred : undefined,
+      callActivity: toCallActivityParam(filters.callActivity),
       includeArchived: exportIncludeArchived,
       fields: fields.length > 0 ? fields.join(',') : undefined,
     }, {
       onSuccess: () => setExportModalState(prev => ({ ...prev, isOpen: false }))
     });
-  }, [exportMutation, exportIncludeArchived, filters.assignedTo, filters.officeId, filters.source, filters.stage, filters.status, filters.starred, search, showOfficeFilter]);
+  }, [exportMutation, exportIncludeArchived, filters.assignedTo, filters.officeId, filters.source, filters.stage, filters.status, filters.starred, filters.callActivity, search, showOfficeFilter]);
 
   const handleExportXlsx = useCallback((fields: string[]) => {
     exportXlsxMutation.mutate({
@@ -310,12 +314,13 @@ const LeadsPage: React.FC = () => {
       officeId: showOfficeFilter ? filters.officeId || undefined : undefined,
       status: filters.status || undefined,
       starred: filters.starred && filters.starred !== 'ALL' ? filters.starred : undefined,
+      callActivity: toCallActivityParam(filters.callActivity),
       includeArchived: exportIncludeArchived,
       fields: fields.length > 0 ? fields.join(',') : undefined,
     }, {
       onSuccess: () => setExportModalState(prev => ({ ...prev, isOpen: false }))
     });
-  }, [exportXlsxMutation, exportIncludeArchived, filters.assignedTo, filters.officeId, filters.source, filters.stage, filters.status, filters.starred, search, showOfficeFilter]);
+  }, [exportXlsxMutation, exportIncludeArchived, filters.assignedTo, filters.officeId, filters.source, filters.stage, filters.status, filters.starred, filters.callActivity, search, showOfficeFilter]);
 
   const handleImportClick = useCallback(() => {
     navigate('/leads/import');
@@ -776,6 +781,7 @@ const LeadsPage: React.FC = () => {
                     officeId: undefined,
                     status: undefined,
                     starred: 'ALL',
+                    callActivity: 'ALL',
                     createdFrom: undefined,
                     createdTo: undefined,
                   });

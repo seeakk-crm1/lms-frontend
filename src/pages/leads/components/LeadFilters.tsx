@@ -3,6 +3,11 @@ import { CalendarRange, RotateCcw, Search, SlidersHorizontal, X } from 'lucide-r
 import SearchableSelect from '../../../components/SearchableSelect';
 import OfficeFilterSelect from '../../../components/OfficeFilterSelect';
 import type { LeadFilters as LeadFiltersState, LeadMetaOptions } from '../../../types/lead.types';
+import {
+  CALL_ACTIVITY_CHIP_LABELS,
+  CALL_ACTIVITY_OPTIONS,
+  isCallActivityActive,
+} from '../../../utils/leadCallActivityFilter';
 
 interface LeadFiltersProps {
   search: string;
@@ -47,6 +52,7 @@ const LeadFilters: React.FC<LeadFiltersProps> = ({
     if (filters.officeId) count += 1;
     if (filters.status) count += 1;
     if (filters.starred && filters.starred !== 'ALL') count += 1;
+    if (isCallActivityActive(filters.callActivity)) count += 1;
     if (filters.createdFrom) count += 1;
     if (filters.createdTo) count += 1;
     return count;
@@ -181,6 +187,22 @@ const LeadFilters: React.FC<LeadFiltersProps> = ({
           />
         </div>
 
+        {/* Call Activity Filter (server-side, shared with Seeakk Mobile) */}
+        <div className="w-[170px] sm:w-[185px]" title="Leads with or without a recorded outgoing call attempt in Seeakk">
+          <SearchableSelect
+            name="callActivity"
+            value={filters.callActivity || 'ALL'}
+            options={CALL_ACTIVITY_OPTIONS}
+            placeholder="Call Activity"
+            size="sm"
+            onChange={(event) =>
+              onFilterChange({
+                callActivity: (event.target.value || 'ALL') as LeadFiltersState['callActivity'],
+              })
+            }
+          />
+        </div>
+
         {/* Date Range Group */}
         <div className="flex items-center gap-1.5">
           <div className="relative w-[130px]">
@@ -276,6 +298,15 @@ const LeadFilters: React.FC<LeadFiltersProps> = ({
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 font-semibold border border-emerald-200/60 text-xs">
               Type: {filters.starred === 'STARRED' ? 'Starred' : 'Duplicates'}
               <button type="button" onClick={() => onFilterChange({ starred: 'ALL' })} className="hover:text-emerald-900">
+                <X size={11} />
+              </button>
+            </span>
+          )}
+
+          {isCallActivityActive(filters.callActivity) && (
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 font-semibold border border-emerald-200/60 text-xs">
+              Calls: {CALL_ACTIVITY_CHIP_LABELS[filters.callActivity]}
+              <button type="button" onClick={() => onFilterChange({ callActivity: 'ALL' })} className="hover:text-emerald-900" aria-label="Clear call activity filter">
                 <X size={11} />
               </button>
             </span>
