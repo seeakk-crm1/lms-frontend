@@ -1,4 +1,4 @@
-import React, { memo, useCallback, useEffect, useMemo, useRef, useState, Suspense } from 'react';
+import React, { memo, useCallback, useEffect, useMemo, useRef, useState, useId, Suspense } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Download,
@@ -25,7 +25,7 @@ import { useLeadStore } from '../../store/leadStore';
 import DeleteLeadModal from './components/DeleteLeadModal';
 import LeadFilters from './components/LeadFilters';
 import LeadSlaDecisionModal from './components/LeadSlaDecisionModal';
-import LeadsTable from './components/LeadsTable';
+import LeadsTable, { type LeadColumnFilter } from './components/LeadsTable';
 import { ExportLeadsModal } from './components/ExportLeadsModal';
 import { LeadTableColumnsModal } from './components/LeadTableColumnsModal';
 import { useLeadTableColumns } from '../../hooks/useLeadTableColumns';
@@ -44,8 +44,13 @@ import {
   useToggleLeadStarMutation,
 } from '../../hooks/useLeads';
 import { useMutation } from '@tanstack/react-query';
-import { LeadListItem } from '../../types/lead.types';
+import { LeadListItem, type LeadFilters as LeadFiltersState } from '../../types/lead.types';
 import { toCallActivityParam } from '../../utils/leadCallActivityFilter';
+import {
+  HEADER_FILTERS,
+  countActivePanelFilters,
+  getPanelFallbackFilters,
+} from '../../utils/leadFilterPlacement';
 import { lazyWithChunkRecovery } from '../../utils/chunkLoadRecovery';
 import useAuthStore from '../../store/useAuthStore';
 import { formatCurrency, getActiveCurrencyCode } from '../../utils/currency';
@@ -65,7 +70,8 @@ const LeadHistoryDrawer = lazyWithChunkRecovery(() => import('./components/LeadH
 const LeadsPage: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const [showFilters, setShowFilters] = useState(true);
+  const [showFilters, setShowFilters] = useState(false);
+  const filterPanelId = useId();
   const [searchDraft, setSearchDraft] = useState('');
   const [exportIncludeArchived, setExportIncludeArchived] = useState(false);
   const [isExportOpen, setIsExportOpen] = useState(false);
@@ -120,6 +126,39 @@ const LeadsPage: React.FC = () => {
 
   const [isColumnsModalOpen, setIsColumnsModalOpen] = useState(false);
   const { allColumns, visibleColumns, selectedKeys, saveColumns, resetToDefault } = useLeadTableColumns(activeDynamicFields);
+
+  const handleFilterChange = useCallback(
+    (patch: Partial<LeadFiltersState>) => setFilters(showOfficeFilter ? patch : { ...patch, officeId: undefined }),
+    [setFilters, showOfficeFilter],
+  );
+  const displayedFilters = useMemo(
+    () => (showOfficeFilter ? filters : { ...filters, officeId: undefined }),
+    [filters, showOfficeFilter],
+  );
+  const headerFilterOptions = useMemo(
+    () => ({
+      stage: (meta?.stages || []).map((item) => ({ value: item.id, label: item.label, color: item.color })),
+      assignedTo: (meta?.users || []).map((item) => ({ value: item.id, label: item.label })),
+      source: (meta?.sources || []).map((item) => ({ value: item.id, label: item.label })),
+    }),
+    [meta?.stages, meta?.users, meta?.sources],
+  );
+  const columnFilters = useMemo(
+    () =>
+      Object.fromEntries(
+        HEADER_FILTERS.map(({ filterKey, columnKey }): [string, LeadColumnFilter] => [
+          columnKey,
+          {
+            value: filters[filterKey],
+            options: headerFilterOptions[filterKey],
+            onChange: (value) => handleFilterChange({ [filterKey]: value }),
+          },
+        ]),
+      ),
+    [filters, handleFilterChange, headerFilterOptions],
+  );
+  const fallbackFilters = useMemo(() => getPanelFallbackFilters(visibleColumns), [visibleColumns]);
+  const panelFilterCount = countActivePanelFilters(displayedFilters, fallbackFilters);
 
   const exportMutation = useExportLeads();
   const exportXlsxMutation = useExportLeadsXlsx();
@@ -687,6 +726,8 @@ const LeadsPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowFilters((value) => !value)}
+                aria-expanded={showFilters}
+                aria-controls={showFilters ? filterPanelId : undefined}
                 className={`inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-lg text-xs font-semibold shadow-xs transition-colors cursor-pointer ${
                   showFilters
                     ? 'bg-gray-900 text-white'
@@ -695,6 +736,12 @@ const LeadsPage: React.FC = () => {
               >
                 <Filter className="h-3.5 w-3.5" />
                 <span>Filters</span>
+                {panelFilterCount > 0 && (
+                  <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-emerald-600 px-1.5 text-xs font-bold text-white">
+                    {panelFilterCount}
+                    <span className="sr-only"> active</span>
+                  </span>
+                )}
               </button>
 
               <button
@@ -763,31 +810,32 @@ const LeadsPage: React.FC = () => {
           </div>
 
           {/* Filter Toolbar */}
-          {showFilters ? (
-            <LeadFilters
-              search={searchDraft}
-                filters={showOfficeFilter ? filters : { ...filters, officeId: undefined }}
-                meta={meta}
-                onSearchChange={setSearchDraft}
-                onFilterChange={(patch) => setFilters(showOfficeFilter ? patch : { ...patch, officeId: undefined })}
-                showOfficeFilter={showOfficeFilter}
-                onReset={() => {
-                  setSearchDraft('');
-                  setSearch('');
-                  setFilters({
-                    stage: undefined,
-                    assignedTo: undefined,
-                    source: undefined,
-                    officeId: undefined,
-                    status: undefined,
-                    starred: 'ALL',
-                    callActivity: 'ALL',
-                    createdFrom: undefined,
-                    createdTo: undefined,
-                  });
-                }}
-              />
-            ) : null}
+          <LeadFilters
+            search={searchDraft}
+            filters={displayedFilters}
+            headerFilterOptions={headerFilterOptions}
+            fallbackFilters={fallbackFilters}
+            isPanelOpen={showFilters}
+            panelId={filterPanelId}
+            onSearchChange={setSearchDraft}
+            onFilterChange={handleFilterChange}
+            showOfficeFilter={showOfficeFilter}
+            onReset={() => {
+              setSearchDraft('');
+              setSearch('');
+              setFilters({
+                stage: undefined,
+                assignedTo: undefined,
+                source: undefined,
+                officeId: undefined,
+                status: undefined,
+                starred: 'ALL',
+                callActivity: 'ALL',
+                createdFrom: undefined,
+                createdTo: undefined,
+              });
+            }}
+          />
 
             <LeadsTable
               items={leads}
@@ -800,6 +848,7 @@ const LeadsPage: React.FC = () => {
               isSelectionMode={isSelectionMode}
               selectedIds={selectedLeadIds}
               visibleColumns={visibleColumns}
+              columnFilters={columnFilters}
               onToggleSelection={handleToggleSelection}
               onSelectAll={handleSelectAll}
               onPageChange={(value: number) => setPagination({ page: value })}

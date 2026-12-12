@@ -4,8 +4,9 @@ import { formatCurrency } from '@/utils/currency';
 import { formatPhoneWithFlag } from '@/utils/phoneUtils';
 
 import { motion } from 'framer-motion';
-import { Archive, ChevronLeft, ChevronRight, Pencil, Star, History, Share2 } from 'lucide-react';
+import { Archive, ChevronDown, ChevronLeft, ChevronRight, Pencil, Star, History, Share2 } from 'lucide-react';
 import type { LeadListItem } from '../../../types/lead.types';
+import AnchoredMenu, { type AnchoredMenuOption } from '../../../components/common/AnchoredMenu';
 import FollowUpBadge from './FollowUpBadge';
 import { stageBadgeStyle } from '../../../utils/leadStageColor';
 import WhatsAppActionButton from '../../../components/common/WhatsAppActionButton';
@@ -24,6 +25,12 @@ import {
   DEFAULT_VISIBLE_COLUMN_KEYS,
 } from '../../../types/leadColumns.types';
 
+export interface LeadColumnFilter {
+  value?: string;
+  options: AnchoredMenuOption[];
+  onChange: (value?: string) => void;
+}
+
 interface LeadsTableProps {
   items: LeadListItem[];
   isLoading: boolean;
@@ -35,6 +42,8 @@ interface LeadsTableProps {
   isSelectionMode: boolean;
   selectedIds: string[];
   visibleColumns?: ColumnDefinition[];
+  /** Header filters by column key. */
+  columnFilters?: Record<string, LeadColumnFilter>;
   onToggleSelection: (id: string) => void;
   onSelectAll: () => void;
   onPageChange: (page: number) => void;
@@ -59,6 +68,7 @@ const LeadsTable: React.FC<LeadsTableProps> = ({
   isSelectionMode,
   selectedIds,
   visibleColumns,
+  columnFilters,
   onToggleSelection,
   onSelectAll,
   onPageChange,
@@ -130,6 +140,41 @@ const LeadsTable: React.FC<LeadsTableProps> = ({
   const allSelected = pageIds.length > 0 && pageIds.every((id) => safeSelectedIds.includes(id));
 
   const totalColsCount = (isSelectionMode ? 1 : 0) + activeColumns.length + 1;
+
+  const renderHeaderFilter = (col: ColumnDefinition) => {
+    const filter = columnFilters?.[col.key];
+    if (!filter) return null;
+    const selectedLabel = filter.value
+      ? filter.options.find((option) => option.value === filter.value)?.label || 'selected'
+      : '';
+
+    return (
+      <AnchoredMenu
+        label={`${col.label} filter`}
+        options={filter.options}
+        value={filter.value}
+        onSelect={(value) => filter.onChange(value || undefined)}
+        onClear={() => filter.onChange(undefined)}
+      >
+        {(trigger, isOpen) => (
+          <button
+            {...trigger}
+            aria-label={`Filter by ${col.label}${selectedLabel ? `, current: ${selectedLabel}` : ''}`}
+            title={selectedLabel ? `${col.label}: ${selectedLabel}` : `Filter by ${col.label}`}
+            className={`relative inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
+              filter.value
+                ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+                : isOpen
+                  ? 'bg-emerald-50 text-emerald-700'
+                  : 'text-gray-400 hover:bg-gray-200/70 hover:text-gray-700'
+            }`}
+          >
+            <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+        )}
+      </AnchoredMenu>
+    );
+  };
 
   const renderCellContent = (lead: LeadListItem, col: ColumnDefinition) => {
     switch (col.key) {
@@ -394,6 +439,7 @@ const LeadsTable: React.FC<LeadsTableProps> = ({
                 >
                   <div className="flex items-center gap-1">
                     <span>{col.label}</span>
+                    {renderHeaderFilter(col)}
                     {col.isSortable && (
                       <span className="text-[10px] opacity-70">
                         {col.key === 'total_amount' ? (sortAmountDirection === 'asc' ? '↑' : sortAmountDirection === 'desc' ? '↓' : '↕') : ''}
