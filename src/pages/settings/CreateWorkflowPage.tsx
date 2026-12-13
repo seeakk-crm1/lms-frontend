@@ -65,6 +65,9 @@ const OPERATORS_BY_TYPE: Record<string, string[]> = {
   DATE: ['Is Before', 'Is After', 'Is On or Before', 'Is On or After', 'Between', 'Is Today', 'Is Yesterday', 'Is Tomorrow', 'Within Last X Days', 'Within Next X Days', 'Is Empty', 'Is Not Empty'],
 };
 
+// send_notification recipient: the lead's current assignee instead of a named user
+const LEAD_ASSIGNEE = 'lead_assignee';
+
 // Types mapping frontend models
 interface ConditionRule {
   field: string;
@@ -246,6 +249,15 @@ export const CreateWorkflowPage: React.FC = () => {
       ...updated[index].actionConfig,
       [key]: val,
     };
+    setActions(updated);
+  };
+
+  const updateNotificationRecipient = (index: number, value: string) => {
+    const updated = [...actions];
+    const { recipientType: _previous, ...config } = updated[index].actionConfig;
+    updated[index].actionConfig = value === LEAD_ASSIGNEE
+      ? { ...config, recipientType: LEAD_ASSIGNEE, recipientId: '' }
+      : { ...config, recipientId: value };
     setActions(updated);
   };
 
@@ -811,15 +823,21 @@ export const CreateWorkflowPage: React.FC = () => {
                             <div>
                               <label className="block text-xs font-semibold text-slate-400 mb-1">Recipient User</label>
                               <select
-                                value={act.actionConfig.recipientId || ''}
-                                onChange={(e) => updateActionConfig(index, 'recipientId', e.target.value)}
+                                value={act.actionConfig.recipientType === LEAD_ASSIGNEE ? LEAD_ASSIGNEE : act.actionConfig.recipientId || ''}
+                                onChange={(e) => updateNotificationRecipient(index, e.target.value)}
                                 className="w-full rounded-lg border border-slate-200 px-3 py-1.5 text-xs focus:outline-none"
                               >
                                 <option value="">Select Recipient</option>
+                                <option value={LEAD_ASSIGNEE}>Lead's assigned user</option>
                                 {meta?.users.map(u => (
                                   <option key={u.id} value={u.id}>{u.name}</option>
                                 ))}
                               </select>
+                              {act.actionConfig.recipientType === LEAD_ASSIGNEE && (
+                                <p className="text-[10px] text-slate-400 mt-1">
+                                  Skipped if the lead has no active assigned user. If this workflow also assigns the lead, put that step first.
+                                </p>
+                              )}
                             </div>
                             <div>
                               <label className="block text-xs font-semibold text-slate-400 mb-1">Notification Title</label>
