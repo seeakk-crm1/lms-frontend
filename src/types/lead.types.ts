@@ -34,6 +34,7 @@ export interface LeadListItem {
   slaAction?: 'AUTO_LOB' | 'WARN_AND_CHOOSE' | null;
   slaWarningDays?: number | null;
   slaState?: 'ON_TRACK' | 'WARNING' | 'EXPIRED' | null;
+  approvalState?: 'NONE' | 'PENDING';
   isClosed: boolean;
   isLOB: boolean;
   closedAt?: string | null;
@@ -162,6 +163,28 @@ export interface ListLeadsResponse {
   leads: LeadListItem[];
   expectedRevenue?: number;
   pagination: LeadPagination;
+}
+
+/** A pipeline column. `id` is "none" for leads without an active stage. */
+export interface LeadPipelineStage {
+  id: string;
+  name: string;
+  color: string | null;
+  isApprovalRequired: boolean;
+  isLOB: boolean;
+  isClosed: boolean;
+  /** All matching leads of the column, not only the loaded cards. */
+  count: number;
+  totalAmount: number;
+  leads: LeadListItem[];
+}
+
+export interface LeadPipelineResponse {
+  success: boolean;
+  message: string;
+  stages: LeadPipelineStage[];
+  total: number;
+  perStage: number;
 }
 
 export interface LeadMutationResponse {

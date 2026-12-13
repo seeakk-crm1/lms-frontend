@@ -18,6 +18,7 @@ import type {
   LeadCreatePayload,
   LeadDynamicValuePayload,
   LeadOption,
+  LeadPipelineResponse,
   ReopenLeadPayload,
   ReopenPreview,
   UpdateClosedLeadPayload,
@@ -53,6 +54,20 @@ const mapAssignmentPayloadToApi = (payload: BulkAssignPayload) => ({
 
 export const getLeads = async (params: Record<string, unknown>, signal?: AbortSignal): Promise<ListLeadsResponse> => {
   const response = await api.get('/leads', { params, signal });
+  return response.data;
+};
+
+export const getLeadPipeline = async (params: Record<string, unknown>, signal?: AbortSignal): Promise<LeadPipelineResponse> => {
+  const response = await api.get('/leads/pipeline', { params, signal });
+  return response.data;
+};
+
+/** One page of a pipeline column. The caller shows the error message. */
+export const getLeadPipelineColumn = async (
+  params: Record<string, unknown>,
+  signal?: AbortSignal,
+): Promise<ListLeadsResponse> => {
+  const response = await api.get('/leads/pipeline', { params, signal, ...toRequestConfig({ suppressErrorToast: true }) });
   return response.data;
 };
 

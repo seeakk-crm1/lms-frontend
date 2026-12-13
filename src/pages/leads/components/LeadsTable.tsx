@@ -4,22 +4,19 @@ import { formatCurrency } from '@/utils/currency';
 import { formatPhoneWithFlag } from '@/utils/phoneUtils';
 
 import { motion } from 'framer-motion';
-import { Archive, ChevronDown, ChevronLeft, ChevronRight, Pencil, Star, History, Share2 } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight, Star } from 'lucide-react';
 import type { LeadListItem } from '../../../types/lead.types';
 import AnchoredMenu, { type AnchoredMenuOption } from '../../../components/common/AnchoredMenu';
 import FollowUpBadge from './FollowUpBadge';
 import { stageBadgeStyle } from '../../../utils/leadStageColor';
 import WhatsAppActionButton from '../../../components/common/WhatsAppActionButton';
-import ShareLeadContactModal from '../../../components/common/ShareLeadContactModal';
 import { LEAD_WHATSAPP_PERMISSIONS } from '../../../constants/whatsappPermissions';
-import useAuthStore from '../../../store/useAuthStore';
-import { hasAnyPermission } from '../../../utils/permission.util';
 import LeadAvatar from './LeadAvatar';
 import LeadInlineCell, { type LeadInlineCellEdit } from './LeadInlineCell';
+import LeadRowActions from './LeadRowActions';
+import { useLeadContactDialogs } from './useLeadContactDialogs';
 import { getImageUrl } from '../../../utils/getImageUrl';
 import { CallButton } from '../../../components/calls/CallButton';
-import { CallOutcomeModal } from '../../../components/calls/CallOutcomeModal';
-import { useCallTracking } from '../../../hooks/useCallTracking';
 import {
   ColumnDefinition,
   STANDARD_TABLE_COLUMNS,
@@ -83,13 +80,7 @@ const LeadsTable: React.FC<LeadsTableProps> = ({
   onHistory,
   onDelete,
 }) => {
-  const callTracking = useCallTracking();
-  const permissions = useAuthStore((s) => s.user?.permissions || []);
-  const canShareContact = useMemo(
-    () => hasAnyPermission(permissions, [...LEAD_WHATSAPP_PERMISSIONS]),
-    [permissions],
-  );
-  const [shareLead, setShareLead] = useState<LeadListItem | null>(null);
+  const { contact, dialogs } = useLeadContactDialogs();
 
   const activeColumns = useMemo(() => {
     if (visibleColumns && visibleColumns.length > 0) {
@@ -243,7 +234,7 @@ const LeadsTable: React.FC<LeadsTableProps> = ({
                     currentStageName={lead.stage?.name}
                     size="sm"
                     variant="icon"
-                    onInitiate={callTracking.startCall}
+                    onInitiate={contact.startCall}
                   />
                 </div>
               </div>
@@ -544,75 +535,13 @@ const LeadsTable: React.FC<LeadsTableProps> = ({
 
                     <td className="px-3.5 py-2.5 sm:py-3" onClick={(e) => e.stopPropagation()}>
                       <div className="flex items-center justify-end gap-1">
-                        {lead.deletedAt ? (
-                          <span className="rounded-md bg-gray-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-gray-500">
-                            Archived
-                          </span>
-                        ) : (
-                          <>
-                            <WhatsAppActionButton
-                              phone={lead.phone}
-                              lead={lead}
-                              source="Lead List"
-                              variant="table"
-                              stopPropagation
-                              requiredPermissions={LEAD_WHATSAPP_PERMISSIONS}
-                              audit={{
-                                entityType: 'Lead',
-                                entityId: lead.id,
-                                entityName: lead.name,
-                              }}
-                            />
-                            <CallButton
-                              leadId={lead.id}
-                              leadName={lead.name}
-                              phone={lead.phone}
-                              sourceContext="ALL_LEADS"
-                              currentStageName={lead.stage?.name}
-                              size="sm"
-                              variant="icon"
-                              onInitiate={callTracking.startCall}
-                            />
-                            {canShareContact && (
-                              <button
-                                type="button"
-                                onClick={() => setShareLead(lead)}
-                                title={`Share Contact: ${lead.name}`}
-                                className="h-7 w-7 flex items-center justify-center rounded-lg text-gray-400 hover:text-emerald-600 hover:bg-emerald-50 transition-colors cursor-pointer"
-                                aria-label={`Share Contact for ${lead.name}`}
-                              >
-                                <Share2 className="h-3.5 w-3.5" />
-                              </button>
-                            )}
-                            <button
-                              type="button"
-                              onClick={() => onEdit(lead)}
-                              title={`Edit ${lead.name}`}
-                              className="h-7 w-7 flex items-center justify-center rounded-lg text-gray-400 hover:text-blue-600 hover:bg-blue-50 transition-colors"
-                              aria-label={`Edit ${lead.name}`}
-                            >
-                              <Pencil className="h-3.5 w-3.5" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => onHistory(lead)}
-                              title={`History for ${lead.name}`}
-                              className="h-7 w-7 flex items-center justify-center rounded-lg text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 transition-colors"
-                              aria-label={`History for ${lead.name}`}
-                            >
-                              <History className="h-3.5 w-3.5" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => onDelete(lead)}
-                              title={`Archive ${lead.name}`}
-                              className="h-7 w-7 flex items-center justify-center rounded-lg text-gray-400 hover:text-amber-600 hover:bg-amber-50 transition-colors"
-                              aria-label={`Archive ${lead.name}`}
-                            >
-                              <Archive className="h-3.5 w-3.5" />
-                            </button>
-                          </>
-                        )}
+                        <LeadRowActions
+                          lead={lead}
+                          contact={contact}
+                          onEdit={onEdit}
+                          onHistory={onHistory}
+                          onDelete={onDelete}
+                        />
                       </div>
                     </td>
                   </motion.tr>
@@ -685,26 +614,7 @@ const LeadsTable: React.FC<LeadsTableProps> = ({
         </div>
       </div>
 
-      {callTracking.isModalOpen && callTracking.activeSession && (
-        <CallOutcomeModal
-          isOpen={callTracking.isModalOpen}
-          onClose={callTracking.closeModal}
-          callSessionId={callTracking.activeSession.callSessionId}
-          leadId={callTracking.activeSession.leadId}
-          leadName={callTracking.activeSession.leadName}
-          leadPhone={callTracking.activeSession.leadPhone}
-          sourceContext={callTracking.activeSession.sourceContext as any}
-          currentStageName={callTracking.activeSession.currentStageName}
-          currentSubstageName={callTracking.activeSession.currentSubstageName}
-        />
-      )}
-
-      <ShareLeadContactModal
-        isOpen={Boolean(shareLead)}
-        lead={shareLead}
-        onClose={() => setShareLead(null)}
-        source="All Leads"
-      />
+      {dialogs}
     </div>
   );
 };

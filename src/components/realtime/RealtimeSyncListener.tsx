@@ -8,6 +8,9 @@ import { useOverdueMandatoryBlocked } from '../../hooks/useOverdueMandatoryFollo
 import { useMandatoryFollowUpBlocked } from '../../hooks/useMandatoryFollowUpBlocked';
 import useDashboardStore from '../../store/useDashboardStore';
 import { dispatchAttendanceRefresh } from '../../utils/attendanceRefresh';
+import { isLeadPipelineQuery } from '../../utils/leadPipelineCache';
+
+const PIPELINE_REFRESH_INTERVAL_MS = 1000;
 
 let dashboardRefreshTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -95,8 +98,22 @@ const RealtimeSyncListener = () => {
       void refreshAuthenticatedUser();
     };
 
+    // The pipeline board refreshes at most once per interval, however many events arrive.
+    let pipelineTimer: number | undefined;
+    const refreshPipeline = () => {
+      pipelineTimer ??= window.setTimeout(() => {
+        pipelineTimer = undefined;
+        void queryClient.invalidateQueries({ queryKey: ['leads'], predicate: isLeadPipelineQuery });
+      }, PIPELINE_REFRESH_INTERVAL_MS);
+    };
+
     const onLeadUpdated = () => {
-      queryClient.invalidateQueries({ queryKey: ['leads'], refetchType: 'all' });
+      queryClient.invalidateQueries({
+        queryKey: ['leads'],
+        refetchType: 'all',
+        predicate: (query) => !isLeadPipelineQuery(query),
+      });
+      refreshPipeline();
       queryClient.invalidateQueries({ queryKey: ['lead'], refetchType: 'all' });
       queryClient.invalidateQueries({ queryKey: ['lead-meta'], refetchType: 'all' });
       queryClient.invalidateQueries({ queryKey: ['followups'], refetchType: 'all' });
@@ -129,6 +146,7 @@ const RealtimeSyncListener = () => {
     socket.on('attendance_updated', onAttendanceUpdated);
 
     return () => {
+      window.clearTimeout(pipelineTimer);
       socket.off('role_updated', onRoleUpdated);
       socket.off('permissions_updated', onPermissionsUpdated);
       socket.off('user_updated', onUserUpdated);

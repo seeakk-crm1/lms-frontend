@@ -17,6 +17,8 @@ import {
   CircleDollarSign,
   Check,
   CheckSquare,
+  Columns3,
+  List,
 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -24,6 +26,7 @@ import DashboardLayout from '../../components/dashboard/DashboardLayout';
 import { useLeadStore } from '../../store/leadStore';
 import DeleteLeadModal from './components/DeleteLeadModal';
 import LeadFilters from './components/LeadFilters';
+import LeadPipelineBoard from './components/LeadPipelineBoard';
 import LeadSlaDecisionModal from './components/LeadSlaDecisionModal';
 import LeadStageChangeFlow from './components/LeadStageChangeFlow';
 import ReopenLeadModal from './components/ReopenLeadModal';
@@ -31,6 +34,7 @@ import LeadsTable, { type LeadColumnFilter } from './components/LeadsTable';
 import { ExportLeadsModal } from './components/ExportLeadsModal';
 import { LeadTableColumnsModal } from './components/LeadTableColumnsModal';
 import { useLeadInlineEdit } from '../../hooks/useLeadInlineEdit';
+import { useLeadsView, type LeadsView } from '../../hooks/useLeadsView';
 import { useLeadTableColumns } from '../../hooks/useLeadTableColumns';
 import { getLeadById } from '../../services/leads.api';
 import { createSheetFromLeadExport } from '../../services/sheets.api';
@@ -59,6 +63,11 @@ import useAuthStore from '../../store/useAuthStore';
 import { formatCurrency, getActiveCurrencyCode } from '../../utils/currency';
 import { canUseOfficeFilter } from '../../utils/officeFilterAccess';
 
+const VIEW_OPTIONS = [
+  { value: 'list', label: 'List', icon: List },
+  { value: 'pipeline', label: 'Pipeline', icon: Columns3 },
+] as const;
+
 const getValueFontSize = (val: string | number) => {
   const str = String(val ?? '');
   if (str.length >= 15) return 'text-base sm:text-lg xl:text-xl';
@@ -75,6 +84,8 @@ const LeadsPage: React.FC = () => {
   const navigate = useNavigate();
   const [showFilters, setShowFilters] = useState(false);
   const filterPanelId = useId();
+  const [view, setView] = useLeadsView();
+  const isPipeline = view === 'pipeline';
   const [searchDraft, setSearchDraft] = useState('');
   const [exportIncludeArchived, setExportIncludeArchived] = useState(false);
   const [isExportOpen, setIsExportOpen] = useState(false);
@@ -160,7 +171,8 @@ const LeadsPage: React.FC = () => {
       ),
     [filters, handleFilterChange, headerFilterOptions],
   );
-  const fallbackFilters = useMemo(() => getPanelFallbackFilters(visibleColumns), [visibleColumns]);
+  // The pipeline has no column headers, so all header filters move to the panel.
+  const fallbackFilters = useMemo(() => getPanelFallbackFilters(isPipeline ? [] : visibleColumns), [isPipeline, visibleColumns]);
   const panelFilterCount = countActivePanelFilters(displayedFilters, fallbackFilters);
 
   const listView = JSON.stringify([search, filters, pagination.page, pagination.limit]);
@@ -204,7 +216,7 @@ const LeadsPage: React.FC = () => {
   const bulkDeleteMutation = useBulkDeleteLeadsMutation();
   const changeStageMutation = useChangeLeadStageMutation();
   const extendLeadSlaMutation = useExtendLeadSlaMutation();
-  const toggleLeadStarMutation = useToggleLeadStarMutation();
+  const { mutate: toggleLeadStar } = useToggleLeadStarMutation();
 
   useEffect(() => {
     setSearchDraft(search);
@@ -407,6 +419,16 @@ const LeadsPage: React.FC = () => {
     );
   }, []);
 
+  const handleViewChange = useCallback(
+    (next: LeadsView) => {
+      setView(next);
+      // Selection exists only in the list.
+      setSelectedLeadIds([]);
+      setIsSelectionMode(false);
+    },
+    [setView],
+  );
+
   const handleSelectAll = useCallback(() => {
     const pageIds = (leads || []).map((l) => l.id);
     const allSelected = pageIds.length > 0 && pageIds.every((id) => selectedLeadIds.includes(id));
@@ -435,7 +457,7 @@ const LeadsPage: React.FC = () => {
       const previousStarred = Boolean(lead.isStarred);
       const nextStarred = !previousStarred;
       setViewLead((current) => (current?.id === lead.id ? { ...current, isStarred: nextStarred } : current));
-      toggleLeadStarMutation.mutate(
+      toggleLeadStar(
         { id: lead.id, starred: nextStarred },
         {
           onError: () => {
@@ -444,8 +466,10 @@ const LeadsPage: React.FC = () => {
         },
       );
     },
-    [toggleLeadStarMutation],
+    [toggleLeadStar],
   );
+
+  const handleOpenHistory = useCallback((lead: LeadListItem) => setHistoryLeadId(lead.id), []);
 
   const handleCloseViewLead = useCallback(() => {
     setViewLead(null);
@@ -645,17 +669,36 @@ const LeadsPage: React.FC = () => {
 
             {/* Action Toolbar */}
             <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={handleToggleSelectionMode}
-                className={`inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer ${
-                  isSelectionMode
-                    ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
-                    : 'border border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
-                }`}
-              >
-                <span>{isSelectionMode ? 'Cancel Selection' : 'Select'}</span>
-              </button>
+              <div role="group" aria-label="View" className="inline-flex h-9 items-center gap-0.5 rounded-lg border border-gray-200 bg-gray-100 p-0.5">
+                {VIEW_OPTIONS.map(({ value, label, icon: Icon }) => (
+                  <button
+                    key={value}
+                    type="button"
+                    onClick={() => handleViewChange(value)}
+                    aria-pressed={view === value}
+                    className={`inline-flex h-full cursor-pointer items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
+                      view === value ? 'bg-white text-emerald-700 shadow-xs' : 'text-gray-600 hover:text-gray-900'
+                    }`}
+                  >
+                    <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{label}</span>
+                  </button>
+                ))}
+              </div>
+
+              {!isPipeline && (
+                <button
+                  type="button"
+                  onClick={handleToggleSelectionMode}
+                  className={`inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer ${
+                    isSelectionMode
+                      ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+                      : 'border border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
+                  }`}
+                >
+                  <span>{isSelectionMode ? 'Cancel Selection' : 'Select'}</span>
+                </button>
+              )}
 
               <button
                 type="button"
@@ -727,14 +770,16 @@ const LeadsPage: React.FC = () => {
                 </AnimatePresence>
               </div>
 
-              <button
-                type="button"
-                onClick={() => setIsColumnsModalOpen(true)}
-                className="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-lg border border-gray-200 bg-white text-xs font-semibold text-gray-700 shadow-xs hover:bg-gray-50 transition-colors cursor-pointer"
-              >
-                <SlidersHorizontal className="h-3.5 w-3.5 text-emerald-600" />
-                <span>Columns</span>
-              </button>
+              {!isPipeline && (
+                <button
+                  type="button"
+                  onClick={() => setIsColumnsModalOpen(true)}
+                  className="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-lg border border-gray-200 bg-white text-xs font-semibold text-gray-700 shadow-xs hover:bg-gray-50 transition-colors cursor-pointer"
+                >
+                  <SlidersHorizontal className="h-3.5 w-3.5 text-emerald-600" />
+                  <span>Columns</span>
+                </button>
+              )}
 
               <button
                 type="button"
@@ -850,29 +895,41 @@ const LeadsPage: React.FC = () => {
             }}
           />
 
-            <LeadsTable
-              items={leads}
-              isLoading={tableLoading}
-              isError={isError}
-              page={pagination.page}
-              limit={pagination.limit}
-              total={pagination.total}
-              totalPages={pagination.totalPages}
-              isSelectionMode={isSelectionMode}
-              selectedIds={selectedLeadIds}
-              visibleColumns={visibleColumns}
-              columnFilters={columnFilters}
-              getCellEdit={getCellEdit}
-              onToggleSelection={handleToggleSelection}
-              onSelectAll={handleSelectAll}
-              onPageChange={(value: number) => setPagination({ page: value })}
-              onLimitChange={(value: number) => setPagination({ limit: value, page: 1 })}
-              onView={handleViewLead}
-              onToggleStar={handleToggleLeadStar}
-              onEdit={openEditDrawer}
-              onHistory={(lead) => setHistoryLeadId(lead.id)}
-              onDelete={handleDelete}
-            />
+            {isPipeline ? (
+              <LeadPipelineBoard
+                stageFilter={filters.stage}
+                getCellEdit={getCellEdit}
+                onView={handleViewLead}
+                onToggleStar={handleToggleLeadStar}
+                onEdit={openEditDrawer}
+                onHistory={handleOpenHistory}
+                onDelete={handleDelete}
+              />
+            ) : (
+              <LeadsTable
+                items={leads}
+                isLoading={tableLoading}
+                isError={isError}
+                page={pagination.page}
+                limit={pagination.limit}
+                total={pagination.total}
+                totalPages={pagination.totalPages}
+                isSelectionMode={isSelectionMode}
+                selectedIds={selectedLeadIds}
+                visibleColumns={visibleColumns}
+                columnFilters={columnFilters}
+                getCellEdit={getCellEdit}
+                onToggleSelection={handleToggleSelection}
+                onSelectAll={handleSelectAll}
+                onPageChange={(value: number) => setPagination({ page: value })}
+                onLimitChange={(value: number) => setPagination({ limit: value, page: 1 })}
+                onView={handleViewLead}
+                onToggleStar={handleToggleLeadStar}
+                onEdit={openEditDrawer}
+                onHistory={handleOpenHistory}
+                onDelete={handleDelete}
+              />
+            )}
           </div>
         </div>
 

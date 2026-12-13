@@ -23,6 +23,7 @@ import {
 } from '../services/leads.api';
 import type {
   LeadCreatePayload,
+  LeadFilters,
   LeadMutationResponse,
   LeadUpdatePayload,
   ListLeadsResponse,
@@ -128,6 +129,20 @@ const patchLeadStarInListResponse = (
   };
 };
 
+/** Search and filters as API parameters, the same for the list and the pipeline. */
+export const toLeadFilterParams = (search: string, filters: LeadFilters) => ({
+  search: search || undefined,
+  stage: filters.stage || undefined,
+  assignedTo: filters.assignedTo || undefined,
+  source: filters.source || undefined,
+  officeId: filters.officeId || undefined,
+  status: filters.status || undefined,
+  starred: filters.starred && filters.starred !== 'ALL' ? filters.starred : undefined,
+  callActivity: toCallActivityParam(filters.callActivity),
+  createdFrom: filters.createdFrom || undefined,
+  createdTo: filters.createdTo || undefined,
+});
+
 export const useLeadsQuery = () => {
   const { filters, search, pagination } = useLeadStore();
 
@@ -137,16 +152,7 @@ export const useLeadsQuery = () => {
       getLeads({
         page: pagination.page,
         limit: pagination.limit,
-        search: search || undefined,
-        stage: filters.stage || undefined,
-        assignedTo: filters.assignedTo || undefined,
-        source: filters.source || undefined,
-        officeId: filters.officeId || undefined,
-        status: filters.status || undefined,
-        starred: filters.starred && filters.starred !== 'ALL' ? filters.starred : undefined,
-        callActivity: toCallActivityParam(filters.callActivity),
-        createdFrom: filters.createdFrom || undefined,
-        createdTo: filters.createdTo || undefined,
+        ...toLeadFilterParams(search, filters),
       }, signal),
     staleTime: 0,
     gcTime: 300_000,
