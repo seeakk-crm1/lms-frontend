@@ -26,6 +26,7 @@ import DeleteLeadModal from './components/DeleteLeadModal';
 import LeadFilters from './components/LeadFilters';
 import LeadSlaDecisionModal from './components/LeadSlaDecisionModal';
 import LeadStageChangeFlow from './components/LeadStageChangeFlow';
+import ReopenLeadModal from './components/ReopenLeadModal';
 import LeadsTable, { type LeadColumnFilter } from './components/LeadsTable';
 import { ExportLeadsModal } from './components/ExportLeadsModal';
 import { LeadTableColumnsModal } from './components/LeadTableColumnsModal';
@@ -165,7 +166,7 @@ const LeadsPage: React.FC = () => {
   const listView = JSON.stringify([search, filters, pagination.page, pagination.limit]);
   const [inlineEditView, setInlineEditView] = useState<string | null>(null);
   const keepRowsVisible = useCallback(() => setInlineEditView(listView), [listView]);
-  const { getCellEdit, stageChange, submitStageChange, cancelStageChange } = useLeadInlineEdit({
+  const { getCellEdit, stageChange, submitStageChange, cancelStageChange, reopenRequest, closeReopen } = useLeadInlineEdit({
     meta,
     openLeadForm: openEditDrawer,
     onSave: keepRowsVisible,
@@ -926,6 +927,16 @@ const LeadsPage: React.FC = () => {
             lobReasons={meta.lobReasons}
             onSubmit={submitStageChange}
             onCancel={cancelStageChange}
+          />
+        )}
+
+        {reopenRequest && meta && (
+          <ReopenLeadModal
+            key={reopenRequest.id}
+            lead={reopenRequest}
+            stages={meta.stages}
+            onClose={closeReopen}
+            onSubmit={keepRowsVisible}
           />
         )}
 

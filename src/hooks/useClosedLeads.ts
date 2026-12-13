@@ -2,9 +2,12 @@ import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tansta
 import { toast } from 'react-hot-toast';
 import useClosedLeadsStore from '../store/closedLeadsStore';
 import { exportClosedLeads, getClosedLeads, reopenLead, updateClosedLead } from '../services/leads.api';
-import type { ClosedLeadListResponse, UpdateClosedLeadPayload } from '../types/lead.types';
+import type { ClosedLeadListResponse, ReopenLeadPayload, UpdateClosedLeadPayload } from '../types/lead.types';
 import { getApiErrorMessage } from '../utils/apiValidation';
 import useDashboardStore from '../store/useDashboardStore';
+import { MANDATORY_FOLLOWUP_QUERY_KEY } from '../constants/mandatoryFollowup.constants';
+import { getLeadRequestErrorMessage } from '../utils/leadInlineEdit';
+import { OVERDUE_MANDATORY_QUERY_KEY } from './useOverdueMandatoryFollowUps';
 
 const invalidateRevenueConsumers = (queryClient: QueryClient) => {
   void queryClient.invalidateQueries({ queryKey: ['closed-leads'] });
@@ -73,15 +76,18 @@ export const useReopenLeadMutation = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (id: string) => reopenLead(id),
-    onSuccess: (_data, id) => {
-      queryClient.invalidateQueries({ queryKey: ['closed-leads'] });
-      queryClient.invalidateQueries({ queryKey: ['lead', id] });
-      queryClient.invalidateQueries({ queryKey: ['leads'] });
+    mutationFn: ({ id, payload }: { id: string; payload: ReopenLeadPayload }) => reopenLead(id, payload),
+    onSuccess: (_data, { id }) => {
+      invalidateRevenueConsumers(queryClient);
+      [['lead', id], ['followups'], ['custom-pipelines'], OVERDUE_MANDATORY_QUERY_KEY, MANDATORY_FOLLOWUP_QUERY_KEY].forEach(
+        (queryKey) => void queryClient.invalidateQueries({ queryKey }),
+      );
       toast.success('Lead reopened successfully');
     },
     onError: (error: any) => {
-      toast.error(error?.response?.data?.message || 'Failed to reopen lead');
+      toast.error(getLeadRequestErrorMessage(error, 'Failed to reopen lead'), { id: 'lead-save-error' });
+      // The row may be out of date (already reopened, or no longer visible to this user).
+      if ([404, 409].includes(error?.response?.status)) invalidateRevenueConsumers(queryClient);
     },
   });
 };

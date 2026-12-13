@@ -7,7 +7,9 @@ import type { LeadListItem, LeadMetaOptions, LeadUpdatePayload } from '../types/
 import type { LeadInlineCellEdit } from '../pages/leads/components/LeadInlineCell';
 import type { ColumnDefinition } from '../types/leadColumns.types';
 import { getLeadById } from '../services/leads.api';
+import useAuthStore from '../store/useAuthStore';
 import { getLeadRequestErrorMessage, isFollowUpOverdue, parseMultiValue } from '../utils/leadInlineEdit';
+import { hasPermission } from '../utils/permissions';
 import {
   removeLeadFromLists,
   useAssignLeadMutation,
@@ -17,7 +19,8 @@ import {
 import { OVERDUE_MANDATORY_QUERY_KEY } from './useOverdueMandatoryFollowUps';
 
 const CLOSED_WON_NOTICE =
-  'This lead is Closed Won, so its stage cannot be changed here. To move it back into the pipeline, an admin or manager can use Reopen in Closed Leads.';
+  'This lead is Closed Won, so its stage cannot be changed here. Someone with the permission to reopen closed leads can move it back into the pipeline.';
+const REOPEN_OPTION = { value: 'reopen', label: 'Reopen…' };
 
 const toMenuOptions = (items: Array<{ id: string; label: string; color?: string }> = []) =>
   items.map((item) => ({ value: item.id, label: item.label, color: item.color }));
@@ -48,6 +51,8 @@ export const useLeadInlineEdit = ({ meta, openLeadForm, onSave }: UseLeadInlineE
   const { mutateAsync: assignLead } = useAssignLeadMutation({ callerShowsErrors: true });
   const { mutateAsync: changeStage } = useChangeLeadStageMutation({ callerShowsErrors: true });
   const [savingCells, setSavingCells] = useState<ReadonlySet<string>>(new Set());
+  const canReopen = useAuthStore((state) => hasPermission(state.user, 'LEADS_REOPEN'));
+  const [reopenRequest, setReopenRequest] = useState<LeadListItem | null>(null);
   const [stageChange, setStageChange] = useState<{ lead: LeadListItem; stageId: string } | null>(null);
 
   const setSaving = useCallback((key: string, isSaving: boolean) => {
@@ -122,6 +127,8 @@ export const useLeadInlineEdit = ({ meta, openLeadForm, onSave }: UseLeadInlineE
     [assignLead, queryClient],
   );
 
+  const closeReopen = useCallback(() => setReopenRequest(null), []);
+
   const submitStageChange = (request: LeadStageChangeRequest) => {
     if (!stageChange) return;
     const { id } = stageChange.lead;
@@ -141,10 +148,17 @@ export const useLeadInlineEdit = ({ meta, openLeadForm, onSave }: UseLeadInlineE
 
       switch (column.key) {
         case 'lead_stage':
+          if (!lead.isLOB && (lead.isClosed || lead.stage?.isClosed)) {
+            return {
+              options: [REOPEN_OPTION],
+              notice: canReopen ? undefined : CLOSED_WON_NOTICE,
+              isSaving: reopenRequest?.id === lead.id,
+              onSelect: () => setReopenRequest(lead),
+            };
+          }
           return {
             options: toMenuOptions(meta.stages),
             value: lead.stageId || undefined,
-            notice: lead.isClosed && !lead.isLOB ? CLOSED_WON_NOTICE : undefined,
             isSaving: isSaving || stageChange?.lead.id === lead.id,
             onSelect: (stageId) => {
               if (stageId === lead.stageId || !requireCurrentFollowUp(lead)) return;
@@ -224,7 +238,7 @@ export const useLeadInlineEdit = ({ meta, openLeadForm, onSave }: UseLeadInlineE
         }
       }
     },
-    [changeOwner, meta, requireCurrentFollowUp, save, saveField, savingCells, stageChange],
+    [canReopen, changeOwner, meta, reopenRequest, requireCurrentFollowUp, save, saveField, savingCells, stageChange],
   );
 
   return {
@@ -232,5 +246,7 @@ export const useLeadInlineEdit = ({ meta, openLeadForm, onSave }: UseLeadInlineE
     stageChange,
     submitStageChange,
     cancelStageChange: () => setStageChange(null),
+    reopenRequest,
+    closeReopen,
   };
 };

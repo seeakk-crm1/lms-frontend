@@ -1,8 +1,8 @@
 import React, { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { AlertTriangle, Download, Filter, RotateCcw, TrendingDown, WalletCards, CheckCircle2, XCircle, BriefcaseBusiness } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Download, Filter, TrendingDown, WalletCards, CheckCircle2, XCircle, BriefcaseBusiness } from 'lucide-react';
 import DashboardLayout from '../../components/dashboard/DashboardLayout';
-import { useClosedLeadsQuery, useExportClosedLeads, useReopenLeadMutation } from '../../hooks/useClosedLeads';
+import { useClosedLeadsQuery, useExportClosedLeads } from '../../hooks/useClosedLeads';
 import { useLeadMetaQuery } from '../../hooks/useLeads';
 import useClosedLeadsStore from '../../store/closedLeadsStore';
 import useAuthStore from '../../store/useAuthStore';
@@ -10,8 +10,10 @@ import type { LeadListItem } from '../../types/lead.types';
 import ClosedLeadFilters from './components/ClosedLeadFilters';
 import ClosedLeadsTable from './components/ClosedLeadsTable';
 import { ExportLeadsModal } from './components/ExportLeadsModal';
+import ReopenLeadModal from './components/ReopenLeadModal';
 import { lazyWithChunkRecovery } from '../../utils/chunkLoadRecovery';
 import { canUseOfficeFilter } from '../../utils/officeFilterAccess';
+import { hasPermission } from '../../utils/permissions';
 
 const LeadViewDrawer = lazyWithChunkRecovery(() => import('./components/LeadViewDrawer'));
 
@@ -23,70 +25,6 @@ const getValueFontSize = (val: string | number) => {
   if (str.length >= 11) return 'text-lg sm:text-xl xl:text-2xl';
   return 'text-xl sm:text-2xl';
 };
-
-const normalizeRole = (role: unknown) =>
-  String(typeof role === 'object' && role !== null ? (role as { name?: string }).name || '' : role || '')
-    .toLowerCase()
-    .trim();
-
-const ReopenLeadModal: React.FC<{
-  isOpen: boolean;
-  leadName: string;
-  isSubmitting: boolean;
-  onClose: () => void;
-  onConfirm: () => void;
-}> = ({ isOpen, leadName, isSubmitting, onClose, onConfirm }) => (
-  <AnimatePresence>
-    {isOpen ? (
-      <div className="fixed inset-0 z-[130] flex items-center justify-center bg-gray-900/60 p-4 backdrop-blur-sm">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95, y: 20 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.95, y: 20 }}
-          className="w-full max-w-md overflow-hidden rounded-[32px] bg-white shadow-2xl"
-        >
-          <div className="p-8">
-            <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-50 text-amber-600">
-              <RotateCcw className="h-6 w-6" />
-            </div>
-
-            <h2 className="text-2xl font-black tracking-tight text-gray-900">Reopen Lead?</h2>
-            <p className="mt-3 text-sm font-semibold leading-relaxed text-gray-500">
-              This will move <span className="font-black text-gray-900">{leadName}</span> back into the active pipeline and remove it from the closed list.
-            </p>
-
-            <div className="mt-8 flex gap-3 rounded-2xl border border-amber-100 bg-amber-50 p-4">
-              <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
-              <p className="text-[11px] font-bold leading-normal text-amber-700">
-                Reopening a lead resets closure reporting on this record. Make sure the team is ready to resume work before continuing.
-              </p>
-            </div>
-
-            <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-              <button
-                type="button"
-                onClick={onClose}
-                disabled={isSubmitting}
-                className="flex-1 py-3 text-sm font-black text-gray-500 transition-colors hover:text-gray-900 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={onConfirm}
-                disabled={isSubmitting}
-                className="flex flex-[2] items-center justify-center gap-2 rounded-2xl bg-amber-500 py-4 text-sm font-black text-white shadow-xl shadow-amber-500/20 transition-all hover:bg-amber-600 disabled:cursor-not-allowed disabled:bg-amber-300"
-              >
-                <RotateCcw className="h-4 w-4" />
-                <span>{isSubmitting ? 'Reopening…' : 'Reopen Lead'}</span>
-              </button>
-            </div>
-          </div>
-        </motion.div>
-      </div>
-    ) : null}
-  </AnimatePresence>
-);
 
 const ClosedLeadsPage: React.FC = () => {
   const [showFilters, setShowFilters] = useState(true);
@@ -113,7 +51,6 @@ const ClosedLeadsPage: React.FC = () => {
   const { data, isLoading, isFetching } = useClosedLeadsQuery();
   const { data: meta } = useLeadMetaQuery();
   const exportMutation = useExportClosedLeads();
-  const reopenLeadMutation = useReopenLeadMutation();
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
 
   useEffect(() => {
@@ -131,8 +68,7 @@ const ClosedLeadsPage: React.FC = () => {
     setPagination(data.pagination || {});
   }, [data, setLeads, setPagination]);
 
-  const roleKey = normalizeRole(user?.role);
-  const canReopen = ['admin', 'manager', 'superadmin'].includes(roleKey);
+  const canReopen = hasPermission(user, 'LEADS_REOPEN');
   const showOfficeFilter = canUseOfficeFilter(user);
 
   const totalClosed = data?.pagination?.total || 0;
@@ -172,11 +108,7 @@ const ClosedLeadsPage: React.FC = () => {
     setViewDrawer({ lead: null, tab: 'overview' });
   }, [setSelectedLead]);
 
-  const confirmReopen = useCallback(async () => {
-    if (!reopenModalLead) return;
-    await reopenLeadMutation.mutateAsync(reopenModalLead.id);
-    setReopenModalLead(null);
-  }, [reopenLeadMutation, reopenModalLead]);
+  const closeReopenModal = useCallback(() => setReopenModalLead(null), []);
 
   const stats = useMemo(
     () => [
@@ -349,13 +281,14 @@ const ClosedLeadsPage: React.FC = () => {
           </div>
         </div>
 
-      <ReopenLeadModal
-        isOpen={Boolean(reopenModalLead)}
-        leadName={reopenModalLead?.name || 'this lead'}
-        isSubmitting={reopenLeadMutation.isPending}
-        onClose={() => setReopenModalLead(null)}
-        onConfirm={confirmReopen}
-      />
+      {reopenModalLead && (
+        <ReopenLeadModal
+          key={reopenModalLead.id}
+          lead={reopenModalLead}
+          stages={meta?.stages || []}
+          onClose={closeReopenModal}
+        />
+      )}
 
         <ExportLeadsModal
           isOpen={isExportModalOpen}

@@ -138,6 +138,24 @@ export interface UpdateClosedLeadPayload {
   closureType: LeadClosureType;
 }
 
+export interface ReopenLeadPayload {
+  stageId: string;
+  reason: string;
+  nextFollowUpAt?: string;
+  nextFollowUpType?: FollowUpType;
+  followUpDescription?: string;
+  stageRuleValues?: Array<{ ruleId: string; value: string }>;
+}
+
+/** What reopening a Closed Won lead would change. */
+export interface ReopenPreview {
+  reversedAmount: number;
+  creditedUsers: string[];
+  requiresNextFollowUp: boolean;
+  nextFollowUpAt: string | null;
+  finishedPeriods: Array<{ userName: string; cycleName: string; periodLabel: string; wasCompleted: boolean }>;
+}
+
 export interface ListLeadsResponse {
   success: boolean;
   message: string;
@@ -374,7 +392,7 @@ export interface LeadOption {
 export interface LeadMetaOptions {
   users: LeadOption[];
   sources: LeadOption[];
-  stages: Array<LeadOption & { color?: string; isLOB?: boolean; isClosed?: boolean }>;
+  stages: Array<LeadOption & { color?: string; isApprovalRequired?: boolean; isLOB?: boolean; isClosed?: boolean }>;
   lifeCycles: Array<LeadOption & { isDefault?: boolean; transitions?: LeadLifeCycle['transitions'] }>;
   lobReasons: LeadOption[];
   products: Product[];

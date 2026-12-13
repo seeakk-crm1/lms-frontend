@@ -18,6 +18,8 @@ import type {
   LeadCreatePayload,
   LeadDynamicValuePayload,
   LeadOption,
+  ReopenLeadPayload,
+  ReopenPreview,
   UpdateClosedLeadPayload,
   LeadUpdatePayload,
   ListLeadsResponse,
@@ -223,8 +225,15 @@ export const updateClosedLead = async (id: string, payload: UpdateClosedLeadPayl
   return response.data;
 };
 
-export const reopenLead = async (id: string) => {
-  const response = await api.patch(`/leads/${id}/reopen`);
+/** The caller shows the error message. */
+export const getReopenPreview = async (id: string): Promise<ReopenPreview> => {
+  const response = await api.get(`/leads/${id}/reopen-preview`, toRequestConfig({ suppressErrorToast: true }));
+  return response.data.data;
+};
+
+/** The caller shows the error message. */
+export const reopenLead = async (id: string, payload: ReopenLeadPayload) => {
+  const response = await api.patch(`/leads/${id}/reopen`, payload, toRequestConfig({ suppressErrorToast: true }));
   return response.data;
 };
 
