@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { toast } from 'react-hot-toast';
 import { useLeadStore } from '../store/leadStore';
 import useAuthStore from '../store/useAuthStore';
@@ -100,6 +100,15 @@ const removeLeadFromListResponse = (
       total: Math.max(0, previous.pagination.total - 1),
     },
   };
+};
+
+/** Takes a lead the user can no longer see out of every loaded list. */
+export const removeLeadFromLists = (queryClient: QueryClient, leadId: string) => {
+  queryClient.setQueriesData<ListLeadsResponse>({ queryKey: ['leads'] }, (previous) =>
+    removeLeadFromListResponse(previous, leadId),
+  );
+  queryClient.removeQueries({ queryKey: ['lead', leadId] });
+  void queryClient.invalidateQueries({ queryKey: ['leads'] });
 };
 
 const patchLeadStarInListResponse = (
@@ -312,7 +321,10 @@ export const useCreateLeadMutation = () => {
   });
 };
 
-export const useUpdateLeadMutation = () => {
+/** `callerShowsErrors`: the caller reports failures itself, so the hook stays silent on errors. */
+type LeadMutationOptions = { callerShowsErrors?: boolean };
+
+export const useUpdateLeadMutation = ({ callerShowsErrors = false }: LeadMutationOptions = {}) => {
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -339,6 +351,7 @@ export const useUpdateLeadMutation = () => {
       toast.success('Lead updated successfully');
     },
     onError: (error: any) => {
+      if (callerShowsErrors) return;
       const status = error?.response?.status;
       const message = error?.response?.data?.message;
       if (status === 422) return;
@@ -355,13 +368,14 @@ export const useUpdateLeadMutation = () => {
   });
 };
 
-export const useAssignLeadMutation = () => {
+export const useAssignLeadMutation = ({ callerShowsErrors = false }: LeadMutationOptions = {}) => {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: ({ id, assignedToId }: { id: string; assignedToId: string | null }) =>
-      assignLead(id, { assignedToId }),
-    onSuccess: (data, variables) => {
+      assignLead(id, { assignedToId }, { suppressErrorToast: callerShowsErrors }),
+    onSuccess: (response, variables) => {
+      const nextLead = response?.data;
       queryClient
         .getQueriesData<ListLeadsResponse>({ queryKey: ['leads'] })
         .forEach(([queryKey]) => {
@@ -370,7 +384,9 @@ export const useAssignLeadMutation = () => {
             return {
               ...previous,
               leads: previous.leads.map((lead) =>
-                lead.id === variables.id ? { ...lead, assignedToId: variables.assignedToId } : lead,
+                lead.id === variables.id
+                  ? { ...lead, ...(nextLead?.id ? nextLead : {}), assignedToId: variables.assignedToId }
+                  : lead,
               ),
             };
           });
@@ -381,13 +397,14 @@ export const useAssignLeadMutation = () => {
       toast.success('Lead assigned successfully');
     },
     onError: (error: any) => {
+      if (callerShowsErrors) return;
       const message = error?.response?.data?.message || 'Failed to assign lead';
       toast.error(message);
     },
   });
 };
 
-export const useChangeLeadStageMutation = () => {
+export const useChangeLeadStageMutation = ({ callerShowsErrors = false }: LeadMutationOptions = {}) => {
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -397,14 +414,17 @@ export const useChangeLeadStageMutation = () => {
     }: {
       id: string;
       payload: Parameters<typeof changeLeadStage>[1];
-    }) => changeLeadStage(id, payload),
+    }) => changeLeadStage(id, payload, { suppressErrorToast: callerShowsErrors }),
     onSuccess: (_data, variables) => {
       const nextLead = _data?.approvalRequired ? _data?.data?.lead : _data?.data;
 
       if (nextLead?.id) {
-        queryClient.setQueriesData<ListLeadsResponse>({ queryKey: ['leads'] }, (previous) =>
-          patchLeadInListResponse(previous, nextLead),
-        );
+        // With a pending approval the lead itself has not changed, and the response carries only part of it.
+        if (!_data?.approvalRequired) {
+          queryClient.setQueriesData<ListLeadsResponse>({ queryKey: ['leads'] }, (previous) =>
+            patchLeadInListResponse(previous, nextLead),
+          );
+        }
         queryClient.setQueryData(['lead', variables.id], nextLead);
       }
       queryClient.invalidateQueries({ queryKey: ['leads'] });
@@ -426,6 +446,7 @@ export const useChangeLeadStageMutation = () => {
       if (error?.response?.status === 409) {
         queryClient.invalidateQueries({ queryKey: ['lead-approvals'] });
       }
+      if (callerShowsErrors) return;
       toast.error(error?.response?.data?.message || 'Failed to update lead stage');
     },
   });

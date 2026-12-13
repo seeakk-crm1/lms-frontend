@@ -17,10 +17,9 @@ import type { LeadProductSelection } from '../../../types/product.types';
 import DynamicFieldRenderer from './DynamicFieldRenderer';
 import { useLeadFieldEdits } from './useLeadFieldEdits';
 import { FieldEditBadge } from './FieldEditBadge';
-import LOBModal from './LOBModal';
-import StageRulesTransitionModal, { StageRuleValueEntry } from './StageRulesTransitionModal';
-import { getLeadTransitionStageRules, getStageRules } from '../../../services/stageRule.api';
-import type { ListStageRulesResponse, StageRule } from '../../../types/stageRule.types';
+import LeadStageTransitionDialogs from './LeadStageTransitionDialogs';
+import { useLeadStageTransition } from '../../../hooks/useLeadStageTransition';
+import { buildStageChangePayload, isLobStageOption } from '../../../utils/leadStageTransition';
 import useAuthStore from '../../../store/useAuthStore';
 import { useActiveLOBReasonOptions } from '../../../hooks/useActiveLOBReasonOptions';
 import { useWeeklyOffScheduleGuard } from '../../../hooks/useWeeklyOffScheduleGuard';
@@ -47,8 +46,6 @@ interface LeadFormDrawerProps {
 
 const inputClassName =
   'w-full rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm font-semibold text-gray-900 outline-none transition-all placeholder:text-gray-400 focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10';
-
-const normalizeStageName = (value?: string | null) => (value || '').toLowerCase().trim();
 
 const toInputDateTime = (value?: string | null) => {
   if (!value) return '';
@@ -100,9 +97,6 @@ const fromLeadToForm = (lead: LeadListItem): LeadFormValues => ({
   })).filter((item) => item.productId),
   totalAmount: (lead as any).totalAmount || 0,
 });
-
-const isLobStageOption = (option?: { label: string; isLOB?: boolean }) =>
-  Boolean(option?.isLOB || normalizeStageName(option?.label) === 'lob');
 
 const PROFILE_IMAGE_STORAGE_NOT_READY = 'LEAD_PROFILE_IMAGE_STORAGE_NOT_READY';
 const PROFILE_IMAGE_UNAVAILABLE_MESSAGE =
@@ -306,10 +300,6 @@ const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, sel
 
   const [formValues, setFormValues] = useState<LeadFormValues>(createEmptyLeadFormValues());
   const [changedFields, setChangedFields] = useState<Set<string>>(new Set());
-  const [lobModalOpen, setLobModalOpen] = useState(false);
-  const [lobExitModalOpen, setLobExitModalOpen] = useState(false);
-  const [lobExitReason, setLobExitReason] = useState('');
-  const [pendingStageId, setPendingStageId] = useState<string | null>(null);
   const [previousStageId, setPreviousStageId] = useState<string>('');
   const [previewImageUrl, setPreviewImageUrl] = useState<string | null>(null);
   const [previewModalOpen, setPreviewModalOpen] = useState(false);
@@ -415,17 +405,17 @@ const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, sel
   };
 
 
-  const [stageRulesModalOpen, setStageRulesModalOpen] = useState(false);
-  const [stageRulesForTransition, setStageRulesForTransition] = useState<StageRule[]>([]);
-  const [pendingTransitionStageId, setPendingTransitionStageId] = useState<string | null>(null);
-  const [stageRuleSubmitPayload, setStageRuleSubmitPayload] = useState<StageRuleValueEntry[]>([]);
-  const revertFormBeforeRulesRef = useRef<Pick<LeadFormValues, 'stageId' | 'reasonId' | 'remarks'> | null>(null);
-  const stageIdBeforeLobRef = useRef<string>('');
   const hydratedLead = leadDetails?.id ? (leadDetails as LeadListItem) : lead;
   const currentStageId = hydratedLead?.stageId || previousStageId || '';
   const stageOptions = meta?.stages || [];
-  const currentStage = stageOptions.find((s: LeadOption) => s.id === currentStageId);
-  const currentStageIsLob = isLobStageOption(currentStage);
+  const stageTransition = useLeadStageTransition({
+    stageOptions,
+    currentStageId,
+    checkStageRules: mode === 'edit',
+    values: formValues,
+    applyValues: (patch) => setFormValues((current) => ({ ...current, ...patch })),
+  });
+  const { currentStageIsLob } = stageTransition;
   const advancePaymentsList = mode === 'edit' && paymentData
     ? paymentData.advancePayments || []
     : localAdvances;
@@ -546,12 +536,8 @@ const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, sel
       hasLoggedDrawerReadyRef.current = false;
       clearSelectedProfileImage();
       setValidationErrors({});
-      setStageRulesModalOpen(false);
-      setStageRulesForTransition([]);
-      setPendingTransitionStageId(null);
-      setStageRuleSubmitPayload([]);
+      stageTransition.resetStageRules();
       setProfileImageStorageUnavailable(false);
-      revertFormBeforeRulesRef.current = null;
       setFormValues(createEmptyLeadFormValues());
       return;
     }
@@ -559,7 +545,7 @@ const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, sel
     if (mode === 'edit') {
       const leadToUse = leadDetails || (lead as LeadListItem);
       if (leadDetails) {
-        if (revertFormBeforeRulesRef.current || pendingStageId || pendingTransitionStageId) {
+        if (stageTransition.isInProgress()) {
           return;
         }
         const detailedKey = `edit-detailed:${leadDetails.id}`;
@@ -581,7 +567,7 @@ const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, sel
         setFormValues(fromLeadToForm(leadDetails));
         setPreviousStageId(leadDetails.stageId || '');
       } else if (leadToUse && !leadLoading && Boolean((leadToUse as any).stageId || (leadToUse as any).createdAt)) {
-        if (revertFormBeforeRulesRef.current || pendingStageId || pendingTransitionStageId) {
+        if (stageTransition.isInProgress()) {
           return;
         }
         const propKey = `edit-prop:${leadToUse.id}`;
@@ -817,68 +803,7 @@ const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, sel
       return next;
     });
     if (field === 'stageId') {
-      const nextStage = stageOptions.find((item) => item.id === value);
-      const prevStage = stageOptions.find((item) => item.id === formValues.stageId);
-
-      const isEnteringLob = !isLobStageOption(prevStage) && isLobStageOption(nextStage);
-      if (isEnteringLob) {
-        stageIdBeforeLobRef.current = formValues.stageId;
-        revertFormBeforeRulesRef.current = {
-          stageId: formValues.stageId,
-          reasonId: formValues.reasonId,
-          remarks: formValues.remarks,
-        };
-        setPendingStageId(value);
-        setLobModalOpen(true);
-        return;
-      }
-
-      if (currentStageIsLob && !isLobStageOption(nextStage)) {
-        revertFormBeforeRulesRef.current = {
-          stageId: formValues.stageId,
-          reasonId: formValues.reasonId,
-          remarks: formValues.remarks,
-        };
-        setPendingStageId(value);
-        setLobExitModalOpen(true);
-        return;
-      }
-
-      if (mode === 'edit' && currentStageId && value !== currentStageId) {
-        void (async () => {
-          setStageRuleSubmitPayload([]);
-          try {
-            const res = (await getLeadTransitionStageRules(value)) as ListStageRulesResponse;
-            const rules = res?.data || [];
-            if (rules.length > 0) {
-              revertFormBeforeRulesRef.current = {
-                stageId: formValues.stageId,
-                reasonId: formValues.reasonId,
-                remarks: formValues.remarks,
-              };
-              setPendingTransitionStageId(value);
-              setStageRulesForTransition(rules);
-              setStageRulesModalOpen(true);
-              return;
-            }
-          } catch {
-            toast.error('Could not load stage rules for this transition.');
-            return;
-          }
-          setFormValues((current) => ({
-            ...current,
-            stageId: value,
-          }));
-          setStageRuleSubmitPayload([]);
-        })();
-        return;
-      }
-
-      setFormValues((current) => ({
-        ...current,
-        stageId: value,
-      }));
-      setStageRuleSubmitPayload([]);
+      stageTransition.selectStage(value);
       return;
     }
 
@@ -905,72 +830,6 @@ const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, sel
         [fieldId]: value,
       },
     }));
-  };
-
-  const handleLobConfirm = ({ reasonId, remarks }: { reasonId: string; remarks: string }) => {
-    const lobTarget = pendingStageId;
-    setFormValues((current) => ({
-      ...current,
-      stageId: lobTarget || current.stageId,
-      reasonId,
-      remarks,
-    }));
-    setLobModalOpen(false);
-    setPendingStageId(null);
-
-    if (lobTarget && mode === 'edit') {
-      void (async () => {
-        try {
-          const res = (await getLeadTransitionStageRules(lobTarget)) as ListStageRulesResponse;
-          const rules = res?.data || [];
-          if (rules.length > 0) {
-            revertFormBeforeRulesRef.current = {
-              stageId: stageIdBeforeLobRef.current,
-              reasonId: '',
-              remarks: '',
-            };
-            setPendingTransitionStageId(lobTarget);
-            setStageRulesForTransition(rules);
-            setStageRulesModalOpen(true);
-          }
-        } catch {
-          toast.error('Could not load stage rules for this transition.');
-        }
-      })();
-    }
-  };
-
-  const handleLobClose = () => {
-    setPendingStageId(null);
-    setLobModalOpen(false);
-  };
-
-  const handleStageRulesConfirm = (entries: StageRuleValueEntry[]) => {
-    if (!pendingTransitionStageId) return;
-    setFormValues((current) => ({
-      ...current,
-      stageId: pendingTransitionStageId,
-    }));
-    setStageRuleSubmitPayload(entries);
-    setStageRulesModalOpen(false);
-    setPendingTransitionStageId(null);
-    setStageRulesForTransition([]);
-    revertFormBeforeRulesRef.current = null;
-  };
-
-  const handleStageRulesClose = () => {
-    const snap = revertFormBeforeRulesRef.current;
-    if (snap) {
-      setFormValues((current) => ({
-        ...current,
-        ...snap,
-      }));
-    }
-    setStageRulesModalOpen(false);
-    setPendingTransitionStageId(null);
-    setStageRulesForTransition([]);
-    setStageRuleSubmitPayload([]);
-    revertFormBeforeRulesRef.current = null;
   };
 
   const handleSubmit = async (event: React.FormEvent) => {
@@ -1059,8 +918,7 @@ const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, sel
       const isNewLobTransition = prevStageId !== formValues.stageId && !prevStageIsLob && newStageIsLob;
 
       if (isNewLobTransition && !formValues.reasonId.trim()) {
-        setPendingStageId(formValues.stageId);
-        setLobModalOpen(true);
+        stageTransition.openLobReason(formValues.stageId);
         return;
       }
 
@@ -1249,17 +1107,7 @@ const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, sel
 
           if (shouldUseStageTransitionFlow) {
             try {
-              const rulesRes = (await getLeadTransitionStageRules(targetStageId)) as ListStageRulesResponse;
-              const transitionRules = rulesRes?.data || [];
-              if (transitionRules.length > 0 && stageRuleSubmitPayload.length === 0) {
-                revertFormBeforeRulesRef.current = {
-                  stageId: currentStageId,
-                  reasonId: formValues.reasonId,
-                  remarks: formValues.remarks,
-                };
-                setPendingTransitionStageId(targetStageId);
-                setStageRulesForTransition(transitionRules);
-                setStageRulesModalOpen(true);
+              if (!(await stageTransition.verifyStageRules(targetStageId))) {
                 toast.error('Complete the stage information fields before saving.');
                 return;
               }
@@ -1275,17 +1123,18 @@ const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, sel
 
             const stageChangeRes = await changeStageMutation.mutateAsync({
               id: lead.id,
-              payload: {
+              payload: buildStageChangePayload({
+                isLeavingLob: isMovingOutOfLob,
                 stageId: targetStageId,
-                reasonId: isMovingOutOfLob ? undefined : formValues.reasonId.trim() || undefined,
-                remarks: stageTransitionRemarks || undefined,
+                reasonId: formValues.reasonId,
+                remarks: stageTransitionRemarks,
                 nextFollowUpAt: formValues.nextFollowUpAt
                   ? new Date(formValues.nextFollowUpAt).toISOString()
                   : undefined,
                 nextFollowUpType: formValues.nextFollowUpType,
                 followUpDescription: formValues.followUpDescription.trim() || undefined,
-                stageRuleValues: stageRuleSubmitPayload.length ? stageRuleSubmitPayload : [],
-              },
+                stageRuleValues: stageTransition.stageRuleAnswers,
+              }),
             });
 
             if ((stageChangeRes as any)?.approvalRequired) {
@@ -2259,83 +2108,12 @@ const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, sel
         ) : null}
       </AnimatePresence>
 
-      <LOBModal
-        isOpen={lobModalOpen}
+      <LeadStageTransitionDialogs
+        dialogs={stageTransition.dialogs}
         isSubmitting={changeStageMutation.isPending || updateMutation.isPending}
         initialReasonId={formValues.reasonId}
         initialRemarks={formValues.remarks}
         lobReasonOptions={lobReasonOptions}
-        onClose={handleLobClose}
-        onConfirm={handleLobConfirm}
-      />
-
-      {/* LOB Exit Reason Modal */}
-      {lobExitModalOpen &&
-        typeof document !== 'undefined' &&
-        createPortal(
-          <div className="fixed inset-0 z-[10500] flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
-            <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl">
-              <h3 className="text-lg font-black text-gray-900 mb-2">Return From LOB</h3>
-              <p className="text-xs font-semibold text-gray-500 mb-4">
-                Please enter the reason for returning this lead from LOB.
-              </p>
-              <label className="mb-2 block text-sm font-black text-gray-900">LOB Return Remark <span className="text-red-500">*</span></label>
-              <textarea
-                className={inputClassName}
-                rows={4}
-                value={lobExitReason}
-                onChange={(e) => setLobExitReason(e.target.value)}
-                placeholder="e.g. Customer became interested after follow-up."
-              />
-              <div className="mt-4 flex justify-end gap-3">
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (revertFormBeforeRulesRef.current) {
-                      setFormValues((prev) => ({ ...prev, ...revertFormBeforeRulesRef.current }));
-                      revertFormBeforeRulesRef.current = null;
-                    }
-                    setLobExitReason('');
-                    setLobExitModalOpen(false);
-                    setPendingStageId(null);
-                    console.log('[Diagnostic] Popup Closed', { popup: 'LOBExitReasonModal' });
-                  }}
-                  className="rounded-2xl border border-gray-200 px-4 py-2.5 text-sm font-black text-gray-500 hover:bg-gray-50"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  disabled={!lobExitReason.trim()}
-                  onClick={() => {
-                    if (!pendingStageId || !lobExitReason.trim()) return;
-                    setFormValues((prev) => ({
-                      ...prev,
-                      stageId: pendingStageId,
-                      leadRemarks: lobExitReason.trim(),
-                    }));
-                    setLobExitReason('');
-                    setLobExitModalOpen(false);
-                    setPendingStageId(null);
-                    revertFormBeforeRulesRef.current = null;
-                    console.log('[Diagnostic] Popup Closed', { popup: 'LOBExitReasonModal' });
-                  }}
-                  className="rounded-2xl bg-emerald-500 px-5 py-2.5 text-sm font-black text-white hover:bg-emerald-600 shadow-lg shadow-emerald-500/20 disabled:opacity-50"
-                >
-                  Save & Continue
-                </button>
-              </div>
-            </div>
-          </div>,
-          document.body,
-        )}
-
-      <StageRulesTransitionModal
-        isOpen={stageRulesModalOpen}
-        rules={stageRulesForTransition}
-        isSubmitting={changeStageMutation.isPending || updateMutation.isPending}
-        onClose={handleStageRulesClose}
-        onConfirm={handleStageRulesConfirm}
       />
 
       {/* Total Amount Change Reason Modal */}

@@ -25,9 +25,11 @@ import { useLeadStore } from '../../store/leadStore';
 import DeleteLeadModal from './components/DeleteLeadModal';
 import LeadFilters from './components/LeadFilters';
 import LeadSlaDecisionModal from './components/LeadSlaDecisionModal';
+import LeadStageChangeFlow from './components/LeadStageChangeFlow';
 import LeadsTable, { type LeadColumnFilter } from './components/LeadsTable';
 import { ExportLeadsModal } from './components/ExportLeadsModal';
 import { LeadTableColumnsModal } from './components/LeadTableColumnsModal';
+import { useLeadInlineEdit } from '../../hooks/useLeadInlineEdit';
 import { useLeadTableColumns } from '../../hooks/useLeadTableColumns';
 import { getLeadById } from '../../services/leads.api';
 import { createSheetFromLeadExport } from '../../services/sheets.api';
@@ -159,6 +161,15 @@ const LeadsPage: React.FC = () => {
   );
   const fallbackFilters = useMemo(() => getPanelFallbackFilters(visibleColumns), [visibleColumns]);
   const panelFilterCount = countActivePanelFilters(displayedFilters, fallbackFilters);
+
+  const listView = JSON.stringify([search, filters, pagination.page, pagination.limit]);
+  const [inlineEditView, setInlineEditView] = useState<string | null>(null);
+  const keepRowsVisible = useCallback(() => setInlineEditView(listView), [listView]);
+  const { getCellEdit, stageChange, submitStageChange, cancelStageChange } = useLeadInlineEdit({
+    meta,
+    openLeadForm: openEditDrawer,
+    onSave: keepRowsVisible,
+  });
 
   const exportMutation = useExportLeads();
   const exportXlsxMutation = useExportLeadsXlsx();
@@ -532,7 +543,8 @@ const LeadsPage: React.FC = () => {
     [RevenueIcon, dueTodayCount, expectedRevenue, openLeadCount, totalLeads],
   );
 
-  const tableLoading = isLoading || isFetching;
+  // After an inline change the rows stay visible while this view refreshes; only the cell shows progress.
+  const tableLoading = isLoading || (isFetching && inlineEditView !== listView);
   const lobStageId = useMemo(
     () => meta?.stages?.find((stage) => stage.isLOB)?.id || '',
     [meta?.stages],
@@ -849,6 +861,7 @@ const LeadsPage: React.FC = () => {
               selectedIds={selectedLeadIds}
               visibleColumns={visibleColumns}
               columnFilters={columnFilters}
+              getCellEdit={getCellEdit}
               onToggleSelection={handleToggleSelection}
               onSelectAll={handleSelectAll}
               onPageChange={(value: number) => setPagination({ page: value })}
@@ -903,6 +916,18 @@ const LeadsPage: React.FC = () => {
           onArchive={confirmArchive}
           onPermanentDelete={confirmPermanentDelete}
         />
+
+        {stageChange && meta && (
+          <LeadStageChangeFlow
+            key={`${stageChange.lead.id}:${stageChange.stageId}`}
+            lead={stageChange.lead}
+            targetStageId={stageChange.stageId}
+            stageOptions={meta.stages}
+            lobReasons={meta.lobReasons}
+            onSubmit={submitStageChange}
+            onCancel={cancelStageChange}
+          />
+        )}
 
         <LeadSlaDecisionModal
           isOpen={Boolean(slaModalLead)}

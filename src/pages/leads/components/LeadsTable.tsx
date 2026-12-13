@@ -15,6 +15,7 @@ import { LEAD_WHATSAPP_PERMISSIONS } from '../../../constants/whatsappPermission
 import useAuthStore from '../../../store/useAuthStore';
 import { hasAnyPermission } from '../../../utils/permission.util';
 import LeadAvatar from './LeadAvatar';
+import LeadInlineCell, { type LeadInlineCellEdit } from './LeadInlineCell';
 import { getImageUrl } from '../../../utils/getImageUrl';
 import { CallButton } from '../../../components/calls/CallButton';
 import { CallOutcomeModal } from '../../../components/calls/CallOutcomeModal';
@@ -44,6 +45,8 @@ interface LeadsTableProps {
   visibleColumns?: ColumnDefinition[];
   /** Header filters by column key. */
   columnFilters?: Record<string, LeadColumnFilter>;
+  /** Menu for changing a cell in place; undefined when the cell is read-only. */
+  getCellEdit?: (lead: LeadListItem, column: ColumnDefinition) => LeadInlineCellEdit | undefined;
   onToggleSelection: (id: string) => void;
   onSelectAll: () => void;
   onPageChange: (page: number) => void;
@@ -69,6 +72,7 @@ const LeadsTable: React.FC<LeadsTableProps> = ({
   selectedIds,
   visibleColumns,
   columnFilters,
+  getCellEdit,
   onToggleSelection,
   onSelectAll,
   onPageChange,
@@ -393,6 +397,17 @@ const LeadsTable: React.FC<LeadsTableProps> = ({
     }
   };
 
+  const renderCell = (lead: LeadListItem, col: ColumnDefinition) => {
+    const content = renderCellContent(lead, col);
+    const edit = getCellEdit?.(lead, col);
+    if (!edit) return content;
+    return (
+      <LeadInlineCell fieldLabel={col.label} leadName={lead.name} edit={edit}>
+        {content}
+      </LeadInlineCell>
+    );
+  };
+
   return (
     <div className="overflow-hidden rounded-xl border border-gray-200/90 bg-white shadow-xs transition-all duration-200">
       <div className="overflow-x-auto">
@@ -523,7 +538,7 @@ const LeadsTable: React.FC<LeadsTableProps> = ({
 
                     {activeColumns.map((col) => (
                       <td key={col.key} className="px-3.5 py-2.5 sm:py-3">
-                        {renderCellContent(lead, col)}
+                        {renderCell(lead, col)}
                       </td>
                     ))}
 

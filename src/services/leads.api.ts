@@ -61,8 +61,14 @@ export const createLead = async (payload: LeadCreatePayload) => {
   return response.data;
 };
 
-export const getLeadById = async (id: string) => {
-  const response = await api.get(`/leads/${id}`);
+/** The caller shows the error itself, so the axios interceptor must not add its own toast. */
+type LeadRequestOptions = { suppressErrorToast?: boolean };
+
+const toRequestConfig = ({ suppressErrorToast }: LeadRequestOptions) =>
+  (suppressErrorToast ? { _suppressGlobalErrorToast: true } : undefined) as any;
+
+export const getLeadById = async (id: string, options: LeadRequestOptions = {}) => {
+  const response = await api.get(`/leads/${id}`, toRequestConfig(options));
   return response.data;
 };
 
@@ -122,8 +128,12 @@ export type ChangeLeadStagePayload = {
   stageRuleValues?: Array<{ ruleId: string; value: string }>;
 };
 
-export const changeLeadStage = async (id: string, payload: ChangeLeadStagePayload) => {
-  const response = await api.patch(`/leads/${id}/stage`, payload);
+export const changeLeadStage = async (
+  id: string,
+  payload: ChangeLeadStagePayload,
+  options: LeadRequestOptions = {},
+) => {
+  const response = await api.patch(`/leads/${id}/stage`, payload, toRequestConfig(options));
   return response.data;
 };
 
@@ -171,8 +181,12 @@ export const updateLeadApproval = async (id: string, payload: LeadApprovalAction
   return response.data;
 };
 
-export const assignLead = async (id: string, payload: { assignedToId: string | null }) => {
-  const response = await api.patch(`/leads/${id}/assign`, payload);
+export const assignLead = async (
+  id: string,
+  payload: { assignedToId: string | null },
+  options: LeadRequestOptions = {},
+) => {
+  const response = await api.patch(`/leads/${id}/assign`, payload, toRequestConfig(options));
   return response.data;
 };
 

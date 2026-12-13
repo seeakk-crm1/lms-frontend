@@ -18,9 +18,14 @@ export const getStageRules = async (params?: StageRuleFilters & { page?: number;
   return response.data;
 };
 
-export const getLeadTransitionStageRules = async (stageId: string) => {
+export const getLeadTransitionStageRules = async (
+  stageId: string,
+  { suppressErrorToast = false }: { suppressErrorToast?: boolean } = {},
+) => {
+  const requestConfig = suppressErrorToast ? { _suppressGlobalErrorToast: true } : {};
   try {
     const response = await api.get('/leads/meta/stage-rules', {
+      ...requestConfig,
       params: { stageId },
     });
     return response.data;
@@ -31,6 +36,7 @@ export const getLeadTransitionStageRules = async (stageId: string) => {
     }
 
     const fallbackResponse = await api.get('/master/stage-rules', {
+      ...requestConfig,
       params: {
         search: '',
         status: 'ACTIVE',

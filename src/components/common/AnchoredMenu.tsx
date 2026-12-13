@@ -14,7 +14,7 @@ export interface AnchoredMenuTriggerProps {
   type: 'button';
   onClick: (event: React.MouseEvent<HTMLButtonElement>) => void;
   onKeyDown: (event: React.KeyboardEvent<HTMLButtonElement>) => void;
-  'aria-haspopup': 'listbox';
+  'aria-haspopup': 'listbox' | 'dialog';
   'aria-expanded': boolean;
   'aria-controls': string | undefined;
 }
@@ -24,7 +24,16 @@ interface AnchoredMenuProps {
   label: string;
   options: AnchoredMenuOption[];
   value?: string;
-  onSelect: (value: string) => void;
+  onSelect?: (value: string) => void;
+  /** Multi-select: choices are collected in the menu and sent together with "Apply". Replaces `value`/`onSelect`. */
+  multiple?: {
+    values: string[];
+    onApply: (values: string[]) => void;
+    /** At least one value must stay selected. */
+    isRequired?: boolean;
+  };
+  /** Shown instead of the options when nothing can be chosen. */
+  notice?: string;
   /** When given, a "Clear" button is shown while a value is selected. */
   onClear?: () => void;
   /** Search appears when there are more options than this. */
@@ -39,7 +48,7 @@ const MIN_WIDTH = 240;
 const MAX_HEIGHT = 340;
 
 /**
- * Single-select menu anchored to a button and rendered in a portal, so scrolling
+ * Single- or multi-select menu anchored to a button and rendered in a portal, so scrolling
  * containers (e.g. tables) never clip it. Focus stays on one element and the
  * highlighted option is exposed through `aria-activedescendant`.
  */
@@ -48,6 +57,8 @@ const AnchoredMenu: React.FC<AnchoredMenuProps> = ({
   options,
   value = '',
   onSelect,
+  multiple,
+  notice,
   onClear,
   searchThreshold = 7,
   zIndex = OVERLAY_Z_INDEX.DROPDOWN,
@@ -56,16 +67,21 @@ const AnchoredMenu: React.FC<AnchoredMenuProps> = ({
   const [isOpen, setIsOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [activeIndex, setActiveIndex] = useState(-1);
+  const [draftValues, setDraftValues] = useState<string[]>([]);
   const [position, setPosition] = useState<React.CSSProperties | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
-  const clearRef = useRef<HTMLButtonElement>(null);
+  /** "Clear" (single select) or "Apply" (multi select). */
+  const actionRef = useRef<HTMLButtonElement>(null);
   const listId = useId();
 
-  const isSearchable = options.length > searchThreshold;
-  const showClear = Boolean(onClear && value);
+  const isSearchable = !notice && options.length > searchThreshold;
+  const showClear = Boolean(onClear && value && !multiple && !notice);
+  const showApply = Boolean(multiple && !notice);
+  const hasAction = showClear || showApply;
+  const isApplyBlocked = Boolean(multiple?.isRequired && draftValues.length === 0);
 
   const visibleOptions = useMemo(() => {
     const term = searchTerm.trim().toLowerCase();
@@ -79,8 +95,10 @@ const AnchoredMenu: React.FC<AnchoredMenuProps> = ({
   }, []);
 
   const open = () => {
+    const selectedValue = multiple ? multiple.values[0] : value;
     setSearchTerm('');
-    setActiveIndex(Math.max(0, options.findIndex((option) => option.value === value)));
+    setDraftValues(multiple?.values ?? []);
+    setActiveIndex(Math.max(0, options.findIndex((option) => option.value === selectedValue)));
     setIsOpen(true);
   };
 
@@ -148,7 +166,21 @@ const AnchoredMenu: React.FC<AnchoredMenuProps> = ({
   }, [activeIndex, isPositioned, listId]);
 
   const selectOption = (option: AnchoredMenuOption) => {
-    onSelect(option.value);
+    if (multiple) {
+      setDraftValues((current) =>
+        current.includes(option.value)
+          ? current.filter((item) => item !== option.value)
+          : [...current, option.value],
+      );
+      return;
+    }
+    onSelect?.(option.value);
+    close(true);
+  };
+
+  const applyDraft = () => {
+    if (isApplyBlocked) return;
+    multiple?.onApply(draftValues);
     close(true);
   };
 
@@ -163,12 +195,12 @@ const AnchoredMenu: React.FC<AnchoredMenuProps> = ({
       return;
     }
 
-    const isOnClear = event.target === clearRef.current;
+    const isOnAction = event.target === actionRef.current;
     if (event.key === 'Tab') {
-      if (showClear && !isOnClear && !event.shiftKey) {
+      if (hasAction && !isOnAction && !event.shiftKey) {
         event.preventDefault();
-        clearRef.current?.focus();
-      } else if (isOnClear && event.shiftKey) {
+        actionRef.current?.focus();
+      } else if (isOnAction && event.shiftKey) {
         event.preventDefault();
         (searchRef.current ?? listRef.current)?.focus();
       } else {
@@ -177,7 +209,7 @@ const AnchoredMenu: React.FC<AnchoredMenuProps> = ({
       }
       return;
     }
-    if (isOnClear) return;
+    if (isOnAction || notice) return;
 
     const count = visibleOptions.length;
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
@@ -214,7 +246,7 @@ const AnchoredMenu: React.FC<AnchoredMenuProps> = ({
               open();
             }
           },
-          'aria-haspopup': 'listbox',
+          'aria-haspopup': notice ? 'dialog' : 'listbox',
           'aria-expanded': isOpen,
           'aria-controls': isOpen ? listId : undefined,
         },
@@ -234,7 +266,7 @@ const AnchoredMenu: React.FC<AnchoredMenuProps> = ({
               <span className="truncate text-xs font-semibold text-gray-600">{label}</span>
               {showClear && (
                 <button
-                  ref={clearRef}
+                  ref={actionRef}
                   type="button"
                   onClick={() => {
                     onClear?.();
@@ -272,46 +304,87 @@ const AnchoredMenu: React.FC<AnchoredMenuProps> = ({
               </div>
             )}
 
-            <div
-              ref={listRef}
-              id={listId}
-              role="listbox"
-              aria-label={label}
-              aria-activedescendant={isSearchable ? undefined : activeDescendant}
-              tabIndex={isSearchable ? -1 : 0}
-              className="min-h-0 flex-1 overflow-y-auto p-1 focus:outline-none"
-            >
-              {visibleOptions.map((option, index) => {
-                const isSelected = option.value === value;
-                return (
-                  <div
-                    key={option.value}
-                    id={`${listId}-${index}`}
-                    role="option"
-                    aria-selected={isSelected}
-                    onMouseEnter={() => setActiveIndex(index)}
-                    onClick={() => selectOption(option)}
-                    className={`flex min-h-9 cursor-pointer items-center gap-2 rounded-lg px-3 py-1.5 text-sm ${
-                      isSelected ? 'font-semibold text-emerald-700' : 'text-gray-700'
-                    } ${index === activeIndex ? 'bg-emerald-50 ring-1 ring-inset ring-emerald-200' : ''}`}
-                  >
-                    {option.color && (
-                      <span
-                        className="h-2.5 w-2.5 shrink-0 rounded-full border border-gray-200"
-                        style={{ backgroundColor: option.color }}
-                        aria-hidden="true"
-                      />
-                    )}
-                    <span className="min-w-0 flex-1 break-words">{option.label}</span>
-                    {isSelected && <Check className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />}
-                  </div>
-                );
-              })}
-            </div>
-            {visibleOptions.length === 0 && (
+            {notice ? (
+              <div
+                ref={listRef}
+                id={listId}
+                role="dialog"
+                aria-label={label}
+                aria-describedby={`${listId}-notice`}
+                tabIndex={-1}
+                className="px-3 py-3 text-sm text-gray-600 focus:outline-none"
+              >
+                <p id={`${listId}-notice`}>{notice}</p>
+              </div>
+            ) : (
+              <div
+                ref={listRef}
+                id={listId}
+                role="listbox"
+                aria-label={label}
+                aria-multiselectable={multiple ? true : undefined}
+                aria-activedescendant={isSearchable ? undefined : activeDescendant}
+                tabIndex={isSearchable ? -1 : 0}
+                className="min-h-0 flex-1 overflow-y-auto p-1 focus:outline-none"
+              >
+                {visibleOptions.map((option, index) => {
+                  const isSelected = multiple ? draftValues.includes(option.value) : option.value === value;
+                  return (
+                    <div
+                      key={option.value}
+                      id={`${listId}-${index}`}
+                      role="option"
+                      aria-selected={isSelected}
+                      onMouseEnter={() => setActiveIndex(index)}
+                      onClick={() => selectOption(option)}
+                      className={`flex min-h-9 cursor-pointer items-center gap-2 rounded-lg px-3 py-1.5 text-sm ${
+                        isSelected ? 'font-semibold text-emerald-700' : 'text-gray-700'
+                      } ${index === activeIndex ? 'bg-emerald-50 ring-1 ring-inset ring-emerald-200' : ''}`}
+                    >
+                      {multiple && (
+                        <span
+                          className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
+                            isSelected ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-gray-300 bg-white'
+                          }`}
+                          aria-hidden="true"
+                        >
+                          {isSelected && <Check className="h-3 w-3" />}
+                        </span>
+                      )}
+                      {option.color && (
+                        <span
+                          className="h-2.5 w-2.5 shrink-0 rounded-full border border-gray-200"
+                          style={{ backgroundColor: option.color }}
+                          aria-hidden="true"
+                        />
+                      )}
+                      <span className="min-w-0 flex-1 break-words">{option.label}</span>
+                      {isSelected && !multiple && <Check className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+            {!notice && visibleOptions.length === 0 && (
               <p role="status" className="px-3 pb-4 pt-2 text-center text-sm text-gray-500">
                 {searchTerm.trim() ? `No options found for "${searchTerm.trim()}"` : 'No options available'}
               </p>
+            )}
+            {showApply && (
+              <div className="flex shrink-0 items-center justify-between gap-2 border-t border-gray-100 px-3 py-2">
+                <span role="status" className="text-xs text-gray-500">
+                  {isApplyBlocked ? 'Select at least one value' : `${draftValues.length} selected`}
+                </span>
+                <button
+                  ref={actionRef}
+                  type="button"
+                  onClick={applyDraft}
+                  aria-disabled={isApplyBlocked}
+                  className="cursor-pointer rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-1 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+                >
+                  Apply
+                </button>
+              </div>
             )}
           </div>,
           document.body,
