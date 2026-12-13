@@ -22,6 +22,12 @@ export interface LeadPipelineCardActions {
 interface LeadPipelineCardProps extends LeadPipelineCardActions {
   lead: LeadListItem;
   contact: LeadContactDialogs;
+  /** False on phones, where cards are not dragged. */
+  isDragEnabled: boolean;
+  canDrag: boolean;
+  isDragging: boolean;
+  onDragStart: (event: React.DragEvent<HTMLElement>, leadId: string) => void;
+  onDragEnd: () => void;
 }
 
 const findColumn = (key: string) => STANDARD_TABLE_COLUMNS.find((column) => column.key === key)!;
@@ -31,6 +37,11 @@ const ASSIGNEE_COLUMN = findColumn('assigned_to');
 const LeadPipelineCard: React.FC<LeadPipelineCardProps> = ({
   lead,
   contact,
+  isDragEnabled,
+  canDrag,
+  isDragging,
+  onDragStart,
+  onDragEnd,
   getCellEdit,
   onView,
   onToggleStar,
@@ -40,8 +51,9 @@ const LeadPipelineCard: React.FC<LeadPipelineCardProps> = ({
 }) => {
   const contactLine = [lead.companyName, lead.phone && formatPhoneWithFlag(lead.phone)].filter(Boolean).join(' · ');
 
-  const renderEditable = (column: ColumnDefinition, content: React.ReactNode) => {
-    const edit = getCellEdit(lead, column);
+  const stageEdit = getCellEdit(lead, STAGE_COLUMN);
+
+  const renderEditable = (column: ColumnDefinition, edit: LeadInlineCellEdit | undefined, content: React.ReactNode) => {
     if (!edit) return content;
     return (
       <LeadInlineCell fieldLabel={column.label} leadName={lead.name} edit={edit}>
@@ -54,7 +66,18 @@ const LeadPipelineCard: React.FC<LeadPipelineCardProps> = ({
     <article
       onClick={() => onView(lead)}
       aria-label={lead.name}
-      className="cursor-pointer space-y-2 rounded-xl border border-gray-200/90 bg-white p-3 shadow-xs transition-colors hover:border-emerald-300"
+      aria-busy={stageEdit?.isSaving}
+      draggable={isDragEnabled && canDrag}
+      onDragStart={(event) => onDragStart(event, lead.id)}
+      onDragEnd={onDragEnd}
+      title={
+        isDragEnabled && lead.approvalState === 'PENDING'
+          ? 'Waiting for stage approval, so this lead cannot be moved yet'
+          : undefined
+      }
+      className={`cursor-pointer space-y-2 rounded-xl border border-gray-200/90 bg-white p-3 shadow-xs transition hover:border-emerald-300 ${
+        isDragging || stageEdit?.isSaving ? 'opacity-60' : ''
+      }`}
     >
       <div>
         <div className="flex items-center gap-1.5">
@@ -103,6 +126,7 @@ const LeadPipelineCard: React.FC<LeadPipelineCardProps> = ({
       <div className="space-y-1">
         {renderEditable(
           STAGE_COLUMN,
+          stageEdit,
           <span
             className="block truncate rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider"
             style={stageBadgeStyle(lead.stage?.color)}
@@ -112,6 +136,7 @@ const LeadPipelineCard: React.FC<LeadPipelineCardProps> = ({
         )}
         {renderEditable(
           ASSIGNEE_COLUMN,
+          getCellEdit(lead, ASSIGNEE_COLUMN),
           <span className="block truncate text-xs font-semibold text-gray-700">
             {lead.assignedTo?.displayName || 'Unassigned'}
           </span>,

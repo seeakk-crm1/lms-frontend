@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'react-hot-toast';
 import { MANDATORY_FOLLOWUP_QUERY_KEY } from '../constants/mandatoryFollowup.constants';
@@ -9,6 +9,7 @@ import type { ColumnDefinition } from '../types/leadColumns.types';
 import { getLeadById } from '../services/leads.api';
 import useAuthStore from '../store/useAuthStore';
 import { getLeadRequestErrorMessage, isFollowUpOverdue, parseMultiValue } from '../utils/leadInlineEdit';
+import { isLobStageOption, isReopenTargetStage } from '../utils/leadStageTransition';
 import { hasPermission } from '../utils/permissions';
 import {
   removeLeadFromLists,
@@ -21,6 +22,15 @@ import { OVERDUE_MANDATORY_QUERY_KEY } from './useOverdueMandatoryFollowUps';
 const CLOSED_WON_NOTICE =
   'This lead is Closed Won, so its stage cannot be changed here. Someone with the permission to reopen closed leads can move it back into the pipeline.';
 const REOPEN_OPTION = { value: 'reopen', label: 'Reopen…' };
+
+const isClosedWon = (lead: LeadListItem) => !lead.isLOB && Boolean(lead.isClosed || lead.stage?.isClosed);
+
+/** Stage moves started by dragging a pipeline card. */
+export interface LeadStageMoves {
+  canDrag: (lead: LeadListItem) => boolean;
+  canMoveTo: (lead: LeadListItem, stageId: string) => boolean;
+  moveTo: (lead: LeadListItem, stageId: string) => void;
+}
 
 const toMenuOptions = (items: Array<{ id: string; label: string; color?: string }> = []) =>
   items.map((item) => ({ value: item.id, label: item.label, color: item.color }));
@@ -52,7 +62,7 @@ export const useLeadInlineEdit = ({ meta, openLeadForm, onSave }: UseLeadInlineE
   const { mutateAsync: changeStage } = useChangeLeadStageMutation({ callerShowsErrors: true });
   const [savingCells, setSavingCells] = useState<ReadonlySet<string>>(new Set());
   const canReopen = useAuthStore((state) => hasPermission(state.user, 'LEADS_REOPEN'));
-  const [reopenRequest, setReopenRequest] = useState<LeadListItem | null>(null);
+  const [reopenRequest, setReopenRequest] = useState<{ lead: LeadListItem; stageId?: string } | null>(null);
   const [stageChange, setStageChange] = useState<{ lead: LeadListItem; stageId: string } | null>(null);
 
   const setSaving = useCallback((key: string, isSaving: boolean) => {
@@ -148,12 +158,12 @@ export const useLeadInlineEdit = ({ meta, openLeadForm, onSave }: UseLeadInlineE
 
       switch (column.key) {
         case 'lead_stage':
-          if (!lead.isLOB && (lead.isClosed || lead.stage?.isClosed)) {
+          if (isClosedWon(lead)) {
             return {
               options: [REOPEN_OPTION],
               notice: canReopen ? undefined : CLOSED_WON_NOTICE,
-              isSaving: reopenRequest?.id === lead.id,
-              onSelect: () => setReopenRequest(lead),
+              isSaving: isSaving || stageChange?.lead.id === lead.id || reopenRequest?.lead.id === lead.id,
+              onSelect: () => setReopenRequest({ lead }),
             };
           }
           return {
@@ -241,8 +251,43 @@ export const useLeadInlineEdit = ({ meta, openLeadForm, onSave }: UseLeadInlineE
     [canReopen, changeOwner, meta, reopenRequest, requireCurrentFollowUp, save, saveField, savingCells, stageChange],
   );
 
+  const stageMoves = useMemo<LeadStageMoves>(() => {
+    const canMoveTo = (lead: LeadListItem, stageId: string) => {
+      const target = meta?.stages.find((stage) => stage.id === stageId);
+      if (!target || stageId === lead.stageId) return false;
+      return !isClosedWon(lead) || isLobStageOption(target) || isReopenTargetStage(target);
+    };
+
+    return {
+      canDrag: (lead) =>
+        Boolean(meta) &&
+        !lead.deletedAt &&
+        lead.approvalState !== 'PENDING' &&
+        !savingCells.has(cellKey(lead.id, 'lead_stage')) &&
+        // One stage change is prepared at a time.
+        !stageChange &&
+        !reopenRequest,
+      canMoveTo,
+      moveTo: (lead, stageId) => {
+        if (!canMoveTo(lead, stageId)) return;
+        if (isClosedWon(lead)) {
+          if (!canReopen) {
+            toast.error(CLOSED_WON_NOTICE, { id: 'lead-closed-won' });
+            return;
+          }
+          if (!isLobStageOption(meta?.stages.find((stage) => stage.id === stageId))) {
+            setReopenRequest({ lead, stageId });
+            return;
+          }
+        }
+        if (requireCurrentFollowUp(lead)) setStageChange({ lead, stageId });
+      },
+    };
+  }, [canReopen, meta, reopenRequest, requireCurrentFollowUp, savingCells, stageChange]);
+
   return {
     getCellEdit,
+    stageMoves,
     stageChange,
     submitStageChange,
     cancelStageChange: () => setStageChange(null),

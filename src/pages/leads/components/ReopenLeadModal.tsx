@@ -14,7 +14,7 @@ import type { FollowUpType } from '../../../types/followup.types';
 import type { StageRule } from '../../../types/stageRule.types';
 import { formatCurrency } from '../../../utils/currency';
 import { getLeadRequestErrorMessage, isFollowUpOverdue } from '../../../utils/leadInlineEdit';
-import { isLobStageOption, loadStageTransitionRules } from '../../../utils/leadStageTransition';
+import { isReopenTargetStage, loadStageTransitionRules } from '../../../utils/leadStageTransition';
 import StageRulesTransitionModal, { type StageRuleValueEntry } from './StageRulesTransitionModal';
 
 const toInputValue = (date: Date) => format(date, "yyyy-MM-dd'T'HH:mm");
@@ -53,13 +53,15 @@ const ReopenImpact: React.FC<{ preview: ReopenPreview }> = ({ preview }) => (
 interface ReopenLeadModalProps {
   lead: LeadListItem;
   stages: LeadMetaOptions['stages'];
+  /** Stage selected when the dialog opens. */
+  initialStageId?: string;
   onClose: () => void;
   /** Called just before the request is sent. */
   onSubmit?: () => void;
 }
 
 /** Moves a Closed Won lead back to an open stage. Mount it per lead. */
-const ReopenLeadModal: React.FC<ReopenLeadModalProps> = ({ lead, stages, onClose, onSubmit }) => {
+const ReopenLeadModal: React.FC<ReopenLeadModalProps> = ({ lead, stages, initialStageId = '', onClose, onSubmit }) => {
   const { mutateAsync: reopenLead, isPending } = useReopenLeadMutation();
   const previewQuery = useQuery({
     queryKey: ['lead-reopen-preview', lead.id],
@@ -71,7 +73,7 @@ const ReopenLeadModal: React.FC<ReopenLeadModalProps> = ({ lead, stages, onClose
   });
   const preview = previewQuery.data;
 
-  const [stageId, setStageId] = useState('');
+  const [stageId, setStageId] = useState(initialStageId);
   const [reason, setReason] = useState('');
   const [nextFollowUpAt, setNextFollowUpAt] = useState(() =>
     lead.nextFollowUpAt && !isFollowUpOverdue(lead.nextFollowUpAt) ? toInputValue(new Date(lead.nextFollowUpAt)) : '',
@@ -81,10 +83,7 @@ const ReopenLeadModal: React.FC<ReopenLeadModalProps> = ({ lead, stages, onClose
   const [stageRules, setStageRules] = useState<StageRule[]>([]);
   const [isCheckingRules, setIsCheckingRules] = useState(false);
 
-  const openStages = useMemo(
-    () => stages.filter((stage) => !stage.isClosed && !isLobStageOption(stage) && !stage.isApprovalRequired),
-    [stages],
-  );
+  const openStages = useMemo(() => stages.filter(isReopenTargetStage), [stages]);
   const isBusy = isPending || isCheckingRules;
   const canSubmit = Boolean(
     preview && stageId && reason.trim() && (nextFollowUpAt || !preview.requiresNextFollowUp) && !isBusy,

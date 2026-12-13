@@ -178,7 +178,7 @@ const LeadsPage: React.FC = () => {
   const listView = JSON.stringify([search, filters, pagination.page, pagination.limit]);
   const [inlineEditView, setInlineEditView] = useState<string | null>(null);
   const keepRowsVisible = useCallback(() => setInlineEditView(listView), [listView]);
-  const { getCellEdit, stageChange, submitStageChange, cancelStageChange, reopenRequest, closeReopen } = useLeadInlineEdit({
+  const { getCellEdit, stageMoves, stageChange, submitStageChange, cancelStageChange, reopenRequest, closeReopen } = useLeadInlineEdit({
     meta,
     openLeadForm: openEditDrawer,
     onSave: keepRowsVisible,
@@ -898,6 +898,7 @@ const LeadsPage: React.FC = () => {
             {isPipeline ? (
               <LeadPipelineBoard
                 stageFilter={filters.stage}
+                stageMoves={stageMoves}
                 getCellEdit={getCellEdit}
                 onView={handleViewLead}
                 onToggleStar={handleToggleLeadStar}
@@ -989,9 +990,10 @@ const LeadsPage: React.FC = () => {
 
         {reopenRequest && meta && (
           <ReopenLeadModal
-            key={reopenRequest.id}
-            lead={reopenRequest}
+            key={reopenRequest.lead.id}
+            lead={reopenRequest.lead}
             stages={meta.stages}
+            initialStageId={reopenRequest.stageId}
             onClose={closeReopen}
             onSubmit={keepRowsVisible}
           />

@@ -15,6 +15,10 @@ const normalizeStageName = (value?: string | null) => (value || '').toLowerCase(
 export const isLobStageOption = (option?: { label: string; isLOB?: boolean }) =>
   Boolean(option?.isLOB || normalizeStageName(option?.label) === 'lob');
 
+/** Stages a Closed Won lead can be reopened into. */
+export const isReopenTargetStage = (option: { label: string; isLOB?: boolean; isClosed?: boolean; isApprovalRequired?: boolean }) =>
+  !option.isClosed && !isLobStageOption(option) && !option.isApprovalRequired;
+
 export const loadStageTransitionRules = async (
   stageId: string,
   options?: { suppressErrorToast?: boolean },
