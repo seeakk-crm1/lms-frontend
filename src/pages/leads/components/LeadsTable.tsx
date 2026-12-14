@@ -1,7 +1,6 @@
 import React, { memo, useMemo, useState } from 'react';
 import { format } from 'date-fns';
 import { formatCurrency } from '@/utils/currency';
-import { formatPhoneWithFlag } from '@/utils/phoneUtils';
 
 import { motion } from 'framer-motion';
 import { ChevronDown, ChevronLeft, ChevronRight, Star } from 'lucide-react';
@@ -15,8 +14,8 @@ import LeadAvatar from './LeadAvatar';
 import LeadInlineCell, { type LeadInlineCellEdit } from './LeadInlineCell';
 import LeadRowActions from './LeadRowActions';
 import { useLeadContactDialogs } from './useLeadContactDialogs';
-import { getImageUrl } from '../../../utils/getImageUrl';
 import { CallButton } from '../../../components/calls/CallButton';
+import { getImageUrl } from '../../../utils/getImageUrl';
 import {
   ColumnDefinition,
   STANDARD_TABLE_COLUMNS,
@@ -55,6 +54,8 @@ interface LeadsTableProps {
   onDelete: (lead: LeadListItem) => void;
 }
 
+
+const cellClass = 'bg-white px-4 py-3 first:rounded-l-surface last:rounded-r-surface';
 
 const LeadsTable: React.FC<LeadsTableProps> = ({
   items,
@@ -159,11 +160,11 @@ const LeadsTable: React.FC<LeadsTableProps> = ({
               filter.value
                 ? 'bg-brand text-white hover:bg-brand-strong'
                 : isOpen
-                  ? 'bg-emerald-50 text-emerald-700'
-                  : 'text-gray-400 hover:bg-gray-200/70 hover:text-gray-700'
+                  ? 'bg-accent-faint text-emerald-700'
+                  : 'text-gray-400 hover:bg-accent-faint hover:text-gray-700'
             }`}
           >
-            <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+            <ChevronDown className="h-4 w-4" aria-hidden="true" />
           </button>
         )}
       </AnchoredMenu>
@@ -172,9 +173,10 @@ const LeadsTable: React.FC<LeadsTableProps> = ({
 
   const renderCellContent = (lead: LeadListItem, col: ColumnDefinition) => {
     switch (col.key) {
-      case 'lead_name':
+      case 'lead_name': {
+        const detailLine = [lead.companyName, lead.source?.name || 'Unknown'].filter(Boolean).join(' · ');
         return (
-          <div className="flex max-w-[260px] items-center gap-2.5">
+          <div className="flex max-w-[300px] items-center gap-2.5">
             <LeadAvatar name={lead.name} imageUrl={lead.profileImageThumbnail} className="h-9 w-9 shrink-0" />
             <div className="min-w-0 flex-1">
               <div className="flex min-w-0 items-center gap-1.5">
@@ -190,54 +192,44 @@ const LeadsTable: React.FC<LeadsTableProps> = ({
                   aria-label={lead.isStarred ? `Unstar ${lead.name}` : `Star ${lead.name}`}
                   title={lead.isStarred ? 'Unstar lead' : 'Star lead'}
                 >
-                  <Star className={`h-3.5 w-3.5 ${lead.isStarred ? 'fill-current' : ''}`} />
+                  <Star className={`h-4 w-4 ${lead.isStarred ? 'fill-current' : ''}`} />
                 </button>
-                <div className="truncate text-sm font-medium text-ink">
+                <div className="truncate text-sm font-semibold text-ink">
                   {lead.name}
                 </div>
               </div>
-              <div className="mt-0.5 space-y-0.5">
-                {lead.email ? (
-                  <a
-                    href={`mailto:${lead.email}`}
-                    onClick={(e) => e.stopPropagation()}
-                    className="truncate block text-xs text-ink-faint hover:text-emerald-700 transition-colors"
-                  >
-                    {lead.email}
-                  </a>
-                ) : null}
-                <div className="-my-1 flex items-center gap-1 min-w-0">
-                  <div className="truncate text-xs text-ink-faint">
-                    {lead.phone ? formatPhoneWithFlag(lead.phone) : 'No phone'}
-                  </div>
-                  <WhatsAppActionButton
-                    phone={lead.phone}
-                    lead={lead}
-                    source="Lead List"
-                    variant="inline"
-                    stopPropagation
-                    requiredPermissions={LEAD_WHATSAPP_PERMISSIONS}
-                    audit={{
-                      entityType: 'Lead',
-                      entityId: lead.id,
-                      entityName: lead.name,
-                    }}
-                  />
-                  <CallButton
-                    leadId={lead.id}
-                    leadName={lead.name}
-                    phone={lead.phone}
-                    sourceContext="ALL_LEADS"
-                    currentStageName={lead.stage?.name}
-                    size="sm"
-                    variant="icon"
-                    onInitiate={contact.startCall}
-                  />
-                </div>
-              </div>
+              <p className="mt-0.5 truncate text-xs text-ink-faint" title={detailLine}>
+                {detailLine}
+              </p>
+            </div>
+            <div className="flex shrink-0 items-center gap-1">
+              <WhatsAppActionButton
+                phone={lead.phone}
+                lead={lead}
+                source="Lead List"
+                variant="inline"
+                stopPropagation
+                requiredPermissions={LEAD_WHATSAPP_PERMISSIONS}
+                audit={{
+                  entityType: 'Lead',
+                  entityId: lead.id,
+                  entityName: lead.name,
+                }}
+              />
+              <CallButton
+                leadId={lead.id}
+                leadName={lead.name}
+                phone={lead.phone}
+                sourceContext="ALL_LEADS"
+                currentStageName={lead.stage?.name}
+                size="sm"
+                variant="icon"
+                onInitiate={contact.startCall}
+              />
             </div>
           </div>
         );
+      }
 
       case 'next_followup':
         return <FollowUpBadge value={lead.nextFollowUpAt} />;
@@ -284,7 +276,7 @@ const LeadsTable: React.FC<LeadsTableProps> = ({
 
       case 'total_amount':
         return (
-          <div className="text-sm font-medium text-ink tabular-nums">
+          <div className="text-sm font-bold text-ink tabular-nums">
             {formatCurrency((lead as any).totalAmount || 0)}
           </div>
         );
@@ -319,7 +311,7 @@ const LeadsTable: React.FC<LeadsTableProps> = ({
 
       case 'created_at':
         return (
-          <div>
+          <div className="whitespace-nowrap">
             <div className="text-sm text-ink">{format(new Date(lead.createdAt), 'dd MMM yyyy')}</div>
             <div className="text-xs text-ink-faint">{format(new Date(lead.createdAt), 'hh:mm a')}</div>
           </div>
@@ -327,7 +319,7 @@ const LeadsTable: React.FC<LeadsTableProps> = ({
 
       case 'updated_at':
         return (
-          <div>
+          <div className="whitespace-nowrap">
             <div className="text-sm text-ink">{lead.updatedAt ? format(new Date(lead.updatedAt), 'dd MMM yyyy') : '—'}</div>
             <div className="text-xs text-ink-faint">{lead.updatedAt ? format(new Date(lead.updatedAt), 'hh:mm a') : ''}</div>
           </div>
@@ -338,7 +330,7 @@ const LeadsTable: React.FC<LeadsTableProps> = ({
           <span
             className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${
               lead.status === 'ACTIVE'
-                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                ? 'bg-accent-faint text-emerald-700 border border-emerald-200'
                 : 'bg-gray-100 text-ink-soft border border-line'
             }`}
           >
@@ -392,11 +384,11 @@ const LeadsTable: React.FC<LeadsTableProps> = ({
   };
 
   return (
-    <div className="ui-surface overflow-hidden">
-      <div className="overflow-x-auto">
-        <table className="min-w-[1050px] w-full border-collapse text-left">
-          <thead className="sticky top-0 z-10 bg-white">
-            <tr className="border-b border-line">
+    <div>
+      <div className="-mx-2 overflow-x-auto px-2">
+        <table className="min-w-[1050px] w-full border-separate border-spacing-x-0 border-spacing-y-2 text-left">
+          <thead className="sticky top-0 z-10 bg-canvas">
+            <tr>
               {isSelectionMode && (
                 <motion.th
                   initial={{ opacity: 0, width: 0 }}
@@ -454,17 +446,17 @@ const LeadsTable: React.FC<LeadsTableProps> = ({
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100">
+          <tbody>
             {isLoading ? (
               Array.from({ length: 6 }).map((_, index) => (
                 <tr key={`lead-skeleton-${index}`} className="animate-pulse">
                   {isSelectionMode && (
-                    <td className="px-4 py-3">
+                    <td className={cellClass}>
                       <div className="h-3.5 w-3.5 rounded bg-gray-200" />
                     </td>
                   )}
                   {Array.from({ length: activeColumns.length + 1 }).map((__, cellIndex) => (
-                    <td key={`cell-${cellIndex}`} className="px-4 py-3">
+                    <td key={`cell-${cellIndex}`} className={cellClass}>
                       <div className="h-4 rounded-control shimmer-bg" />
                     </td>
                   ))}
@@ -472,7 +464,7 @@ const LeadsTable: React.FC<LeadsTableProps> = ({
               ))
             ) : isError ? (
               <tr>
-                <td colSpan={totalColsCount} className="px-4 py-16 text-center">
+                <td colSpan={totalColsCount} className="ui-surface px-4 py-16 text-center">
                   <div className="mx-auto max-w-sm">
                     <h3 className="text-base font-semibold text-ink">Unable to load leads.</h3>
                     <p className="mt-1 text-sm text-ink-faint">
@@ -483,7 +475,7 @@ const LeadsTable: React.FC<LeadsTableProps> = ({
               </tr>
             ) : sortedItems.length === 0 ? (
               <tr>
-                <td colSpan={totalColsCount} className="px-4 py-16 text-center">
+                <td colSpan={totalColsCount} className="ui-surface px-4 py-16 text-center">
                   <div className="mx-auto max-w-sm">
                     <h3 className="text-base font-semibold text-ink">No leads match the current filters</h3>
                     <p className="mt-1 text-sm text-ink-faint">
@@ -502,12 +494,12 @@ const LeadsTable: React.FC<LeadsTableProps> = ({
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: index * 0.02 }}
                     onClick={() => onView(lead)}
-                    className={`group cursor-pointer transition-colors hover:bg-gray-50 ${
-                      isSelectionMode && isSelected ? 'bg-brand-soft' : ''
+                    className={`group ui-lift cursor-pointer rounded-surface shadow-card ${
+                      isSelectionMode && isSelected ? '[&>td]:bg-brand-soft' : ''
                     }`}
                   >
                     {isSelectionMode && (
-                      <motion.td initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="px-4 py-3">
+                      <motion.td initial={{ opacity: 0 }} animate={{ opacity: 1 }} className={cellClass}>
                         <input
                           type="checkbox"
                           checked={isSelected}
@@ -520,12 +512,12 @@ const LeadsTable: React.FC<LeadsTableProps> = ({
                     )}
 
                     {activeColumns.map((col) => (
-                      <td key={col.key} className="px-4 py-3">
+                      <td key={col.key} className={cellClass}>
                         {renderCell(lead, col)}
                       </td>
                     ))}
 
-                    <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
+                    <td className={cellClass} onClick={(e) => e.stopPropagation()}>
                       <div className="flex items-center justify-end gap-1">
                         <LeadRowActions
                           lead={lead}
@@ -544,7 +536,7 @@ const LeadsTable: React.FC<LeadsTableProps> = ({
         </table>
       </div>
 
-      <div className="flex flex-col gap-3 border-t border-line px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 px-1 py-2 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-3">
           <p className="text-sm text-ink-faint">
             Showing <span className="font-medium text-ink">{rangeStart}-{rangeEnd}</span> of{' '}
@@ -572,10 +564,10 @@ const LeadsTable: React.FC<LeadsTableProps> = ({
             type="button"
             onClick={() => onPageChange(page - 1)}
             disabled={page <= 1}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-control text-ink-soft transition-colors hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-control text-ink-soft transition-colors hover:bg-accent-faint disabled:cursor-not-allowed disabled:opacity-40"
             aria-label="Previous page"
           >
-            <ChevronLeft className="h-3.5 w-3.5" />
+            <ChevronLeft className="h-4 w-4" />
           </button>
 
           {pageNumbers.map((item) => (
@@ -585,8 +577,8 @@ const LeadsTable: React.FC<LeadsTableProps> = ({
               onClick={() => onPageChange(item)}
               className={`inline-flex h-8 w-8 items-center justify-center rounded-control text-sm font-medium transition-colors ${
                 item === page
-                  ? 'bg-brand text-white'
-                  : 'text-ink-soft hover:bg-gray-100'
+                  ? 'bg-accent-soft text-emerald-900'
+                  : 'text-ink-soft hover:bg-accent-faint'
               }`}
               aria-label={`Page ${item}`}
             >
@@ -598,10 +590,10 @@ const LeadsTable: React.FC<LeadsTableProps> = ({
             type="button"
             onClick={() => onPageChange(page + 1)}
             disabled={page >= totalPages}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-control text-ink-soft transition-colors hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-control text-ink-soft transition-colors hover:bg-accent-faint disabled:cursor-not-allowed disabled:opacity-40"
             aria-label="Next page"
           >
-            <ChevronRight className="h-3.5 w-3.5" />
+            <ChevronRight className="h-4 w-4" />
           </button>
         </div>
       </div>

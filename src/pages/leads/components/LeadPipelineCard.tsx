@@ -3,9 +3,8 @@ import { Star } from 'lucide-react';
 import type { LeadListItem } from '../../../types/lead.types';
 import { STANDARD_TABLE_COLUMNS, type ColumnDefinition } from '../../../types/leadColumns.types';
 import { formatCurrency } from '../../../utils/currency';
-import StageChip from '../../../components/common/StageChip';
-import { formatPhoneWithFlag } from '../../../utils/phoneUtils';
 import FollowUpBadge from './FollowUpBadge';
+import LeadAvatar from './LeadAvatar';
 import LeadInlineCell, { type LeadInlineCellEdit } from './LeadInlineCell';
 import LeadRowActions from './LeadRowActions';
 import type { LeadContactDialogs } from './useLeadContactDialogs';
@@ -49,18 +48,17 @@ const LeadPipelineCard: React.FC<LeadPipelineCardProps> = ({
   onHistory,
   onDelete,
 }) => {
-  const contactLine = [lead.companyName, lead.phone && formatPhoneWithFlag(lead.phone)].filter(Boolean).join(' · ');
-
+  const detailLine = [lead.companyName, lead.source?.name || 'Unknown'].filter(Boolean).join(' · ');
+  const assigneeName = lead.assignedTo?.displayName || 'Unassigned';
   const stageEdit = getCellEdit(lead, STAGE_COLUMN);
+  const assigneeEdit = getCellEdit(lead, ASSIGNEE_COLUMN);
 
-  const renderEditable = (column: ColumnDefinition, edit: LeadInlineCellEdit | undefined, content: React.ReactNode) => {
-    if (!edit) return content;
-    return (
-      <LeadInlineCell fieldLabel={column.label} leadName={lead.name} edit={edit}>
-        {content}
-      </LeadInlineCell>
-    );
-  };
+  const assignee = (
+    <span className="flex items-center gap-1.5" title={assigneeName}>
+      <LeadAvatar name={assigneeName} className="h-6 w-6" textClassName="text-xs" />
+      <span className="truncate text-xs text-gray-700">{assigneeName}</span>
+    </span>
+  );
 
   return (
     <article
@@ -75,7 +73,7 @@ const LeadPipelineCard: React.FC<LeadPipelineCardProps> = ({
           ? 'Waiting for stage approval, so this lead cannot be moved yet'
           : undefined
       }
-      className={`cursor-pointer space-y-2 rounded-control border border-line bg-white p-3 transition-colors hover:border-emerald-600 ${
+      className={`ui-surface ui-lift cursor-pointer space-y-2 p-3 ${
         isDragging || stageEdit?.isSaving ? 'opacity-60' : ''
       }`}
     >
@@ -93,7 +91,7 @@ const LeadPipelineCard: React.FC<LeadPipelineCardProps> = ({
             aria-label={lead.isStarred ? `Unstar ${lead.name}` : `Star ${lead.name}`}
             title={lead.isStarred ? 'Unstar lead' : 'Star lead'}
           >
-            <Star className={`h-3.5 w-3.5 ${lead.isStarred ? 'fill-current' : ''}`} />
+            <Star className={`h-4 w-4 ${lead.isStarred ? 'fill-current' : ''}`} />
           </button>
           <button
             type="button"
@@ -102,16 +100,22 @@ const LeadPipelineCard: React.FC<LeadPipelineCardProps> = ({
               onView(lead);
             }}
             title={lead.name}
-            className="min-w-0 flex-1 cursor-pointer truncate rounded text-left text-sm font-medium text-ink hover:text-emerald-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+            className="min-w-0 flex-1 cursor-pointer truncate rounded text-left text-sm font-semibold text-ink hover:text-emerald-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
           >
             {lead.name}
           </button>
-          <span className="shrink-0 text-sm font-medium text-ink tabular-nums">{formatCurrency(lead.totalAmount || 0)}</span>
+          <span className="shrink-0 text-sm font-bold text-ink tabular-nums">{formatCurrency(lead.totalAmount || 0)}</span>
         </div>
-        <p className="mt-0.5 truncate text-xs text-ink-soft" title={contactLine || undefined}>
-          {contactLine || 'No phone'}
-        </p>
-        <p className="truncate text-xs text-ink-faint">{lead.source?.name || 'Unknown'}</p>
+        <div className="mt-1 flex items-center justify-between gap-2">
+          <p className="min-w-0 truncate text-xs text-ink-faint" title={detailLine}>
+            {detailLine}
+          </p>
+          {stageEdit && (
+            <div className="shrink-0">
+              <LeadInlineCell fieldLabel={STAGE_COLUMN.label} leadName={lead.name} edit={stageEdit} triggerText="Move" />
+            </div>
+          )}
+        </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-1.5">
@@ -123,27 +127,19 @@ const LeadPipelineCard: React.FC<LeadPipelineCardProps> = ({
         )}
       </div>
 
-      <div>
-        {renderEditable(
-          STAGE_COLUMN,
-          stageEdit,
-          <StageChip name={lead.stage?.name} color={lead.stage?.color} />,
-        )}
-      </div>
-
-      <div className="flex items-center justify-between gap-1 border-t border-line pt-1.5">
+      <div className="flex items-center justify-between gap-1.5 border-t border-accent/20 pt-2">
         <div className="min-w-0">
-          {renderEditable(
-            ASSIGNEE_COLUMN,
-            getCellEdit(lead, ASSIGNEE_COLUMN),
-            <span className="block truncate text-xs text-gray-700">
-              {lead.assignedTo?.displayName || 'Unassigned'}
-            </span>,
+          {assigneeEdit ? (
+            <LeadInlineCell fieldLabel={ASSIGNEE_COLUMN.label} leadName={lead.name} edit={assigneeEdit}>
+              {assignee}
+            </LeadInlineCell>
+          ) : (
+            assignee
           )}
         </div>
         {/* Dialogs opened from here are portals, whose clicks would otherwise also open the lead. */}
         <div
-          className="flex shrink-0 items-center"
+          className="flex shrink-0 items-center gap-1"
           onClick={(event) => event.stopPropagation()}
         >
           <LeadRowActions

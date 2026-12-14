@@ -39,14 +39,14 @@ const LeadGrowthChart: React.FC = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.2 }}
-            className="ui-surface p-5 flex min-w-0 flex-col col-span-1 lg:col-span-2 relative overflow-hidden h-[420px]"
+            className="ui-surface ui-lift p-5 flex min-w-0 flex-col col-span-1 lg:col-span-2 relative overflow-hidden h-[420px]"
         >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-5 z-10 gap-4">
                     <div>
                         <h3 className="ui-section-title">Growth Velocity — Lead Acquisition</h3>
                         <p className="ui-hint mt-0.5">Daily new lead generation volume</p>
                     </div>
-                    <div className="flex items-center gap-1 rounded-control bg-gray-200/70 p-0.5 shrink-0">
+                    <div className="flex items-center gap-1 rounded-control border border-accent/25 bg-white p-0.5 shrink-0">
                     {filters.map(({ label, value }) => (
                         <button
                             key={value}
@@ -54,7 +54,7 @@ const LeadGrowthChart: React.FC = () => {
                             aria-pressed={selectedRange === value}
                             onClick={() => void fetchDashboardData({ range: value })}
                             disabled={isRefreshing}
-                            className={`cursor-pointer rounded-md px-3 py-1.5 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:cursor-wait ${selectedRange === value ? 'bg-white text-emerald-800' : 'text-ink-soft hover:text-ink'
+                            className={`cursor-pointer rounded-md px-3 py-1.5 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:cursor-wait ${selectedRange === value ? 'bg-accent-soft text-emerald-900' : 'text-ink-soft hover:text-ink'
                                 }`}
                         >
                             {label}

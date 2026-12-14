@@ -17,25 +17,37 @@
     /* Corners: controls, surfaces (panels, tables, menus). Pills use rounded-full. */
     --radius-control: 0.5rem;
     --radius-surface: 0.75rem;
-    /* Only for layers that float above the page. Page surfaces have a border and no shadow. */
+    /* Light green of the SEEAKK logo (public/logo.2png). Never text on white: 2.4:1. */
+    --color-accent: #68bb41;
+    --color-accent-soft: color-mix(in srgb, var(--color-accent) 28%, white);
+    --color-accent-faint: color-mix(in srgb, var(--color-accent) 17%, white);
+
+    --shadow-card: 0 1px 2px rgb(20 60 30 / 0.05), 0 4px 14px -4px rgb(20 60 30 / 0.1);
+    --shadow-lift: 0 2px 4px rgb(20 60 30 / 0.06), 0 12px 24px -8px rgb(20 60 30 / 0.2);
+    /* Only for layers that float above the page. */
     --shadow-float: 0 12px 32px -8px rgb(6 78 59 / 0.18), 0 2px 6px rgb(17 24 39 / 0.06);
 }
 
 /* Design-system names for existing palette colours (docs/19 §17). */
 @theme inline {
-    --color-canvas: var(--color-gray-50);
+    --color-canvas: color-mix(in srgb, var(--color-accent) 8%, white);
     --color-line: var(--color-gray-200);
     --color-ink: var(--color-gray-900);
     --color-ink-soft: var(--color-gray-600);
     --color-ink-faint: var(--color-gray-500);
     --color-brand: var(--color-emerald-700);
     --color-brand-strong: var(--color-emerald-800);
-    --color-brand-soft: var(--color-emerald-50);
+    --color-brand-soft: var(--color-accent-soft);
     --color-rail: var(--color-emerald-900);
 }
 
 @utility ui-surface {
-    @apply rounded-surface border border-line bg-white;
+    @apply rounded-surface border border-accent/15 bg-white shadow-card;
+}
+
+/* Cards that rise a little under the pointer. Not for a card that contains a fixed layer. */
+@utility ui-lift {
+    @apply transition-[translate,box-shadow,border-color] duration-200 hover:-translate-y-0.5 hover:border-accent/50 hover:shadow-lift motion-reduce:transition-none motion-reduce:hover:translate-y-0;
 }
 
 @utility ui-float {
@@ -79,7 +91,17 @@
 }
 
 @utility ui-icon-btn {
-    @apply inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-control text-ink-faint transition-colors hover:bg-gray-100 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500;
+    @apply inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-accent-soft text-emerald-800 transition-colors hover:bg-accent/45 hover:text-emerald-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400;
+}
+
+/* A small card inside another card. */
+@utility ui-tile {
+    @apply rounded-control bg-accent-faint px-4 py-3;
+}
+
+/* The round icon in front of a KPI. */
+@utility ui-kpi-icon {
+    @apply flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent-soft text-emerald-800 sm:h-11 sm:w-11;
 }
 
 @utility ui-input {
@@ -87,7 +109,7 @@
 }
 
 @utility ui-chip {
-    @apply inline-flex max-w-full items-center gap-1.5 rounded-full border border-line bg-white px-2 py-0.5 text-xs font-medium text-gray-700;
+    @apply inline-flex max-w-full items-center gap-1.5 rounded-full align-middle border border-line bg-white px-2 py-0.5 text-xs font-medium text-gray-700;
 }
 
 @utility ui-th {
@@ -95,15 +117,15 @@
 }
 
 @utility ui-stats {
-    @apply grid gap-px overflow-hidden rounded-surface border border-line bg-line;
+    @apply grid gap-3 sm:gap-4;
 }
 
 @utility ui-stat {
-    @apply min-w-0 bg-white px-4 py-3.5 sm:px-5 sm:py-4;
+    @apply ui-surface flex min-w-0 flex-col items-start gap-2 p-3.5 sm:flex-row sm:items-center sm:gap-3 sm:p-4;
 }
 
 @utility ui-empty {
-    @apply flex items-center justify-center rounded-control bg-gray-50 px-4 py-10 text-center text-sm text-ink-soft;
+    @apply flex items-center justify-center rounded-control bg-accent-faint px-4 py-10 text-center text-sm text-ink-soft;
 }
 
 html {
@@ -134,6 +156,11 @@ body {
 
 ::-webkit-scrollbar-thumb:hover {
     background-color: var(--color-gray-400);
+}
+
+/* One icon weight everywhere in the app; the public pages keep their own. */
+body:has(.app-shell) .lucide {
+    stroke-width: 1.75;
 }
 
 .shimmer-bg {

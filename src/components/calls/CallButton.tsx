@@ -63,7 +63,7 @@ export const CallButton: React.FC<CallButtonProps> = ({
             : 'bg-gray-100 text-gray-500 cursor-not-allowed'
         } ${className}`}
       >
-        <PhoneCall className="w-3.5 h-3.5" />
+        <PhoneCall className="h-4 w-4" />
         <span>Call</span>
       </button>
     );
@@ -94,10 +94,10 @@ export const CallButton: React.FC<CallButtonProps> = ({
       onClick={handleClick}
       disabled={!hasPhone}
       title={hasPhone ? `Call ${phone}` : 'No phone number available'}
-      className={`inline-flex items-center justify-center rounded-control transition-colors ${
+      className={`inline-flex items-center justify-center rounded-full transition-colors ${
         hasPhone
-          ? 'cursor-pointer text-emerald-700 hover:bg-emerald-50'
-          : 'text-gray-300 cursor-not-allowed'
+          ? 'cursor-pointer bg-accent-soft text-emerald-800 hover:bg-accent/45 hover:text-emerald-900'
+          : 'bg-gray-100 text-gray-400 cursor-not-allowed'
       } ${sizeClasses} ${className}`}
     >
       <PhoneCall className="w-4 h-4" />

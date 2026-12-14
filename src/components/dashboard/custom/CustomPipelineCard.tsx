@@ -89,7 +89,7 @@ export const CustomPipelineCard: React.FC<CustomPipelineCardProps> = ({
             <button
               type="button"
               onClick={() => setShowMenu(!showMenu)}
-              className="rounded-control p-1.5 text-ink-faint hover:bg-gray-100 hover:text-gray-700 transition-colors"
+              className="rounded-control p-1.5 text-ink-faint hover:bg-accent-faint hover:text-gray-700 transition-colors"
             >
               <MoreVertical className="h-4 w-4" />
             </button>
@@ -111,9 +111,9 @@ export const CustomPipelineCard: React.FC<CustomPipelineCardProps> = ({
                           setShowMenu(false);
                           onEdit(pipeline);
                         }}
-                        className="flex w-full items-center gap-2.5 rounded-control px-3 py-2 text-xs font-medium text-gray-700 hover:bg-emerald-50 hover:text-emerald-700 transition-colors"
+                        className="flex w-full items-center gap-2.5 rounded-control px-3 py-2 text-xs font-medium text-gray-700 hover:bg-accent-faint hover:text-emerald-700 transition-colors"
                       >
-                        <Pencil className="h-3.5 w-3.5 text-emerald-700" />
+                        <Pencil className="h-4 w-4 text-emerald-700" />
                         Edit Pipeline
                       </button>
                     )}
@@ -124,9 +124,9 @@ export const CustomPipelineCard: React.FC<CustomPipelineCardProps> = ({
                           setShowMenu(false);
                           onDuplicate(pipeline);
                         }}
-                        className="flex w-full items-center gap-2.5 rounded-control px-3 py-2 text-xs font-medium text-gray-700 hover:bg-gray-100 transition-colors"
+                        className="flex w-full items-center gap-2.5 rounded-control px-3 py-2 text-xs font-medium text-gray-700 hover:bg-accent-faint transition-colors"
                       >
-                        <Copy className="h-3.5 w-3.5 text-blue-500" />
+                        <Copy className="h-4 w-4 text-blue-500" />
                         Duplicate
                       </button>
                     )}
@@ -139,7 +139,7 @@ export const CustomPipelineCard: React.FC<CustomPipelineCardProps> = ({
                         }}
                         className="flex w-full items-center gap-2.5 rounded-control px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-50 transition-colors"
                       >
-                        <Trash2 className="h-3.5 w-3.5" />
+                        <Trash2 className="h-4 w-4" />
                         Delete Pipeline
                       </button>
                     )}
@@ -166,7 +166,7 @@ export const CustomPipelineCard: React.FC<CustomPipelineCardProps> = ({
         <span>{pipeline.filtersJson?.length || 0} Filters Applied</span>
         <span className="flex items-center gap-1 text-emerald-700 group-hover:translate-x-0.5 transition-transform">
           View Leads
-          <ChevronRight className="h-3.5 w-3.5" />
+          <ChevronRight className="h-4 w-4" />
         </span>
       </div>
     </motion.div>

@@ -84,7 +84,7 @@ const LeadAvatar: React.FC<LeadAvatarProps> = ({
   const src = localPreviewUrl || (!failed ? objectUrl : null);
 
   return (
-    <div className={`${className} ${src ? 'bg-white' : 'bg-emerald-100'} flex shrink-0 items-center justify-center overflow-hidden rounded-full`}>
+    <div className={`${className} ${src ? 'bg-white' : 'bg-accent-soft'} flex shrink-0 items-center justify-center overflow-hidden rounded-full`}>
       {src ? (
         <img
           src={src}

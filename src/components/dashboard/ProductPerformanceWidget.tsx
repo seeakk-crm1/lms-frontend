@@ -100,7 +100,7 @@ export default function ProductPerformanceWidget() {
           onClick={() => void fetchAnalytics()}
           className="flex items-center gap-2 px-4 py-2 rounded-control bg-white border border-rose-200 text-xs font-medium text-rose-800 hover:bg-rose-100 transition-colors"
         >
-          <RefreshCw className="w-3.5 h-3.5" />
+          <RefreshCw className="h-4 w-4" />
           Retry
         </button>
       </div>
@@ -110,7 +110,7 @@ export default function ProductPerformanceWidget() {
   if (!data || !data.hasProducts) {
     return (
       <div className="ui-surface p-8 text-center">
-        <div className="mx-auto h-14 w-14 rounded-surface bg-emerald-50 text-emerald-700 flex items-center justify-center mb-4">
+        <div className="mx-auto h-14 w-14 rounded-surface bg-accent-faint text-emerald-700 flex items-center justify-center mb-4">
           <Package className="w-7 h-7" />
         </div>
         <h3 className="text-lg font-semibold text-ink">No products available yet</h3>
@@ -138,14 +138,14 @@ export default function ProductPerformanceWidget() {
           onClick={() => void fetchAnalytics()}
           className="ui-btn ui-btn-secondary self-start sm:self-auto"
         >
-          <RefreshCw className="w-3.5 h-3.5" />
+          <RefreshCw className="h-4 w-4" />
           Refresh Metrics
         </button>
       </div>
 
       {/* Summary KPI Cards Above Chart */}
       {stats && (
-        <dl className="ui-stats grid-cols-2 lg:grid-cols-5">
+        <dl className="grid grid-cols-2 gap-3 lg:grid-cols-5">
           {[
             { label: 'Products', value: stats.totalProducts, detail: 'Total Active Products' },
             { label: 'Best Seller', value: stats.bestSellerName, detail: `${stats.bestSellerLeadCount} Leads Associated` },
@@ -153,11 +153,11 @@ export default function ProductPerformanceWidget() {
             { label: 'Lowest Performer', value: stats.lowestPerformerName, detail: formatCurrency(stats.lowestPerformerRevenue) },
             { label: 'Avg Product Rev', value: formatCurrency(stats.avgProductRevenue), detail: 'Per Product Average' },
           ].map((stat) => (
-            <div key={stat.label} className="ui-stat last:col-span-2 lg:last:col-span-1">
+            <div key={stat.label} className="ui-tile min-w-0 last:col-span-2 lg:last:col-span-1">
               <dt className="truncate text-sm text-ink-soft">{stat.label}</dt>
               <dd>
                 <p className="mt-1 truncate text-base font-semibold text-ink tabular-nums" title={String(stat.value)}>{stat.value}</p>
-                <p className="mt-0.5 truncate text-xs text-ink-faint">{stat.detail}</p>
+                <p className="mt-0.5 truncate text-xs text-ink-soft">{stat.detail}</p>
               </dd>
             </div>
           ))}
@@ -166,7 +166,7 @@ export default function ProductPerformanceWidget() {
 
       {/* Main Chart Section */}
       {!hasProductActivity ? (
-        <div className="rounded-control bg-gray-50 p-8 text-center">
+        <div className="rounded-control bg-canvas p-8 text-center">
           <p className="text-base font-semibold text-gray-800">No product activity found.</p>
           <p className="text-xs font-medium text-ink-faint mt-1">
             None of the leads match active product assignments under the currently selected dashboard filters.
@@ -181,7 +181,7 @@ export default function ProductPerformanceWidget() {
                 <div
                   key={prod.id}
                   onClick={() => setSelectedProduct(prod)}
-                  className="group -mx-2 cursor-pointer rounded-control px-2 py-4 transition-colors hover:bg-gray-50"
+                  className="group -mx-2 cursor-pointer rounded-control px-2 py-4 transition-colors hover:bg-canvas"
                 >
                   <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-2">
                     <div className="min-w-0 flex-1">
@@ -232,7 +232,7 @@ export default function ProductPerformanceWidget() {
                       <span>Expected: <strong className="text-ink">{formatCurrency(prod.expectedRevenue)}</strong></span>
                     </div>
                     <span className="text-emerald-700 text-xs font-medium group-hover:underline flex items-center gap-1">
-                      View details <ArrowUpRight className="w-3 h-3" />
+                      View details <ArrowUpRight className="h-4 w-4" />
                     </span>
                   </div>
                 </div>
@@ -249,7 +249,7 @@ export default function ProductPerformanceWidget() {
             {/* Header */}
             <div className="sticky top-0 z-10 bg-white border-b border-line p-6 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-surface bg-emerald-100 text-emerald-700 flex items-center justify-center font-semibold text-lg">
+                <div className="h-10 w-10 rounded-surface bg-accent-soft text-emerald-700 flex items-center justify-center font-semibold text-lg">
                   {selectedProduct.name.charAt(0).toUpperCase()}
                 </div>
                 <div>
@@ -262,7 +262,7 @@ export default function ProductPerformanceWidget() {
               </div>
               <button
                 onClick={() => setSelectedProduct(null)}
-                className="rounded-full p-2 text-ink-faint hover:bg-gray-100 hover:text-gray-700 transition-colors"
+                className="rounded-full p-2 text-ink-faint hover:bg-accent-faint hover:text-gray-700 transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -276,7 +276,7 @@ export default function ProductPerformanceWidget() {
                   <span className="text-xs font-medium text-ink-faint">Total Revenue</span>
                   <p className="mt-1 text-xl font-semibold text-ink">{formatCurrency(selectedProduct.totalRevenue)}</p>
                 </div>
-                <div className="rounded-surface bg-emerald-50 p-4 border border-emerald-100">
+                <div className="rounded-surface bg-accent-faint p-4 border border-emerald-100">
                   <span className="text-xs font-medium text-emerald-700">Closed Revenue</span>
                   <p className="mt-1 text-xl font-semibold text-emerald-900">{formatCurrency(selectedProduct.closedRevenue)}</p>
                 </div>
@@ -338,8 +338,8 @@ export default function ProductPerformanceWidget() {
                     {selectedProduct.topAssignedUsers.map((usr) => (
                       <div key={usr.id} className="rounded-control border border-line bg-gray-50/50 p-3 flex items-center justify-between text-xs">
                         <div className="flex items-center gap-2.5">
-                          <div className="h-7 w-7 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-medium text-xs">
-                            <User className="w-3.5 h-3.5" />
+                          <div className="h-7 w-7 rounded-full bg-accent-soft text-emerald-700 flex items-center justify-center font-medium text-xs">
+                            <User className="h-4 w-4" />
                           </div>
                           <div>
                             <p className="font-medium text-ink">{usr.name}</p>
@@ -369,12 +369,12 @@ export default function ProductPerformanceWidget() {
                       <div
                         key={ld.id}
                         onClick={() => setActiveLead({ id: ld.id, name: ld.name })}
-                        className="rounded-control border border-line bg-white p-3 hover:border-emerald-300 hover:bg-gray-50 cursor-pointer transition-colors flex items-center justify-between text-xs group"
+                        className="rounded-control border border-line bg-white p-3 hover:border-emerald-300 hover:bg-canvas cursor-pointer transition-colors flex items-center justify-between text-xs group"
                       >
                         <div>
                           <p className="font-medium text-ink  flex items-center gap-1.5">
                             {ld.name}
-                            <ArrowUpRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
+                            <ArrowUpRight className="h-4 w-4 opacity-0 group-hover:opacity-100 transition-opacity" />
                           </p>
                           <p className="text-xs text-ink-faint mt-0.5">
                             {ld.companyName ? `${ld.companyName} • ` : ''}Assigned: {ld.assignedUser}

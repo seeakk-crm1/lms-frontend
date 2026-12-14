@@ -29,11 +29,11 @@ export type WhatsAppActionButtonProps = {
 
 const variantClasses: Record<WhatsAppActionVariant, string> = {
   table:
-    'rounded-2xl bg-green-50 p-2 text-green-600 transition-all hover:bg-green-100 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-green-50',
+    'ui-icon-btn h-8 w-8',
   inline:
-    'inline-flex items-center justify-center rounded-lg p-1 text-green-600 transition-colors hover:bg-green-50 disabled:cursor-not-allowed disabled:opacity-40',
+    'ui-icon-btn h-7 w-7',
   compact:
-    'inline-flex items-center justify-center rounded-xl bg-green-50 p-1.5 text-green-600 transition-colors hover:bg-green-100 disabled:cursor-not-allowed disabled:opacity-40',
+    'ui-icon-btn h-7 w-7',
   cta:
     'inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-green-500 px-4 py-3 text-sm font-black text-white transition-colors hover:bg-green-600 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-green-500',
 };
@@ -105,7 +105,7 @@ const WhatsAppActionButton: React.FC<WhatsAppActionButtonProps> = ({
         title={tooltip}
         aria-label={tooltip}
       >
-        <WhatsAppIcon className={variant === 'inline' ? 'h-3.5 w-3.5' : 'h-4 w-4'} />
+        <WhatsAppIcon className="h-4 w-4" />
         {variant === 'cta' ? <span>Chat on WhatsApp</span> : null}
       </button>
 

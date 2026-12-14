@@ -59,7 +59,7 @@ const PipelineStages: React.FC = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.2 }}
-            className="ui-surface p-5 flex flex-col h-[420px]"
+            className="ui-surface ui-lift p-5 flex flex-col h-[420px]"
         >
             <div className="mb-5">
                 <h3 className="ui-section-title">Pipeline Stages</h3>
@@ -84,7 +84,7 @@ const PipelineStages: React.FC = () => {
                             }}
                             role="button"
                             tabIndex={0}
-                            className="group cursor-pointer -mx-2 shrink-0 rounded-control p-2 outline-none transition-colors hover:bg-gray-50 focus-visible:ring-2 focus-visible:ring-emerald-500"
+                            className="group cursor-pointer -mx-2 shrink-0 rounded-control p-2 outline-none transition-colors hover:bg-canvas focus-visible:ring-2 focus-visible:ring-emerald-500"
                         >
                             <div className="flex justify-between items-baseline gap-3 mb-1.5">
                                 <span className="truncate text-sm text-ink">{stage.name}</span>

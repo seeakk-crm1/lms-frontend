@@ -209,7 +209,7 @@ const LeadFilters: React.FC<LeadFiltersProps> = ({
                 <button
                   type="button"
                   onClick={chip.onRemove}
-                  className="shrink-0 cursor-pointer rounded p-1 hover:bg-emerald-100 hover:text-emerald-900"
+                  className="shrink-0 cursor-pointer rounded p-1 hover:bg-accent-soft hover:text-emerald-900"
                   aria-label={`Remove filter ${chip.text}`}
                 >
                   <X size={12} />

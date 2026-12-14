@@ -54,14 +54,14 @@ export const CustomDashboardSection: React.FC<CustomDashboardSectionProps> = ({
           <button
             type="button"
             onClick={() => setIsCollapsed(!isCollapsed)}
-            className="rounded-control p-1.5 text-ink-faint hover:bg-gray-100 hover:text-gray-700 transition-colors"
+            className="rounded-control p-1.5 text-ink-faint hover:bg-accent-faint hover:text-gray-700 transition-colors"
           >
             {isCollapsed ? <ChevronDown className="h-5 w-5" /> : <ChevronUp className="h-5 w-5" />}
           </button>
           <div>
             <div className="flex items-center gap-2">
               <h3 className="text-lg font-semibold text-ink">{section.name}</h3>
-              <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 border border-emerald-100">
+              <span className="rounded-full bg-accent-faint px-2.5 py-0.5 text-xs font-semibold text-emerald-700 border border-emerald-100">
                 {section.pipelines.length} {section.pipelines.length === 1 ? 'Pipeline' : 'Pipelines'}
               </span>
             </div>
@@ -77,9 +77,9 @@ export const CustomDashboardSection: React.FC<CustomDashboardSectionProps> = ({
               <button
                 type="button"
                 onClick={() => onAddPipeline(section.id)}
-                className="inline-flex items-center gap-1.5 rounded-control bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-700 border border-emerald-100 hover:bg-emerald-100 transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-control bg-accent-faint px-3 py-1.5 text-xs font-medium text-emerald-700 border border-emerald-100 hover:bg-accent-soft transition-colors"
               >
-                <Plus className="h-3.5 w-3.5" />
+                <Plus className="h-4 w-4" />
                 Add Pipeline
               </button>
             )}
@@ -88,7 +88,7 @@ export const CustomDashboardSection: React.FC<CustomDashboardSectionProps> = ({
               <button
                 type="button"
                 onClick={() => setShowSectionMenu(!showSectionMenu)}
-                className="rounded-control border border-line p-2 text-ink-faint hover:bg-gray-50 hover:text-gray-700 transition-colors"
+                className="rounded-control border border-line p-2 text-ink-faint hover:bg-canvas hover:text-gray-700 transition-colors"
               >
                 <MoreHorizontal className="h-4 w-4" />
               </button>
@@ -110,9 +110,9 @@ export const CustomDashboardSection: React.FC<CustomDashboardSectionProps> = ({
                             setShowSectionMenu(false);
                             onEditSection(section);
                           }}
-                          className="flex w-full items-center gap-2.5 rounded-control px-3 py-2 text-xs font-medium text-gray-700 hover:bg-emerald-50 hover:text-emerald-700 transition-colors"
+                          className="flex w-full items-center gap-2.5 rounded-control px-3 py-2 text-xs font-medium text-gray-700 hover:bg-accent-faint hover:text-emerald-700 transition-colors"
                         >
-                          <Pencil className="h-3.5 w-3.5 text-emerald-700" />
+                          <Pencil className="h-4 w-4 text-emerald-700" />
                           Edit Section Details
                         </button>
                       )}
@@ -125,7 +125,7 @@ export const CustomDashboardSection: React.FC<CustomDashboardSectionProps> = ({
                           }}
                           className="flex w-full items-center gap-2.5 rounded-control px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-50 transition-colors"
                         >
-                          <Trash2 className="h-3.5 w-3.5" />
+                          <Trash2 className="h-4 w-4" />
                           Delete Section
                         </button>
                       )}
@@ -156,7 +156,7 @@ export const CustomDashboardSection: React.FC<CustomDashboardSectionProps> = ({
                     onClick={() => onAddPipeline(section.id)}
                     className="mt-3 inline-flex items-center gap-1.5 rounded-control bg-brand px-3.5 py-2 text-xs font-medium text-white hover:bg-brand-strong transition-colors"
                   >
-                    <Plus className="h-3.5 w-3.5" />
+                    <Plus className="h-4 w-4" />
                     Create First Pipeline
                   </button>
                 )}

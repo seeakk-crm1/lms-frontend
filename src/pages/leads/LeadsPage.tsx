@@ -535,21 +535,25 @@ const LeadsPage: React.FC = () => {
       {
         label: 'Total Leads',
         value: totalLeads,
+        icon: Users,
       },
       {
         label: 'Open Pipeline',
         value: openLeadCount,
+        icon: Layers,
       },
       {
         label: 'Due Today',
         value: dueTodayCount,
+        icon: CalendarClock,
       },
       {
         label: 'Expected Revenue',
         value: formatCurrency(expectedRevenue),
+        icon: RevenueIcon,
       },
     ],
-    [dueTodayCount, expectedRevenue, openLeadCount, totalLeads],
+    [RevenueIcon, dueTodayCount, expectedRevenue, openLeadCount, totalLeads],
   );
 
   // After an inline change the rows stay visible while this view refreshes; only the cell shows progress.
@@ -647,7 +651,7 @@ const LeadsPage: React.FC = () => {
 
             {/* Action Toolbar */}
             <div className="flex flex-wrap items-center gap-2">
-              <div role="group" aria-label="View" className="inline-flex h-10 items-center gap-0.5 rounded-control bg-gray-200/70 p-0.5 sm:h-9">
+              <div role="group" aria-label="View" className="inline-flex h-10 items-center gap-0.5 rounded-control border border-accent/25 bg-white p-0.5 sm:h-9">
                 {VIEW_OPTIONS.map(({ value, label, icon: Icon }) => (
                   <button
                     key={value}
@@ -655,7 +659,7 @@ const LeadsPage: React.FC = () => {
                     onClick={() => handleViewChange(value)}
                     aria-pressed={view === value}
                     className={`inline-flex h-full cursor-pointer items-center gap-1.5 rounded-md px-3 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
-                      view === value ? 'bg-white text-emerald-800' : 'text-ink-soft hover:text-ink'
+                      view === value ? 'bg-accent-soft text-emerald-900' : 'text-ink-soft hover:text-ink'
                     }`}
                   >
                     <Icon className="h-4 w-4" aria-hidden="true" />
@@ -724,7 +728,7 @@ const LeadsPage: React.FC = () => {
                           setExportModalState({ isOpen: true, format: 'xlsx' });
                         }}
                         disabled={exportMutation.isPending || exportXlsxMutation.isPending}
-                        className="flex w-full items-center gap-2 rounded-control px-2.5 py-2 text-left text-sm text-gray-700 outline-none hover:bg-gray-100 hover:text-ink focus-visible:ring-2 focus-visible:ring-emerald-500 transition-colors cursor-pointer"
+                        className="flex w-full items-center gap-2 rounded-control px-2.5 py-2 text-left text-sm text-gray-700 outline-none hover:bg-accent-faint hover:text-ink focus-visible:ring-2 focus-visible:ring-emerald-500 transition-colors cursor-pointer"
                       >
                         <span>Excel Workbook (.xlsx)</span>
                       </button>
@@ -735,7 +739,7 @@ const LeadsPage: React.FC = () => {
                           setExportModalState({ isOpen: true, format: 'csv' });
                         }}
                         disabled={exportMutation.isPending || exportXlsxMutation.isPending}
-                        className="flex w-full items-center gap-2 rounded-control px-2.5 py-2 text-left text-sm text-gray-700 outline-none hover:bg-gray-100 hover:text-ink focus-visible:ring-2 focus-visible:ring-emerald-500 transition-colors cursor-pointer"
+                        className="flex w-full items-center gap-2 rounded-control px-2.5 py-2 text-left text-sm text-gray-700 outline-none hover:bg-accent-faint hover:text-ink focus-visible:ring-2 focus-visible:ring-emerald-500 transition-colors cursor-pointer"
                       >
                         <span>CSV (.csv)</span>
                       </button>
@@ -785,15 +789,20 @@ const LeadsPage: React.FC = () => {
 
           {/* Statistics */}
           <dl className="ui-stats grid-cols-2 xl:grid-cols-4">
-            {stats.map((stat) => (
-              <div key={stat.label} className="ui-stat">
-                <dt className="truncate text-sm text-ink-soft" title={stat.label}>{stat.label}</dt>
-                <dd
-                  className={`mt-1 truncate font-semibold tracking-tight text-ink tabular-nums ${getValueFontSize(stat.value)}`}
-                  title={String(stat.value)}
-                >
-                  {stat.value}
-                </dd>
+            {stats.map(({ label, value, icon: Icon }) => (
+              <div key={label} className="ui-stat ui-lift">
+                <span className="ui-kpi-icon">
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <div className="flex w-full min-w-0 flex-col-reverse">
+                  <dt className="truncate text-xs text-ink-soft" title={label}>{label}</dt>
+                  <dd
+                    className={`truncate font-bold tracking-tight text-ink tabular-nums ${getValueFontSize(value)}`}
+                    title={String(value)}
+                  >
+                    {value}
+                  </dd>
+                </div>
               </div>
             ))}
           </dl>

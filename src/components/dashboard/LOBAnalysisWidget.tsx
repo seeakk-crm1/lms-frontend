@@ -30,7 +30,7 @@ const LOBAnalysisWidget: React.FC = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.2 }}
-            className="ui-surface p-5 flex flex-col h-full"
+            className="ui-surface ui-lift p-5 flex flex-col h-full"
         >
             <div className="mb-5">
                 <h3 className="ui-section-title">LOB Analysis</h3>

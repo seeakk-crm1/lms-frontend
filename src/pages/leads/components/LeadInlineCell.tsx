@@ -17,16 +17,18 @@ interface LeadInlineCellProps {
   fieldLabel: string;
   leadName: string;
   edit: LeadInlineCellEdit;
-  children: React.ReactNode;
+  /** Text shown on the control itself, for use without a value in front of it. */
+  triggerText?: string;
+  children?: React.ReactNode;
 }
 
 /** A table cell value followed by a small ▾ that changes it. */
-const LeadInlineCell: React.FC<LeadInlineCellProps> = ({ fieldLabel, leadName, edit, children }) => {
+const LeadInlineCell: React.FC<LeadInlineCellProps> = ({ fieldLabel, leadName, edit, triggerText, children }) => {
   const { isSaving, ...menu } = edit;
 
   return (
     <div className="flex items-center gap-1" aria-busy={isSaving}>
-      <div className="min-w-0">{children}</div>
+      {children && <div className="min-w-0">{children}</div>}
       <AnchoredMenu label={fieldLabel} {...menu}>
         {(trigger, isOpen) => (
           <button
@@ -42,18 +44,25 @@ const LeadInlineCell: React.FC<LeadInlineCellProps> = ({ fieldLabel, leadName, e
             }}
             aria-label={isSaving ? `Saving ${fieldLabel} for ${leadName}` : `Change ${fieldLabel} for ${leadName}`}
             title={isSaving ? 'Saving…' : `Change ${fieldLabel}`}
-            className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
+            className={`inline-flex shrink-0 items-center justify-center transition-colors ${
+              triggerText
+                ? 'h-7 gap-1 rounded-full bg-accent-soft pr-1.5 pl-2.5 text-xs font-medium text-emerald-900 hover:bg-accent/45'
+                : 'h-6 w-6 rounded-full'
+            } focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
               isSaving
-                ? 'cursor-wait text-emerald-700'
-                : isOpen
-                  ? 'cursor-pointer bg-emerald-50 text-emerald-700'
-                  : 'cursor-pointer text-gray-400 hover:bg-gray-200/70 hover:text-gray-700'
+                ? 'cursor-wait text-emerald-800'
+                : triggerText
+                  ? 'cursor-pointer'
+                  : isOpen
+                    ? 'cursor-pointer bg-accent-soft text-emerald-800'
+                    : 'cursor-pointer text-ink-faint hover:bg-accent-soft hover:text-emerald-800'
             }`}
           >
+            {triggerText}
             {isSaving ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
             ) : (
-              <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+              <ChevronDown className="h-4 w-4" aria-hidden="true" />
             )}
           </button>
         )}

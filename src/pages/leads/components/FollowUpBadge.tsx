@@ -58,7 +58,7 @@ const FollowUpBadge: React.FC<FollowUpBadgeProps> = ({ value }) => {
 
   return (
     <div className={`inline-flex items-center gap-1.5 rounded-control py-1 text-xs whitespace-nowrap ${descriptor.className}`}>
-      <Icon className="h-3.5 w-3.5 shrink-0" />
+      <Icon className="h-4 w-4 shrink-0" />
       <span className="font-medium">{descriptor.label}</span>
       <span className="tabular-nums">· {descriptor.subtitle}</span>
     </div>

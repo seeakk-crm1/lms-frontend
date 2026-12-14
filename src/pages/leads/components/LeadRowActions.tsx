@@ -1,5 +1,5 @@
 import React from 'react';
-import { Archive, History, MoreHorizontal, Pencil, Share2 } from 'lucide-react';
+import { Archive, History, Mail, MoreHorizontal, Pencil, Share2 } from 'lucide-react';
 import AnchoredMenu from '../../../components/common/AnchoredMenu';
 import WhatsAppActionButton from '../../../components/common/WhatsAppActionButton';
 import { CallButton } from '../../../components/calls/CallButton';
@@ -17,7 +17,9 @@ interface LeadRowActionsProps {
   compact?: boolean;
 }
 
-const iconButtonClass = 'h-8 w-8 flex items-center justify-center cursor-pointer rounded-control text-ink-faint transition-colors';
+const iconButtonClass = 'ui-icon-btn h-8 w-8';
+// Four actions fit next to the owner's name on a desktop card; phone cards are wider.
+const compactSize = 'sm:h-7 sm:w-7';
 
 /** Actions of one lead, used by the table rows and the pipeline cards. */
 const LeadRowActions: React.FC<LeadRowActionsProps> = ({ lead, contact, onEdit, onHistory, onDelete, compact = false }) => {
@@ -29,6 +31,7 @@ const LeadRowActions: React.FC<LeadRowActionsProps> = ({ lead, contact, onEdit, 
     );
   }
 
+  const buttonClass = compact ? `${iconButtonClass} ${compactSize}` : iconButtonClass;
   const moreActions = [
     ...(contact.canShareContact
       ? [{ value: 'share', label: 'Share contact', run: contact.openShare }]
@@ -44,6 +47,7 @@ const LeadRowActions: React.FC<LeadRowActionsProps> = ({ lead, contact, onEdit, 
         lead={lead}
         source="Lead List"
         variant="table"
+        className={compact ? compactSize : undefined}
         stopPropagation
         requiredPermissions={LEAD_WHATSAPP_PERMISSIONS}
         audit={{
@@ -60,14 +64,20 @@ const LeadRowActions: React.FC<LeadRowActionsProps> = ({ lead, contact, onEdit, 
         currentStageName={lead.stage?.name}
         size="sm"
         variant="icon"
+        className={`h-8 w-8 ${compact ? compactSize : ''}`}
         onInitiate={contact.startCall}
       />
+      {!compact && lead.email && (
+        <a href={`mailto:${lead.email}`} title={`Email ${lead.email}`} aria-label={`Email ${lead.name}`} className={buttonClass}>
+          <Mail className="h-4 w-4" aria-hidden="true" />
+        </a>
+      )}
       {!compact && contact.canShareContact && (
         <button
           type="button"
           onClick={() => contact.openShare(lead)}
           title={`Share Contact: ${lead.name}`}
-          className={`${iconButtonClass} hover:bg-gray-100 hover:text-ink`}
+          className={buttonClass}
           aria-label={`Share Contact for ${lead.name}`}
         >
           <Share2 className="h-4 w-4" />
@@ -77,7 +87,7 @@ const LeadRowActions: React.FC<LeadRowActionsProps> = ({ lead, contact, onEdit, 
         type="button"
         onClick={() => onEdit(lead)}
         title={`Edit ${lead.name}`}
-        className={`${iconButtonClass} hover:bg-gray-100 hover:text-ink`}
+        className={buttonClass}
         aria-label={`Edit ${lead.name}`}
       >
         <Pencil className="h-4 w-4" />
@@ -92,7 +102,7 @@ const LeadRowActions: React.FC<LeadRowActionsProps> = ({ lead, contact, onEdit, 
             <button
               {...trigger}
               title="More actions"
-              className={`${iconButtonClass} hover:bg-gray-100 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500`}
+              className={buttonClass}
               aria-label={`More actions for ${lead.name}`}
             >
               <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
@@ -105,7 +115,7 @@ const LeadRowActions: React.FC<LeadRowActionsProps> = ({ lead, contact, onEdit, 
             type="button"
             onClick={() => onHistory(lead)}
             title={`History for ${lead.name}`}
-            className={`${iconButtonClass} hover:bg-gray-100 hover:text-ink`}
+            className={buttonClass}
             aria-label={`History for ${lead.name}`}
           >
             <History className="h-4 w-4" />
@@ -114,7 +124,7 @@ const LeadRowActions: React.FC<LeadRowActionsProps> = ({ lead, contact, onEdit, 
             type="button"
             onClick={() => onDelete(lead)}
             title={`Archive ${lead.name}`}
-            className={`${iconButtonClass} hover:bg-gray-100 hover:text-ink`}
+            className={buttonClass}
             aria-label={`Archive ${lead.name}`}
           >
             <Archive className="h-4 w-4" />

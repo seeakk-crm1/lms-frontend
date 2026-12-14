@@ -205,7 +205,7 @@ const NotificationBell: React.FC = () => {
         aria-expanded={isOpen}
         className="ui-icon-btn relative"
       >
-        <Bell size={20} strokeWidth={1.75} aria-hidden="true" />
+        <Bell size={20} aria-hidden="true" />
         {totalCount > 0 ? (
           <span className="absolute -right-1 -top-1 inline-flex min-h-[18px] min-w-[18px] items-center justify-center rounded-full bg-brand px-1 text-xs font-medium text-white ring-2 ring-white">
             {totalCountLabel}
@@ -278,14 +278,14 @@ const NotificationBell: React.FC = () => {
                           ? 'bg-gray-100 text-ink-soft'
                           : item.category === 'system'
                             ? 'bg-gray-100 text-ink-soft'
-                            : 'bg-emerald-50 text-emerald-700';
+                            : 'bg-accent-faint text-emerald-700';
 
                     return (
                       <button
                         key={item.id}
                         type="button"
                         onClick={item.onClick}
-                        className="flex w-full items-start gap-3 cursor-pointer rounded-control px-2.5 py-2.5 text-left outline-none transition-colors hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-emerald-500"
+                        className="flex w-full items-start gap-3 cursor-pointer rounded-control px-2.5 py-2.5 text-left outline-none transition-colors hover:bg-accent-faint focus-visible:ring-2 focus-visible:ring-emerald-500"
                       >
                         <div className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${iconClasses}`}>
                           {icon}

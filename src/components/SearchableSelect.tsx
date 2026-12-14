@@ -107,7 +107,7 @@ const SearchableSelect: React.FC<SearchableSelectProps> = ({
                         className="absolute z-50 w-full mt-1.5 ui-float overflow-hidden flex flex-col max-h-[250px]"
                     >
                         <div className="flex items-center px-3 py-2.5 border-b border-line bg-white sticky top-0 z-10 shrink-0">
-                            <Search size={14} className="text-gray-500 mr-2" />
+                            <Search size={16} className="text-gray-500 mr-2" />
                             <input
                                 type="text"
                                 className="w-full bg-transparent border-none focus:outline-none text-sm text-gray-900"
@@ -123,7 +123,7 @@ const SearchableSelect: React.FC<SearchableSelectProps> = ({
                                 visibleOptions.map((opt) => (
                                     <div
                                         key={`${opt.value || '__clear__'}:${opt.label}`}
-                                        className={`px-2.5 py-2 text-sm rounded-control cursor-pointer flex justify-between items-center transition-colors ${value === opt.value ? 'bg-brand-soft text-emerald-900 font-medium' : 'text-gray-700 hover:bg-gray-100'}`}
+                                        className={`px-2.5 py-2 text-sm rounded-control cursor-pointer flex justify-between items-center transition-colors ${value === opt.value ? 'bg-brand-soft text-emerald-900 font-medium' : 'text-gray-700 hover:bg-accent-faint'}`}
                                         onClick={() => {
                                             onChange({ target: { name, value: opt.value } });
                                             setIsOpen(false);
@@ -138,7 +138,7 @@ const SearchableSelect: React.FC<SearchableSelectProps> = ({
                                             ) : null}
                                             <span className="truncate">{opt.label}</span>
                                         </span>
-                                        {value === opt.value && <Check size={14} className="text-emerald-700 flex-shrink-0" />}
+                                        {value === opt.value && <Check size={16} className="text-emerald-700 flex-shrink-0" />}
                                     </div>
                                 ))
                             ) : (

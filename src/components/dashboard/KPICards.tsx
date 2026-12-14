@@ -1,8 +1,10 @@
 import React, { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { TrendingDown, TrendingUp } from 'lucide-react';
+import { CheckCircle2, IndianRupee, Target, TrendingDown, TrendingUp, Users, type LucideIcon } from 'lucide-react';
 import useDashboardStore from '../../store/useDashboardStore';
 import type { DashboardPreferenceItem } from '../../types/dashboardPreferences.types';
+
+const iconMap: Record<string, LucideIcon> = { Target, Users, CheckCircle2, TrendingUp, IndianRupee };
 
 const getValueFontSize = (val: string | number) => {
     const str = String(val ?? '');
@@ -90,8 +92,11 @@ const KPICards: React.FC<KPICardsProps> = ({ cardPreferences }) => {
             <div className="ui-stats grid-cols-2 lg:grid-cols-4">
                 {[1, 2, 3, 4].map((i) => (
                     <div key={i} className="ui-stat animate-pulse">
-                        <div className="h-4 w-24 rounded bg-gray-100" />
-                        <div className="mt-2 h-7 w-16 rounded bg-gray-100" />
+                        <div className="h-11 w-11 shrink-0 rounded-full bg-gray-100" />
+                        <div>
+                            <div className="h-6 w-16 rounded bg-gray-100" />
+                            <div className="mt-2 h-3 w-24 rounded bg-gray-100" />
+                        </div>
                     </div>
                 ))}
             </div>
@@ -106,6 +111,7 @@ const KPICards: React.FC<KPICardsProps> = ({ cardPreferences }) => {
         <div className="ui-stats grid-cols-2 lg:grid-cols-4">
             {orderedKpiCards.map((kpi: any, idx: number) => {
                 const isUp = kpi.trend === 'up';
+                const KpiIcon = iconMap[kpi.iconName] || Target;
                 const TrendIcon = isUp ? TrendingUp : TrendingDown;
                 const route = getKpiRoute(kpi.originalTitle || kpi.title);
                 const isClickable = Boolean(route);
@@ -132,26 +138,31 @@ const KPICards: React.FC<KPICardsProps> = ({ cardPreferences }) => {
                         tabIndex={isClickable ? 0 : undefined}
                         className={`ui-stat outline-none ${
                             isClickable
-                                ? 'cursor-pointer transition-colors hover:bg-gray-50 focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-inset'
+                                ? 'ui-lift cursor-pointer focus-visible:ring-2 focus-visible:ring-emerald-500'
                                 : ''
                         }`}
                     >
-                        <p
-                            className="truncate text-sm text-ink-soft"
-                            title={kpi.displayTitle !== kpi.originalTitle ? `Original metric: ${kpi.originalTitle}` : undefined}
-                        >
-                            {kpi.displayTitle}
-                        </p>
-                        <div className="mt-1 flex flex-wrap items-baseline justify-between gap-x-3">
-                            <h3 className={`font-semibold tracking-tight text-ink tabular-nums ${getValueFontSize(kpi.value)}`}>
-                                {kpi.value}
-                            </h3>
-                            <span
-                                className={`inline-flex items-center gap-1 text-sm tabular-nums ${isUp ? 'text-emerald-700' : 'text-red-700'}`}
+                        <span className="ui-kpi-icon">
+                            <KpiIcon size={20} aria-hidden="true" />
+                        </span>
+                        <div className="w-full min-w-0 sm:flex-1">
+                            <div className="flex flex-wrap items-baseline justify-between gap-x-2">
+                                <h3 className={`font-bold tracking-tight text-ink tabular-nums ${getValueFontSize(kpi.value)}`}>
+                                    {kpi.value}
+                                </h3>
+                                <span
+                                    className={`inline-flex items-center gap-1 text-xs font-medium tabular-nums ${isUp ? 'text-emerald-700' : 'text-red-700'}`}
+                                >
+                                    <TrendIcon size={16} aria-hidden="true" />
+                                    {kpi.growth}
+                                </span>
+                            </div>
+                            <p
+                                className="truncate text-xs text-ink-soft"
+                                title={kpi.displayTitle !== kpi.originalTitle ? `Original metric: ${kpi.originalTitle}` : undefined}
                             >
-                                <TrendIcon size={14} aria-hidden="true" />
-                                {kpi.growth}
-                            </span>
+                                {kpi.displayTitle}
+                            </p>
                         </div>
                     </div>
                 );

@@ -56,7 +56,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
     }, [mobileMenuOpen, closeMobileMenu]);
 
     return (
-        <div className="h-screen w-full bg-canvas flex overflow-hidden font-sans text-gray-900 selection:bg-emerald-200 selection:text-emerald-900 print:h-auto print:overflow-visible print:bg-white print:static">
+        <div className="app-shell h-screen w-full bg-canvas flex overflow-hidden font-sans text-gray-900 selection:bg-emerald-200 selection:text-emerald-900 print:h-auto print:overflow-visible print:bg-white print:static">
             {/* Desktop Sidebar */}
             {/* The rail keeps its width while the open panel covers the page, so the page does not move. */}
             <div

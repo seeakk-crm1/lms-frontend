@@ -222,7 +222,7 @@ const LeadViewDrawer: React.FC<LeadViewDrawerProps> = ({
                   <button
                     type="button"
                     onClick={onClose}
-                    className="rounded-control p-1.5 text-ink-faint transition-colors hover:bg-gray-100 hover:text-gray-700"
+                    className="ui-icon-btn"
                     aria-label="Close"
                   >
                     <X className="h-5 w-5" />
@@ -239,7 +239,7 @@ const LeadViewDrawer: React.FC<LeadViewDrawerProps> = ({
                     aria-pressed={activeTab === tab.key}
                     className={`-mb-px cursor-pointer border-b-2 pb-2.5 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
                       activeTab === tab.key
-                        ? 'border-emerald-700 text-ink'
+                        ? 'border-accent text-emerald-900'
                         : 'border-transparent text-ink-faint hover:text-ink'
                     }`}
                   >
@@ -249,7 +249,7 @@ const LeadViewDrawer: React.FC<LeadViewDrawerProps> = ({
               </div>
             </div>
 
-            <div className="flex-1 overflow-y-auto px-5 py-4">
+            <div className="flex-1 overflow-y-auto bg-canvas p-4">
               {isLoading || !resolvedLead ? (
                 <div className="space-y-3">
                   {Array.from({ length: 5 }).map((_, index) => (
@@ -257,18 +257,18 @@ const LeadViewDrawer: React.FC<LeadViewDrawerProps> = ({
                   ))}
                 </div>
               ) : activeTab === 'overview' ? (
-                <div className="divide-y divide-line">
-                  <section className="py-5 first:pt-0">
+                <div className="space-y-3">
+                  <section className="ui-surface p-4">
                     <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                       <h3 className="ui-section-title">Contact</h3>
                       {canShareContact && !resolvedLead.deletedAt && (
                         <button
                           type="button"
                           onClick={() => setIsShareModalOpen(true)}
-                          className="inline-flex cursor-pointer items-center gap-1.5 rounded-control px-2 py-1 text-sm font-medium text-emerald-700 transition-colors hover:bg-emerald-50"
+                          className="inline-flex cursor-pointer items-center gap-1.5 rounded-control px-2 py-1 text-sm font-medium text-emerald-700 transition-colors hover:bg-accent-faint"
                           aria-label="Share Contact to WhatsApp"
                         >
-                          <Share2 className="h-3.5 w-3.5" />
+                          <Share2 className="h-4 w-4" />
                           <span>Share Contact to WhatsApp</span>
                         </button>
                       )}
@@ -318,7 +318,7 @@ const LeadViewDrawer: React.FC<LeadViewDrawerProps> = ({
                     </div>
                   </section>
 
-                  <section className="py-5 first:pt-0">
+                  <section className="ui-surface p-4">
                     <h3 className="ui-section-title mb-2">Next follow-up</h3>
                     <div className="flex flex-wrap items-center gap-2">
                       <FollowUpBadge value={resolvedLead.nextFollowUpAt || null} />
@@ -349,7 +349,7 @@ const LeadViewDrawer: React.FC<LeadViewDrawerProps> = ({
                     ) : null}
                   </section>
 
-                  <section className="py-5 first:pt-0">
+                  <section className="ui-surface p-4">
                     <h3 className="ui-section-title mb-2">Remarks</h3>
                     <p className="whitespace-pre-wrap text-sm leading-relaxed text-gray-700">
                       {resolvedLead.remarks?.trim() || 'No remarks available.'}
@@ -357,7 +357,7 @@ const LeadViewDrawer: React.FC<LeadViewDrawerProps> = ({
                   </section>
 
                   {resolvedLead.dynamicValues?.length ? (
-                    <section className="py-5 first:pt-0">
+                    <section className="ui-surface p-4">
                       <h3 className="ui-section-title mb-2">Advanced fields</h3>
                       <dl>
                         {resolvedLead.dynamicValues.map((entry) => (
@@ -371,7 +371,7 @@ const LeadViewDrawer: React.FC<LeadViewDrawerProps> = ({
                     </section>
                   ) : null}
 
-                  <section className="py-5 first:pt-0">
+                  <section className="ui-surface p-4">
                     <h3 className="ui-section-title mb-1">Pipeline</h3>
                     <dl>
                       <DetailRow
@@ -424,7 +424,7 @@ const LeadViewDrawer: React.FC<LeadViewDrawerProps> = ({
                     </dl>
                   </section>
 
-                  <section className="py-5 first:pt-0">
+                  <section className="ui-surface p-4">
                     <h3 className="ui-section-title mb-2">Revenue</h3>
                     <div>
                         <p className="text-sm text-ink-faint">Expected</p>
@@ -461,9 +461,9 @@ const LeadViewDrawer: React.FC<LeadViewDrawerProps> = ({
                   ) : null}
                 </div>
               ) : (
-                <div className="divide-y divide-line">
+                <div className="ui-surface divide-y divide-line px-4">
                   {timeline.length === 0 ? (
-                    <p className="rounded-control border border-dashed border-line py-10 text-center text-sm text-ink-faint">
+                    <p className="py-10 text-center text-sm text-ink-faint">
                       No activity recorded yet.
                     </p>
                   ) : (
@@ -473,7 +473,7 @@ const LeadViewDrawer: React.FC<LeadViewDrawerProps> = ({
                         className="flex gap-3 py-3"
                       >
                         <div className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center text-ink-faint">
-                          <History className="h-3.5 w-3.5" />
+                          <History className="h-4 w-4" />
                         </div>
                         <div className="min-w-0 flex-1">
                           <p className="text-sm font-medium text-ink">{item.label}</p>

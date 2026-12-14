@@ -65,7 +65,7 @@ const CalendarWidget: React.FC = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.2 }}
-            className="ui-surface p-5 flex flex-col h-full"
+            className="ui-surface ui-lift p-5 flex flex-col h-full"
         >
             <div className="mb-5">
                 <h3 className="ui-section-title">Schedule</h3>
@@ -91,7 +91,7 @@ const CalendarWidget: React.FC = () => {
                             }
                         }}
                         className={`-mx-2 flex items-center gap-3 rounded-control px-2 py-2 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-emerald-500 ${
-                            canSeeCalendar ? 'cursor-pointer hover:bg-gray-50' : ''
+                            canSeeCalendar ? 'cursor-pointer hover:bg-canvas' : ''
                         }`}
                     >
                         <span className="w-18 shrink-0 text-sm text-ink-soft tabular-nums">{meeting.time}</span>

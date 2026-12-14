@@ -120,7 +120,7 @@ const DynamicFieldRenderer: React.FC<DynamicFieldRendererProps> = ({ field, valu
                     key={`${field.id}-${option.value}`}
                     className={`flex items-center gap-3 rounded-surface border px-3 py-2 text-sm transition-colors ${
                       checked
-                        ? 'border-emerald-300 bg-emerald-50 text-emerald-700'
+                        ? 'border-emerald-300 bg-accent-faint text-emerald-700'
                         : 'border-line bg-white text-gray-700 hover:border-emerald-200'
                     }`}
                   >

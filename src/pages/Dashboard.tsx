@@ -596,7 +596,7 @@ const Dashboard: React.FC<DashboardProps> = ({ mode = 'operations' }) => {
                                             }}
                                             className="ui-btn ui-btn-secondary"
                                         >
-                                            <Plus className="h-3.5 w-3.5" />
+                                            <Plus className="h-4 w-4" />
                                             New Custom Pipeline
                                         </button>
                                     )}

@@ -188,12 +188,12 @@ const MenuItem: React.FC<MenuItemProps> = ({ item, isOpen, isActive, isExpanded,
                 aria-current={isActive && !hasSubItems ? 'page' : undefined}
                 className={`flex w-full cursor-pointer items-center rounded-control text-left text-sm font-medium transition-colors ${focusClass} ${
                     isHighlighted
-                        ? 'bg-white text-emerald-900'
-                        : `${isActive ? 'text-white' : 'text-emerald-100'} hover:bg-white/10 hover:text-white`
+                        ? 'bg-accent text-emerald-950'
+                        : `${isActive ? 'text-white' : 'text-emerald-100'} hover:bg-accent/20 hover:text-white`
                 }`}
             >
                 <span className={iconCellClass}>
-                    <item.icon size={20} strokeWidth={1.75} aria-hidden="true" />
+                    <item.icon size={20} aria-hidden="true" />
                 </span>
                 {isOpen && (
                     <>
@@ -220,7 +220,7 @@ const MenuItem: React.FC<MenuItemProps> = ({ item, isOpen, isActive, isExpanded,
                         transition={{ duration: 0.18, ease: 'easeInOut' }}
                         className="overflow-hidden"
                     >
-                        <div className="ml-5 space-y-0.5 border-l border-white/20 py-1 pl-3">
+                        <div className="ml-5 space-y-0.5 border-l border-accent/50 py-1 pl-3">
                             {item.subItems?.map((sub) => {
                                 const isSubActive = isSubItemActive(sub.path, pathname);
                                 return (
@@ -234,8 +234,8 @@ const MenuItem: React.FC<MenuItemProps> = ({ item, isOpen, isActive, isExpanded,
                                         aria-current={isSubActive ? 'page' : undefined}
                                         className={`block w-full cursor-pointer truncate rounded-control px-3 py-2 text-left text-sm transition-colors ${focusClass} ${
                                             isSubActive
-                                                ? 'bg-white font-medium text-emerald-900'
-                                                : 'text-emerald-100 hover:bg-white/10 hover:text-white'
+                                                ? 'bg-accent font-medium text-emerald-950'
+                                                : 'text-emerald-100 hover:bg-accent/20 hover:text-white'
                                         }`}
                                     >
                                         {sub.label}
@@ -330,7 +330,7 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
         }))
         .filter((section) => section.items.length > 0);
 
-    const headerButtonClass = `flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-control text-emerald-100 transition-colors hover:bg-white/10 hover:text-white ${focusClass}`;
+    const headerButtonClass = `flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-control text-emerald-100 transition-colors hover:bg-accent/20 hover:text-white ${focusClass}`;
 
     return (
         <div
@@ -400,7 +400,7 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
                 onClick={isOpen ? undefined : openPanel}
             >
                 <span className={iconCellClass}>
-                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-100 text-sm font-semibold text-emerald-900">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-accent text-sm font-semibold text-emerald-950">
                         {user?.name?.[0]?.toUpperCase() || 'U'}
                     </span>
                 </span>

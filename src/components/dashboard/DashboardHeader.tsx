@@ -1,5 +1,5 @@
 import React from 'react';
-import { Search, Menu, Plus, X } from 'lucide-react';
+import { Menu, Plus, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import useAuthStore from '../../store/useAuthStore';
 import { hasPermission } from '../../utils/permissions';
@@ -27,8 +27,8 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({
     };
 
     return (
-        <header className="h-14 sm:h-16 bg-white border-b border-line flex items-center justify-between px-3 sm:px-5 shrink-0 relative z-30 w-full ">
-            {/* Left Section: Mobile Menu & Search */}
+        <header className="h-14 sm:h-16 bg-white border-b border-line flex items-center justify-between px-3 sm:px-5 shrink-0 relative z-30 w-full">
+            {/* Left Section: Mobile Menu */}
             <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
                 {/* Mobile Hamburger (hidden on large screens) */}
                 <button
@@ -65,23 +65,6 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({
                             imgClassName="object-left"
                         />
                     )}
-                </div>
-
-                {/* Global Search */}
-                <div className="hidden sm:flex relative max-w-sm lg:max-w-md w-full group">
-                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                        <Search size={15} className="text-ink-faint" />
-                    </div>
-                    <input
-                        type="search"
-                        className="ui-input h-9 pl-9 pr-14"
-                        placeholder="Search leads, users, configurations..."
-                    />
-                    <div className="absolute inset-y-0 right-0 pr-2.5 flex items-center pointer-events-none">
-                        <kbd className="hidden lg:inline-flex items-center gap-0.5 text-xs text-ink-faint">
-                            <span>⌘</span>K
-                        </kbd>
-                    </div>
                 </div>
             </div>
 

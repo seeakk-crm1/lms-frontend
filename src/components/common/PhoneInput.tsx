@@ -144,11 +144,11 @@ export default function PhoneInput({ value = '', onChange, error = false, disabl
         <button
           type="button"
           onClick={() => setIsOpen(!isOpen)}
-          className="flex items-center gap-1.5 px-3 py-2 hover:bg-gray-100 rounded-l-control border-r border-gray-200 text-gray-700 shrink-0 transition-colors"
+          className="flex items-center gap-1.5 px-3 py-2 hover:bg-accent-faint rounded-l-control border-r border-gray-200 text-gray-700 shrink-0 transition-colors"
           disabled={disabled}
         >
           <span className="text-base leading-5 select-none">{selectedCountry.flag}</span>
-          <ChevronDown className="w-3.5 h-3.5 text-gray-400" />
+          <ChevronDown className="h-4 w-4 text-gray-400" />
         </button>
 
         {/* Dial Code Prefix Display */}
@@ -196,8 +196,8 @@ export default function PhoneInput({ value = '', onChange, error = false, disabl
                   onClick={() => handleCountrySelect(c)}
                   className={`flex items-center justify-between w-full px-3 py-2 rounded-xl text-xs font-semibold text-left transition-colors ${
                     selectedCountry.isoCode === c.isoCode
-                      ? 'bg-emerald-50 text-emerald-900'
-                      : 'hover:bg-gray-50 text-gray-700'
+                      ? 'bg-accent-faint text-emerald-900'
+                      : 'hover:bg-canvas text-gray-700'
                   }`}
                 >
                   <div className="flex items-center gap-2.5 truncate">
