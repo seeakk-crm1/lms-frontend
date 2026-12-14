@@ -86,8 +86,8 @@ const MultiSearchableSelect: React.FC<MultiSearchableSelectProps> = ({
   return (
     <motion.div ref={wrapperRef} className="relative w-full" data-name={name}>
       <div
-        className={`min-h-[42px] w-full rounded-xl border bg-gray-50 px-3 py-2 text-sm transition-all ${
-          isOpen ? 'border-emerald-500 ring-2 ring-emerald-500/20' : 'border-gray-200'
+        className={`min-h-[42px] w-full rounded-control border bg-white px-3 py-2 text-sm transition-colors ${
+          isOpen ? 'border-emerald-500 ring-2 ring-emerald-500/20' : 'border-line'
         } cursor-pointer`}
         onClick={() => {
           setIsOpen((open) => !open);
@@ -100,13 +100,13 @@ const MultiSearchableSelect: React.FC<MultiSearchableSelectProps> = ({
               selectedOptions.map(({ value, label }) => (
                 <span
                   key={value}
-                  className="inline-flex max-w-full items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700 ring-1 ring-emerald-100"
+                  className="inline-flex max-w-full items-center gap-1 rounded-full bg-accent-faint px-2.5 py-1 text-xs font-medium text-emerald-700 ring-1 ring-emerald-100"
                 >
                   <span className="truncate">{label}</span>
                   <button
                     type="button"
                     onClick={(event) => removeValue(value, event)}
-                    className="rounded-full p-0.5 text-emerald-500 transition hover:bg-emerald-100 hover:text-emerald-800"
+                    className="ui-icon-btn h-8 w-8"
                     aria-label={`Remove ${label}`}
                   >
                     <X size={12} />
@@ -114,12 +114,12 @@ const MultiSearchableSelect: React.FC<MultiSearchableSelectProps> = ({
                 </span>
               ))
             ) : (
-              <span className="py-1 text-sm font-medium text-gray-400">{placeholder}</span>
+              <span className="py-1 text-sm text-ink-faint">{placeholder}</span>
             )}
           </motion.div>
           <ChevronDown
             size={16}
-            className={`mt-1 shrink-0 text-gray-400 transition-transform ${isOpen ? 'rotate-180' : ''}`}
+            className={`mt-1 shrink-0 text-ink-faint transition-transform ${isOpen ? 'rotate-180' : ''}`}
           />
         </div>
       </div>
@@ -131,11 +131,11 @@ const MultiSearchableSelect: React.FC<MultiSearchableSelectProps> = ({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -5 }}
             transition={{ duration: 0.15 }}
-            className="absolute z-50 mt-2 flex max-h-[320px] w-full flex-col overflow-hidden rounded-xl border border-gray-100 bg-white shadow-[0_10px_40px_-10px_rgba(0,0,0,0.1)]"
+            className="absolute z-50 mt-2 flex max-h-[320px] w-full flex-col overflow-hidden ui-surface"
           >
-            <div className="sticky top-0 z-10 shrink-0 border-b border-gray-100 bg-gray-50/90 px-3 py-2">
+            <div className="sticky top-0 z-10 shrink-0 border-b border-line bg-canvas px-3 py-2">
               <div className="flex items-center gap-2">
-                <Search size={14} className="text-gray-400" />
+                <Search size={14} className="text-ink-faint" />
                 <input
                   type="text"
                   className="w-full border-none bg-transparent text-sm font-medium text-gray-700 outline-none"
@@ -154,7 +154,7 @@ const MultiSearchableSelect: React.FC<MultiSearchableSelectProps> = ({
                     selectAllVisible();
                   }}
                   disabled={filteredOptions.length === 0 || atMax}
-                  className="text-xs font-bold text-emerald-600 transition hover:text-emerald-700 disabled:cursor-not-allowed disabled:text-gray-300"
+                  className="text-xs font-medium text-emerald-700 transition hover:text-emerald-700 disabled:cursor-not-allowed disabled:text-gray-300"
                 >
                   Select all
                 </button>
@@ -165,11 +165,11 @@ const MultiSearchableSelect: React.FC<MultiSearchableSelectProps> = ({
                     clearAll();
                   }}
                   disabled={values.length === 0}
-                  className="text-xs font-bold text-gray-500 transition hover:text-gray-700 disabled:cursor-not-allowed disabled:text-gray-300"
+                  className="text-xs text-ink-faint transition hover:text-gray-700 disabled:cursor-not-allowed disabled:text-gray-300"
                 >
                   Clear all
                 </button>
-                <span className="text-[11px] font-semibold text-gray-400">
+                <span className="text-xs text-ink-faint">
                   {values.length} selected
                   {typeof maxSelections === 'number' ? ` / ${maxSelections}` : ''}
                 </span>
@@ -184,12 +184,12 @@ const MultiSearchableSelect: React.FC<MultiSearchableSelectProps> = ({
                   return (
                     <motion.div
                       key={`${opt.value}:${opt.label}`}
-                      className={`my-0.5 flex cursor-pointer items-center justify-between rounded-lg px-3 py-2.5 text-sm transition-colors ${
+                      className={`my-0.5 flex cursor-pointer items-center justify-between rounded-control px-3 py-2.5 text-sm transition-colors ${
                         selected
-                          ? 'bg-emerald-50 font-bold text-emerald-700'
+                          ? 'bg-accent-faint font-medium text-emerald-700'
                           : disabled
-                            ? 'cursor-not-allowed text-gray-300'
-                            : 'font-medium text-gray-700 hover:bg-gray-100'
+                            ? 'cursor-not-allowed text-ink-faint'
+                            : 'font-medium text-gray-700 hover:bg-accent-faint'
                       }`}
                       onClick={(e) => {
                         e.stopPropagation();
@@ -199,7 +199,7 @@ const MultiSearchableSelect: React.FC<MultiSearchableSelectProps> = ({
                       <span className="truncate pr-4">{opt.label}</span>
                       <span
                         className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
-                          selected ? 'border-emerald-500 bg-emerald-500 text-white' : 'border-gray-300 bg-white'
+                          selected ? 'border-emerald-500 bg-brand text-white' : 'border-gray-300 bg-white'
                         }`}
                       >
                         {selected ? <Check size={12} /> : null}
@@ -208,7 +208,7 @@ const MultiSearchableSelect: React.FC<MultiSearchableSelectProps> = ({
                   );
                 })
               ) : (
-                <div className="px-3 py-4 text-center text-sm font-medium text-gray-500">
+                <div className="px-3 py-4 text-center text-sm text-ink-faint">
                   No options found for &quot;{searchTerm}&quot;
                 </div>
               )}

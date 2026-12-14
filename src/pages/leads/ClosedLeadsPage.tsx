@@ -1,6 +1,6 @@
 import React, { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Download, Filter, TrendingDown, WalletCards, CheckCircle2, XCircle, BriefcaseBusiness } from 'lucide-react';
+import { Download, Filter, WalletCards, CheckCircle2, XCircle, BriefcaseBusiness } from 'lucide-react';
 import DashboardLayout from '../../components/dashboard/DashboardLayout';
 import { useClosedLeadsQuery, useExportClosedLeads } from '../../hooks/useClosedLeads';
 import { useLeadMetaQuery } from '../../hooks/useLeads';
@@ -18,13 +18,6 @@ import { hasPermission } from '../../utils/permissions';
 const LeadViewDrawer = lazyWithChunkRecovery(() => import('./components/LeadViewDrawer'));
 
 import { formatCurrency } from '../../utils/currency';
-
-const getValueFontSize = (val: string | number) => {
-  const str = String(val ?? '');
-  if (str.length >= 15) return 'text-base sm:text-lg xl:text-xl';
-  if (str.length >= 11) return 'text-lg sm:text-xl xl:text-2xl';
-  return 'text-xl sm:text-2xl';
-};
 
 const ClosedLeadsPage: React.FC = () => {
   const [showFilters, setShowFilters] = useState(true);
@@ -116,25 +109,16 @@ const ClosedLeadsPage: React.FC = () => {
         label: 'Closed Leads',
         value: totalClosed,
         icon: BriefcaseBusiness,
-        iconBg: 'bg-slate-100 text-slate-700 border-slate-200/80',
-        lineColor: '#475569',
-        sparkPath: 'M 2,24 C 20,24 35,22 48,16 C 60,10 68,12 78,6',
       },
       {
         label: 'Won Revenue',
         value: formatCurrency(wonRevenue),
         icon: CheckCircle2,
-        iconBg: 'bg-emerald-50 text-emerald-600 border-emerald-100/70',
-        lineColor: '#10b981',
-        sparkPath: 'M 2,24 C 20,24 35,22 48,14 C 60,6 68,10 78,4',
       },
       {
         label: 'Lost Deals',
         value: lostCount,
         icon: XCircle,
-        iconBg: 'bg-rose-50 text-rose-600 border-rose-100/70',
-        lineColor: '#ef4444',
-        sparkPath: 'M 2,8 C 18,10 32,16 46,20 C 60,24 68,22 78,26',
       },
     ],
     [lostCount, totalClosed, wonRevenue],
@@ -145,18 +129,13 @@ const ClosedLeadsPage: React.FC = () => {
   return (
     <DashboardLayout>
       <div className="relative flex-1 overflow-x-hidden overflow-y-auto custom-scrollbar p-3.5 sm:p-5 lg:p-6">
-        <div className="absolute left-0 top-0 -z-10 h-[360px] w-[560px] bg-gradient-to-br from-slate-100/70 via-transparent to-transparent pointer-events-none" />
 
         <div className="mx-auto max-w-[1560px] space-y-3.5 sm:space-y-4">
           {/* Header */}
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div>
-              <div className="mb-1.5 inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-600 border border-slate-200/80">
-                <TrendingDown className="h-3 w-3" />
-                <span>Outcome Ledger</span>
-              </div>
-              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-gray-900">Closed Leads</h1>
-              <p className="mt-0.5 text-xs text-gray-500">
+              <h1 className="ui-page-title">Closed Leads</h1>
+              <p className="mt-0.5 text-xs text-ink-faint">
                 Revenue outcomes, closure decisions, and reopen controls in one audit-ready view.
               </p>
             </div>
@@ -166,80 +145,39 @@ const ClosedLeadsPage: React.FC = () => {
                 type="button"
                 onClick={() => setIsExportModalOpen(true)}
                 disabled={exportMutation.isPending}
-                className="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-lg border border-gray-200 bg-white text-xs font-semibold text-gray-700 shadow-xs hover:bg-gray-50 transition-colors cursor-pointer disabled:opacity-60"
+                className="ui-btn ui-btn-secondary"
               >
-                <Download className="h-3.5 w-3.5" />
+                <Download className="h-4 w-4" />
                 <span>{exportMutation.isPending ? 'Exporting…' : 'Export'}</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setShowFilters((value) => !value)}
-                className={`inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-lg text-xs font-semibold shadow-xs transition-colors cursor-pointer ${
-                  showFilters
-                    ? 'bg-gray-900 text-white'
-                    : 'border border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
-                }`}
+                className={`ui-btn ui-btn-secondary ${showFilters ? 'border-accent/60 bg-accent-soft text-emerald-900' : ''}`}
               >
-                <Filter className="h-3.5 w-3.5" />
+                <Filter className="h-4 w-4" />
                 <span>Filters</span>
               </button>
             </div>
           </div>
 
           {/* Stats Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-3.5">
-            {stats.map((stat, index) => (
-              <motion.div
-                key={stat.label}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.04 }}
-                className="group rounded-xl border border-gray-200/80 bg-white p-3 sm:p-3.5 shadow-xs flex flex-col justify-between hover:border-gray-300 hover:shadow-sm transition-all min-h-[88px] sm:min-h-[92px]"
-              >
-                {/* Header: Icon + Full Label */}
-                <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
-                  <div className={`h-7 w-7 sm:h-8 sm:w-8 rounded-lg flex items-center justify-center shrink-0 border ${stat.iconBg}`}>
-                    <stat.icon size={15} strokeWidth={2.2} />
-                  </div>
-                  <span
-                    className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-gray-500 leading-tight whitespace-normal break-words"
-                    title={stat.label}
-                  >
-                    {stat.label}
-                  </span>
+          <dl className="ui-stats sm:grid-cols-3">
+            {stats.map(({ label, value, icon: Icon }) => (
+              <div key={label} className="ui-stat max-sm:flex-row max-sm:items-center">
+                <span className="ui-kpi-icon">
+                  <Icon size={20} aria-hidden="true" />
+                </span>
+                <div className="flex min-w-0 flex-col-reverse">
+                  <dt className="text-xs text-ink-soft">{label}</dt>
+                  <dd className="truncate text-2xl font-bold text-ink tabular-nums" title={String(value)}>
+                    {value}
+                  </dd>
                 </div>
-
-                {/* Body: Value + Flexible Sparkline */}
-                <div className="flex items-baseline sm:items-end justify-between gap-2 pt-2 min-w-0">
-                  <div
-                    className={`font-black text-gray-900 tracking-tight leading-none shrink-0 ${getValueFontSize(stat.value)}`}
-                    title={typeof stat.value === 'string' ? stat.value : String(stat.value)}
-                  >
-                    {stat.value}
-                  </div>
-
-                  <div className="min-w-0 shrink flex items-end justify-end self-end pb-0.5">
-                    <svg
-                      className="w-14 sm:w-16 h-6 sm:h-7 shrink overflow-visible opacity-75 group-hover:opacity-100 transition-opacity"
-                      viewBox="0 0 80 32"
-                      fill="none"
-                      preserveAspectRatio="xMidYMid meet"
-                      aria-hidden="true"
-                    >
-                      <path
-                        d={stat.sparkPath}
-                        stroke={stat.lineColor}
-                        strokeWidth="2.4"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                  </div>
-                </div>
-              </motion.div>
+              </div>
             ))}
-          </div>
+          </dl>
 
             {showFilters ? (
               <ClosedLeadFilters

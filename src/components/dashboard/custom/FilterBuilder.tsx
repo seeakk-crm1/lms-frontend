@@ -168,7 +168,7 @@ export const FilterBuilder: React.FC<FilterBuilderProps> = ({
 
     if (noValueOps.includes(cond.operator)) {
       return (
-        <span className="text-xs font-semibold italic text-gray-400 py-2">No additional value needed</span>
+        <span className="text-xs font-semibold italic text-ink-faint py-2">No additional value needed</span>
       );
     }
 
@@ -181,10 +181,10 @@ export const FilterBuilder: React.FC<FilterBuilderProps> = ({
             max="365"
             value={cond.value || 7}
             onChange={(e) => updateCondition(index, 'value', Number(e.target.value))}
-            className="w-24 rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 focus:border-emerald-500 focus:outline-none"
+            className="ui-input w-24"
             placeholder="Days"
           />
-          <span className="text-xs font-medium text-gray-500">Days</span>
+          <span className="text-xs text-ink-faint">Days</span>
         </div>
       );
     }
@@ -196,25 +196,25 @@ export const FilterBuilder: React.FC<FilterBuilderProps> = ({
       return (
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <div className="flex items-center gap-1.5">
-            <span className="text-[10px] font-black uppercase tracking-wider text-gray-400">From</span>
+            <span className="text-xs text-ink-faint">From</span>
             <input
               type="date"
               value={fromVal}
               onChange={(e) =>
                 updateCondition(index, 'value', { ...cond.value, from: e.target.value })
               }
-              className="rounded-xl border border-gray-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-gray-800 focus:border-emerald-500 focus:outline-none"
+              className="ui-input"
             />
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="text-[10px] font-black uppercase tracking-wider text-gray-400">To</span>
+            <span className="text-xs text-ink-faint">To</span>
             <input
               type="date"
               value={toVal}
               onChange={(e) =>
                 updateCondition(index, 'value', { ...cond.value, to: e.target.value })
               }
-              className="rounded-xl border border-gray-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-gray-800 focus:border-emerald-500 focus:outline-none"
+              className="ui-input"
             />
           </div>
         </div>
@@ -233,17 +233,17 @@ export const FilterBuilder: React.FC<FilterBuilderProps> = ({
             onChange={(e) =>
               updateCondition(index, 'value', { ...cond.value, min: Number(e.target.value) })
             }
-            className="w-24 rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 focus:border-emerald-500 focus:outline-none"
+            className="ui-input w-24"
             placeholder="Min ₹"
           />
-          <span className="text-xs text-gray-400">-</span>
+          <span className="text-xs text-ink-faint">-</span>
           <input
             type="number"
             value={maxVal}
             onChange={(e) =>
               updateCondition(index, 'value', { ...cond.value, max: Number(e.target.value) })
             }
-            className="w-24 rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 focus:border-emerald-500 focus:outline-none"
+            className="ui-input w-24"
             placeholder="Max ₹"
           />
         </div>
@@ -256,7 +256,7 @@ export const FilterBuilder: React.FC<FilterBuilderProps> = ({
           type="date"
           value={typeof cond.value === 'string' ? cond.value : ''}
           onChange={(e) => updateCondition(index, 'value', e.target.value)}
-          className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 focus:border-emerald-500 focus:outline-none"
+          className="ui-input"
         />
       );
     }
@@ -266,7 +266,7 @@ export const FilterBuilder: React.FC<FilterBuilderProps> = ({
         <select
           value={cond.value || ''}
           onChange={(e) => updateCondition(index, 'value', e.target.value)}
-          className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 focus:border-emerald-500 focus:outline-none"
+          className="ui-input"
         >
           <option value="">-- Select Stage --</option>
           {stages.map((s) => (
@@ -288,7 +288,7 @@ export const FilterBuilder: React.FC<FilterBuilderProps> = ({
         <select
           value={cond.value || ''}
           onChange={(e) => updateCondition(index, 'value', e.target.value)}
-          className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 focus:border-emerald-500 focus:outline-none"
+          className="ui-input"
         >
           <option value="">-- Select Substage --</option>
           {filteredSubstages.map((sub) => (
@@ -305,7 +305,7 @@ export const FilterBuilder: React.FC<FilterBuilderProps> = ({
         <select
           value={cond.value || ''}
           onChange={(e) => updateCondition(index, 'value', e.target.value)}
-          className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 focus:border-emerald-500 focus:outline-none"
+          className="ui-input"
         >
           <option value="">-- Select Source --</option>
           {sources.map((src) => (
@@ -322,7 +322,7 @@ export const FilterBuilder: React.FC<FilterBuilderProps> = ({
         <select
           value={cond.value || ''}
           onChange={(e) => updateCondition(index, 'value', e.target.value)}
-          className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 focus:border-emerald-500 focus:outline-none"
+          className="ui-input"
         >
           <option value="">-- Select Lifecycle --</option>
           {lifecycles.map((lc) => (
@@ -339,7 +339,7 @@ export const FilterBuilder: React.FC<FilterBuilderProps> = ({
         <select
           value={cond.value || ''}
           onChange={(e) => updateCondition(index, 'value', e.target.value)}
-          className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 focus:border-emerald-500 focus:outline-none"
+          className="ui-input"
         >
           <option value="">-- Select User --</option>
           {users.map((u) => (
@@ -356,7 +356,7 @@ export const FilterBuilder: React.FC<FilterBuilderProps> = ({
         <select
           value={cond.value || ''}
           onChange={(e) => updateCondition(index, 'value', e.target.value)}
-          className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 focus:border-emerald-500 focus:outline-none"
+          className="ui-input"
         >
           <option value="">-- Select Office --</option>
           {offices.map((off) => (
@@ -373,7 +373,7 @@ export const FilterBuilder: React.FC<FilterBuilderProps> = ({
         <select
           value={cond.value || ''}
           onChange={(e) => updateCondition(index, 'value', e.target.value)}
-          className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 focus:border-emerald-500 focus:outline-none"
+          className="ui-input"
         >
           <option value="">-- Select Department --</option>
           {departments.map((dept) => (
@@ -390,7 +390,7 @@ export const FilterBuilder: React.FC<FilterBuilderProps> = ({
         <select
           value={cond.value || 'OPEN'}
           onChange={(e) => updateCondition(index, 'value', e.target.value)}
-          className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 focus:border-emerald-500 focus:outline-none"
+          className="ui-input"
         >
           <option value="OPEN">Open Leads</option>
           <option value="CLOSED">Closed Leads (Won)</option>
@@ -406,7 +406,7 @@ export const FilterBuilder: React.FC<FilterBuilderProps> = ({
         type={fieldType === 'number' ? 'number' : 'text'}
         value={cond.value || ''}
         onChange={(e) => updateCondition(index, 'value', e.target.value)}
-        className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 focus:border-emerald-500 focus:outline-none"
+        className="ui-input"
         placeholder="Enter filter value..."
       />
     );
@@ -449,15 +449,15 @@ export const FilterBuilder: React.FC<FilterBuilderProps> = ({
   return (
     <div className="space-y-6">
       {/* 1. Quick Date Filter & Presets Card */}
-      <div className="rounded-2xl border border-emerald-200/80 bg-gradient-to-br from-white to-emerald-50/30 p-4 shadow-sm">
-        <div className="flex items-center justify-between gap-2 border-b border-gray-100 pb-3">
+      <div className="rounded-surface border border-accent/30 bg-canvas p-4">
+        <div className="flex items-center justify-between gap-2 border-b border-line pb-3">
           <div className="flex items-center gap-2">
-            <Calendar className="h-4 w-4 text-emerald-600" />
-            <h4 className="text-xs font-black uppercase tracking-wider text-gray-800">
+            <Calendar className="h-4 w-4 text-emerald-700" />
+            <h4 className="text-xs font-semibold text-ink">
               Quick Business Date Filter & Range Presets
             </h4>
           </div>
-          <span className="text-[10px] font-bold text-gray-400">One-click date filtering</span>
+          <span className="text-xs text-ink-faint">One-click date filtering</span>
         </div>
 
         <div className="mt-3 flex flex-wrap gap-2">
@@ -484,10 +484,10 @@ export const FilterBuilder: React.FC<FilterBuilderProps> = ({
                 key={preset.id}
                 type="button"
                 onClick={() => applyQuickDatePreset(preset.id)}
-                className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-all ${
+                className={`rounded-control px-3 py-1.5 text-xs font-medium transition-colors ${
                   isActive
-                    ? 'bg-emerald-600 text-white shadow-sm ring-2 ring-emerald-500/20'
-                    : 'bg-white text-gray-700 border border-gray-200 hover:border-emerald-500/40 hover:bg-emerald-50/50'
+                    ? 'bg-brand text-white ring-2 ring-emerald-500/20'
+                    : 'bg-white text-gray-700 border border-line hover:border-emerald-500/40 hover:bg-accent-faint'
                 }`}
               >
                 {preset.label}
@@ -497,22 +497,22 @@ export const FilterBuilder: React.FC<FilterBuilderProps> = ({
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-4 rounded-2xl border border-emerald-100 bg-emerald-50/40 p-4">
+      <div className="flex items-center justify-between gap-4 rounded-surface border border-accent/30 bg-canvas p-4">
         <div>
-          <h4 className="text-xs font-black uppercase tracking-wider text-emerald-900 flex items-center gap-2">
-            <Filter className="h-4 w-4 text-emerald-600" />
+          <h4 className="text-xs font-semibold text-emerald-900 flex items-center gap-2">
+            <Filter className="h-4 w-4 text-emerald-700" />
             Filter Conditions Logic
           </h4>
-          <p className="mt-0.5 text-[11px] font-semibold text-emerald-700">
+          <p className="mt-0.5 text-xs font-semibold text-emerald-700">
             Combine multiple standard and dynamic lead fields to build custom pipeline queries.
           </p>
         </div>
-        <div className="flex items-center gap-1 rounded-xl bg-white p-1 shadow-sm border border-emerald-100">
+        <div className="flex items-center gap-1 rounded-control bg-white p-1 border border-accent/30">
           <button
             type="button"
             onClick={() => onChange(conditions, 'AND')}
-            className={`rounded-lg px-3 py-1.5 text-xs font-black transition-all ${
-              filterLogic === 'AND' ? 'bg-emerald-500 text-white shadow-sm' : 'text-gray-500 hover:text-gray-900'
+            className={`rounded-control px-3 py-1.5 text-xs font-semibold transition-colors ${
+              filterLogic === 'AND' ? 'bg-brand text-white ' : 'text-ink-faint hover:text-gray-900'
             }`}
           >
             Match ALL (AND)
@@ -520,8 +520,8 @@ export const FilterBuilder: React.FC<FilterBuilderProps> = ({
           <button
             type="button"
             onClick={() => onChange(conditions, 'OR')}
-            className={`rounded-lg px-3 py-1.5 text-xs font-black transition-all ${
-              filterLogic === 'OR' ? 'bg-emerald-500 text-white shadow-sm' : 'text-gray-500 hover:text-gray-900'
+            className={`rounded-control px-3 py-1.5 text-xs font-semibold transition-colors ${
+              filterLogic === 'OR' ? 'bg-brand text-white ' : 'text-ink-faint hover:text-gray-900'
             }`}
           >
             Match ANY (OR)
@@ -530,14 +530,14 @@ export const FilterBuilder: React.FC<FilterBuilderProps> = ({
       </div>
 
       {conditions.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-gray-200 p-8 text-center bg-gray-50/50">
-          <Sparkles className="mx-auto h-8 w-8 text-gray-300 mb-2" />
-          <p className="text-xs font-bold text-gray-600">No filter conditions added yet</p>
-          <p className="mt-1 text-[11px] text-gray-400">This pipeline will match all leads in your scope.</p>
+        <div className="rounded-surface border border-dashed border-line p-8 text-center bg-canvas">
+          <Sparkles className="mx-auto h-8 w-8 text-ink-faint mb-2" />
+          <p className="text-xs font-medium text-ink-soft">No filter conditions added yet</p>
+          <p className="mt-1 text-xs text-ink-faint">This pipeline will match all leads in your scope.</p>
           <button
             type="button"
             onClick={addCondition}
-            className="mt-4 inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-emerald-600 transition-all"
+            className="ui-btn ui-btn-primary mt-4"
           >
             <Plus className="h-4 w-4" />
             Add First Condition
@@ -552,16 +552,16 @@ export const FilterBuilder: React.FC<FilterBuilderProps> = ({
             return (
               <div
                 key={index}
-                className="group relative flex flex-col gap-3 rounded-2xl border border-gray-200 bg-white p-3.5 shadow-sm transition-all hover:border-emerald-200 sm:flex-row sm:items-center"
+                className="group relative flex flex-col gap-3 ui-surface p-3.5 transition-colors hover:border-accent/30 sm:flex-row sm:items-center"
               >
                 <div className="flex-1">
-                  <label className="mb-1 block text-[10px] font-black uppercase tracking-widest text-gray-400">
+                  <label className="ui-label mb-1 block">
                     Field
                   </label>
                   <select
                     value={cond.field}
                     onChange={(e) => updateCondition(index, 'field', e.target.value)}
-                    className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-xs font-semibold text-gray-800 focus:bg-white focus:border-emerald-500 focus:outline-none"
+                    className="ui-input"
                   >
                     <optgroup label="Standard Fields">
                       {STANDARD_FIELDS.map((f) => (
@@ -583,13 +583,13 @@ export const FilterBuilder: React.FC<FilterBuilderProps> = ({
                 </div>
 
                 <div className="w-full sm:w-48">
-                  <label className="mb-1 block text-[10px] font-black uppercase tracking-widest text-gray-400">
+                  <label className="ui-label mb-1 block">
                     Operator
                   </label>
                   <select
                     value={cond.operator}
                     onChange={(e) => updateCondition(index, 'operator', e.target.value)}
-                    className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-xs font-semibold text-gray-800 focus:bg-white focus:border-emerald-500 focus:outline-none"
+                    className="ui-input"
                   >
                     {operators.map((op) => (
                       <option key={op.id} value={op.id}>
@@ -600,7 +600,7 @@ export const FilterBuilder: React.FC<FilterBuilderProps> = ({
                 </div>
 
                 <div className="flex-1">
-                  <label className="mb-1 block text-[10px] font-black uppercase tracking-widest text-gray-400">
+                  <label className="ui-label mb-1 block">
                     Value
                   </label>
                   {renderValueInput(cond, index)}
@@ -609,7 +609,7 @@ export const FilterBuilder: React.FC<FilterBuilderProps> = ({
                 <button
                   type="button"
                   onClick={() => removeCondition(index)}
-                  className="self-end rounded-xl border border-gray-200 p-2.5 text-gray-400 hover:border-red-200 hover:bg-red-50 hover:text-red-600 transition-all sm:self-center"
+                  className="ui-icon-btn h-8 w-8 self-end sm:self-center"
                   title="Remove condition"
                 >
                   <Trash2 className="h-4 w-4" />
@@ -622,7 +622,7 @@ export const FilterBuilder: React.FC<FilterBuilderProps> = ({
             <button
               type="button"
               onClick={addCondition}
-              className="inline-flex items-center gap-2 rounded-xl border border-dashed border-emerald-300 bg-emerald-50/50 px-4 py-2.5 text-xs font-black text-emerald-700 hover:bg-emerald-100/60 transition-all"
+              className="inline-flex items-center gap-2 rounded-control border border-dashed border-emerald-300 bg-accent-faint px-4 py-2.5 text-xs font-semibold text-emerald-700 hover:bg-accent-faint transition-colors"
             >
               <Plus className="h-4 w-4" />
               Add Another Condition

@@ -54,6 +54,11 @@
     @apply rounded-surface border border-line bg-white shadow-float;
 }
 
+/* Panel of a dialog (components/common/DialogFrame.tsx): a bottom sheet on phones. */
+@utility ui-modal {
+    @apply relative max-h-[92dvh] w-full rounded-t-surface bg-white shadow-float outline-none max-sm:overflow-y-auto sm:rounded-surface;
+}
+
 @utility ui-page-title {
     @apply text-xl font-semibold tracking-tight text-ink sm:text-2xl;
 }
@@ -71,7 +76,7 @@
 }
 
 @utility ui-btn {
-    @apply inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-control border border-transparent px-3.5 text-sm font-medium whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 sm:h-9;
+    @apply inline-flex h-10 min-h-10 cursor-pointer items-center justify-center gap-2 rounded-control border border-transparent px-3.5 text-sm font-medium whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 sm:h-9 sm:min-h-9;
 }
 
 @utility ui-btn-primary {
@@ -114,6 +119,19 @@
 
 @utility ui-th {
     @apply px-4 py-2.5 text-xs font-medium text-ink-soft;
+}
+
+/* A table whose rows are white cards on the page tint. */
+@utility ui-table {
+    @apply w-full border-separate border-spacing-x-0 border-spacing-y-2 text-left;
+}
+
+@utility ui-td {
+    @apply bg-white px-4 py-3 text-sm first:rounded-l-surface last:rounded-r-surface;
+}
+
+@utility ui-page-btn {
+    @apply inline-flex h-8 min-w-8 cursor-pointer items-center justify-center rounded-control px-2 text-sm font-medium text-ink-soft transition-colors hover:bg-accent-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 aria-[current=page]:bg-accent-soft aria-[current=page]:text-emerald-900;
 }
 
 @utility ui-stats {

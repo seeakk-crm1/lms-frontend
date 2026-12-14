@@ -18,7 +18,7 @@ import LandingCTA from './components/landing/LandingCTA';
 import LandingFooter from './components/landing/LandingFooter';
 
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import { Toaster } from 'react-hot-toast';
+import AppToaster from './components/common/AppToaster';
 import useAuthStore from './store/useAuthStore';
 import { hasAnyPermission, canAccessPendingApproval } from './utils/permission.util';
 import api, { handleSessionExpired } from './services/api';
@@ -190,34 +190,7 @@ function App() {
 
   return (
     <>
-      <Toaster
-        position="top-center"
-        containerStyle={{ zIndex: 12000 }}
-        toastOptions={{
-          position: 'top-center',
-          className: 'text-sm font-bold',
-          style: {
-            borderRadius: '16px',
-            background: '#ffffff',
-            color: '#111827',
-            padding: '12px 24px',
-            boxShadow: '0 20px 40px -15px rgba(0,0,0,0.1)',
-            border: '1px solid rgba(0,0,0,0.05)',
-          },
-          success: {
-            iconTheme: {
-              primary: '#10b981',
-              secondary: '#fff',
-            },
-          },
-          error: {
-            iconTheme: {
-              primary: '#ef4444',
-              secondary: '#fff',
-            },
-          },
-        }}
-      />
+      <AppToaster />
       <AnimatePresence>
         {loading && (
           <motion.div

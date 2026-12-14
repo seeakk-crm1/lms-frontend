@@ -54,7 +54,7 @@ const LeadPipelineCard: React.FC<LeadPipelineCardProps> = ({
   const assigneeEdit = getCellEdit(lead, ASSIGNEE_COLUMN);
 
   const assignee = (
-    <span className="flex items-center gap-1.5" title={assigneeName}>
+    <span className="flex items-center gap-1" title={assigneeName}>
       <LeadAvatar name={assigneeName} className="h-6 w-6" textClassName="text-xs" />
       <span className="truncate text-xs text-gray-700">{assigneeName}</span>
     </span>
@@ -139,7 +139,7 @@ const LeadPipelineCard: React.FC<LeadPipelineCardProps> = ({
         </div>
         {/* Dialogs opened from here are portals, whose clicks would otherwise also open the lead. */}
         <div
-          className="flex shrink-0 items-center gap-1"
+          className="flex shrink-0 items-center gap-0.5"
           onClick={(event) => event.stopPropagation()}
         >
           <LeadRowActions

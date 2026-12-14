@@ -161,18 +161,19 @@ export default function LeadImportPage() {
             : 'idle';
 
   return (
-    <div className="p-6 max-w-7xl mx-auto h-[calc(100vh-64px)] overflow-y-auto">
+    <div className="min-h-screen bg-canvas">
+    <div className="p-4 sm:p-6 max-w-7xl mx-auto h-[calc(100vh-64px)] overflow-y-auto">
       <div className="mb-8 flex items-center gap-4">
         <button
           onClick={() => navigate('/leads')}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-2xl border border-gray-200 bg-white text-gray-500 shadow-sm transition-all hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-600"
+          className="ui-icon-btn h-8 w-8"
           aria-label="Go back"
         >
           <ArrowLeft className="h-5 w-5" />
         </button>
         <div>
-          <h2 className="text-2xl font-black text-gray-900 tracking-tight">Bulk Lead Import</h2>
-          <p className="text-sm font-semibold text-gray-500 mt-1">Upload CSV files to import multiple leads at once.</p>
+          <h2 className="ui-page-title">Bulk Lead Import</h2>
+          <p className="text-sm text-ink-faint mt-1">Upload CSV files to import multiple leads at once.</p>
         </div>
       </div>
 
@@ -204,6 +205,7 @@ export default function LeadImportPage() {
           <ImportHistory history={historyItems} />
         </div>
       </motion.div>
+    </div>
     </div>
   );
 }

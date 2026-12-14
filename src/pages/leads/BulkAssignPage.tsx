@@ -160,17 +160,12 @@ const BulkAssignPage: React.FC = () => {
   return (
     <DashboardLayout>
       <div className="relative flex-1 overflow-x-hidden overflow-y-auto custom-scrollbar p-3.5 sm:p-5 lg:p-6">
-        <div className="absolute right-0 top-0 -z-10 h-[360px] w-[560px] bg-gradient-to-bl from-emerald-50/60 via-transparent to-transparent pointer-events-none" />
 
         <div className="mx-auto max-w-[1560px] space-y-3.5 sm:space-y-4">
           <div className="flex flex-col gap-3 xl:flex-row xl:items-end xl:justify-between">
             <motion.div initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }}>
-              <div className="mb-1.5 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-700 border border-emerald-100/80">
-                <SendToBack className="h-3 w-3" />
-                <span>Mass Ownership Update</span>
-              </div>
-              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-gray-900">Bulk Assign Leads</h1>
-              <p className="mt-0.5 max-w-2xl text-xs text-gray-500">
+              <h1 className="ui-page-title">Bulk Assign Leads</h1>
+              <p className="mt-0.5 max-w-2xl text-xs text-ink-faint">
                 Keep the assignment workspace stable while filters update matching leads, preview counts, and reassignment actions in place.
               </p>
             </motion.div>
@@ -183,11 +178,11 @@ const BulkAssignPage: React.FC = () => {
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.04 }}
-                className="h-[76px] sm:h-[80px] rounded-xl border border-gray-200/80 bg-white p-3 sm:p-3.5 shadow-xs flex items-center justify-between hover:border-gray-300 transition-all"
+                className="h-[76px] sm:h-[80px] ui-surface p-3 sm:p-3.5 flex items-center justify-between hover:border-gray-300 transition-colors"
               >
                 <div>
-                  <div className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-gray-400">{stat.label}</div>
-                  <div className="text-xl sm:text-2xl font-black text-gray-900 tracking-tight leading-none mt-1">{stat.value}</div>
+                  <div className="text-xs text-ink-faint">{stat.label}</div>
+                  <div className="text-xl sm:text-2xl font-semibold text-ink leading-none mt-1">{stat.value}</div>
                 </div>
               </motion.div>
             ))}
@@ -233,34 +228,34 @@ const BulkAssignPage: React.FC = () => {
           </div>
 
           <div className="grid gap-4 md:grid-cols-2">
-            <div className="rounded-3xl border border-gray-100 bg-white p-6 shadow-sm">
+            <div className="ui-surface p-6">
               <div className="flex items-center gap-3">
-                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-100 text-slate-700">
+                <div className="flex h-11 w-11 items-center justify-center rounded-surface bg-gray-100 text-gray-700">
                   <Layers3 className="h-5 w-5" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-black text-gray-900">How it works</h3>
-                  <p className="text-sm font-semibold text-gray-500">Apply filters, preview the count, then assign in one step.</p>
+                  <h3 className="text-base font-semibold text-ink">How it works</h3>
+                  <p className="text-sm text-ink-faint">Apply filters, preview the count, then assign in one step.</p>
                 </div>
               </div>
-              <div className="mt-5 space-y-3 text-sm font-semibold text-gray-600">
+              <div className="mt-5 space-y-3 text-sm text-ink-soft">
                 <p>1. Select any combination of stage, owner, lifecycle, source, and date ranges.</p>
                 <p>2. Preview how many active leads match the criteria in your workspace.</p>
                 <p>3. Select the assignee and run the bulk update.</p>
               </div>
             </div>
 
-            <div className="rounded-3xl border border-gray-100 bg-white p-6 shadow-sm">
+            <div className="ui-surface p-6">
               <div className="flex items-center gap-3">
-                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700">
+                <div className="ui-kpi-icon">
                   <UsersRound className="h-5 w-5" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-black text-gray-900">Safety checks</h3>
-                  <p className="text-sm font-semibold text-gray-500">Only active leads are eligible, and every bulk action is audited.</p>
+                  <h3 className="text-base font-semibold text-ink">Safety checks</h3>
+                  <p className="text-sm text-ink-faint">Only active leads are eligible, and every bulk action is audited.</p>
                 </div>
               </div>
-              <div className="mt-5 space-y-3 text-sm font-semibold text-gray-600">
+              <div className="mt-5 space-y-3 text-sm text-ink-soft">
                 <p>Closed, LOB, and archived leads are excluded automatically.</p>
                 <p>Inactive assignees cannot be selected through the assignment dropdown.</p>
                 <p>The backend records both bulk audit data and per-lead activity history.</p>

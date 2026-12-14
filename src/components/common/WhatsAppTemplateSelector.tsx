@@ -44,10 +44,10 @@ export const WhatsAppTemplateSelector: React.FC<WhatsAppTemplateSelectorProps> =
   }, [selectedTemplate, leadName]);
 
   return (
-    <div className={`rounded-2xl border border-emerald-100 bg-emerald-50/40 p-4 space-y-3.5 ${className}`}>
+    <div className={`rounded-surface border border-accent/30 bg-canvas p-4 space-y-3.5 ${className}`}>
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 text-emerald-900 font-black text-sm">
-          <MessageSquare className="h-4 w-4 text-emerald-600" />
+        <div className="flex items-center gap-2 text-emerald-900 font-semibold text-sm">
+          <MessageSquare className="h-4 w-4 text-emerald-700" />
           <span>WhatsApp Reminder (Optional)</span>
         </div>
         {canCreate && (
@@ -55,7 +55,7 @@ export const WhatsAppTemplateSelector: React.FC<WhatsAppTemplateSelectorProps> =
             to="/settings/whatsapp-templates"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 hover:text-emerald-800 underline decoration-emerald-300"
+            className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 hover:text-emerald-800 underline decoration-emerald-300"
           >
             <Plus className="h-3.5 w-3.5" />
             Create Template
@@ -65,7 +65,7 @@ export const WhatsAppTemplateSelector: React.FC<WhatsAppTemplateSelectorProps> =
 
       <div className="space-y-3">
         <div>
-          <label className="block text-xs font-bold text-gray-700 mb-1">
+          <label className="ui-label block mb-1">
             WhatsApp Template
           </label>
           <select
@@ -78,7 +78,7 @@ export const WhatsAppTemplateSelector: React.FC<WhatsAppTemplateSelectorProps> =
               }
             }}
             disabled={isLoading}
-            className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-gray-800 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 disabled:bg-gray-100"
+            className="ui-input"
           >
             <option value="">-- No WhatsApp Template --</option>
             {templates.map((tpl) => (
@@ -91,7 +91,7 @@ export const WhatsAppTemplateSelector: React.FC<WhatsAppTemplateSelectorProps> =
             <p className="mt-1 text-xs font-medium text-amber-700">
               No active WhatsApp templates available.{' '}
               {canCreate && (
-                <Link to="/settings/whatsapp-templates" className="font-bold underline">
+                <Link to="/settings/whatsapp-templates" className="font-medium underline">
                   Create Template
                 </Link>
               )}
@@ -105,23 +105,23 @@ export const WhatsAppTemplateSelector: React.FC<WhatsAppTemplateSelectorProps> =
               type="checkbox"
               checked={reminderEnabled}
               onChange={(e) => onToggleReminder(e.target.checked)}
-              className="h-4 w-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"
+              className="h-4 w-4 rounded border-gray-300 text-emerald-700 focus:ring-emerald-500"
             />
-            <span className="text-xs font-bold text-gray-800">
+            <span className="text-xs font-medium text-ink">
               Ask me to send this message when the follow-up is due
             </span>
           </label>
         )}
 
         {selectedTemplate && previewMessage && (
-          <div className="rounded-xl border border-emerald-200/80 bg-white p-3 shadow-sm space-y-1.5">
-            <div className="flex items-center justify-between text-[11px] font-bold text-emerald-800 uppercase tracking-wider">
+          <div className="rounded-control border border-accent/30 bg-white p-3 space-y-1.5">
+            <div className="flex items-center justify-between text-xs font-medium text-emerald-800">
               <span className="flex items-center gap-1">
                 <Eye className="h-3 w-3" /> Preview
               </span>
-              <span className="text-gray-400 font-semibold">{selectedTemplate.name}</span>
+              <span className="text-ink-faint font-semibold">{selectedTemplate.name}</span>
             </div>
-            <p className="text-xs text-gray-700 font-medium whitespace-pre-wrap leading-relaxed bg-emerald-50/50 p-2.5 rounded-lg border border-emerald-100">
+            <p className="text-xs text-gray-700 font-medium whitespace-pre-wrap leading-relaxed bg-accent-faint p-2.5 rounded-control border border-accent/30">
               {previewMessage}
             </p>
           </div>

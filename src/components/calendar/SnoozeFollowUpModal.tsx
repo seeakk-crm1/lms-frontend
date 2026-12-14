@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence } from 'framer-motion';
 import { Loader2, X, ShieldAlert } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 import FollowUpContextCard from './FollowUpContextCard';
@@ -12,6 +12,8 @@ import {
 } from '../../modules/followups/followupLifecycleUi';
 
 import WhatsAppTemplateSelector from '../common/WhatsAppTemplateSelector';
+import DialogFrame from '../common/DialogFrame';
+import { OVERLAY_Z_INDEX } from '../../constants/overlayZIndex';
 
 interface Props {
   isOpen: boolean;
@@ -59,7 +61,6 @@ const SnoozeFollowUpModal: React.FC<Props> = ({
   isMandatory = false,
 }) => {
   const isLockedMandatory = isMandatory || stackAboveMandatoryGate;
-  const layerZ = stackAboveMandatoryGate ? 'z-[10350]' : 'z-[170]';
   const { data: activeReasons = [] } = useActiveExtensionReasonsQuery(isOpen);
   const lifecycleQuery = useLifecycleExtensionLimit(followUp?.leadId, isOpen && Boolean(followUp?.leadId));
   const lifecycle = lifecycleQuery.data?.data;
@@ -109,176 +110,166 @@ const SnoozeFollowUpModal: React.FC<Props> = ({
   return (
     <AnimatePresence>
       {isOpen ? (
-        <div className={`fixed inset-0 ${layerZ} flex items-end justify-center p-0 sm:items-center sm:p-4`}>
-          <motion.button
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={isLockedMandatory ? undefined : onClose}
-            className="absolute inset-0 bg-gray-900/55 backdrop-blur-sm"
-            aria-label="Close snooze modal"
-          />
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 8 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 8 }}
-            className="relative w-full max-w-md rounded-t-3xl border border-gray-100 bg-white shadow-2xl sm:rounded-3xl flex flex-col max-h-[90vh] overflow-hidden"
-          >
-            <div className="flex items-center justify-between gap-3 border-b border-gray-100 px-5 py-4 shrink-0">
-              <div>
-                <div className="flex items-center gap-2">
-                  <h3 className="text-lg font-black text-gray-900">Extend Follow-up</h3>
-                  {isLockedMandatory && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-black uppercase text-amber-800">
-                      <ShieldAlert className="h-3 w-3" />
-                      Mandatory Extension
-                    </span>
-                  )}
-                </div>
+        <DialogFrame
+          labelledBy="snooze-follow-up-modal-title"
+          zIndex={stackAboveMandatoryGate ? OVERLAY_Z_INDEX.FORM_DRAWER : OVERLAY_Z_INDEX.PAGE_MODAL + 30}
+          onDismiss={isLockedMandatory ? undefined : onClose}
+          className="max-w-md flex flex-col overflow-hidden"
+        >
+          <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4 shrink-0">
+            <div>
+              <div className="flex items-center gap-2">
+                <h3 id="snooze-follow-up-modal-title" className="text-base font-semibold text-ink">Extend Follow-up</h3>
                 {isLockedMandatory && (
-                  <p className="mt-1 text-xs font-bold text-amber-800">
-                    This follow-up must be completed or extended before continuing.
-                  </p>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
+                    <ShieldAlert className="h-3 w-3" />
+                    Mandatory Extension
+                  </span>
                 )}
               </div>
-              {!isLockedMandatory && (
-                <button onClick={onClose} className="rounded-xl border border-gray-200 p-2 text-gray-400 hover:bg-gray-50">
-                  <X className="h-4 w-4" />
-                </button>
+              {isLockedMandatory && (
+                <p className="mt-1 text-xs font-medium text-amber-800">
+                  This follow-up must be completed or extended before continuing.
+                </p>
               )}
             </div>
-            <div className="space-y-4 p-5 flex-1 overflow-y-auto min-h-0 scrollbar-thin">
-              <FollowUpContextCard leadId={followUp?.leadId} />
+            {!isLockedMandatory && (
+              <button aria-label="Close" onClick={onClose} className="ui-icon-btn h-8 w-8">
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+          <div className="space-y-4 p-5 flex-1 overflow-y-auto min-h-0 scrollbar-thin">
+            <FollowUpContextCard leadId={followUp?.leadId} />
 
-              <div>
-                <label className="block text-[11px] font-black uppercase tracking-widest text-gray-400">
-                  Current Follow-Up Date
-                </label>
-                <div className="mt-1 text-sm font-semibold text-gray-700 bg-gray-50 px-4 py-2.5 rounded-xl border border-gray-100">
-                  {formatDateTime(followUp?.scheduledAt)}
-                </div>
+            <div>
+              <label className="ui-label block">
+                Current Follow-Up Date
+              </label>
+              <div className="mt-1 text-sm font-semibold text-gray-700 bg-canvas px-4 py-2.5 rounded-control border border-line">
+                {formatDateTime(followUp?.scheduledAt)}
               </div>
+            </div>
 
-              <div>
-                <label className="block text-[11px] font-black uppercase tracking-widest text-gray-400">
-                  Action Type
+            <div>
+              <label className="ui-label block">
+                Action Type
+              </label>
+              <div className="mt-1.5 flex gap-4">
+                <label className="flex items-center gap-2 cursor-pointer text-sm font-semibold text-gray-700">
+                  <input
+                    type="radio"
+                    name="reminderActionType"
+                    value="SNOOZE"
+                    checked={reminderActionType === 'SNOOZE'}
+                    onChange={() => onReminderActionTypeChange('SNOOZE')}
+                    className="h-4 w-4 text-amber-700 border-gray-300 focus:ring-emerald-500/20"
+                  />
+                  Snooze
                 </label>
-                <div className="mt-1.5 flex gap-4">
-                  <label className="flex items-center gap-2 cursor-pointer text-sm font-semibold text-gray-700">
-                    <input
-                      type="radio"
-                      name="reminderActionType"
-                      value="SNOOZE"
-                      checked={reminderActionType === 'SNOOZE'}
-                      onChange={() => onReminderActionTypeChange('SNOOZE')}
-                      className="h-4 w-4 text-amber-500 border-gray-300 focus:ring-amber-500"
-                    />
-                    Snooze
-                  </label>
-                  <label className="flex items-center gap-2 cursor-pointer text-sm font-semibold text-gray-700">
-                    <input
-                      type="radio"
-                      name="reminderActionType"
-                      value="REMIND_LATER"
-                      checked={reminderActionType === 'REMIND_LATER'}
-                      onChange={() => onReminderActionTypeChange('REMIND_LATER')}
-                      className="h-4 w-4 text-amber-500 border-gray-300 focus:ring-amber-500"
-                    />
-                    Remind Later
-                  </label>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-black uppercase tracking-widest text-gray-400">
-                  New Follow-Up Date
+                <label className="flex items-center gap-2 cursor-pointer text-sm font-semibold text-gray-700">
+                  <input
+                    type="radio"
+                    name="reminderActionType"
+                    value="REMIND_LATER"
+                    checked={reminderActionType === 'REMIND_LATER'}
+                    onChange={() => onReminderActionTypeChange('REMIND_LATER')}
+                    className="h-4 w-4 text-amber-700 border-gray-300 focus:ring-emerald-500/20"
+                  />
+                  Remind Later
                 </label>
-                <input
-                  type="datetime-local"
-                  value={value}
-                  min={minDateTime}
-                  max={maxDateTime}
-                  onChange={(event) => onChange(event.target.value)}
-                  disabled={lifecycleBlocked}
-                  className="mt-1.5 w-full rounded-2xl border border-gray-200 bg-white px-4 py-3 text-sm font-semibold text-gray-800 outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 disabled:cursor-not-allowed disabled:opacity-60"
-                />
-                {lifecycleHint ? (
-                  <p
-                    className={`mt-1.5 text-[11px] font-semibold leading-relaxed ${
-                      lifecycleBlocked ? 'text-rose-600' : 'text-amber-700'
-                    }`}
-                  >
-                    {lifecycleHint}
-                  </p>
-                ) : null}
               </div>
+            </div>
 
-              <div>
-                <label className="block text-[11px] font-black uppercase tracking-widest text-gray-400">
-                  Follow-Up Extension Reason
-                </label>
-                <select
-                  value={selectedReasonId}
-                  onChange={(event) => onSelectedReasonIdChange(event.target.value)}
-                  className="mt-1.5 w-full rounded-2xl border border-gray-200 bg-white px-4 py-3 text-sm font-semibold text-gray-800 outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20"
-                >
-                  <option value="">-- Select Predefined Reason --</option>
-                  {activeReasons.map((reason) => (
-                    <option key={reason.id} value={reason.id}>
-                      {reason.reasonName}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-black uppercase tracking-widest text-gray-400">
-                  Recent Follow-Up Description
-                </label>
-                <textarea
-                  value={recentDescription}
-                  onChange={(event) => onRecentDescriptionChange(event.target.value)}
-                  rows={4}
-                  placeholder="Record outcome before snoozing (e.g., 'Client asked to call next week')"
-                  className="mt-1.5 w-full rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm font-semibold text-gray-800 outline-none focus:border-amber-500 focus:bg-white focus:ring-2 focus:ring-amber-500/20 resize-y"
-                />
-              </div>
-
-              {onWhatsappTemplateIdChange && onWhatsappReminderEnabledChange && (
-                <WhatsAppTemplateSelector
-                  selectedTemplateId={whatsappTemplateId}
-                  onSelectTemplate={onWhatsappTemplateIdChange}
-                  reminderEnabled={whatsappReminderEnabled}
-                  onToggleReminder={onWhatsappReminderEnabledChange}
-                  leadName={followUp?.lead?.name || (followUp as any)?.leadName}
-                />
-              )}
-
-              <div className="flex gap-3 pt-2">
-                {!isLockedMandatory && (
-                  <button
-                    type="button"
-                    onClick={onClose}
-                    className="flex-1 rounded-2xl border border-gray-200 py-3 text-sm font-black text-gray-500 hover:bg-gray-50"
-                  >
-                    Cancel
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={onSubmit}
-                  disabled={isSubmitting || !value || !hasAnyInput || lifecycleBlocked}
-                  className={`inline-flex flex-1 items-center justify-center gap-2 rounded-2xl bg-amber-500 py-3 text-sm font-black text-white hover:bg-amber-600 disabled:opacity-50 disabled:cursor-not-allowed ${
-                    isLockedMandatory ? 'w-full' : ''
+            <div>
+              <label className="ui-label block">
+                New Follow-Up Date
+              </label>
+              <input
+                type="datetime-local"
+                value={value}
+                min={minDateTime}
+                max={maxDateTime}
+                onChange={(event) => onChange(event.target.value)}
+                disabled={lifecycleBlocked}
+                className="ui-input mt-1.5"
+              />
+              {lifecycleHint ? (
+                <p
+                  className={`mt-1.5 text-xs font-semibold leading-relaxed ${
+                    lifecycleBlocked ? 'text-red-700' : 'text-amber-700'
                   }`}
                 >
-                  {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-                  Extend Follow-up
-                </button>
-              </div>
+                  {lifecycleHint}
+                </p>
+              ) : null}
             </div>
-          </motion.div>
-        </div>
+
+            <div>
+              <label className="ui-label block">
+                Follow-Up Extension Reason
+              </label>
+              <select
+                value={selectedReasonId}
+                onChange={(event) => onSelectedReasonIdChange(event.target.value)}
+                className="ui-input mt-1.5"
+              >
+                <option value="">-- Select Predefined Reason --</option>
+                {activeReasons.map((reason) => (
+                  <option key={reason.id} value={reason.id}>
+                    {reason.reasonName}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="ui-label block">
+                Recent Follow-Up Description
+              </label>
+              <textarea
+                value={recentDescription}
+                onChange={(event) => onRecentDescriptionChange(event.target.value)}
+                rows={4}
+                placeholder="Record outcome before snoozing (e.g., 'Client asked to call next week')"
+                className="ui-input mt-1.5 resize-y"
+              />
+            </div>
+
+            {onWhatsappTemplateIdChange && onWhatsappReminderEnabledChange && (
+              <WhatsAppTemplateSelector
+                selectedTemplateId={whatsappTemplateId}
+                onSelectTemplate={onWhatsappTemplateIdChange}
+                reminderEnabled={whatsappReminderEnabled}
+                onToggleReminder={onWhatsappReminderEnabledChange}
+                leadName={followUp?.lead?.name || (followUp as any)?.leadName}
+              />
+            )}
+
+            <div className="flex gap-3 pt-2">
+              {!isLockedMandatory && (
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="ui-btn ui-btn-secondary flex-1"
+                >
+                  Cancel
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={onSubmit}
+                disabled={isSubmitting || !value || !hasAnyInput || lifecycleBlocked}
+                className={`ui-btn ui-btn-primary flex-1 ${
+                  isLockedMandatory ? 'w-full' : ''
+                }`}
+              >
+                {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+                Extend Follow-up
+              </button>
+            </div>
+          </div>
+        </DialogFrame>
       ) : null}
     </AnimatePresence>
   );

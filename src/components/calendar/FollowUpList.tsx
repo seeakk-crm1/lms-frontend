@@ -32,7 +32,7 @@ const FollowUpList: React.FC<Props> = ({
 }) => {
   if (isLoading) {
     return (
-      <div className="rounded-3xl border border-gray-100 bg-white shadow-sm">
+      <div className="ui-surface">
         <div className="hidden md:block">
           {Array.from({ length: 6 }).map((_, index) => (
             <div key={index} className="grid animate-pulse grid-cols-6 gap-4 border-b border-gray-50 px-5 py-4 last:border-b-0">
@@ -44,7 +44,7 @@ const FollowUpList: React.FC<Props> = ({
         </div>
         <div className="space-y-3 p-4 md:hidden">
           {Array.from({ length: 4 }).map((_, index) => (
-            <div key={index} className="space-y-2 rounded-2xl border border-gray-100 p-4 animate-pulse">
+            <div key={index} className="space-y-2 rounded-surface border border-line p-4 animate-pulse">
               <div className="h-4 w-2/3 rounded shimmer-bg" />
               <div className="h-3 w-1/2 rounded shimmer-bg" />
               <div className="h-8 w-full rounded shimmer-bg" />
@@ -57,27 +57,27 @@ const FollowUpList: React.FC<Props> = ({
 
   if (items.length === 0) {
     return (
-      <div className="rounded-3xl border border-dashed border-gray-200 bg-white px-6 py-14 text-center shadow-sm">
-        <p className="text-base font-black text-gray-800">{emptyTitle}</p>
-        <p className="mt-2 text-sm text-gray-500">{emptyDescription}</p>
+      <div className="rounded-surface border border-dashed border-line bg-white px-6 py-14 text-center">
+        <p className="text-base font-semibold text-ink">{emptyTitle}</p>
+        <p className="mt-2 text-sm text-ink-faint">{emptyDescription}</p>
       </div>
     );
   }
 
   return (
-    <div className="overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-sm">
+    <div className="overflow-hidden ui-surface">
       <div className="hidden overflow-x-auto md:block">
         <table className="w-full min-w-[960px] text-left">
           <thead>
-            <tr className="bg-gray-50/70">
+            <tr className="border-b border-line">
               {['Lead Name', 'Contact', 'Time', 'Type', 'Status', 'Action'].map((heading) => (
-                <th key={heading} className="px-5 py-3 text-[11px] font-black uppercase tracking-widest text-gray-400">
+                <th key={heading} className="px-5 py-3 text-xs font-medium text-ink-faint">
                   {heading}
                 </th>
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-50">
+          <tbody className="divide-y divide-line">
             {items.map((item, index) => {
               const Icon = getIcon(item.type);
               return (
@@ -86,24 +86,24 @@ const FollowUpList: React.FC<Props> = ({
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: index * 0.02 }}
-                  className="cursor-pointer transition-colors hover:bg-red-50/40"
+                  className="cursor-pointer transition-colors hover:bg-canvas"
                   onClick={() => onOpen?.(item)}
                 >
-                  <td className="px-5 py-4 text-sm font-black text-gray-900">{item.lead?.name || item.leadId}</td>
-                  <td className="px-5 py-4 text-sm font-semibold text-gray-600">{item.user.displayName}</td>
-                  <td className="px-5 py-4 text-sm font-semibold text-gray-600">
+                  <td className="px-5 py-4 text-sm font-semibold text-ink">{item.lead?.name || item.leadId}</td>
+                  <td className="px-5 py-4 text-sm text-ink-soft">{item.user.displayName}</td>
+                  <td className="px-5 py-4 text-sm text-ink-soft">
                     {format(new Date(item.scheduledAt), 'dd MMM, hh:mm a')}
                   </td>
                   <td className="px-5 py-4">
-                    <span className="inline-flex items-center gap-2 rounded-full bg-gray-50 px-3 py-1 text-[11px] font-black uppercase tracking-widest text-gray-600">
+                    <span className="inline-flex items-center gap-2 rounded-full bg-accent-faint px-3 py-1 text-xs text-ink-soft">
                       <Icon className="h-3.5 w-3.5" />
                       {formatFollowUpTypeLabel(item.type)}
                     </span>
                   </td>
                   <td className="px-5 py-4">
                     <span
-                      className={`inline-flex rounded-full px-2.5 py-1 text-[10px] font-black uppercase tracking-widest ${
-                        item.status === 'COMPLETED' ? 'bg-blue-50 text-blue-600' : 'bg-amber-50 text-amber-700'
+                      className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${
+                        item.status === 'COMPLETED' ? 'bg-accent-soft text-emerald-800' : 'bg-amber-50 text-amber-700'
                       }`}
                     >
                       {item.status}
@@ -129,12 +129,12 @@ const FollowUpList: React.FC<Props> = ({
                             event.stopPropagation();
                             onComplete(item);
                           }}
-                          className="rounded-xl bg-emerald-500 px-3 py-2 text-xs font-black text-white hover:bg-emerald-600"
+                          className="ui-btn ui-btn-primary"
                         >
                           Complete
                         </button>
                       ) : (
-                        <span className="text-xs font-bold text-gray-400">Closed</span>
+                        <span className="text-xs text-ink-faint">Closed</span>
                       )}
                     </div>
                   </td>
@@ -145,27 +145,27 @@ const FollowUpList: React.FC<Props> = ({
         </table>
       </div>
 
-      <div className="divide-y divide-gray-50 md:hidden">
+      <div className="divide-y divide-line md:hidden">
         {items.map((item) => {
           const Icon = getIcon(item.type);
           return (
             <button key={item.id} className="w-full space-y-3 p-4 text-left" type="button" onClick={() => onOpen?.(item)}>
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <p className="text-sm font-black text-gray-900">{item.lead?.name || item.leadId}</p>
-                  <p className="mt-0.5 text-xs font-semibold text-gray-500">{item.user.displayName}</p>
+                  <p className="text-sm font-semibold text-ink">{item.lead?.name || item.leadId}</p>
+                  <p className="mt-0.5 text-xs text-ink-faint">{item.user.displayName}</p>
                 </div>
                 <span
-                  className={`rounded-full px-2 py-1 text-[10px] font-black uppercase ${
-                    item.status === 'COMPLETED' ? 'bg-blue-50 text-blue-600' : 'bg-amber-50 text-amber-700'
+                  className={`rounded-full px-2 py-1 text-xs font-semibold ${
+                    item.status === 'COMPLETED' ? 'bg-accent-soft text-emerald-800' : 'bg-amber-50 text-amber-700'
                   }`}
                 >
                   {item.status}
                 </span>
               </div>
-              <div className="flex items-center justify-between gap-2 text-xs font-semibold text-gray-500">
+              <div className="flex items-center justify-between gap-2 text-xs text-ink-faint">
                 <div className="flex items-center gap-2">
-                  <Icon className="h-4 w-4 text-emerald-600" />
+                  <Icon className="h-4 w-4 text-emerald-700" />
                   {formatFollowUpTypeLabel(item.type)} • {format(new Date(item.scheduledAt), 'dd MMM, hh:mm a')}
                 </div>
                 <WhatsAppActionButton
@@ -187,7 +187,7 @@ const FollowUpList: React.FC<Props> = ({
                     event.stopPropagation();
                     onComplete(item);
                   }}
-                  className="w-full rounded-xl bg-emerald-500 py-2.5 text-xs font-black text-white"
+                  className="ui-btn ui-btn-primary w-full"
                 >
                   Complete
                 </button>

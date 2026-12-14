@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence } from 'framer-motion';
 import { CheckCircle2, Clock3, History, ShieldAlert, X } from 'lucide-react';
 import type { LeadApprovalAction, LeadApprovalListItem } from '../../../../types/lead.types';
 import StatusBadge from './StatusBadge';
 import { formatPhoneWithFlag } from '../../../../utils/phoneUtils';
 import { formatCurrency, getWorkspaceCurrencySymbol } from '../../../../utils/currency';
+import DialogFrame from '../../../../components/common/DialogFrame';
+import { OVERLAY_Z_INDEX } from '../../../../constants/overlayZIndex';
 
 interface ApprovalModalProps {
   approval: LeadApprovalListItem | null;
@@ -100,342 +102,336 @@ const ApprovalModal: React.FC<ApprovalModalProps> = ({
   return (
     <AnimatePresence>
       {isOpen ? (
-        <div className="fixed inset-0 z-[150] flex items-end justify-center bg-gray-900/60 p-0 backdrop-blur-sm sm:items-center sm:p-4">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 18 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 18 }}
-            className="flex h-full w-full flex-col overflow-hidden rounded-t-[28px] bg-white shadow-2xl sm:h-auto sm:max-h-[92vh] sm:max-w-2xl sm:rounded-[32px]"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="lead-approval-modal-title"
-          >
-            {/* Fixed Header */}
-            <div className="flex-shrink-0 border-b border-gray-100 p-4 sm:p-6 lg:p-8">
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-amber-50 text-amber-600 sm:h-12 sm:w-12">
-                    <ShieldAlert className="h-6 w-6" />
-                  </div>
-                  <div>
-                    <p className="text-[11px] font-black uppercase tracking-[0.24em] text-gray-400">
-                      {isAdvancePayment ? 'Advance Payment Approval' : 'Lead Stage Approval'}
-                    </p>
-                    <h2 id="lead-approval-modal-title" className="text-xl font-black tracking-tight text-gray-900 sm:text-2xl">
-                      {isAdvancePayment ? 'Advance Payment Approval Required' : 'Lead Stage Approval Required'}
-                    </h2>
-                  </div>
+        <DialogFrame
+          labelledBy="lead-approval-modal-title"
+          zIndex={OVERLAY_Z_INDEX.PAGE_MODAL}
+          className="flex flex-col overflow-hidden sm:max-w-2xl"
+        >
+          {/* Fixed Header */}
+          <div className="flex-shrink-0 border-b border-line p-4 sm:p-6 lg:p-8">
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-surface bg-amber-50 text-amber-700 sm:h-12 sm:w-12">
+                  <ShieldAlert className="h-6 w-6" />
                 </div>
+                <div>
+                  <p className="text-xs text-ink-faint">
+                    {isAdvancePayment ? 'Advance Payment Approval' : 'Lead Stage Approval'}
+                  </p>
+                  <h2 id="lead-approval-modal-title" className="text-xl font-semibold text-ink sm:text-2xl">
+                    {isAdvancePayment ? 'Advance Payment Approval Required' : 'Lead Stage Approval Required'}
+                  </h2>
+                </div>
+              </div>
 
-                <button
-                  type="button"
-                  onClick={onClose}
-                  disabled={isSubmitting}
-                  className="rounded-xl p-2 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-900 disabled:cursor-not-allowed disabled:opacity-50"
-                  aria-label="Close approval modal"
-                >
-                  <X className="h-5 w-5" />
-                </button>
+              <button
+                type="button"
+                onClick={onClose}
+                disabled={isSubmitting}
+                className="ui-icon-btn h-8 w-8"
+                aria-label="Close approval modal"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+          </div>
+
+          {/* Single Scrollable Body */}
+          <div className="flex-1 min-h-0 space-y-5 overflow-y-auto p-4 sm:space-y-6 sm:p-6 lg:p-8">
+            <div className="grid gap-4 md:grid-cols-2">
+              <div className="rounded-surface border border-line bg-canvas p-4">
+                <div className="text-xs text-ink-faint">Lead</div>
+                <div className="mt-2 text-base font-semibold text-ink">{approval.lead?.name || 'Unknown lead'}</div>
+                <div className="mt-1 text-sm text-ink-faint">
+                  {approval.lead?.email || (approval.lead?.phone ? formatPhoneWithFlag(approval.lead.phone) : 'No contact details')}
+                </div>
+              </div>
+
+              <div className="rounded-surface border border-line bg-canvas p-4">
+                <div className="text-xs text-ink-faint">Status</div>
+                <div className="mt-3">
+                  <StatusBadge status={approval.status} />
+                </div>
+                <div className="mt-3 text-sm text-ink-faint">
+                  Requested by {approval.requestedBy?.displayName || approval.requestedBy?.name || 'Unknown'}
+                </div>
               </div>
             </div>
 
-            {/* Single Scrollable Body */}
-            <div className="flex-1 min-h-0 space-y-5 overflow-y-auto p-4 sm:space-y-6 sm:p-6 lg:p-8">
-              <div className="grid gap-4 md:grid-cols-2">
-                <div className="rounded-2xl border border-gray-100 bg-gray-50/80 p-4">
-                  <div className="text-[11px] font-black uppercase tracking-[0.2em] text-gray-400">Lead</div>
-                  <div className="mt-2 text-lg font-black text-gray-900">{approval.lead?.name || 'Unknown lead'}</div>
-                  <div className="mt-1 text-sm font-semibold text-gray-500">
-                    {approval.lead?.email || (approval.lead?.phone ? formatPhoneWithFlag(approval.lead.phone) : 'No contact details')}
-                  </div>
+            {!isAdvancePayment ? (
+              <div className="grid gap-3 ui-surface p-4 sm:grid-cols-2 md:grid-cols-3">
+                <div>
+                  <div className="text-xs text-ink-faint">From Stage</div>
+                  <div className="mt-2 text-sm font-semibold text-ink">{approval.fromStage?.name || 'Unknown'}</div>
                 </div>
-
-                <div className="rounded-2xl border border-gray-100 bg-gray-50/80 p-4">
-                  <div className="text-[11px] font-black uppercase tracking-[0.2em] text-gray-400">Status</div>
-                  <div className="mt-3">
-                    <StatusBadge status={approval.status} />
-                  </div>
-                  <div className="mt-3 text-sm font-semibold text-gray-500">
-                    Requested by {approval.requestedBy?.displayName || approval.requestedBy?.name || 'Unknown'}
+                <div>
+                  <div className="text-xs text-ink-faint">To Stage</div>
+                  <div className="mt-2 text-sm font-semibold text-ink">{approval.toStage?.name || 'Unknown'}</div>
+                </div>
+                <div>
+                  <div className="text-xs text-ink-faint">Approver</div>
+                  <div className="mt-2 text-sm font-semibold text-ink">
+                    {approval.assignedTo?.displayName || approval.assignedTo?.name || 'Open queue'}
                   </div>
                 </div>
               </div>
+            ) : (
+              <div className="grid gap-3 ui-surface p-4 sm:grid-cols-2 md:grid-cols-3">
+                <div>
+                  <div className="text-xs text-ink-faint">Advance Amount</div>
+                  <div className="mt-2 text-sm font-semibold text-ink">
+                    {formatCurrency((approval.requestData as any)?.amount)}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-xs text-ink-faint">Payment Date</div>
+                  <div className="mt-2 text-sm font-semibold text-ink">
+                    {new Date((approval.requestData as any)?.paymentDate).toLocaleDateString()}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-xs text-ink-faint">Approver</div>
+                  <div className="mt-2 text-sm font-semibold text-ink">
+                    {approval.assignedTo?.displayName || approval.assignedTo?.name || 'Open queue'}
+                  </div>
+                </div>
+                {(approval.requestData as any)?.remarks && (
+                  <div className="sm:col-span-2 md:col-span-3 border-t border-gray-50 pt-2 mt-2">
+                    <div className="text-xs text-ink-faint">Remarks</div>
+                    <div className="mt-1 text-sm text-ink-soft font-semibold italic">
+                      "{(approval.requestData as any).remarks}"
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
 
-              {!isAdvancePayment ? (
-                <div className="grid gap-3 rounded-2xl border border-gray-100 bg-white p-4 sm:grid-cols-2 md:grid-cols-3">
-                  <div>
-                    <div className="text-[11px] font-black uppercase tracking-[0.18em] text-gray-400">From Stage</div>
-                    <div className="mt-2 text-sm font-black text-gray-900">{approval.fromStage?.name || 'Unknown'}</div>
+            {/* LOB Information Card */}
+            {(() => {
+              const lobReason =
+                (approval as any).lob?.lobReason ||
+                (approval as any).lob?.reason ||
+                (approval.requestData as any)?.lobReason ||
+                (approval.requestData as any)?.lobReasonName ||
+                (approval.requestData as any)?.reasonName;
+
+              const lobDescription =
+                (approval as any).lob?.lobDescription ||
+                (approval as any).lob?.description ||
+                (approval.requestData as any)?.lobDescription ||
+                (approval.requestData as any)?.lobRemarks ||
+                (approval.requestData as any)?.remarks;
+
+              const isLobStage = Boolean(approval.toStage?.isLOB || lobReason || lobDescription);
+
+              if (!isLobStage) return null;
+
+              return (
+                <div className="rounded-surface border border-red-100 bg-red-50/40 p-4 sm:p-5">
+                  <div className="text-xs font-semibold text-red-800">
+                    LOB Information
                   </div>
-                  <div>
-                    <div className="text-[11px] font-black uppercase tracking-[0.18em] text-gray-400">To Stage</div>
-                    <div className="mt-2 text-sm font-black text-gray-900">{approval.toStage?.name || 'Unknown'}</div>
-                  </div>
-                  <div>
-                    <div className="text-[11px] font-black uppercase tracking-[0.18em] text-gray-400">Approver</div>
-                    <div className="mt-2 text-sm font-black text-gray-900">
-                      {approval.assignedTo?.displayName || approval.assignedTo?.name || 'Open queue'}
+                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                    <div className="sm:col-span-2">
+                      <div className="text-xs font-semibold text-red-700/80">
+                        LOB Reason
+                      </div>
+                      <div className="mt-1 text-sm font-semibold text-ink">
+                        {lobReason || 'Not provided for this approval request'}
+                      </div>
+                    </div>
+                    <div className="sm:col-span-2">
+                      <div className="text-xs font-semibold text-red-700/80">
+                        Description
+                      </div>
+                      <div className="mt-1 text-sm font-semibold text-ink whitespace-pre-wrap leading-relaxed">
+                        {lobDescription || 'No description provided.'}
+                      </div>
                     </div>
                   </div>
                 </div>
-              ) : (
-                <div className="grid gap-3 rounded-2xl border border-gray-100 bg-white p-4 sm:grid-cols-2 md:grid-cols-3">
-                  <div>
-                    <div className="text-[11px] font-black uppercase tracking-[0.18em] text-gray-400">Advance Amount</div>
-                    <div className="mt-2 text-sm font-black text-gray-900">
-                      {formatCurrency((approval.requestData as any)?.amount)}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-[11px] font-black uppercase tracking-[0.18em] text-gray-400">Payment Date</div>
-                    <div className="mt-2 text-sm font-black text-gray-900">
-                      {new Date((approval.requestData as any)?.paymentDate).toLocaleDateString()}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-[11px] font-black uppercase tracking-[0.18em] text-gray-400">Approver</div>
-                    <div className="mt-2 text-sm font-black text-gray-900">
-                      {approval.assignedTo?.displayName || approval.assignedTo?.name || 'Open queue'}
-                    </div>
-                  </div>
-                  {(approval.requestData as any)?.remarks && (
-                    <div className="sm:col-span-2 md:col-span-3 border-t border-gray-50 pt-2 mt-2">
-                      <div className="text-[11px] font-black uppercase tracking-[0.18em] text-gray-400">Remarks</div>
-                      <div className="mt-1 text-sm text-gray-600 font-semibold italic">
-                        "{(approval.requestData as any).remarks}"
-                      </div>
-                    </div>
+              );
+            })()}
+
+            {stageRuleEntries.length > 0 ? (
+              <div className="rounded-surface border border-accent/30 bg-canvas p-4">
+                <div className="text-xs font-semibold text-emerald-800">Submitted stage data</div>
+                <ul className="mt-3 space-y-2">
+                  {stageRuleEntries.map((entry, index) => (
+                    <li key={`${entry.ruleId || index}`} className="text-sm text-ink">
+                      <span className="font-semibold text-ink">{entry.ruleName || entry.ruleId || 'Field'}:</span>{' '}
+                      <span className="font-semibold text-gray-700">{entry.value ?? '—'}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+
+            <div className="grid gap-4 md:grid-cols-2">
+              <div className="rounded-surface border border-line bg-canvas p-4">
+                <div className="flex items-center gap-2 text-xs text-ink-faint">
+                  <Clock3 className="h-3.5 w-3.5" />
+                  <span>Requested At</span>
+                </div>
+                <div className="mt-2 text-sm font-semibold text-ink">{new Date(approval.createdAt).toLocaleString()}</div>
+              </div>
+              <div className="rounded-surface border border-line bg-canvas p-4">
+                <div className="flex items-center gap-2 text-xs text-ink-faint">
+                  <History className="h-3.5 w-3.5" />
+                  <span>Last Updated</span>
+                </div>
+                <div className="mt-2 text-sm font-semibold text-ink">{new Date(approval.updatedAt).toLocaleString()}</div>
+              </div>
+            </div>
+
+            {(!isPending && ((approval.lead as any)?.generatedRevenue || (approval.lead as any)?.earnedRevenue)) ? (
+              <div className="rounded-surface border border-accent/30 bg-canvas p-4">
+                <div className="text-xs font-semibold text-emerald-800">Approved Closure Revenue</div>
+                <div className="mt-2 text-lg font-semibold text-emerald-950">
+                  {formatCurrency(
+                    Number((approval.lead as any)?.totalAmount || (approval.lead as any)?.generatedRevenue || (approval.lead as any)?.earnedRevenue || 0)
                   )}
                 </div>
-              )}
-
-              {/* LOB Information Card */}
-              {(() => {
-                const lobReason =
-                  (approval as any).lob?.lobReason ||
-                  (approval as any).lob?.reason ||
-                  (approval.requestData as any)?.lobReason ||
-                  (approval.requestData as any)?.lobReasonName ||
-                  (approval.requestData as any)?.reasonName;
-
-                const lobDescription =
-                  (approval as any).lob?.lobDescription ||
-                  (approval as any).lob?.description ||
-                  (approval.requestData as any)?.lobDescription ||
-                  (approval.requestData as any)?.lobRemarks ||
-                  (approval.requestData as any)?.remarks;
-
-                const isLobStage = Boolean(approval.toStage?.isLOB || lobReason || lobDescription);
-
-                if (!isLobStage) return null;
-
-                return (
-                  <div className="rounded-2xl border border-rose-100 bg-rose-50/40 p-4 sm:p-5">
-                    <div className="text-[11px] font-black uppercase tracking-[0.2em] text-rose-800">
-                      LOB Information
-                    </div>
-                    <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                      <div className="sm:col-span-2">
-                        <div className="text-[10px] font-black uppercase tracking-[0.18em] text-rose-600/80">
-                          LOB Reason
-                        </div>
-                        <div className="mt-1 text-sm font-black text-gray-900">
-                          {lobReason || 'Not provided for this approval request'}
-                        </div>
-                      </div>
-                      <div className="sm:col-span-2">
-                        <div className="text-[10px] font-black uppercase tracking-[0.18em] text-rose-600/80">
-                          Description
-                        </div>
-                        <div className="mt-1 text-sm font-semibold text-gray-800 whitespace-pre-wrap leading-relaxed">
-                          {lobDescription || 'No description provided.'}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })()}
-
-              {stageRuleEntries.length > 0 ? (
-                <div className="rounded-2xl border border-emerald-100 bg-emerald-50/40 p-4">
-                  <div className="text-[11px] font-black uppercase tracking-[0.2em] text-emerald-800">Submitted stage data</div>
-                  <ul className="mt-3 space-y-2">
-                    {stageRuleEntries.map((entry, index) => (
-                      <li key={`${entry.ruleId || index}`} className="text-sm text-gray-900">
-                        <span className="font-black text-gray-800">{entry.ruleName || entry.ruleId || 'Field'}:</span>{' '}
-                        <span className="font-semibold text-gray-700">{entry.value ?? '—'}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ) : null}
-
-              <div className="grid gap-4 md:grid-cols-2">
-                <div className="rounded-2xl border border-gray-100 bg-gray-50/70 p-4">
-                  <div className="flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.18em] text-gray-400">
-                    <Clock3 className="h-3.5 w-3.5" />
-                    <span>Requested At</span>
-                  </div>
-                  <div className="mt-2 text-sm font-black text-gray-900">{new Date(approval.createdAt).toLocaleString()}</div>
-                </div>
-                <div className="rounded-2xl border border-gray-100 bg-gray-50/70 p-4">
-                  <div className="flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.18em] text-gray-400">
-                    <History className="h-3.5 w-3.5" />
-                    <span>Last Updated</span>
-                  </div>
-                  <div className="mt-2 text-sm font-black text-gray-900">{new Date(approval.updatedAt).toLocaleString()}</div>
-                </div>
               </div>
+            ) : null}
 
-              {(!isPending && ((approval.lead as any)?.generatedRevenue || (approval.lead as any)?.earnedRevenue)) ? (
-                <div className="rounded-2xl border border-emerald-100 bg-emerald-50/20 p-4">
-                  <div className="text-[11px] font-black uppercase tracking-[0.2em] text-emerald-800">Approved Closure Revenue</div>
-                  <div className="mt-2 text-lg font-black text-emerald-950">
-                    {formatCurrency(
-                      Number((approval.lead as any)?.totalAmount || (approval.lead as any)?.generatedRevenue || (approval.lead as any)?.earnedRevenue || 0)
-                    )}
-                  </div>
-                </div>
-              ) : null}
-
-              {isAdvancePayment && (approval.requestData as any)?.proofUrl && (
-                <div className="rounded-2xl border border-gray-100 p-4">
-                  <div className="text-[11px] font-black uppercase tracking-[0.2em] text-gray-400 mb-2">Receipt Proof</div>
-                  <img
-                    src={(approval.requestData as any).proofUrl}
-                    alt="Proof"
-                    className="max-h-48 rounded-xl object-contain border border-gray-200"
-                  />
-                </div>
-              )}
-
-              {isClosedWonStage && isPending ? (
-                <div>
-                  <label className="mb-2 block text-[11px] font-black uppercase tracking-[0.22em] text-gray-400">
-                    Earned Revenue ({getWorkspaceCurrencySymbol()}) <span className="text-rose-500">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    value={revenueInput}
-                    onChange={(event) => {
-                      const val = event.target.value;
-                      if (/^\d*\.?\d*$/.test(val)) {
-                        setRevenueInput(val);
-                      }
-                    }}
-                    onBlur={() => setRevenueTouched(true)}
-                    placeholder="Enter closed lead earned revenue (e.g., 1500.00)"
-                    className={`w-full rounded-3xl border bg-gray-50 px-4 py-4 text-sm font-semibold text-gray-900 outline-none transition-all placeholder:text-gray-400 ${
-                      revenueError
-                        ? 'border-rose-300 ring-2 ring-rose-100'
-                        : 'border-gray-200 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100'
-                    }`}
-                    aria-invalid={revenueError}
-                  />
-                  {revenueError ? (
-                    <p className="mt-2 text-sm font-bold text-rose-500">
-                      Earned revenue is mandatory and must be a strictly positive decimal.
-                    </p>
-                  ) : null}
-                </div>
-              ) : null}
-
-              {isCheckNumberRequired ? (
-                <div>
-                  <label className="mb-2 block text-[11px] font-black uppercase tracking-[0.22em] text-gray-400">
-                    Check Number <span className="text-rose-500">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    value={checkNumberInput}
-                    onChange={(event) => setCheckNumberInput(event.target.value)}
-                    onBlur={() => setCheckNumberTouched(true)}
-                    placeholder="Enter the transaction or check number (Mandatory)"
-                    className={`w-full rounded-3xl border bg-gray-50 px-4 py-4 text-sm font-semibold text-gray-900 outline-none transition-all placeholder:text-gray-400 ${
-                      checkNumberError
-                        ? 'border-rose-300 ring-2 ring-rose-100'
-                        : 'border-gray-200 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100'
-                    }`}
-                    aria-invalid={checkNumberError}
-                  />
-                  {checkNumberError ? (
-                    <p className="mt-2 text-sm font-bold text-rose-500">
-                      Check number is mandatory for approving advance payments.
-                    </p>
-                  ) : null}
-                </div>
-              ) : null}
-
-              <div>
-                <label className="mb-2 block text-[11px] font-black uppercase tracking-[0.22em] text-gray-400">
-                  Add Comment
-                </label>
-                <textarea
-                  value={comment}
-                  onChange={(event) => setComment(event.target.value)}
-                  onBlur={() => setTouched(true)}
-                  placeholder="Explain the business reason behind this approval decision."
-                  className={`min-h-[140px] w-full rounded-3xl border bg-gray-50 px-4 py-4 text-sm font-semibold text-gray-900 outline-none transition-all placeholder:text-gray-400 ${
-                    hasError ? 'border-rose-300 ring-2 ring-rose-100' : 'border-gray-200 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100'
-                  }`}
-                  aria-invalid={hasError}
+            {isAdvancePayment && (approval.requestData as any)?.proofUrl && (
+              <div className="rounded-surface border border-line p-4">
+                <div className="text-xs text-ink-faint mb-2">Receipt Proof</div>
+                <img
+                  src={(approval.requestData as any).proofUrl}
+                  alt="Proof"
+                  className="max-h-48 rounded-control object-contain border border-line"
                 />
-                {hasError ? (
-                  <p className="mt-2 text-sm font-bold text-rose-500">A decision comment is required.</p>
-                ) : null}
-                {!showActionButtons && approval.comment ? (
-                  <p className="mt-2 text-sm font-semibold text-gray-500">This record has already been processed.</p>
-                ) : null}
               </div>
+            )}
 
-              <div className="flex gap-3 rounded-2xl border border-slate-100 bg-slate-50 p-4">
-                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-slate-500" />
-                <p className="text-[11px] font-bold leading-normal text-slate-600">
-                  Comments are mandatory so the approval decision remains traceable in audit logs and lead activity history.
-                </p>
+            {isClosedWonStage && isPending ? (
+              <div>
+                <label className="ui-label mb-2 block">
+                  Earned Revenue ({getWorkspaceCurrencySymbol()}) <span className="text-red-700">*</span>
+                </label>
+                <input
+                  type="text"
+                  value={revenueInput}
+                  onChange={(event) => {
+                    const val = event.target.value;
+                    if (/^\d*\.?\d*$/.test(val)) {
+                      setRevenueInput(val);
+                    }
+                  }}
+                  onBlur={() => setRevenueTouched(true)}
+                  placeholder="Enter closed lead earned revenue (e.g., 1500.00)"
+                  className={`w-full rounded-control border bg-white px-3 py-2.5 text-sm text-ink outline-none transition-colors placeholder:text-ink-faint ${
+                    revenueError
+                      ? 'border-red-300 ring-2 ring-red-100'
+                      : 'border-line focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100'
+                  }`}
+                  aria-invalid={revenueError}
+                />
+                {revenueError ? (
+                  <p className="mt-2 text-sm font-medium text-red-700">
+                    Earned revenue is mandatory and must be a strictly positive decimal.
+                  </p>
+                ) : null}
               </div>
+            ) : null}
+
+            {isCheckNumberRequired ? (
+              <div>
+                <label className="ui-label mb-2 block">
+                  Check Number <span className="text-red-700">*</span>
+                </label>
+                <input
+                  type="text"
+                  value={checkNumberInput}
+                  onChange={(event) => setCheckNumberInput(event.target.value)}
+                  onBlur={() => setCheckNumberTouched(true)}
+                  placeholder="Enter the transaction or check number (Mandatory)"
+                  className={`w-full rounded-control border bg-white px-3 py-2.5 text-sm text-ink outline-none transition-colors placeholder:text-ink-faint ${
+                    checkNumberError
+                      ? 'border-red-300 ring-2 ring-red-100'
+                      : 'border-line focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100'
+                  }`}
+                  aria-invalid={checkNumberError}
+                />
+                {checkNumberError ? (
+                  <p className="mt-2 text-sm font-medium text-red-700">
+                    Check number is mandatory for approving advance payments.
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
+
+            <div>
+              <label className="ui-label mb-2 block">
+                Add Comment
+              </label>
+              <textarea
+                value={comment}
+                onChange={(event) => setComment(event.target.value)}
+                onBlur={() => setTouched(true)}
+                placeholder="Explain the business reason behind this approval decision."
+                className={`min-h-[140px] w-full rounded-control border bg-white px-3 py-2.5 text-sm text-ink outline-none transition-colors placeholder:text-ink-faint ${
+                  hasError ? 'border-red-300 ring-2 ring-red-100' : 'border-line focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100'
+                }`}
+                aria-invalid={hasError}
+              />
+              {hasError ? (
+                <p className="mt-2 text-sm font-medium text-red-700">A decision comment is required.</p>
+              ) : null}
+              {!showActionButtons && approval.comment ? (
+                <p className="mt-2 text-sm text-ink-faint">This record has already been processed.</p>
+              ) : null}
             </div>
 
-            {/* Fixed Footer */}
-            <div className="flex-shrink-0 border-t border-gray-100 bg-white p-4 sm:px-6 sm:py-5 lg:px-8">
-              <div className="flex flex-col gap-3 sm:flex-row">
-                <button
-                  type="button"
-                  onClick={onClose}
-                  disabled={isSubmitting}
-                  className="order-3 flex-1 rounded-2xl border border-gray-200 bg-white px-5 py-3 text-sm font-black text-gray-500 transition-colors hover:bg-gray-50 hover:text-gray-900 disabled:cursor-not-allowed disabled:opacity-50 sm:order-1 sm:border-transparent sm:bg-transparent sm:px-0"
-                >
-                  {showActionButtons ? 'Cancel' : 'Close'}
-                </button>
-
-                {showActionButtons ? (
-                  <>
-                    {canDeny ? (
-                      <button
-                        type="button"
-                        onClick={() => handleAction('DENY')}
-                        disabled={isSubmitting}
-                        className="order-1 flex w-full items-center justify-center rounded-2xl bg-rose-500 px-5 py-4 text-sm font-black text-white shadow-lg shadow-rose-500/20 transition-all hover:bg-rose-600 active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-rose-300 sm:order-2 sm:flex-1"
-                      >
-                        {isSubmitting ? 'Processing…' : 'Deny'}
-                      </button>
-                    ) : null}
-                    {canApprove ? (
-                      <button
-                        type="button"
-                        onClick={() => handleAction('APPROVE')}
-                        disabled={isSubmitting}
-                        className="order-2 flex w-full items-center justify-center rounded-2xl bg-emerald-500 px-5 py-4 text-sm font-black text-white shadow-lg shadow-emerald-500/20 transition-all hover:bg-emerald-600 active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-emerald-300 sm:order-3 sm:flex-[1.2]"
-                      >
-                        {isSubmitting ? 'Processing…' : 'Approve'}
-                      </button>
-                    ) : null}
-                  </>
-                ) : null}
-              </div>
+            <div className="flex gap-3 rounded-surface border border-line bg-canvas p-4">
+              <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-ink-faint" />
+              <p className="text-xs font-medium leading-normal text-ink-soft">
+                Comments are mandatory so the approval decision remains traceable in audit logs and lead activity history.
+              </p>
             </div>
-          </motion.div>
-        </div>
+          </div>
+
+          {/* Fixed Footer */}
+          <div className="flex-shrink-0 border-t border-line bg-white p-4 sm:px-6 sm:py-5 lg:px-8">
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <button
+                type="button"
+                onClick={onClose}
+                disabled={isSubmitting}
+                className="ui-btn ui-btn-secondary order-3 flex-1 sm:order-1"
+              >
+                {showActionButtons ? 'Cancel' : 'Close'}
+              </button>
+
+              {showActionButtons ? (
+                <>
+                  {canDeny ? (
+                    <button
+                      type="button"
+                      onClick={() => handleAction('DENY')}
+                      disabled={isSubmitting}
+                      className="ui-btn ui-btn-danger order-1 w-full sm:order-2 sm:flex-1"
+                    >
+                      {isSubmitting ? 'Processing…' : 'Deny'}
+                    </button>
+                  ) : null}
+                  {canApprove ? (
+                    <button
+                      type="button"
+                      onClick={() => handleAction('APPROVE')}
+                      disabled={isSubmitting}
+                      className="ui-btn ui-btn-primary order-2 w-full sm:order-3 sm:flex-1"
+                    >
+                      {isSubmitting ? 'Processing…' : 'Approve'}
+                    </button>
+                  ) : null}
+                </>
+              ) : null}
+            </div>
+          </div>
+        </DialogFrame>
       ) : null}
     </AnimatePresence>
   );

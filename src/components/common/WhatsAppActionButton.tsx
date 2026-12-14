@@ -35,7 +35,7 @@ const variantClasses: Record<WhatsAppActionVariant, string> = {
   compact:
     'ui-icon-btn h-7 w-7',
   cta:
-    'inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-green-500 px-4 py-3 text-sm font-black text-white transition-colors hover:bg-green-600 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-green-500',
+    'ui-btn ui-btn-secondary w-full',
 };
 
 const WhatsAppActionButton: React.FC<WhatsAppActionButtonProps> = ({

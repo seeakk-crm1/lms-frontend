@@ -20,7 +20,7 @@ const formatDate = (value: string) =>
   });
 
 const StatusBadge: React.FC<{ isActive: boolean }> = ({ isActive }) => (
-  <span className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-black ${isActive ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-200 text-gray-500'}`}>
+  <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${isActive ? 'bg-accent-soft text-emerald-900' : 'bg-gray-100 text-ink-soft'}`}>
     {isActive ? 'Active' : 'Inactive'}
   </span>
 );
@@ -61,7 +61,7 @@ const RowActions: React.FC<{
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
-        className="rounded-2xl border border-gray-200 p-2.5 text-gray-500 transition-colors hover:bg-gray-50 hover:text-gray-700"
+        className="ui-icon-btn h-8 w-8"
         aria-label={`Open actions for ${row.reasonName}`}
       >
         <MoreHorizontal className="h-4 w-4" />
@@ -73,7 +73,7 @@ const RowActions: React.FC<{
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 8 }}
-            className="absolute right-0 top-12 z-20 min-w-[180px] max-w-[calc(100vw-3rem)] overflow-hidden rounded-2xl border border-gray-100 bg-white p-2 shadow-[0_20px_60px_-24px_rgba(15,23,42,0.35)]"
+            className="absolute right-0 top-10 z-20 min-w-[180px] max-w-[calc(100vw-3rem)] ui-float p-1.5"
           >
             {items.map((item) => (
               <button
@@ -83,8 +83,8 @@ const RowActions: React.FC<{
                   setOpen(false);
                   item.onClick();
                 }}
-                className={`flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-bold transition-colors ${
-                  item.destructive ? 'text-rose-600 hover:bg-rose-50' : 'text-gray-700 hover:bg-gray-50'
+                className={`flex w-full items-center gap-2 rounded-control px-3 py-2.5 text-left text-sm font-medium transition-colors ${
+                  item.destructive ? 'text-red-700 hover:bg-red-50' : 'text-gray-700 hover:bg-accent-faint'
                 }`}
               >
                 <item.icon className="h-4 w-4" />
@@ -101,7 +101,7 @@ const RowActions: React.FC<{
 const TableSkeleton = () => (
   <div className="space-y-3 p-4">
     {Array.from({ length: 5 }).map((_, index) => (
-      <div key={index} className="h-16 animate-pulse rounded-2xl bg-gray-100" />
+      <div key={index} className="h-16 animate-pulse rounded-surface bg-gray-100" />
     ))}
   </div>
 );
@@ -113,9 +113,9 @@ const ExtensionReasonTable: React.FC<ExtensionReasonTableProps> = ({ rows, loadi
 
   if (!rows.length) {
     return (
-      <div className="flex min-h-[280px] flex-col items-center justify-center rounded-3xl border border-dashed border-gray-200 bg-gray-50/50 px-6 text-center">
-        <div className="text-xl font-black text-gray-900">No extension reasons found</div>
-        <p className="mt-2 max-w-md text-sm font-semibold text-gray-500">
+      <div className="flex min-h-[280px] flex-col items-center justify-center rounded-surface border border-dashed border-line bg-canvas px-6 text-center">
+        <div className="text-base font-semibold text-ink">No extension reasons found</div>
+        <p className="mt-2 max-w-md text-sm text-ink-faint">
           Add follow-up snooze/remind-later reasons to standardize why follow-up activities are rescheduled.
         </p>
       </div>
@@ -125,36 +125,36 @@ const ExtensionReasonTable: React.FC<ExtensionReasonTableProps> = ({ rows, loadi
   return (
     <div>
       <div className="hidden overflow-x-auto lg:block">
-        <table className="min-w-full border-separate border-spacing-y-3">
-          <thead className="sticky top-0 z-10 bg-white">
-            <tr className="text-left text-[11px] font-black uppercase tracking-[0.22em] text-gray-400">
-              <th className="px-4 py-3">Reason Name</th>
-              <th className="px-4 py-3">Description</th>
-              <th className="px-4 py-3">Sort Order</th>
-              <th className="px-4 py-3">Status</th>
-              <th className="px-4 py-3">Created Date</th>
-              <th className="px-4 py-3">Actions</th>
+        <table className="ui-table">
+          <thead>
+            <tr>
+              <th className="ui-th">Reason Name</th>
+              <th className="ui-th">Description</th>
+              <th className="ui-th">Sort Order</th>
+              <th className="ui-th">Status</th>
+              <th className="ui-th">Created Date</th>
+              <th className="ui-th">Actions</th>
             </tr>
           </thead>
           <tbody>
             {rows.map((row) => (
               <motion.tr key={row.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }} className="group">
-                <td className="rounded-l-3xl border-y border-l border-gray-100 bg-white px-4 py-4 shadow-sm transition-colors group-hover:bg-emerald-50/30">
-                  <div className="font-black text-gray-900">{row.reasonName}</div>
+                <td className="ui-td">
+                  <div className="font-semibold text-ink">{row.reasonName}</div>
                 </td>
-                <td className="border-y border-gray-100 bg-white px-4 py-4 text-sm font-semibold text-gray-500 shadow-sm transition-colors group-hover:bg-emerald-50/30">
+                <td className="ui-td">
                   {row.description || '—'}
                 </td>
-                <td className="border-y border-gray-100 bg-white px-4 py-4 text-sm font-bold text-gray-700 shadow-sm transition-colors group-hover:bg-emerald-50/30">
+                <td className="ui-td">
                   {row.sortOrder}
                 </td>
-                <td className="border-y border-gray-100 bg-white px-4 py-4 shadow-sm transition-colors group-hover:bg-emerald-50/30">
+                <td className="ui-td">
                   <StatusBadge isActive={row.isActive} />
                 </td>
-                <td className="border-y border-gray-100 bg-white px-4 py-4 text-sm font-bold text-gray-600 shadow-sm transition-colors group-hover:bg-emerald-50/30">
+                <td className="ui-td">
                   {formatDate(row.createdAt)}
                 </td>
-                <td className="rounded-r-3xl border-y border-r border-gray-100 bg-white px-4 py-4 shadow-sm transition-colors group-hover:bg-emerald-50/30">
+                <td className="ui-td">
                   <RowActions row={row} canManage={canManage} onEdit={onEdit} onToggleStatus={onToggleStatus} onDelete={onDelete} />
                 </td>
               </motion.tr>
@@ -165,23 +165,23 @@ const ExtensionReasonTable: React.FC<ExtensionReasonTableProps> = ({ rows, loadi
 
       <div className="grid gap-4 lg:hidden">
         {rows.map((row) => (
-          <motion.div key={row.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="rounded-3xl border border-gray-100 bg-white p-5 shadow-sm">
+          <motion.div key={row.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="ui-surface p-5">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
               <div className="min-w-0">
-                <div className="text-lg font-black text-gray-900">{row.reasonName}</div>
-                <div className="mt-1 text-sm text-gray-500">{row.description || '—'}</div>
+                <div className="text-base font-semibold text-ink">{row.reasonName}</div>
+                <div className="mt-1 text-sm text-ink-faint">{row.description || '—'}</div>
                 <div className="mt-3 flex gap-2">
                   <StatusBadge isActive={row.isActive} />
-                  <span className="rounded-full bg-gray-100 px-3 py-1 text-xs font-black text-gray-600">Sort: {row.sortOrder}</span>
+                  <span className="rounded-full bg-gray-100 px-3 py-1 text-xs text-ink-soft">Sort: {row.sortOrder}</span>
                 </div>
               </div>
               <div className="self-end sm:self-start">
                 <RowActions row={row} canManage={canManage} onEdit={onEdit} onToggleStatus={onToggleStatus} onDelete={onDelete} />
               </div>
             </div>
-            <div className="mt-4 grid gap-3 text-sm font-semibold text-gray-500 sm:grid-cols-2">
+            <div className="mt-4 grid gap-3 text-sm text-ink-faint sm:grid-cols-2">
               <div>
-                <div className="text-[11px] font-black uppercase tracking-[0.18em] text-gray-400">Created Date</div>
+                <div className="text-xs text-ink-faint">Created Date</div>
                 <div className="mt-1 text-gray-700">{formatDate(row.createdAt)}</div>
               </div>
             </div>

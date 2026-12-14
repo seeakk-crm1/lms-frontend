@@ -77,7 +77,7 @@ export const CustomDashboardSection: React.FC<CustomDashboardSectionProps> = ({
               <button
                 type="button"
                 onClick={() => onAddPipeline(section.id)}
-                className="inline-flex items-center gap-1.5 rounded-control bg-accent-faint px-3 py-1.5 text-xs font-medium text-emerald-700 border border-emerald-100 hover:bg-accent-soft transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-control bg-accent-faint px-3 py-1.5 text-xs font-medium text-emerald-800 border border-emerald-100 hover:bg-accent-soft transition-colors"
               >
                 <Plus className="h-4 w-4" />
                 Add Pipeline

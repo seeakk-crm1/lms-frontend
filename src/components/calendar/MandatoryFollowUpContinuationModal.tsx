@@ -6,6 +6,7 @@ import { formatFollowUpTypeLabel } from '../../modules/followups/followUpTypeUi'
 import type { MandatoryFollowUpContinuationItem } from '../../types/mandatoryFollowup.types';
 import type { FollowUpType } from '../../types/followup.types';
 import FollowUpContextCard from './FollowUpContextCard';
+import { OVERLAY_Z_INDEX } from '../../constants/overlayZIndex';
 
 const FOLLOW_UP_TYPES: FollowUpType[] = ['CALL', 'VISIT', 'MEETING'];
 
@@ -77,7 +78,8 @@ const MandatoryFollowUpContinuationModal: React.FC<Props> = ({
 
   return (
     <div
-      className="fixed inset-0 z-[9999] overflow-y-auto flex items-start md:items-center justify-center p-4 md:p-6 bg-slate-950/40 backdrop-blur-sm"
+      style={{ zIndex: OVERLAY_Z_INDEX.MANDATORY_GATE + 2 }}
+      className="fixed inset-0 overflow-y-auto flex items-start justify-center p-4 md:p-6 bg-gray-900/60"
       role="dialog"
       aria-modal="true"
       aria-labelledby="mandatory-followup-title"
@@ -96,30 +98,25 @@ const MandatoryFollowUpContinuationModal: React.FC<Props> = ({
         transition={{ duration: 0.3, ease: 'easeOut' }}
         ref={panelRef}
         tabIndex={-1}
-        className="relative w-full max-w-xl my-8 bg-white rounded-3xl border border-gray-100 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.08)] outline-none overflow-hidden"
+        className="relative w-full max-w-xl my-auto bg-white rounded-surface shadow-float outline-none overflow-hidden"
       >
-        {/* Top Gradient Header */}
-        <div className="bg-gradient-to-br from-emerald-600 to-teal-600 px-6 py-6 text-white relative">
-          <div className="absolute top-0 right-0 p-4 opacity-5">
-            <CalendarClock size={160} />
-          </div>
-          
+        <div className="border-b border-line px-6 py-5">
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-red-500/30 border border-red-300/40 px-3 py-1 text-[10px] font-black uppercase tracking-widest text-white backdrop-blur-sm shadow-sm">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-red-50 px-2.5 py-0.5 text-xs font-medium text-red-700">
               <CalendarClock size={12} />
               Mandatory Follow-Up
             </span>
             {queueTotal > 1 && (
-              <span className="text-[10px] font-bold opacity-80">
+              <span className="text-xs text-ink-soft">
                 Queue: {queuePosition} of {queueTotal}
               </span>
             )}
           </div>
           
-          <h2 id="mandatory-followup-title" className="mt-3 text-xl md:text-2xl font-black tracking-tight">
+          <h2 id="mandatory-followup-title" className="mt-3 ui-page-title">
             Schedule Next Follow-up
           </h2>
-          <p className="mt-1 text-xs text-white/90 font-bold">
+          <p className="mt-1 text-sm text-ink-soft">
             This follow-up must be completed or extended before continuing.
           </p>
         </div>
@@ -127,43 +124,43 @@ const MandatoryFollowUpContinuationModal: React.FC<Props> = ({
         {/* Lead Context Cards Grid */}
         <div className="p-6 space-y-5">
           <div className="grid grid-cols-2 gap-3">
-            <div className="bg-gray-50/70 border border-gray-100 rounded-2xl p-3.5 flex items-start gap-2.5">
-              <div className="p-2 bg-emerald-50 text-emerald-600 rounded-xl mt-0.5">
+            <div className="bg-canvas border border-line rounded-surface p-3.5 flex items-start gap-2.5">
+              <div className="ui-kpi-icon h-8 w-8 sm:h-8 sm:w-8">
                 <User size={14} />
               </div>
               <div>
-                <p className="text-[9px] font-bold text-gray-400 uppercase tracking-widest">Lead Name</p>
-                <p className="text-xs font-bold text-gray-800 mt-0.5 truncate max-w-[150px]">{item.leadName}</p>
+                <p className="text-xs text-ink-faint">Lead Name</p>
+                <p className="text-sm font-medium text-ink mt-0.5 truncate max-w-[150px]">{item.leadName}</p>
               </div>
             </div>
 
-            <div className="bg-gray-50/70 border border-gray-100 rounded-2xl p-3.5 flex items-start gap-2.5">
-              <div className="p-2 bg-blue-50 text-blue-600 rounded-xl mt-0.5">
+            <div className="bg-canvas border border-line rounded-surface p-3.5 flex items-start gap-2.5">
+              <div className="ui-kpi-icon h-8 w-8 sm:h-8 sm:w-8">
                 <Phone size={14} />
               </div>
               <div>
-                <p className="text-[9px] font-bold text-gray-400 uppercase tracking-widest">Customer</p>
-                <p className="text-xs font-bold text-gray-800 mt-0.5 truncate max-w-[150px]">{item.customerName}</p>
+                <p className="text-xs text-ink-faint">Customer</p>
+                <p className="text-sm font-medium text-ink mt-0.5 truncate max-w-[150px]">{item.customerName}</p>
               </div>
             </div>
 
-            <div className="bg-gray-50/70 border border-gray-100 rounded-2xl p-3.5 flex items-start gap-2.5">
-              <div className="p-2 bg-amber-50 text-amber-600 rounded-xl mt-0.5">
+            <div className="bg-canvas border border-line rounded-surface p-3.5 flex items-start gap-2.5">
+              <div className="ui-kpi-icon h-8 w-8 sm:h-8 sm:w-8">
                 <CheckCircle size={14} />
               </div>
               <div>
-                <p className="text-[9px] font-bold text-gray-400 uppercase tracking-widest">Current Stage</p>
-                <p className="text-xs font-bold text-gray-800 mt-0.5">{item.stageName}</p>
+                <p className="text-xs text-ink-faint">Current Stage</p>
+                <p className="text-sm font-medium text-ink mt-0.5">{item.stageName}</p>
               </div>
             </div>
 
-            <div className="bg-gray-50/70 border border-gray-100 rounded-2xl p-3.5 flex items-start gap-2.5">
-              <div className="p-2 bg-rose-50 text-rose-600 rounded-xl mt-0.5">
+            <div className="bg-canvas border border-line rounded-surface p-3.5 flex items-start gap-2.5">
+              <div className="ui-kpi-icon h-8 w-8 sm:h-8 sm:w-8">
                 <Flame size={14} />
               </div>
               <div>
-                <p className="text-[9px] font-bold text-gray-400 uppercase tracking-widest">Remaining Time</p>
-                <p className="text-xs font-bold text-gray-800 mt-0.5">
+                <p className="text-xs text-ink-faint">Remaining Time</p>
+                <p className="text-sm font-medium text-ink mt-0.5">
                   {item.lifecycleRemainingDays !== null ? `${item.lifecycleRemainingDays} day(s)` : '—'}
                 </p>
               </div>
@@ -171,35 +168,35 @@ const MandatoryFollowUpContinuationModal: React.FC<Props> = ({
           </div>
 
           {/* Previous Follow-up details */}
-          <div className="bg-gray-50/70 border border-gray-100 rounded-2xl p-4 space-y-2">
-            <p className="text-[9px] font-bold text-gray-400 uppercase tracking-widest flex items-center gap-1.5">
+          <div className="bg-canvas border border-line rounded-surface p-4 space-y-2">
+            <p className="text-xs text-ink-faint flex items-center gap-1.5">
               <Clipboard size={12} />
               Previous Follow-up context
             </p>
-            <p className="text-xs font-bold text-gray-700">
+            <p className="text-xs font-medium text-gray-700">
               {item.previousFollowUpType
                 ? `${formatFollowUpTypeLabel(item.previousFollowUpType)} · ${formatDisplayDate(item.previousFollowUpDate)}`
                 : 'No prior follow-up recorded'}
             </p>
             {item.previousFollowUpNotes && (
-              <p className="text-xs text-gray-500 italic bg-white/50 border border-gray-50 rounded-xl p-2.5 mt-1 font-medium">
+              <p className="text-xs text-ink-faint italic bg-white border border-line rounded-control p-2.5 mt-1 font-medium">
                 "{item.previousFollowUpNotes}"
               </p>
             )}
             {item.overdueDays > 0 && (
-              <div className="inline-block mt-2 px-2 py-0.5 bg-rose-50 text-rose-600 text-[10px] font-bold rounded-lg border border-rose-100">
+              <div className="inline-block mt-2 px-2 py-0.5 bg-red-50 text-red-700 text-xs font-medium rounded-control border border-red-100">
                 Overdue by {item.overdueDays} day(s)
               </div>
             )}
           </div>
 
-          <div className="px-6 mt-4">
+          <div>
             <FollowUpContextCard leadId={item.leadId} />
           </div>
 
           {/* Interactive Form */}
           <form
-            className="space-y-4 pt-4 border-t border-gray-100"
+            className="space-y-4 pt-4 border-t border-line"
             onSubmit={async (event) => {
               event.preventDefault();
               if (!scheduledAt.trim() || isSubmitting) return;
@@ -212,8 +209,8 @@ const MandatoryFollowUpContinuationModal: React.FC<Props> = ({
           >
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1">
-                <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">
-                  Next Follow-up Date <span className="text-rose-500">*</span>
+                <label className="ui-label block">
+                  Next Follow-up Date <span className="text-red-700">*</span>
                 </label>
                 <input
                   type="datetime-local"
@@ -223,26 +220,26 @@ const MandatoryFollowUpContinuationModal: React.FC<Props> = ({
                   value={scheduledAt}
                   onChange={(event) => setScheduledAt(event.target.value)}
                   disabled={lifecycleExhausted}
-                  className="w-full rounded-xl border border-gray-200 bg-gray-50/30 px-3 py-2.5 text-xs font-semibold text-gray-800 outline-none transition focus:border-emerald-500 focus:bg-white disabled:cursor-not-allowed disabled:opacity-60"
+                  className="ui-input"
                 />
                 {lifecycleExhausted ? (
-                  <span className="text-[10px] text-rose-600 block mt-1 font-semibold leading-relaxed">
+                  <span className="text-xs text-red-700 block mt-1 font-semibold leading-relaxed">
                     This lead has reached its maximum lifecycle period in the current stage. Please move the lead to
                     the next stage.
                   </span>
                 ) : item.maxFollowUpDate ? (
-                  <span className="text-[10px] text-gray-400 block mt-1 font-medium">
+                  <span className="text-xs text-ink-faint block mt-1 font-medium">
                     Latest Allowed: {item.maxFollowUpDate}
                   </span>
                 ) : null}
               </div>
 
               <div className="space-y-1">
-                <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">Follow-up Type</label>
+                <label className="ui-label block">Follow-up Type</label>
                 <select
                   value={type}
                   onChange={(event) => setType(event.target.value as FollowUpType)}
-                  className="w-full rounded-xl border border-gray-200 bg-gray-50/30 px-3 py-2.5 text-xs font-semibold text-gray-800 outline-none transition focus:border-emerald-500 focus:bg-white"
+                  className="ui-input"
                 >
                   {FOLLOW_UP_TYPES.map((option) => (
                     <option key={option} value={option}>
@@ -254,13 +251,13 @@ const MandatoryFollowUpContinuationModal: React.FC<Props> = ({
             </div>
 
             <div className="space-y-1">
-              <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">Notes</label>
+              <label className="ui-label block">Notes</label>
               <textarea
                 rows={3}
                 value={notes}
                 onChange={(event) => setNotes(event.target.value)}
                 placeholder="Enter context/agenda for this client contact..."
-                className="w-full rounded-xl border border-gray-200 bg-gray-50/30 px-3 py-2.5 text-xs font-semibold text-gray-800 outline-none transition focus:border-emerald-500 focus:bg-white resize-none"
+                className="ui-input resize-none"
               />
             </div>
 
@@ -270,7 +267,7 @@ const MandatoryFollowUpContinuationModal: React.FC<Props> = ({
                 onClick={() => {
                   useFollowupWorkflowStore.getState().openLeadFromFollowup({ leadId: item.leadId, leadName: item.leadName }, 'MANDATORY');
                 }}
-                className="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl bg-gray-900 py-3.5 text-xs font-extrabold text-white hover:bg-gray-800 transition-colors"
+                className="ui-btn ui-btn-secondary flex-1"
               >
                 <ArrowRight className="h-4 w-4" />
                 Open Lead
@@ -278,7 +275,7 @@ const MandatoryFollowUpContinuationModal: React.FC<Props> = ({
               <button
                 type="submit"
                 disabled={isSubmitting || !scheduledAt || lifecycleExhausted}
-                className="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl bg-emerald-600 hover:bg-emerald-700 py-3.5 text-xs font-extrabold text-white shadow-md active:scale-98 transition disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+                className="ui-btn ui-btn-primary flex-1"
               >
                 {isSubmitting ? (
                   <>

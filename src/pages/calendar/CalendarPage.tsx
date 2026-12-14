@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence } from 'framer-motion';
 import { CalendarPlus, Loader2, Plus, X } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
@@ -32,6 +32,8 @@ import {
 import useFollowupStore from '../../store/followupStore';
 import type { CreateFollowUpInput } from '../../types/followup.types';
 import type { FollowUp } from '../../types/followup.types';
+import DialogFrame from '../../components/common/DialogFrame';
+import { OVERLAY_Z_INDEX } from '../../constants/overlayZIndex';
 
 const scheduleSchema = z.object({
   leadId: z.string().trim().min(1, 'Lead ID is required'),
@@ -185,11 +187,10 @@ const CalendarPage: React.FC = () => {
   return (
     <DashboardLayout>
         <div className="custom-scrollbar relative flex-1 overflow-x-hidden overflow-y-auto p-4 md:p-8">
-          <div className="pointer-events-none absolute right-0 top-0 -z-10 h-[520px] w-[820px] bg-gradient-to-bl from-emerald-50/80 via-transparent to-transparent" />
 
           <div className="mx-auto max-w-[1480px] space-y-6">
             {mandatoryCount > 0 ? (
-              <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900">
+              <div className="rounded-surface border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900">
                 {mandatoryCount} lifecycle lead{mandatoryCount === 1 ? '' : 's'} need a future follow-up scheduled.
                 Complete the mandatory follow-up dialog to unlock the rest of the app.
               </div>
@@ -211,7 +212,7 @@ const CalendarPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsCreateModalOpen(true)}
-                className="inline-flex items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-5 py-3 text-sm font-black text-white shadow-xl shadow-emerald-500/20 hover:bg-emerald-600 md:self-start"
+                className="ui-btn ui-btn-primary md:self-start"
               >
                 <Plus className="h-4 w-4" />
                 Schedule Follow-up
@@ -219,28 +220,28 @@ const CalendarPage: React.FC = () => {
             </div>
 
             {advancedSummaryQuery.data?.data.analytics ? (
-              <div className="grid gap-3 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-4">
-                <div className="rounded-xl bg-emerald-50 px-4 py-3">
-                  <p className="text-[10px] font-black uppercase tracking-widest text-emerald-700">Stage Follow-Ups</p>
-                  <p className="mt-1 text-lg font-black text-emerald-900">
+              <div className="grid gap-3 ui-surface p-4 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="ui-tile bg-canvas">
+                  <p className="text-xs text-ink-soft">Stage Follow-Ups</p>
+                  <p className="mt-1 text-xl font-bold text-ink tabular-nums">
                     {advancedSummaryQuery.data.data.analytics.stageFollowUpCounts.reduce((s, r) => s + r.count, 0)}
                   </p>
                 </div>
-                <div className="rounded-xl bg-blue-50 px-4 py-3">
-                  <p className="text-[10px] font-black uppercase tracking-widest text-blue-700">Stage Lead Entries</p>
-                  <p className="mt-1 text-lg font-black text-blue-900">
+                <div className="ui-tile bg-canvas">
+                  <p className="text-xs text-ink-soft">Stage Lead Entries</p>
+                  <p className="mt-1 text-xl font-bold text-ink tabular-nums">
                     {advancedSummaryQuery.data.data.analytics.stageLeadCreationCounts.reduce((s, r) => s + r.count, 0)}
                   </p>
                 </div>
-                <div className="rounded-xl bg-red-50 px-4 py-3">
-                  <p className="text-[10px] font-black uppercase tracking-widest text-red-700">Overdue History</p>
-                  <p className="mt-1 text-lg font-black text-red-900">
+                <div className="ui-tile bg-red-50">
+                  <p className="text-xs text-ink-soft">Overdue History</p>
+                  <p className="mt-1 text-xl font-bold text-red-900 tabular-nums">
                     {advancedSummaryQuery.data.data.analytics.overdueFollowUpCounts}
                   </p>
                 </div>
-                <div className="rounded-xl bg-amber-50 px-4 py-3">
-                  <p className="text-[10px] font-black uppercase tracking-widest text-amber-700">Delay Analytics</p>
-                  <p className="mt-1 text-lg font-black text-amber-900">
+                <div className="ui-tile bg-amber-50">
+                  <p className="text-xs text-ink-soft">Delay Analytics</p>
+                  <p className="mt-1 text-xl font-bold text-amber-900 tabular-nums">
                     {advancedSummaryQuery.data.data.analytics.followUpDelayAnalytics?.overdueExtendedTotal ?? 0}
                   </p>
                 </div>
@@ -348,121 +349,112 @@ const CalendarPage: React.FC = () => {
 
       <AnimatePresence>
         {isCreateModalOpen ? (
-          <div className="fixed inset-0 z-[145] flex items-end justify-center p-0 sm:items-center sm:p-4">
-            <motion.button
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setIsCreateModalOpen(false)}
-              className="absolute inset-0 bg-gray-900/55 backdrop-blur-sm"
-            />
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 8 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 8 }}
-              className="relative w-full max-w-2xl rounded-t-3xl border border-gray-100 bg-white shadow-2xl sm:rounded-3xl"
-            >
-              <div className="flex items-center justify-between gap-3 border-b border-gray-100 px-5 py-4">
-                <div>
-                  <h3 className="text-lg font-black text-gray-900">Create Follow-up</h3>
-                  <p className="mt-1 text-xs font-semibold text-gray-500">Schedule a new call, visit, or meeting for a lead.</p>
-                </div>
-                <button onClick={() => setIsCreateModalOpen(false)} className="rounded-xl border border-gray-200 p-2 text-gray-400">
-                  <X className="h-4 w-4" />
-                </button>
+          <DialogFrame
+            labelledBy="calendar-page-title"
+            zIndex={OVERLAY_Z_INDEX.PAGE_MODAL}
+            onDismiss={() => setIsCreateModalOpen(false)}
+            className="max-w-2xl"
+          >
+            <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
+              <div>
+                <h3 id="calendar-page-title" className="text-base font-semibold text-ink">Create Follow-up</h3>
+                <p className="mt-1 text-xs text-ink-faint">Schedule a new call, visit, or meeting for a lead.</p>
               </div>
+              <button aria-label="Close" onClick={() => setIsCreateModalOpen(false)} className="ui-icon-btn h-8 w-8">
+                <X className="h-4 w-4" />
+              </button>
+            </div>
 
-              <form onSubmit={handleSubmit(onScheduleFollowUp)} className="grid gap-4 p-5">
-                <div>
-                  <label className="text-[11px] font-black uppercase tracking-widest text-gray-400">Lead</label>
-                  <div className="mt-1.5">
-                    <SearchableSelect
-                      options={(leadsQuery.data || []).map((lead) => ({
-                        value: lead.id,
-                        label: lead.subtitle ? `${lead.label} • ${lead.subtitle}` : lead.label,
-                      }))}
-                      value={watch('leadId')}
-                      onChange={(event) => setValue('leadId', event.target.value, { shouldValidate: true, shouldDirty: true })}
-                      placeholder={leadsQuery.isLoading ? 'Loading leads...' : 'Search and select a lead'}
-                      name="leadId"
-                    />
-                  </div>
-                  {errors.leadId ? <p className="mt-1 text-[11px] font-bold text-red-600">{errors.leadId.message}</p> : null}
-                  {!errors.leadId ? (
-                    <p className="mt-1 text-[11px] font-semibold text-gray-500">
-                      Pick the lead by name, email, or phone. The system will submit the correct lead ID automatically.
-                    </p>
-                  ) : null}
-                </div>
-
-                <div className="grid gap-4 md:grid-cols-2">
-                  <div>
-                    <label className="text-[11px] font-black uppercase tracking-widest text-gray-400">Type</label>
-                    <select
-                      {...register('type')}
-                      className="mt-1.5 w-full rounded-2xl border border-gray-200 bg-white px-4 py-3 text-sm font-semibold text-gray-800 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
-                    >
-                      <option value="CALL">Call</option>
-                      <option value="VISIT">Visit</option>
-                      <option value="MEETING">Meeting</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label className="text-[11px] font-black uppercase tracking-widest text-gray-400">Scheduled At</label>
-                    <input
-                      type="datetime-local"
-                      {...register('scheduledAt')}
-                      max={createLifecycleMax}
-                      disabled={createLifecycleBlocked}
-                      className="mt-1.5 w-full rounded-2xl border border-gray-200 bg-white px-4 py-3 text-sm font-semibold text-gray-800 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 disabled:cursor-not-allowed disabled:opacity-60"
-                    />
-                    {createLifecycleHint ? (
-                      <p
-                        className={`mt-1 text-[11px] font-semibold leading-relaxed ${
-                          createLifecycleBlocked ? 'text-rose-600' : 'text-emerald-700'
-                        }`}
-                      >
-                        {createLifecycleHint}
-                      </p>
-                    ) : null}
-                    {errors.scheduledAt ? (
-                      <p className="mt-1 text-[11px] font-bold text-red-600">{errors.scheduledAt.message}</p>
-                    ) : null}
-                  </div>
-                </div>
-
-                <div>
-                  <label className="text-[11px] font-black uppercase tracking-widest text-gray-400">Description</label>
-                  <textarea
-                    {...register('description')}
-                    rows={4}
-                    placeholder="Add context for the upcoming interaction"
-                    className="mt-1.5 w-full rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm font-semibold text-gray-800 outline-none focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20"
+            <form onSubmit={handleSubmit(onScheduleFollowUp)} className="grid gap-4 p-5">
+              <div>
+                <label className="ui-label">Lead</label>
+                <div className="mt-1.5">
+                  <SearchableSelect
+                    options={(leadsQuery.data || []).map((lead) => ({
+                      value: lead.id,
+                      label: lead.subtitle ? `${lead.label} • ${lead.subtitle}` : lead.label,
+                    }))}
+                    value={watch('leadId')}
+                    onChange={(event) => setValue('leadId', event.target.value, { shouldValidate: true, shouldDirty: true })}
+                    placeholder={leadsQuery.isLoading ? 'Loading leads...' : 'Search and select a lead'}
+                    name="leadId"
                   />
                 </div>
+                {errors.leadId ? <p className="mt-1 text-xs text-ink-soft">{errors.leadId.message}</p> : null}
+                {!errors.leadId ? (
+                  <p className="mt-1 text-xs text-ink-faint">
+                    Pick the lead by name, email, or phone. The system will submit the correct lead ID automatically.
+                  </p>
+                ) : null}
+              </div>
 
-
-
-                <div className="flex flex-col gap-3 sm:flex-row">
-                  <button
-                    type="button"
-                    onClick={() => setIsCreateModalOpen(false)}
-                    className="w-full rounded-2xl border border-gray-200 py-3 text-sm font-black text-gray-500 hover:bg-gray-50 sm:flex-1"
+              <div className="grid gap-4 md:grid-cols-2">
+                <div>
+                  <label className="ui-label">Type</label>
+                  <select
+                    {...register('type')}
+                    className="ui-input mt-1.5"
                   >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={createMutation.isPending || createLifecycleBlocked}
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-500 py-3 text-sm font-black text-white hover:bg-emerald-600 disabled:opacity-70 sm:flex-1"
-                  >
-                    {createMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <CalendarPlus className="h-4 w-4" />}
-                    Schedule Follow-up
-                  </button>
+                    <option value="CALL">Call</option>
+                    <option value="VISIT">Visit</option>
+                    <option value="MEETING">Meeting</option>
+                  </select>
                 </div>
-              </form>
-            </motion.div>
-          </div>
+                <div>
+                  <label className="ui-label">Scheduled At</label>
+                  <input
+                    type="datetime-local"
+                    {...register('scheduledAt')}
+                    max={createLifecycleMax}
+                    disabled={createLifecycleBlocked}
+                    className="ui-input mt-1.5"
+                  />
+                  {createLifecycleHint ? (
+                    <p
+                      className={`mt-1 text-xs font-semibold leading-relaxed ${
+                        createLifecycleBlocked ? 'text-red-700' : 'text-emerald-700'
+                      }`}
+                    >
+                      {createLifecycleHint}
+                    </p>
+                  ) : null}
+                  {errors.scheduledAt ? (
+                    <p className="mt-1 text-xs text-ink-soft">{errors.scheduledAt.message}</p>
+                  ) : null}
+                </div>
+              </div>
+
+              <div>
+                <label className="ui-label">Description</label>
+                <textarea
+                  {...register('description')}
+                  rows={4}
+                  placeholder="Add context for the upcoming interaction"
+                  className="ui-input mt-1.5"
+                />
+              </div>
+
+
+
+              <div className="flex flex-col gap-3 sm:flex-row">
+                <button
+                  type="button"
+                  onClick={() => setIsCreateModalOpen(false)}
+                  className="ui-btn ui-btn-secondary w-full sm:flex-1"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={createMutation.isPending || createLifecycleBlocked}
+                  className="ui-btn ui-btn-primary w-full sm:flex-1"
+                >
+                  {createMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <CalendarPlus className="h-4 w-4" />}
+                  Schedule Follow-up
+                </button>
+              </div>
+            </form>
+          </DialogFrame>
         ) : null}
       </AnimatePresence>
 

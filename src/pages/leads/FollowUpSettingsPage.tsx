@@ -541,17 +541,13 @@ const FollowUpSettingsPage: React.FC = () => {
       <div className="flex-1 overflow-y-auto custom-scrollbar p-3.5 sm:p-5 lg:p-6 print:p-0 print:bg-white print:text-black">
         <div className="mx-auto flex w-full max-w-[1560px] flex-col space-y-3.5 sm:space-y-4 print:max-w-full">
           {/* Header Card */}
-          <section className="relative overflow-hidden rounded-xl border border-gray-200/90 bg-white p-3.5 sm:p-5 shadow-2xs print:hidden">
+          <section className="relative overflow-hidden ui-surface p-3.5 sm:p-5 print:hidden">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0 max-w-3xl">
-                <p className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-700">
-                  <Settings size={13} />
-                  Follow-Up Settings
-                </p>
-                <h1 className="mt-1 text-xl sm:text-2xl font-bold tracking-tight text-gray-900">
+                <h1 className="ui-page-title">
                   Capacity &amp; Extensions
                 </h1>
-                <p className="mt-0.5 text-xs text-gray-500">
+                <p className="mt-0.5 text-xs text-ink-faint">
                   Centrally control daily follow-up limits, manage temporary bulk extension access, execute bulk reassignments, and analyze capacities with reports.
                 </p>
               </div>
@@ -566,7 +562,7 @@ const FollowUpSettingsPage: React.FC = () => {
                     if (activeTab === 'reports') loadReport();
                     if (activeTab === 'audit') loadAuditLogs(auditPage);
                   }}
-                  className="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-lg border border-gray-200 bg-white text-xs font-semibold text-gray-700 shadow-xs hover:bg-gray-50 transition-colors cursor-pointer"
+                  className="ui-btn ui-btn-secondary"
                 >
                   <RefreshCw size={14} className={`${loading ? 'animate-spin' : ''}`} />
                   Refresh
@@ -576,12 +572,12 @@ const FollowUpSettingsPage: React.FC = () => {
           </section>
 
           {/* Navigation Tabs */}
-          <div className="flex gap-1.5 overflow-x-auto rounded-xl bg-gray-100/80 p-1 border border-gray-200/70 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden print:hidden">
+          <div className="flex gap-1.5 overflow-x-auto rounded-control bg-gray-100/80 p-1 border border-line [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden print:hidden">
             {access.canManageSettings ? (
               <button
                 onClick={() => setActiveTab('settings')}
-                className={`flex shrink-0 items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
-                  activeTab === 'settings' ? 'bg-white text-emerald-700 shadow-xs' : 'text-gray-600 hover:text-gray-900'
+                className={`flex shrink-0 items-center justify-center gap-1.5 rounded-control px-3 py-1.5 text-xs font-semibold transition-colors ${
+                  activeTab === 'settings' ? 'bg-white text-emerald-700 ' : 'text-ink-soft hover:text-gray-900'
                 }`}
               >
                 <Settings size={14} className="shrink-0" />
@@ -591,8 +587,8 @@ const FollowUpSettingsPage: React.FC = () => {
             {access.canGrantTemp ? (
               <button
                 onClick={() => setActiveTab('temp-access')}
-                className={`flex shrink-0 items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
-                  activeTab === 'temp-access' ? 'bg-white text-emerald-700 shadow-xs' : 'text-gray-600 hover:text-gray-900'
+                className={`flex shrink-0 items-center justify-center gap-1.5 rounded-control px-3 py-1.5 text-xs font-semibold transition-colors ${
+                  activeTab === 'temp-access' ? 'bg-white text-emerald-700 ' : 'text-ink-soft hover:text-gray-900'
                 }`}
               >
                 <UserCheck size={14} className="shrink-0" />
@@ -602,8 +598,8 @@ const FollowUpSettingsPage: React.FC = () => {
             {access.canBulkExtend ? (
               <button
                 onClick={() => setActiveTab('bulk-extend')}
-                className={`flex shrink-0 items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
-                  activeTab === 'bulk-extend' ? 'bg-white text-emerald-700 shadow-xs' : 'text-gray-600 hover:text-gray-900'
+                className={`flex shrink-0 items-center justify-center gap-1.5 rounded-control px-3 py-1.5 text-xs font-semibold transition-colors ${
+                  activeTab === 'bulk-extend' ? 'bg-white text-emerald-700 ' : 'text-ink-soft hover:text-gray-900'
                 }`}
               >
                 <Calendar size={14} className="shrink-0" />
@@ -613,8 +609,8 @@ const FollowUpSettingsPage: React.FC = () => {
             {access.canViewReports ? (
               <button
                 onClick={() => setActiveTab('reports')}
-                className={`flex shrink-0 items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
-                  activeTab === 'reports' ? 'bg-white text-emerald-700 shadow-xs' : 'text-gray-600 hover:text-gray-900'
+                className={`flex shrink-0 items-center justify-center gap-1.5 rounded-control px-3 py-1.5 text-xs font-semibold transition-colors ${
+                  activeTab === 'reports' ? 'bg-white text-emerald-700 ' : 'text-ink-soft hover:text-gray-900'
                 }`}
               >
                 <FileText size={14} className="shrink-0" />
@@ -624,8 +620,8 @@ const FollowUpSettingsPage: React.FC = () => {
             {access.canViewAudit ? (
               <button
                 onClick={() => setActiveTab('audit')}
-                className={`flex shrink-0 items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-bold transition-all sm:min-w-[7.5rem] sm:flex-1 sm:gap-2 sm:px-4 sm:py-3 sm:text-sm ${
-                  activeTab === 'audit' ? 'bg-emerald-500 text-white shadow-md' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-950'
+                className={`flex shrink-0 items-center justify-center gap-1.5 rounded-control px-3 py-1.5 text-xs font-semibold transition-colors ${
+                  activeTab === 'audit' ? 'bg-white text-emerald-700 ' : 'text-ink-soft hover:text-gray-900'
                 }`}
               >
                 <History size={16} className="shrink-0" />
@@ -642,15 +638,15 @@ const FollowUpSettingsPage: React.FC = () => {
                   initial={{ opacity: 0, y: 15 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -15 }}
-                  className="rounded-[24px] border border-white/70 bg-white/95 p-4 shadow-[0_20px_50px_-30px_rgba(15,23,42,0.25)] backdrop-blur sm:rounded-[28px] sm:p-6 print:hidden"
+                  className="rounded-surface border border-white/70 bg-white/95 p-4 sm:rounded-surface sm:p-6 print:hidden"
                 >
-                  <h2 className="mb-4 text-xl font-black text-gray-900 sm:mb-6 sm:text-2xl">Global Policy Configuration</h2>
+                  <h2 className="mb-4 text-xl font-semibold text-ink sm:mb-6 sm:text-2xl">Global Policy Configuration</h2>
                   <form onSubmit={handleUpdateSettings} className="space-y-6">
                     <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6">
-                      <div className="space-y-4 rounded-2xl border border-gray-100 bg-gray-50/50 p-4 sm:p-5">
-                        <h3 className="text-sm font-bold uppercase tracking-widest text-gray-400">Daily Follow-Up Limit</h3>
+                      <div className="space-y-4 rounded-surface border border-line bg-canvas p-4 sm:p-5">
+                        <h3 className="text-sm text-ink-faint">Daily Follow-Up Limit</h3>
                         <div className="flex items-center justify-between gap-3">
-                          <label className="text-sm font-bold text-gray-700">Enable Daily Limit</label>
+                          <label className="ui-label">Enable Daily Limit</label>
                           <input
                             type="checkbox"
                             checked={settings.dailyLimitEnabled}
@@ -659,18 +655,18 @@ const FollowUpSettingsPage: React.FC = () => {
                           />
                         </div>
                         <div>
-                          <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Daily Limit Count</label>
+                          <label className="ui-label block mb-2">Daily Limit Count</label>
                           <input
                             type="number"
                             min="1"
                             disabled={!settings.dailyLimitEnabled}
                             value={settings.dailyLimitCount}
                             onChange={(e) => setSettings({ ...settings, dailyLimitCount: Number(e.target.value) })}
-                            className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-sm font-semibold disabled:bg-gray-100 disabled:opacity-50"
+                            className="ui-input"
                           />
                         </div>
                         <div className="flex items-center justify-between gap-3 pt-2">
-                          <label className="text-sm font-bold text-gray-700">Settings Status (Active/Inactive)</label>
+                          <label className="ui-label">Settings Status (Active/Inactive)</label>
                           <input
                             type="checkbox"
                             checked={settings.isActive}
@@ -680,12 +676,12 @@ const FollowUpSettingsPage: React.FC = () => {
                         </div>
                       </div>
 
-                      <div className="space-y-4 rounded-2xl border border-gray-100 bg-gray-50/50 p-4 sm:p-5">
-                        <h3 className="text-sm font-bold uppercase tracking-widest text-gray-400">Validation &amp; Distribution</h3>
+                      <div className="space-y-4 rounded-surface border border-line bg-canvas p-4 sm:p-5">
+                        <h3 className="text-sm text-ink-faint">Validation &amp; Distribution</h3>
                         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                           <div className="min-w-0 flex-1">
-                            <label className="block text-sm font-bold text-gray-700">Enforce Capacity Validation</label>
-                            <span className="block text-xs font-semibold text-gray-400">Block follow-ups when daily limit is reached</span>
+                            <label className="ui-label block">Enforce Capacity Validation</label>
+                            <span className="block text-xs text-ink-faint">Block follow-ups when daily limit is reached</span>
                           </div>
                           <input
                             type="checkbox"
@@ -696,8 +692,8 @@ const FollowUpSettingsPage: React.FC = () => {
                         </div>
                         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                           <div className="min-w-0 flex-1">
-                            <label className="block text-sm font-bold text-gray-700">Enable Auto Distribution</label>
-                            <span className="block text-xs font-semibold text-gray-400">Automatically place overflow on next available days</span>
+                            <label className="ui-label block">Enable Auto Distribution</label>
+                            <span className="block text-xs text-ink-faint">Automatically place overflow on next available days</span>
                           </div>
                           <input
                             type="checkbox"
@@ -708,10 +704,10 @@ const FollowUpSettingsPage: React.FC = () => {
                         </div>
                       </div>
 
-                      <div className="space-y-4 rounded-2xl border border-gray-100 bg-gray-50/50 p-4 sm:p-5 md:col-span-2">
-                        <h3 className="text-sm font-bold uppercase tracking-widest text-gray-400">Bulk Extension Rules</h3>
+                      <div className="space-y-4 rounded-surface border border-line bg-canvas p-4 sm:p-5 md:col-span-2">
+                        <h3 className="text-sm text-ink-faint">Bulk Extension Rules</h3>
                         <div className="flex items-center justify-between gap-3">
-                          <label className="text-sm font-bold text-gray-700">Enable Bulk Extension</label>
+                          <label className="ui-label">Enable Bulk Extension</label>
                           <input
                             type="checkbox"
                             checked={settings.bulkExtensionEnabled}
@@ -720,11 +716,11 @@ const FollowUpSettingsPage: React.FC = () => {
                           />
                         </div>
                         <div>
-                          <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Default Bulk Extension Duration</label>
+                          <label className="ui-label block mb-2">Default Bulk Extension Duration</label>
                           <select
                             value={settings.defaultBulkExtensionDuration}
                             onChange={(e) => setSettings({ ...settings, defaultBulkExtensionDuration: e.target.value })}
-                            className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-sm font-semibold"
+                            className="ui-input"
                           >
                             <option value="1 Day">1 Day</option>
                             <option value="3 Days">3 Days</option>
@@ -733,13 +729,13 @@ const FollowUpSettingsPage: React.FC = () => {
                           </select>
                         </div>
                         <div>
-                          <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Maximum Bulk Extension Count</label>
+                          <label className="ui-label block mb-2">Maximum Bulk Extension Count</label>
                           <input
                             type="number"
                             min="1"
                             value={settings.maxBulkExtensionCount}
                             onChange={(e) => setSettings({ ...settings, maxBulkExtensionCount: Number(e.target.value) })}
-                            className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-sm font-semibold"
+                            className="ui-input"
                           />
                         </div>
                       </div>
@@ -749,7 +745,7 @@ const FollowUpSettingsPage: React.FC = () => {
                       <button
                         type="submit"
                         disabled={loading}
-                        className="w-full rounded-2xl bg-emerald-500 px-6 py-3 text-sm font-black text-white shadow-md transition hover:bg-emerald-600 sm:w-auto"
+                        className="ui-btn ui-btn-primary w-full sm:w-auto"
                       >
                         {loading ? 'Saving Settings...' : 'Save Settings Policy'}
                       </button>
@@ -766,15 +762,15 @@ const FollowUpSettingsPage: React.FC = () => {
                   className="grid grid-cols-1 lg:grid-cols-3 gap-6 print:hidden"
                 >
                   {/* Grant Access Form */}
-                  <div className="rounded-[24px] border border-white/70 bg-white/95 p-4 shadow-[0_20px_50px_-30px_rgba(15,23,42,0.25)] backdrop-blur sm:rounded-[28px] sm:p-6 lg:col-span-1">
-                    <h3 className="mb-4 text-lg font-black text-gray-900 sm:mb-6 sm:text-xl">Grant Bulk Extension</h3>
+                  <div className="rounded-surface border border-white/70 bg-white/95 p-4 sm:rounded-surface sm:p-6 lg:col-span-1">
+                    <h3 className="mb-4 text-lg font-semibold text-ink sm:mb-6 sm:text-xl">Grant Bulk Extension</h3>
                     <form onSubmit={handleGrantAccess} className="space-y-4">
                       <div>
-                        <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Select User</label>
+                        <label className="ui-label block mb-2">Select User</label>
                         <select
                           value={selectedUserId}
                           onChange={(e) => setSelectedUserId(e.target.value)}
-                          className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-sm font-semibold"
+                          className="ui-input"
                         >
                           <option value="">-- Choose User --</option>
                           {usersList.map((user) => (
@@ -786,11 +782,11 @@ const FollowUpSettingsPage: React.FC = () => {
                       </div>
 
                       <div>
-                        <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Access Duration</label>
+                        <label className="ui-label block mb-2">Access Duration</label>
                         <select
                           value={grantDuration}
                           onChange={(e) => setGrantDuration(e.target.value as any)}
-                          className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-sm font-semibold"
+                          className="ui-input"
                         >
                           <option value="1 Day">1 Day</option>
                           <option value="3 Days">3 Days</option>
@@ -801,12 +797,12 @@ const FollowUpSettingsPage: React.FC = () => {
 
                       {grantDuration === 'Custom' && (
                         <div>
-                          <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Expiry Date &amp; Time</label>
+                          <label className="ui-label block mb-2">Expiry Date &amp; Time</label>
                           <input
                             type="datetime-local"
                             value={customExpiry}
                             onChange={(e) => setCustomExpiry(e.target.value)}
-                            className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-sm font-semibold"
+                            className="ui-input"
                           />
                         </div>
                       )}
@@ -814,7 +810,7 @@ const FollowUpSettingsPage: React.FC = () => {
                       <button
                         type="submit"
                         disabled={loading}
-                        className="w-full flex items-center justify-center gap-2 rounded-2xl bg-emerald-500 py-3 text-sm font-black text-white shadow-md hover:bg-emerald-600 transition pt-3"
+                        className="ui-btn ui-btn-primary w-full"
                       >
                         <Plus size={16} />
                         {loading ? 'Granting...' : 'Grant Access'}
@@ -823,12 +819,12 @@ const FollowUpSettingsPage: React.FC = () => {
                   </div>
 
                   {/* Access Entries List */}
-                  <div className="rounded-[24px] border border-white/70 bg-white/95 p-4 shadow-[0_20px_50px_-30px_rgba(15,23,42,0.25)] backdrop-blur sm:rounded-[28px] sm:p-6 lg:col-span-2">
-                    <h3 className="mb-4 text-lg font-black text-gray-900 sm:mb-6 sm:text-xl">Temporary Access Control List</h3>
+                  <div className="rounded-surface border border-white/70 bg-white/95 p-4 sm:rounded-surface sm:p-6 lg:col-span-2">
+                    <h3 className="mb-4 text-lg font-semibold text-ink sm:mb-6 sm:text-xl">Temporary Access Control List</h3>
                     <div className="overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                       <table className="min-w-[760px] w-full border-collapse text-left">
                         <thead>
-                          <tr className="border-b border-gray-100 text-xs font-black uppercase text-gray-400 tracking-wider">
+                          <tr className="border-b border-line text-xs text-ink-faint">
                             <th className="py-3 px-4">User</th>
                             <th className="py-3 px-4">Granted By</th>
                             <th className="py-3 px-4">Permission Type</th>
@@ -841,7 +837,7 @@ const FollowUpSettingsPage: React.FC = () => {
                         <tbody>
                           {tempAccesses.length === 0 ? (
                             <tr>
-                              <td colSpan={7} className="py-6 text-center text-sm font-semibold text-gray-400">
+                              <td colSpan={7} className="py-6 text-center text-sm text-ink-faint">
                                 No active or past temporary access grants found.
                               </td>
                             </tr>
@@ -850,10 +846,10 @@ const FollowUpSettingsPage: React.FC = () => {
                               const isExpired = new Date(entry.expiresAt).getTime() < Date.now();
                               const isActiveEntry = entry.isActive && !isExpired;
                               return (
-                                <tr key={entry.id} className="border-b border-gray-50 text-sm font-semibold text-gray-600 hover:bg-gray-50/50">
+                                <tr key={entry.id} className="border-b border-gray-50 text-sm text-ink-soft hover:bg-accent-faint">
                                   <td className="py-3 px-4">
-                                    <span className="font-bold text-gray-900 block">{entry.user.name || entry.user.email}</span>
-                                    <span className="text-xs text-gray-400">{entry.user.email}</span>
+                                    <span className="font-medium text-ink block">{entry.user.name || entry.user.email}</span>
+                                    <span className="text-xs text-ink-faint">{entry.user.email}</span>
                                   </td>
                                   <td className="py-3 px-4">
                                     <span className="block">{entry.grantedBy.name || entry.grantedBy.email}</span>
@@ -869,10 +865,10 @@ const FollowUpSettingsPage: React.FC = () => {
                                   </td>
                                   <td className="py-3 px-4">
                                     <span
-                                      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold ${
+                                      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${
                                         isActiveEntry
-                                          ? 'bg-emerald-50 text-emerald-600'
-                                          : 'bg-gray-100 text-gray-400'
+                                          ? 'bg-accent-faint text-emerald-700'
+                                          : 'bg-gray-100 text-ink-faint'
                                       }`}
                                     >
                                       {isActiveEntry ? 'Active' : 'Expired'}
@@ -882,7 +878,7 @@ const FollowUpSettingsPage: React.FC = () => {
                                     {isActiveEntry && (
                                       <button
                                         onClick={() => handleRevokeAccess(entry.id)}
-                                        className="text-red-500 hover:text-red-600 font-bold text-xs"
+                                        className="text-red-700 hover:text-red-700 font-medium text-xs"
                                         title="Revoke Permission"
                                       >
                                         Revoke
@@ -908,49 +904,49 @@ const FollowUpSettingsPage: React.FC = () => {
                   className="grid grid-cols-1 lg:grid-cols-3 gap-6 print:hidden"
                 >
                   {settings && !settings.bulkExtensionEnabled ? (
-                    <div className="lg:col-span-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900">
+                    <div className="lg:col-span-3 rounded-surface border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900">
                       Bulk extension is disabled in workspace settings. Contact an administrator to enable it.
                     </div>
                   ) : null}
                   {/* Select Follow-ups Panel */}
-                  <div className="space-y-4 rounded-[24px] border border-white/70 bg-white/95 p-4 shadow-[0_20px_50px_-30px_rgba(15,23,42,0.25)] backdrop-blur sm:rounded-[28px] sm:p-6 lg:col-span-2">
+                  <div className="space-y-4 rounded-surface border border-white/70 bg-white/95 p-4 sm:rounded-surface sm:p-6 lg:col-span-2">
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                      <h3 className="text-lg font-black text-gray-900 sm:text-xl">Select Pending Follow-Ups</h3>
+                      <h3 className="text-lg font-semibold text-ink sm:text-xl">Select Pending Follow-Ups</h3>
                       <button
                         type="button"
                         onClick={selectAllFollowUps}
                         disabled={filteredPendingFollowUps.length === 0}
-                        className="text-xs font-bold text-emerald-600 hover:text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-lg disabled:opacity-50"
+                        className="text-xs font-medium text-emerald-700 hover:text-emerald-700 bg-accent-faint px-3 py-1.5 rounded-control disabled:opacity-50"
                       >
                         {allFilteredSelected ? 'Deselect All' : 'Select All'}
                       </button>
                     </div>
 
-                    <div className="space-y-3 rounded-2xl border border-gray-100 bg-gray-50/40 p-4">
+                    <div className="space-y-3 rounded-surface border border-line bg-canvas p-4">
                       <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
                         <div className="flex-1 space-y-1.5">
-                          <label className="block text-[10px] font-black uppercase tracking-widest text-gray-400">
+                          <label className="ui-label block">
                             Search
                           </label>
                           <div className="relative">
-                            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint" />
                             <input
                               type="search"
                               value={bulkFollowUpSearch}
                               onChange={(e) => setBulkFollowUpSearch(e.target.value)}
                               placeholder="Lead name, contact, assignee, reason..."
-                              className="w-full rounded-xl border border-gray-200 bg-white py-2.5 pl-9 pr-3 text-sm font-semibold text-gray-800 outline-none focus:border-emerald-500"
+                              className="ui-input pl-9 pr-3"
                             />
                           </div>
                         </div>
                         <div className="w-full space-y-1.5 lg:w-52">
-                          <label className="block text-[10px] font-black uppercase tracking-widest text-gray-400">
+                          <label className="ui-label block">
                             Assigned To
                           </label>
                           <select
                             value={bulkAssigneeFilter}
                             onChange={(e) => setBulkAssigneeFilter(e.target.value)}
-                            className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm font-semibold text-gray-800 outline-none focus:border-emerald-500"
+                            className="ui-input"
                           >
                             <option value="">All assignees</option>
                             {bulkAssigneeOptions.map((option) => (
@@ -964,18 +960,18 @@ const FollowUpSettingsPage: React.FC = () => {
 
                       <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
                         <div className="w-full space-y-1.5 sm:flex-1">
-                          <label className="block text-[10px] font-black uppercase tracking-widest text-gray-400">
+                          <label className="ui-label block">
                             Scheduled From
                           </label>
                           <input
                             type="date"
                             value={bulkScheduledFrom}
                             onChange={(e) => setBulkScheduledFrom(e.target.value)}
-                            className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm font-semibold text-gray-800 outline-none focus:border-emerald-500"
+                            className="ui-input"
                           />
                         </div>
                         <div className="w-full space-y-1.5 sm:flex-1">
-                          <label className="block text-[10px] font-black uppercase tracking-widest text-gray-400">
+                          <label className="ui-label block">
                             Scheduled To
                           </label>
                           <input
@@ -983,14 +979,14 @@ const FollowUpSettingsPage: React.FC = () => {
                             value={bulkScheduledTo}
                             onChange={(e) => setBulkScheduledTo(e.target.value)}
                             min={bulkScheduledFrom || undefined}
-                            className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm font-semibold text-gray-800 outline-none focus:border-emerald-500"
+                            className="ui-input"
                           />
                         </div>
                         {hasActiveBulkFollowUpFilters(bulkFollowUpFilterCriteria) ? (
                           <button
                             type="button"
                             onClick={clearBulkFollowUpFilters}
-                            className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-xs font-bold text-gray-500 hover:text-gray-800 sm:w-auto sm:border-0 sm:bg-transparent sm:px-0 sm:py-0 sm:pb-2.5"
+                            className="ui-btn ui-btn-secondary w-full sm:w-auto"
                           >
                             Clear filters
                           </button>
@@ -998,29 +994,29 @@ const FollowUpSettingsPage: React.FC = () => {
                       </div>
                     </div>
 
-                    <p className="text-xs font-semibold text-gray-500">
+                    <p className="text-xs text-ink-faint">
                       Showing {filteredPendingFollowUps.length} of {pendingFollowUps.length} pending follow-up
                       {pendingFollowUps.length === 1 ? '' : 's'}
                     </p>
 
                     {pendingFollowUps.length === 0 ? (
-                      <div className="rounded-2xl border border-gray-100 p-8 text-center text-sm font-semibold text-gray-400 sm:p-12">
+                      <div className="rounded-surface border border-line p-8 text-center text-sm text-ink-faint sm:p-12">
                         No pending or missed follow-ups found for bulk rescheduling.
                       </div>
                     ) : filteredPendingFollowUps.length === 0 ? (
-                      <div className="rounded-2xl border border-gray-100 p-8 text-center text-sm font-semibold text-gray-400 sm:p-12">
+                      <div className="rounded-surface border border-line p-8 text-center text-sm text-ink-faint sm:p-12">
                         No follow-ups match your filters. Try adjusting search, assignee, or scheduled dates.
                       </div>
                     ) : (
                       <div className="space-y-6">
                         <div>
                           <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                            <h3 className="text-lg font-black text-gray-900 sm:text-xl">
+                            <h3 className="text-lg font-semibold text-ink sm:text-xl">
                               Overdue Follow-Ups ({overdueList.length})
                             </h3>
                             {overdueList.length > 0 ? (
                               <div className="flex items-center gap-2">
-                                <span className="text-xs font-bold uppercase text-gray-500">Select All</span>
+                                <span className="text-xs text-ink-faint">Select All</span>
                                 <input
                                   type="checkbox"
                                   checked={overdueList.every((row) => selectedFollowUps.includes(row.id))}
@@ -1040,15 +1036,15 @@ const FollowUpSettingsPage: React.FC = () => {
                               </div>
                             ) : null}
                           </div>
-                          <div className="overflow-x-auto overflow-y-auto max-h-[280px] rounded-2xl border border-gray-100 sm:max-h-[300px]">
+                          <div className="overflow-x-auto overflow-y-auto max-h-[280px] rounded-surface border border-line sm:max-h-[300px]">
                             {overdueList.length === 0 ? (
-                              <div className="p-8 text-center text-sm font-semibold text-gray-400">
+                              <div className="p-8 text-center text-sm text-ink-faint">
                                 No overdue follow-ups match your filters.
                               </div>
                             ) : (
                               <table className="min-w-[640px] w-full border-collapse text-left">
                                 <thead>
-                                  <tr className="border-b border-gray-100 bg-red-50/60 text-xs font-black uppercase tracking-wider text-red-600">
+                                  <tr className="border-b border-line bg-red-50/60 text-xs font-semibold text-red-700">
                                     <th className="w-12 px-4 py-2.5 text-center">Select</th>
                                     <th className="px-4 py-2.5">Lead &amp; Contact</th>
                                     <th className="px-4 py-2.5">Assigned To</th>
@@ -1062,8 +1058,8 @@ const FollowUpSettingsPage: React.FC = () => {
                                     return (
                                       <tr
                                         key={item.id}
-                                        className={`border-b border-gray-50 text-sm font-semibold text-gray-600 transition-colors ${
-                                          selectedFollowUps.includes(item.id) ? 'bg-red-50/30' : 'hover:bg-gray-50/30'
+                                        className={`border-b border-gray-50 text-sm text-ink-soft transition-colors ${
+                                          selectedFollowUps.includes(item.id) ? 'bg-red-50/30' : 'hover:bg-accent-faint'
                                         }`}
                                       >
                                         <td className="px-4 py-2.5 text-center">
@@ -1075,8 +1071,8 @@ const FollowUpSettingsPage: React.FC = () => {
                                           />
                                         </td>
                                         <td className="px-4 py-2.5">
-                                          <span className="block font-bold text-gray-900">{item.leadName}</span>
-                                          <span className="text-xs text-gray-400">
+                                          <span className="block font-medium text-ink">{item.leadName}</span>
+                                          <span className="text-xs text-ink-faint">
                                             {item.leadPhone && item.leadEmail
                                               ? `${formatPhoneWithFlag(item.leadPhone)} · ${item.leadEmail}`
                                               : item.leadPhone ? formatPhoneWithFlag(item.leadPhone) : item.leadEmail || 'No contact'}
@@ -1084,7 +1080,7 @@ const FollowUpSettingsPage: React.FC = () => {
                                         </td>
                                         <td className="px-4 py-2.5 text-xs">{item.userName || 'Unassigned'}</td>
                                         <td className="px-4 py-2.5 font-mono text-xs">{new Date(item.scheduledAt).toLocaleString()}</td>
-                                        <td className="px-4 py-2.5 text-xs font-bold text-red-500">
+                                        <td className="px-4 py-2.5 text-xs font-medium text-red-700">
                                           {daysOverdue > 0 ? `${daysOverdue} days` : 'Today'}
                                         </td>
                                       </tr>
@@ -1098,12 +1094,12 @@ const FollowUpSettingsPage: React.FC = () => {
 
                         <div>
                           <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                            <h3 className="text-lg font-black text-gray-900 sm:text-xl">
+                            <h3 className="text-lg font-semibold text-ink sm:text-xl">
                               Pending Follow-Ups ({pendingOnlyList.length})
                             </h3>
                             {pendingOnlyList.length > 0 ? (
                               <div className="flex items-center gap-2">
-                                <span className="text-xs font-bold uppercase text-gray-500">Select All</span>
+                                <span className="text-xs text-ink-faint">Select All</span>
                                 <input
                                   type="checkbox"
                                   checked={pendingOnlyList.every((row) => selectedFollowUps.includes(row.id))}
@@ -1123,15 +1119,15 @@ const FollowUpSettingsPage: React.FC = () => {
                               </div>
                             ) : null}
                           </div>
-                          <div className="overflow-x-auto overflow-y-auto max-h-[280px] rounded-2xl border border-gray-100 sm:max-h-[300px]">
+                          <div className="overflow-x-auto overflow-y-auto max-h-[280px] rounded-surface border border-line sm:max-h-[300px]">
                             {pendingOnlyList.length === 0 ? (
-                              <div className="p-8 text-center text-sm font-semibold text-gray-400">
+                              <div className="p-8 text-center text-sm text-ink-faint">
                                 No future pending follow-ups match your filters.
                               </div>
                             ) : (
                               <table className="min-w-[640px] w-full border-collapse text-left">
                                 <thead>
-                                  <tr className="border-b border-gray-100 bg-emerald-50/50 text-xs font-black uppercase tracking-wider text-emerald-600">
+                                  <tr className="border-b border-line bg-accent-faint text-xs font-semibold text-emerald-700">
                                     <th className="w-12 px-4 py-2.5 text-center">Select</th>
                                     <th className="px-4 py-2.5">Lead &amp; Contact</th>
                                     <th className="px-4 py-2.5">Assigned To</th>
@@ -1143,8 +1139,8 @@ const FollowUpSettingsPage: React.FC = () => {
                                   {pendingOnlyList.map((item) => (
                                     <tr
                                       key={item.id}
-                                      className={`border-b border-gray-50 text-sm font-semibold text-gray-600 transition-colors ${
-                                        selectedFollowUps.includes(item.id) ? 'bg-emerald-50/30' : 'hover:bg-gray-50/30'
+                                      className={`border-b border-gray-50 text-sm text-ink-soft transition-colors ${
+                                        selectedFollowUps.includes(item.id) ? 'bg-accent-faint' : 'hover:bg-accent-faint'
                                       }`}
                                     >
                                       <td className="px-4 py-2.5 text-center">
@@ -1156,8 +1152,8 @@ const FollowUpSettingsPage: React.FC = () => {
                                         />
                                       </td>
                                       <td className="px-4 py-2.5">
-                                        <span className="block font-bold text-gray-900">{item.leadName}</span>
-                                        <span className="text-xs text-gray-400">
+                                        <span className="block font-medium text-ink">{item.leadName}</span>
+                                        <span className="text-xs text-ink-faint">
                                           {item.leadPhone && item.leadEmail
                                             ? `${formatPhoneWithFlag(item.leadPhone)} · ${item.leadEmail}`
                                             : item.leadPhone ? formatPhoneWithFlag(item.leadPhone) : item.leadEmail || 'No contact'}
@@ -1178,25 +1174,25 @@ const FollowUpSettingsPage: React.FC = () => {
                   </div>
 
                   {/* Reschedule parameters */}
-                  <div className="rounded-[24px] border border-white/70 bg-white/95 p-4 shadow-[0_20px_50px_-30px_rgba(15,23,42,0.25)] backdrop-blur sm:rounded-[28px] sm:p-6 lg:col-span-1 lg:sticky lg:top-4 lg:self-start">
-                    <h3 className="mb-4 text-lg font-black text-gray-900 sm:mb-6 sm:text-xl">Reschedule Parameters</h3>
+                  <div className="rounded-surface border border-white/70 bg-white/95 p-4 sm:rounded-surface sm:p-6 lg:col-span-1 lg:sticky lg:top-4 lg:self-start">
+                    <h3 className="mb-4 text-lg font-semibold text-ink sm:mb-6 sm:text-xl">Reschedule Parameters</h3>
                     <form onSubmit={handleBulkExtendSubmit} className="space-y-4">
                       <div>
-                        <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">New Scheduled Date</label>
+                        <label className="ui-label block mb-2">New Scheduled Date</label>
                         <input
                           type="date"
                           value={bulkTargetDate}
                           onChange={(e) => setBulkTargetDate(e.target.value)}
-                          className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-sm font-semibold"
+                          className="ui-input"
                         />
                       </div>
 
                       <div>
-                        <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Predefined Reason</label>
+                        <label className="ui-label block mb-2">Predefined Reason</label>
                         <select
                           value={bulkReasonId}
                           onChange={(e) => setBulkReasonId(e.target.value)}
-                          className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-sm font-semibold"
+                          className="ui-input"
                         >
                           <option value="">-- Predefined Reason (Optional) --</option>
                           {(extensionReasons.data || []).map((reason: any) => (
@@ -1208,12 +1204,12 @@ const FollowUpSettingsPage: React.FC = () => {
                       </div>
 
                       <div>
-                        <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Custom Description</label>
+                        <label className="ui-label block mb-2">Custom Description</label>
                         <textarea
                           placeholder="Enter details about this extension..."
                           value={bulkDescription}
                           onChange={(e) => setBulkDescription(e.target.value)}
-                          className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-sm font-semibold min-h-[80px]"
+                          className="ui-input min-h-[80px]"
                         ></textarea>
                       </div>
 
@@ -1225,9 +1221,9 @@ const FollowUpSettingsPage: React.FC = () => {
                           onChange={(e) => setBulkAutoDistribute(e.target.checked)}
                           className="w-5 h-5 accent-emerald-500 rounded mt-0.5"
                         />
-                        <label htmlFor="bulkAutoDistribute" className="text-sm font-bold text-gray-700 leading-tight block select-none">
+                        <label htmlFor="bulkAutoDistribute" className="ui-label block">
                           Automatically distribute remaining
-                          <span className="text-xs text-gray-400 font-semibold block mt-0.5">
+                          <span className="text-xs text-ink-faint font-semibold block mt-0.5">
                             Place leftover follow-ups on subsequent available dates.
                           </span>
                         </label>
@@ -1236,7 +1232,7 @@ const FollowUpSettingsPage: React.FC = () => {
                       <button
                         type="submit"
                         disabled={loading || selectedFollowUps.length === 0}
-                        className="w-full flex items-center justify-center gap-2 rounded-2xl bg-emerald-500 py-3.5 text-sm font-black text-white shadow-md hover:bg-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed transition"
+                        className="ui-btn ui-btn-primary w-full"
                       >
                         Reschedule {selectedFollowUps.length} Follow-up(s)
                       </button>
@@ -1253,14 +1249,14 @@ const FollowUpSettingsPage: React.FC = () => {
                   className="space-y-6"
                 >
                   {/* Query / Filters block */}
-                  <div className="flex flex-col gap-4 rounded-[24px] border border-white/70 bg-white/95 p-4 shadow-[0_20px_50px_-30px_rgba(15,23,42,0.25)] backdrop-blur sm:rounded-[28px] sm:p-6 lg:flex-row lg:items-end lg:justify-between print:hidden">
+                  <div className="flex flex-col gap-4 rounded-surface border border-white/70 bg-white/95 p-4 sm:rounded-surface sm:p-6 lg:flex-row lg:items-end lg:justify-between print:hidden">
                     <div className="grid w-full flex-1 grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                       <div className="min-w-0">
-                        <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-gray-500">Report Type</label>
+                        <label className="ui-label mb-2 block">Report Type</label>
                         <select
                           value={reportType}
                           onChange={(e) => setReportType(e.target.value as any)}
-                          className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm font-semibold"
+                          className="ui-input"
                         >
                           <option value="bulk-extensions">Bulk Extension Report</option>
                           <option value="capacity">Follow-Up Capacity Report</option>
@@ -1272,22 +1268,22 @@ const FollowUpSettingsPage: React.FC = () => {
                       {reportType !== 'user-limits' && (
                         <>
                           <div className="min-w-0">
-                            <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-gray-500">Start Date</label>
+                            <label className="ui-label mb-2 block">Start Date</label>
                             <input
                               type="date"
                               value={reportStartDate}
                               onChange={(e) => setReportStartDate(e.target.value)}
-                              className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm font-semibold"
+                              className="ui-input"
                             />
                           </div>
 
                           <div className="min-w-0">
-                            <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-gray-500">End Date</label>
+                            <label className="ui-label mb-2 block">End Date</label>
                             <input
                               type="date"
                               value={reportEndDate}
                               onChange={(e) => setReportEndDate(e.target.value)}
-                              className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm font-semibold"
+                              className="ui-input"
                             />
                           </div>
                         </>
@@ -1295,11 +1291,11 @@ const FollowUpSettingsPage: React.FC = () => {
 
                       {(reportType === 'capacity' || reportType === 'utilization') && (
                         <div className="min-w-0">
-                          <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-gray-500">User</label>
+                          <label className="ui-label mb-2 block">User</label>
                           <select
                             value={reportUserId}
                             onChange={(e) => setReportUserId(e.target.value)}
-                            className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm font-semibold"
+                            className="ui-input"
                           >
                             <option value="">-- All Users --</option>
                             {usersList.map((user) => (
@@ -1315,20 +1311,20 @@ const FollowUpSettingsPage: React.FC = () => {
                     <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
                       <button
                         onClick={loadReport}
-                        className="w-full rounded-xl bg-emerald-500 px-5 py-3 text-sm font-bold text-white shadow-sm hover:bg-emerald-600 sm:w-auto"
+                        className="ui-btn ui-btn-primary w-full sm:w-auto"
                       >
                         Apply Filters
                       </button>
                       <button
                         onClick={handleExportExcel}
-                        className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm font-bold text-gray-700 hover:bg-gray-50 sm:w-auto"
+                        className="ui-btn ui-btn-secondary w-full sm:w-auto"
                       >
                         <Download size={15} />
                         Export Excel
                       </button>
                       <button
                         onClick={handlePrintPDF}
-                        className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm font-bold text-gray-700 hover:bg-gray-50 sm:w-auto"
+                        className="ui-btn ui-btn-secondary w-full sm:w-auto"
                       >
                         <Printer size={15} />
                         Print PDF
@@ -1338,25 +1334,25 @@ const FollowUpSettingsPage: React.FC = () => {
 
                   {/* Print Layout Header */}
                   <div className="hidden print:block mb-8 border-b border-gray-300 pb-4">
-                    <h1 className="text-3xl font-black text-slate-900 tracking-tight">SEEAKK FOLLOW-UP CAPACITY REPORT</h1>
-                    <p className="text-sm font-bold text-gray-500 mt-2">
+                    <h1 className="ui-page-title">SEEAKK FOLLOW-UP CAPACITY REPORT</h1>
+                    <p className="text-sm text-ink-faint mt-2">
                       Report Type: {reportType === 'bulk-extensions' ? 'Bulk Extensions History' : reportType === 'capacity' ? 'Date Capacity Status' : reportType === 'utilization' ? 'Daily Utilization Matrix' : 'User Limits Settings'}
                     </p>
-                    <p className="text-xs text-gray-400 font-semibold mt-1">Generated At: {new Date().toLocaleString()}</p>
+                    <p className="text-xs text-ink-faint font-semibold mt-1">Generated At: {new Date().toLocaleString()}</p>
                   </div>
 
                   {/* Report Display Table */}
-                  <div className="rounded-[24px] border border-white/70 bg-white/95 p-4 shadow-[0_20px_50px_-30px_rgba(15,23,42,0.25)] backdrop-blur sm:rounded-[28px] sm:p-6 print:border-none print:p-0 print:shadow-none">
+                  <div className="rounded-surface border border-white/70 bg-white/95 p-4 sm:rounded-surface sm:p-6 print:border-none print:p-0 print:shadow-none">
                     <div className="overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                       {reportData.length === 0 ? (
-                        <div className="py-12 text-center text-sm font-semibold text-gray-400">
+                        <div className="py-12 text-center text-sm text-ink-faint">
                           No report records match the selected query filters.
                         </div>
                       ) : (
                         <table className="min-w-[720px] w-full border-collapse text-left print:min-w-0 print:table">
                           <thead>
                             {reportType === 'bulk-extensions' ? (
-                              <tr className="border-b border-gray-100 text-xs font-black uppercase text-gray-400 tracking-wider">
+                              <tr className="border-b border-line text-xs text-ink-faint">
                                 <th className="py-3 px-4">Date Logged</th>
                                 <th className="py-3 px-4">Extended By</th>
                                 <th className="py-3 px-4">Target Date</th>
@@ -1365,7 +1361,7 @@ const FollowUpSettingsPage: React.FC = () => {
                                 <th className="py-3 px-4">Auto-Distributed</th>
                               </tr>
                             ) : reportType === 'capacity' || reportType === 'utilization' ? (
-                              <tr className="border-b border-gray-100 text-xs font-black uppercase text-gray-400 tracking-wider">
+                              <tr className="border-b border-line text-xs text-ink-faint">
                                 <th className="py-3 px-4">Date</th>
                                 <th className="py-3 px-4">User</th>
                                 <th className="py-3 px-4">Follow-ups Count</th>
@@ -1374,7 +1370,7 @@ const FollowUpSettingsPage: React.FC = () => {
                                 <th className="py-3 px-4">Utilization %</th>
                               </tr>
                             ) : (
-                              <tr className="border-b border-gray-100 text-xs font-black uppercase text-gray-400 tracking-wider">
+                              <tr className="border-b border-line text-xs text-ink-faint">
                                 <th className="py-3 px-4">User Name</th>
                                 <th className="py-3 px-4">Email</th>
                                 <th className="py-3 px-4">Role</th>
@@ -1388,7 +1384,7 @@ const FollowUpSettingsPage: React.FC = () => {
                           <tbody>
                             {reportType === 'bulk-extensions' ? (
                               reportData.map((item) => (
-                                <tr key={item.id} className="border-b border-gray-50 text-sm font-semibold text-gray-600 hover:bg-gray-50/50">
+                                <tr key={item.id} className="border-b border-gray-50 text-sm text-ink-soft hover:bg-accent-faint">
                                   <td className="py-3 px-4 text-xs font-mono">{new Date(item.createdAt).toLocaleString()}</td>
                                   <td className="py-3 px-4">{item.user?.name || item.user?.email || 'Unknown'}</td>
                                   <td className="py-3 px-4 text-xs font-mono">{new Date(item.targetDate).toLocaleDateString()}</td>
@@ -1399,7 +1395,7 @@ const FollowUpSettingsPage: React.FC = () => {
                               ))
                             ) : reportType === 'capacity' || reportType === 'utilization' ? (
                               reportData.map((item, idx) => (
-                                <tr key={idx} className="border-b border-gray-50 text-sm font-semibold text-gray-600 hover:bg-gray-50/50">
+                                <tr key={idx} className="border-b border-gray-50 text-sm text-ink-soft hover:bg-accent-faint">
                                   <td className="py-3 px-4 text-xs font-mono">{item.date}</td>
                                   <td className="py-3 px-4">{item.userName}</td>
                                   <td className="py-3 px-4">{item.count}</td>
@@ -1407,12 +1403,12 @@ const FollowUpSettingsPage: React.FC = () => {
                                   <td className="py-3 px-4">{item.remaining}</td>
                                   <td className="py-3 px-4">
                                     <span
-                                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ${
                                         item.utilizationPercent >= 100
-                                          ? 'bg-red-50 text-red-600'
+                                          ? 'bg-red-50 text-red-700'
                                           : item.utilizationPercent >= 80
-                                          ? 'bg-amber-50 text-amber-600'
-                                          : 'bg-emerald-50 text-emerald-600'
+                                          ? 'bg-amber-50 text-amber-700'
+                                          : 'bg-accent-faint text-emerald-700'
                                       }`}
                                     >
                                       {item.utilizationPercent}%
@@ -1422,8 +1418,8 @@ const FollowUpSettingsPage: React.FC = () => {
                               ))
                             ) : (
                               reportData.map((item) => (
-                                <tr key={item.userId} className="border-b border-gray-50 text-sm font-semibold text-gray-600 hover:bg-gray-50/50">
-                                  <td className="py-3 px-4 font-bold text-gray-900">{item.userName}</td>
+                                <tr key={item.userId} className="border-b border-gray-50 text-sm text-ink-soft hover:bg-accent-faint">
+                                  <td className="py-3 px-4 font-medium text-ink">{item.userName}</td>
                                   <td className="py-3 px-4">{item.userEmail}</td>
                                   <td className="py-3 px-4">{item.roleName}</td>
                                   <td className="py-3 px-4">{item.limit}</td>
@@ -1431,12 +1427,12 @@ const FollowUpSettingsPage: React.FC = () => {
                                   <td className="py-3 px-4">{item.avgDailyCount}</td>
                                   <td className="py-3 px-4">
                                     <span
-                                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ${
                                         item.utilizationPercent >= 100
-                                          ? 'bg-red-50 text-red-600'
+                                          ? 'bg-red-50 text-red-700'
                                           : item.utilizationPercent >= 80
-                                          ? 'bg-amber-50 text-amber-600'
-                                          : 'bg-emerald-50 text-emerald-600'
+                                          ? 'bg-amber-50 text-amber-700'
+                                          : 'bg-accent-faint text-emerald-700'
                                       }`}
                                     >
                                       {item.utilizationPercent}%
@@ -1458,13 +1454,13 @@ const FollowUpSettingsPage: React.FC = () => {
                   initial={{ opacity: 0, y: 15 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -15 }}
-                  className="space-y-4 rounded-[24px] border border-white/70 bg-white/95 p-4 shadow-[0_20px_50px_-30px_rgba(15,23,42,0.25)] backdrop-blur sm:rounded-[28px] sm:p-6 print:hidden"
+                  className="space-y-4 rounded-surface border border-white/70 bg-white/95 p-4 sm:rounded-surface sm:p-6 print:hidden"
                 >
-                  <h3 className="mb-4 text-lg font-black text-gray-900 sm:mb-6 sm:text-xl">Settings Audit Log Trail</h3>
+                  <h3 className="mb-4 text-lg font-semibold text-ink sm:mb-6 sm:text-xl">Settings Audit Log Trail</h3>
                   <div className="overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                     <table className="min-w-[680px] w-full border-collapse text-left">
                       <thead>
-                        <tr className="border-b border-gray-100 text-xs font-black uppercase text-gray-400 tracking-wider">
+                        <tr className="border-b border-line text-xs text-ink-faint">
                           <th className="py-3 px-4">Date</th>
                           <th className="py-3 px-4">Actor</th>
                           <th className="py-3 px-4">Action Event</th>
@@ -1474,25 +1470,25 @@ const FollowUpSettingsPage: React.FC = () => {
                       <tbody>
                         {auditLogs.length === 0 ? (
                           <tr>
-                            <td colSpan={4} className="py-12 text-center text-sm font-semibold text-gray-400">
+                            <td colSpan={4} className="py-12 text-center text-sm text-ink-faint">
                               No policy audit logs found.
                             </td>
                           </tr>
                         ) : (
                           auditLogs.map((log) => (
-                            <tr key={log.id} className="border-b border-gray-50 text-sm font-semibold text-gray-600 hover:bg-gray-50/50">
+                            <tr key={log.id} className="border-b border-gray-50 text-sm text-ink-soft hover:bg-accent-faint">
                               <td className="py-3 px-4 text-xs font-mono">{new Date(log.createdAt).toLocaleString()}</td>
                               <td className="py-3 px-4">
-                                <span className="font-bold text-gray-800">{log.user?.name || log.user?.email || 'System'}</span>
+                                <span className="font-medium text-ink">{log.user?.name || log.user?.email || 'System'}</span>
                               </td>
                               <td className="py-3 px-4">
                                 <span
-                                  className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold ${
+                                  className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${
                                     log.action === 'SETTINGS_UPDATED'
-                                      ? 'bg-blue-50 text-blue-600'
+                                      ? 'bg-accent-faint text-emerald-800'
                                       : log.action === 'BULK_FOLLOWUP_EXTENDED'
-                                      ? 'bg-purple-50 text-purple-600'
-                                      : 'bg-amber-50 text-amber-600'
+                                      ? 'bg-gray-100 text-ink-soft'
+                                      : 'bg-amber-50 text-amber-700'
                                   }`}
                                 >
                                   {log.action}
@@ -1510,21 +1506,21 @@ const FollowUpSettingsPage: React.FC = () => {
 
                   {auditTotalPages > 1 && (
                     <div className="flex flex-col gap-3 border-t border-gray-50 pt-4 sm:flex-row sm:items-center sm:justify-between">
-                      <p className="text-xs font-bold text-gray-500">
+                      <p className="text-xs text-ink-faint">
                         Page {auditPage} of {auditTotalPages}
                       </p>
                       <div className="flex w-full gap-2 sm:w-auto">
                         <button
                           onClick={() => loadAuditLogs(Math.max(1, auditPage - 1))}
                           disabled={auditPage <= 1}
-                          className="px-3 py-1.5 border border-gray-200 text-xs font-bold rounded-lg disabled:opacity-40"
+                          className="ui-btn ui-btn-secondary"
                         >
                           Previous
                         </button>
                         <button
                           onClick={() => loadAuditLogs(Math.min(auditTotalPages, auditPage + 1))}
                           disabled={auditPage >= auditTotalPages}
-                          className="px-3 py-1.5 border border-gray-200 text-xs font-bold rounded-lg disabled:opacity-40"
+                          className="ui-btn ui-btn-secondary"
                         >
                           Next
                         </button>

@@ -18,7 +18,7 @@ interface LeadPipelineBoardProps extends LeadPipelineCardActions {
 const boardClass =
   'flex h-[72vh] min-h-[440px] snap-x snap-mandatory gap-3 overflow-x-auto pb-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 sm:snap-none';
 const columnClass =
-  'flex w-[85%] shrink-0 snap-start flex-col overflow-hidden rounded-surface sm:w-76';
+  'flex w-[85%] shrink-0 snap-start flex-col overflow-hidden rounded-surface sm:w-80';
 const messageClass = 'ui-surface px-4 py-16 text-center';
 
 const BoardSkeleton = () => (

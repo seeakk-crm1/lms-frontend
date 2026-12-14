@@ -13,8 +13,7 @@ interface BulkAssignFiltersProps {
   onReset: () => void;
 }
 
-const inputClassName =
-  'w-full rounded-2xl border border-gray-200 bg-gray-50 py-3 pl-11 pr-4 text-sm font-semibold text-gray-900 outline-none transition-all placeholder:text-gray-400 focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10';
+const inputClassName = 'ui-input';
 
 const BulkAssignFilters: React.FC<BulkAssignFiltersProps> = ({
   filters,
@@ -35,14 +34,14 @@ const BulkAssignFilters: React.FC<BulkAssignFiltersProps> = ({
   );
 
   return (
-    <div className="rounded-3xl border border-gray-100 bg-white p-5 shadow-sm">
+    <div className="ui-surface p-5">
       <div className="mb-5 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <SlidersHorizontal className="h-4 w-4 text-emerald-500" />
-          <h3 className="text-sm font-black uppercase tracking-[0.24em] text-gray-900">Filter Leads</h3>
+          <SlidersHorizontal className="h-4 w-4 text-emerald-700" />
+          <h3 className="text-sm font-semibold text-ink">Filter Leads</h3>
         </div>
         {hasActiveDates && (
-          <span className="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
+          <span className="inline-flex items-center rounded-full bg-accent-faint px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
             Date filters active
           </span>
         )}
@@ -99,11 +98,11 @@ const BulkAssignFilters: React.FC<BulkAssignFiltersProps> = ({
             transition={{ duration: 0.2 }}
             className="overflow-hidden"
           >
-            <div className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-4 pt-4 border-t border-gray-100">
+            <div className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-4 pt-4 border-t border-line">
               <div className="space-y-1">
-                <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wider pl-1">Follow-up From</label>
+                <label className="ui-label pl-1">Follow-up From</label>
                 <div className="relative">
-                  <CalendarRange className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                  <CalendarRange className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint" />
                   <input
                     type="date"
                     value={filters.followupDateFrom || ''}
@@ -115,9 +114,9 @@ const BulkAssignFilters: React.FC<BulkAssignFiltersProps> = ({
               </div>
 
               <div className="space-y-1">
-                <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wider pl-1">Follow-up To</label>
+                <label className="ui-label pl-1">Follow-up To</label>
                 <div className="relative">
-                  <CalendarRange className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                  <CalendarRange className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint" />
                   <input
                     type="date"
                     value={filters.followupDateTo || ''}
@@ -129,9 +128,9 @@ const BulkAssignFilters: React.FC<BulkAssignFiltersProps> = ({
               </div>
 
               <div className="space-y-1">
-                <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wider pl-1">Created From</label>
+                <label className="ui-label pl-1">Created From</label>
                 <div className="relative">
-                  <CalendarRange className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                  <CalendarRange className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint" />
                   <input
                     type="date"
                     value={filters.createdDateFrom || ''}
@@ -143,9 +142,9 @@ const BulkAssignFilters: React.FC<BulkAssignFiltersProps> = ({
               </div>
 
               <div className="space-y-1">
-                <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wider pl-1">Created To</label>
+                <label className="ui-label pl-1">Created To</label>
                 <div className="relative">
-                  <CalendarRange className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                  <CalendarRange className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint" />
                   <input
                     type="date"
                     value={filters.createdDateTo || ''}
@@ -160,8 +159,8 @@ const BulkAssignFilters: React.FC<BulkAssignFiltersProps> = ({
         )}
       </AnimatePresence>
 
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 pt-4">
-        <p className="max-w-2xl text-xs font-semibold leading-5 text-gray-500">
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+        <p className="max-w-2xl text-xs font-semibold leading-5 text-ink-faint">
           Use these filters to preview the exact active leads that will be reassigned without changing the assignment layout.
         </p>
 
@@ -169,10 +168,10 @@ const BulkAssignFilters: React.FC<BulkAssignFiltersProps> = ({
           <button
             type="button"
             onClick={() => setShowDates(!showDates)}
-            className={`inline-flex items-center gap-2 rounded-2xl border px-4 py-2.5 text-xs font-black uppercase tracking-widest transition-colors ${
+            className={`inline-flex items-center gap-2 rounded-surface border px-4 py-2.5 text-xs font-semibold transition-colors ${
               showDates
-                ? 'bg-slate-100 text-slate-800 border-slate-200'
-                : 'bg-white text-gray-500 border-gray-200 hover:bg-gray-50'
+                ? 'bg-gray-100 text-ink border-line'
+                : 'bg-white text-ink-faint border-line hover:bg-accent-faint'
             }`}
           >
             <CalendarRange className="h-3.5 w-3.5" />
@@ -183,7 +182,7 @@ const BulkAssignFilters: React.FC<BulkAssignFiltersProps> = ({
           <button
             type="button"
             onClick={onReset}
-            className="inline-flex items-center gap-2 rounded-2xl border border-gray-200 bg-white px-4 py-2.5 text-xs font-black uppercase tracking-widest text-gray-500 transition-colors hover:bg-gray-50"
+            className="ui-btn ui-btn-secondary"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             Reset
@@ -193,7 +192,7 @@ const BulkAssignFilters: React.FC<BulkAssignFiltersProps> = ({
             type="button"
             onClick={onApply}
             disabled={isApplying}
-            className="rounded-2xl bg-emerald-500 px-5 py-2.5 text-xs font-black uppercase tracking-widest text-white shadow-lg shadow-emerald-500/20 transition-colors hover:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-70"
+            className="ui-btn ui-btn-primary"
           >
             {isApplying ? 'Applying…' : 'Apply'}
           </button>

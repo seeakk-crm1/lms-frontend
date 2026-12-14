@@ -17,7 +17,7 @@ import { useCompleteFollowUpMutation, useSnoozeFollowUpMutation } from '../../ho
 import { useWeeklyOffScheduleGuard } from '../../hooks/useWeeklyOffScheduleGuard';
 import { toast } from 'react-hot-toast';
 import type { FollowUp } from '../../types/followup.types';
-import { stageBadgeStyle } from '../../utils/leadStageColor';
+import StageChip from '../common/StageChip';
 import BulkExtendOverdueModal from './BulkExtendOverdueModal';
 import { bulkExtendFollowUps } from '../../services/followupSettings.api';
 import FollowUpContextCard from './FollowUpContextCard';
@@ -26,6 +26,7 @@ import { LEAD_WHATSAPP_PERMISSIONS } from '../../constants/whatsappPermissions';
 import { formatPhoneWithFlag } from '../../utils/phoneUtils';
 import { useCallTracking } from '../../hooks/useCallTracking';
 import { CallOutcomeModal } from '../calls/CallOutcomeModal';
+import { OVERLAY_Z_INDEX } from '../../constants/overlayZIndex';
 
 interface Props {
   children: React.ReactNode;
@@ -162,19 +163,19 @@ const MandatoryOverdueFollowUpGate: React.FC<Props> = ({ children }) => {
 
       {blocked && !actionModalOpen && !isEditingFromFollowup ? (
         <>
-          <div className="fixed inset-0 z-[9997] bg-slate-950/70 backdrop-blur-md" />
+          <div style={{ zIndex: OVERLAY_Z_INDEX.MANDATORY_GATE }} className="fixed inset-0 bg-gray-900/60" />
           {typeof document !== 'undefined'
             ? createPortal(
-                <div className="fixed inset-0 z-[9998] flex items-center justify-center p-4">
+                <div style={{ zIndex: OVERLAY_Z_INDEX.MANDATORY_GATE + 1 }} className="fixed inset-0 flex items-center justify-center p-4">
                   {activeItem ? (
-                    <div className="w-full max-w-2xl rounded-3xl border border-red-100 bg-white p-6 shadow-2xl">
+                    <div className="w-full max-w-2xl max-h-[92dvh] overflow-y-auto ui-modal rounded-surface p-5 sm:p-6">
                       <div className="mb-4 flex items-start gap-3">
-                        <div className="rounded-2xl bg-red-50 p-3 text-red-500">
+                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-red-50 text-red-700">
                           <AlertTriangle size={22} />
                         </div>
                         <div>
-                          <h2 className="text-lg font-black text-gray-900">Overdue Follow-Up Required</h2>
-                          <p className="mt-1 text-sm text-gray-500">
+                          <h2 className="text-base font-semibold text-ink">Overdue Follow-Up Required</h2>
+                          <p className="mt-1 text-sm text-ink-faint">
                             {hasBulkAccess && items.length > 1
                               ? `You have ${items.length} overdue follow-ups. You can bulk extend them or process them individually.`
                               : `Complete or extend this follow-up before using the application (${queueIndex + 1} of ${items.length}).`}
@@ -183,9 +184,9 @@ const MandatoryOverdueFollowUpGate: React.FC<Props> = ({ children }) => {
                       </div>
 
                       {hasBulkAccess && items.length > 1 ? (
-                        <div className="mb-5 overflow-y-auto max-h-[300px] border border-gray-100 rounded-2xl">
+                        <div className="mb-5 overflow-y-auto max-h-[300px] border border-line rounded-surface">
                           <table className="w-full text-left border-collapse text-sm">
-                            <thead className="bg-gray-50/50 text-xs font-black uppercase text-gray-400">
+                            <thead className="bg-canvas text-xs text-ink-faint">
                               <tr>
                                 <th className="py-2.5 px-4 w-12 text-center">
                                   <input
@@ -195,7 +196,7 @@ const MandatoryOverdueFollowUpGate: React.FC<Props> = ({ children }) => {
                                       if (e.target.checked) setSelectedBulkItems(items.map(i => i.id));
                                       else setSelectedBulkItems([]);
                                     }}
-                                    className="w-4 h-4 accent-amber-500 rounded"
+                                    className="w-4 h-4 accent-emerald-700 rounded"
                                   />
                                 </th>
                                 <th className="py-2.5 px-4">Lead</th>
@@ -205,7 +206,7 @@ const MandatoryOverdueFollowUpGate: React.FC<Props> = ({ children }) => {
                             </thead>
                             <tbody>
                               {items.map(item => (
-                                <tr key={item.id} className="border-b border-gray-50 hover:bg-gray-50/30">
+                                <tr key={item.id} className="border-b border-gray-50 hover:bg-accent-faint">
                                   <td className="py-2 px-4 text-center">
                                     <input
                                       type="checkbox"
@@ -213,21 +214,21 @@ const MandatoryOverdueFollowUpGate: React.FC<Props> = ({ children }) => {
                                       onChange={() => {
                                         setSelectedBulkItems(prev => prev.includes(item.id) ? prev.filter(i => i !== item.id) : [...prev, item.id])
                                       }}
-                                      className="w-4 h-4 accent-amber-500 rounded"
+                                      className="w-4 h-4 accent-emerald-700 rounded"
                                     />
                                   </td>
-                                  <td className="py-2 px-4 font-semibold text-gray-800">
+                                  <td className="py-2 px-4 font-semibold text-ink">
                                     {item.leadName}
-                                    <div className="text-[11px] text-gray-400 font-normal">{item.customerName}</div>
+                                    <div className="text-xs text-ink-faint font-normal">{item.customerName}</div>
                                   </td>
-                                  <td className="py-2 px-4 text-gray-500 text-xs">
+                                  <td className="py-2 px-4 text-ink-faint text-xs">
                                     {format(new Date(item.scheduledAt), 'MMM d, h:mm a')}
                                   </td>
                                   <td className="py-2 px-4">
                                     <button
                                       type="button"
                                       onClick={() => setCompleteTarget(mapItemToFollowUp(item))}
-                                      className="text-emerald-600 hover:text-emerald-700 font-bold text-xs"
+                                      className="text-emerald-700 hover:text-emerald-700 font-medium text-xs"
                                     >
                                       Complete
                                     </button>
@@ -240,22 +241,17 @@ const MandatoryOverdueFollowUpGate: React.FC<Props> = ({ children }) => {
                       ) : (
                         <div className="space-y-4">
                           {/* Lead Profile Header Card with Quick Actions */}
-                          <div className="rounded-2xl border border-gray-100 bg-gray-50 p-4 text-sm shadow-xs">
+                          <div className="rounded-surface border border-line bg-canvas p-4 text-sm">
                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                               <div>
                                 <div className="flex items-center gap-2">
-                                  <p className="font-black text-gray-900 text-base">{activeItem.leadName}</p>
+                                  <p className="font-semibold text-ink text-base">{activeItem.leadName}</p>
                                   {activeItem.leadStage ? (
-                                    <span
-                                      className="rounded-full px-2.5 py-0.5 text-[10px] font-black"
-                                      style={stageBadgeStyle(activeItem.leadStage.color)}
-                                    >
-                                      {activeItem.leadStage.name}
-                                    </span>
+                                    <StageChip name={activeItem.leadStage.name} color={activeItem.leadStage.color} />
                                   ) : null}
                                 </div>
-                                <p className="mt-1 text-xs text-gray-600">Customer: {activeItem.customerName}</p>
-                                <p className="mt-0.5 text-xs text-gray-500">
+                                <p className="mt-1 text-xs text-ink-soft">Customer: {activeItem.customerName}</p>
+                                <p className="mt-0.5 text-xs text-ink-faint">
                                   Scheduled: {format(new Date(activeItem.scheduledAt), 'PPp')}
                                 </p>
                               </div>
@@ -269,7 +265,7 @@ const MandatoryOverdueFollowUpGate: React.FC<Props> = ({ children }) => {
                                     : null);
 
                                   return (
-                                    <div className="flex items-center gap-2 shrink-0">
+                                    <div className="flex flex-wrap items-center gap-2 sm:shrink-0 sm:flex-nowrap">
                                       {validPhone ? (
                                         <>
                                           <button
@@ -286,7 +282,7 @@ const MandatoryOverdueFollowUpGate: React.FC<Props> = ({ children }) => {
                                                 activeItem.leadStage?.name,
                                               );
                                             }}
-                                            className="inline-flex items-center justify-center gap-1.5 rounded-full bg-blue-50 px-3.5 py-1.5 text-xs font-bold text-blue-600 hover:bg-blue-100 transition-colors ring-1 ring-blue-100 disabled:opacity-50 cursor-pointer"
+                                            className="ui-btn ui-btn-secondary"
                                           >
                                             {callTracking.isDialing ? (
                                               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -298,6 +294,7 @@ const MandatoryOverdueFollowUpGate: React.FC<Props> = ({ children }) => {
                                           <WhatsAppActionButton
                                             phone={validPhone}
                                             variant="cta"
+                                            className="w-auto!"
                                             stopPropagation={false}
                                             requiredPermissions={LEAD_WHATSAPP_PERMISSIONS}
                                             title="WhatsApp"
@@ -316,7 +313,7 @@ const MandatoryOverdueFollowUpGate: React.FC<Props> = ({ children }) => {
                                           useFollowupWorkflowStore.getState().startWorkflow(items.map(mapItemToFollowUp), 'MANDATORY', queueIndex);
                                           useFollowupWorkflowStore.getState().openLeadFromFollowup(followup, 'MANDATORY');
                                         }}
-                                        className="inline-flex items-center justify-center gap-1.5 rounded-full bg-gray-900 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-gray-800 transition-colors shadow-xs"
+                                        className="ui-btn ui-btn-secondary"
                                       >
                                         <ArrowRight className="h-3.5 w-3.5" />
                                         Open Lead
@@ -344,7 +341,7 @@ const MandatoryOverdueFollowUpGate: React.FC<Props> = ({ children }) => {
                                 setBulkAutoDistribute(false);
                                 setBulkModalOpen(true);
                               }}
-                              className="flex-1 rounded-2xl bg-amber-500 py-3 text-sm font-black text-white hover:bg-amber-600 disabled:opacity-50 disabled:cursor-not-allowed"
+                              className="ui-btn ui-btn-primary flex-1"
                             >
                               Bulk Extend Selected ({selectedBulkItems.length})
                             </button>
@@ -357,7 +354,7 @@ const MandatoryOverdueFollowUpGate: React.FC<Props> = ({ children }) => {
                                   useFollowupWorkflowStore.getState().startWorkflow(items.map(mapItemToFollowUp), 'MANDATORY', queueIndex);
                                   useFollowupWorkflowStore.getState().openLeadFromFollowup(followup, 'MANDATORY');
                                 }}
-                                className="inline-flex items-center justify-center gap-2 flex-1 rounded-2xl bg-gray-900 py-3 text-sm font-black text-white hover:bg-gray-800 transition-colors"
+                                className="ui-btn ui-btn-secondary flex-1"
                               >
                                 <ArrowRight className="h-4 w-4" />
                                 Open Lead
@@ -365,7 +362,7 @@ const MandatoryOverdueFollowUpGate: React.FC<Props> = ({ children }) => {
                               <button
                                 type="button"
                                 onClick={() => setCompleteTarget(mapItemToFollowUp(activeItem))}
-                                className="flex-1 rounded-2xl bg-emerald-500 py-3 text-sm font-black text-white hover:bg-emerald-600"
+                                className="ui-btn ui-btn-primary flex-1"
                               >
                                 Complete Follow-Up
                               </button>
@@ -377,7 +374,7 @@ const MandatoryOverdueFollowUpGate: React.FC<Props> = ({ children }) => {
                                   setRecentDescription('');
                                   setSnoozeReasonId('');
                                 }}
-                                className="flex-1 rounded-2xl border border-amber-200 bg-amber-50 py-3 text-sm font-black text-amber-800 hover:bg-amber-100"
+                                className="ui-btn ui-btn-secondary flex-1"
                               >
                                 Extend Follow-Up
                               </button>

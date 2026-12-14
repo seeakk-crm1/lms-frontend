@@ -90,29 +90,24 @@ const FollowUpExtensionReasonsPage: React.FC = () => {
   return (
     <DashboardLayout>
       <div className="relative flex-1 overflow-x-hidden overflow-y-auto custom-scrollbar p-4 md:p-8">
-        <div className="absolute right-0 top-0 -z-10 h-[420px] w-[720px] bg-gradient-to-bl from-emerald-50 via-transparent to-transparent" />
 
         <div className="mx-auto max-w-[1480px] space-y-6 md:space-y-8">
           <div className="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
             <motion.div initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }}>
-              <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-[10px] font-black uppercase tracking-[0.26em] text-emerald-600">
-                <Tags className="h-3.5 w-3.5" />
-                <span>Follow-Up Rescheduling</span>
-              </div>
-              <h1 className="max-w-3xl text-3xl font-black tracking-tight text-gray-900 md:text-4xl">Follow-Up Extension Reasons</h1>
-              <p className="mt-2 max-w-3xl text-sm font-semibold text-gray-500">
+              <h1 className="ui-page-title">Follow-Up Extension Reasons</h1>
+              <p className="mt-2 max-w-3xl text-sm text-ink-faint">
                 Configure standardized follow-up extension / snooze reasons for reminders and calendar dates.
               </p>
             </motion.div>
 
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(260px,1fr)_220px_auto]">
               <label className="relative">
-                <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint" />
                 <input
                   value={searchDraft}
                   onChange={(event) => setSearchDraft(event.target.value)}
                   placeholder="Search reasons"
-                  className="w-full rounded-2xl border border-gray-200 bg-white py-3 pl-11 pr-4 text-sm font-semibold text-gray-900 shadow-sm outline-none transition-all placeholder:text-gray-400 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100"
+                  className="ui-input pl-11 pr-4"
                 />
               </label>
 
@@ -136,7 +131,7 @@ const FollowUpExtensionReasonsPage: React.FC = () => {
                     setModalReason(null);
                     setIsModalOpen(true);
                   }}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-5 py-3 text-sm font-black text-white shadow-[0_18px_40px_-18px_rgba(16,185,129,0.8)] transition-all hover:bg-emerald-600 sm:col-span-2 xl:col-span-1"
+                  className="ui-btn ui-btn-primary w-full sm:col-span-2 xl:col-span-1"
                 >
                   <Plus className="h-4 w-4" />
                   Create Reason
@@ -146,13 +141,13 @@ const FollowUpExtensionReasonsPage: React.FC = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <div className="inline-flex items-center gap-2 rounded-2xl border border-gray-200 bg-white px-4 py-3 text-sm font-semibold text-gray-600 shadow-sm">
-              <Filter className="h-4 w-4 text-gray-400" />
+            <div className="inline-flex items-center gap-2 ui-surface px-4 py-3 text-sm text-ink-soft">
+              <Filter className="h-4 w-4 text-ink-faint" />
               <span>{appliedFilterChips.length ? 'Filters applied' : 'No filters applied'}</span>
             </div>
 
             {appliedFilterChips.map((chip) => (
-              <span key={chip} className="rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-black uppercase tracking-[0.18em] text-emerald-600">
+              <span key={chip} className="rounded-full bg-accent-faint px-3 py-1.5 text-xs font-semibold text-emerald-700">
                 {chip}
               </span>
             ))}
@@ -164,22 +159,22 @@ const FollowUpExtensionReasonsPage: React.FC = () => {
                   setSearchDraft('');
                   resetFilters();
                 }}
-                className="rounded-2xl border border-gray-200 bg-white px-4 py-3 text-sm font-black text-gray-700 shadow-sm transition-colors hover:bg-gray-50"
+                className="ui-btn ui-btn-secondary"
               >
                 Reset
               </button>
             ) : null}
           </div>
 
-          <section className="rounded-[2rem] border border-white/70 bg-white p-4 shadow-[0_30px_90px_-40px_rgba(15,23,42,0.18)] sm:p-6">
+          <section className="rounded-surface border border-white/70 bg-white p-4 sm:p-6">
             <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <h2 className="text-2xl font-black text-gray-900">Reasons Registry</h2>
-                <p className="mt-1 text-sm font-semibold text-gray-500">
+                <h2 className="text-2xl font-semibold text-ink">Reasons Registry</h2>
+                <p className="mt-1 text-sm text-ink-faint">
                   Manage snooze and postponement reasons for reminders.
                 </p>
               </div>
-              <div className="rounded-2xl bg-gray-50 px-4 py-3 text-sm font-black text-gray-600">
+              <div className="rounded-surface bg-canvas px-4 py-3 text-sm text-ink-soft">
                 {pagination?.total || rows.length} configured
               </div>
             </div>
@@ -203,7 +198,7 @@ const FollowUpExtensionReasonsPage: React.FC = () => {
 
             {pagination && pagination.totalPages > 1 ? (
               <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div className="text-sm font-semibold text-gray-500">
+                <div className="text-sm text-ink-faint">
                   Page {pagination.page} of {pagination.totalPages}
                 </div>
                 <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
@@ -211,7 +206,7 @@ const FollowUpExtensionReasonsPage: React.FC = () => {
                     type="button"
                     disabled={page <= 1}
                     onClick={() => setPage(page - 1)}
-                    className="rounded-2xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-black text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="ui-btn ui-btn-secondary"
                   >
                     Previous
                   </button>
@@ -219,7 +214,7 @@ const FollowUpExtensionReasonsPage: React.FC = () => {
                     type="button"
                     disabled={page >= pagination.totalPages}
                     onClick={() => setPage(page + 1)}
-                    className="rounded-2xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-black text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="ui-btn ui-btn-secondary"
                   >
                     Next
                   </button>

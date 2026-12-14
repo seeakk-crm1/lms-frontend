@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   X,
   GripVertical,
@@ -21,6 +21,8 @@ import {
   useUpdateDashboardPreferencesMutation,
   useResetDashboardPreferencesMutation,
 } from '../../hooks/useDashboardPreferences';
+import DialogFrame from '../common/DialogFrame';
+import { OVERLAY_Z_INDEX } from '../../constants/overlayZIndex';
 
 export interface DashboardCustomizerDrawerProps {
   isOpen: boolean;
@@ -156,7 +158,7 @@ export const DashboardCustomizerDrawer: React.FC<DashboardCustomizerDrawerProps>
 
   const drawerNode = (
     <AnimatePresence>
-      <div className="fixed inset-0 z-[9990] flex justify-end bg-gray-900/60 backdrop-blur-sm">
+      <div style={{ zIndex: OVERLAY_Z_INDEX.PAGE_DRAWER }} className="fixed inset-0 flex justify-end bg-gray-900/50">
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -170,25 +172,28 @@ export const DashboardCustomizerDrawer: React.FC<DashboardCustomizerDrawerProps>
           animate={{ x: 0 }}
           exit={{ x: '100%' }}
           transition={{ type: 'spring', damping: 25, stiffness: 220 }}
-          className="relative z-10 flex h-full w-full max-w-lg flex-col bg-white shadow-2xl"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="dashboard-customizer-title"
+          className="relative z-10 flex h-full w-full max-w-lg flex-col bg-white shadow-float"
         >
           {/* Header */}
-          <div className="flex items-center justify-between border-b border-gray-100 px-6 py-5 bg-white sticky top-0 z-10">
+          <div className="flex items-center justify-between border-b border-line px-6 py-5 bg-white sticky top-0 z-10">
             <div className="flex items-center gap-3">
-              <span className="p-2.5 rounded-2xl bg-emerald-100 text-emerald-700">
+              <span className="ui-kpi-icon">
                 <SlidersHorizontal className="h-5 w-5" />
               </span>
               <div>
-                <h3 className="text-base font-black text-gray-900 leading-tight">Customize Dashboard</h3>
-                <p className="text-xs font-semibold text-gray-500 mt-0.5">
+                <h3 id="dashboard-customizer-title" className="text-base font-semibold text-ink leading-tight">Customize Dashboard</h3>
+                <p className="text-xs text-ink-faint mt-0.5">
                   Choose which cards and sections appear on your dashboard.
                 </p>
               </div>
             </div>
-            <button
+            <button aria-label="Close"
               type="button"
               onClick={onClose}
-              className="rounded-xl border border-gray-200 p-2 text-gray-400 hover:bg-gray-50 transition-colors"
+              className="ui-icon-btn h-8 w-8"
             >
               <X className="h-4 w-4" />
             </button>
@@ -199,10 +204,10 @@ export const DashboardCustomizerDrawer: React.FC<DashboardCustomizerDrawerProps>
             {/* Group A: Dashboard Cards */}
             <div className="space-y-3.5">
               <div className="flex items-center justify-between">
-                <h4 className="text-xs font-black uppercase tracking-widest text-emerald-700">
+                <h4 className="text-xs font-semibold text-emerald-700">
                   Dashboard Cards ({cards.length})
                 </h4>
-                <span className="text-[11px] font-semibold text-gray-400">
+                <span className="text-xs text-ink-faint">
                   {cards.filter((c) => c.isVisible).length} visible
                 </span>
               </div>
@@ -211,10 +216,10 @@ export const DashboardCustomizerDrawer: React.FC<DashboardCustomizerDrawerProps>
                 {cards.map((card, idx) => (
                   <div
                     key={card.key}
-                    className={`flex flex-col gap-2 rounded-2xl border p-3.5 transition-all ${
+                    className={`flex flex-col gap-2 rounded-surface border p-3.5 transition-colors ${
                       card.isVisible
-                        ? 'border-gray-200 bg-white shadow-sm'
-                        : 'border-gray-100 bg-gray-50/60 opacity-60'
+                        ? 'border-line bg-white '
+                        : 'border-line bg-canvas opacity-60'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-3">
@@ -223,14 +228,14 @@ export const DashboardCustomizerDrawer: React.FC<DashboardCustomizerDrawerProps>
                           type="checkbox"
                           checked={card.isVisible}
                           onChange={() => handleToggleCard(card.key)}
-                          className="h-4 w-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer"
+                          className="h-4 w-4 rounded border-gray-300 text-emerald-700 focus:ring-emerald-500 cursor-pointer"
                         />
                         <div>
-                          <p className="text-xs font-black text-gray-900 leading-snug">
+                          <p className="text-xs font-semibold text-ink leading-snug">
                             {card.defaultTitle}
                           </p>
                           {card.customTitle && card.customTitle !== card.defaultTitle ? (
-                            <p className="text-[10px] font-semibold text-emerald-700 flex items-center gap-1 mt-0.5">
+                            <p className="text-xs font-semibold text-emerald-700 flex items-center gap-1 mt-0.5">
                               <Info className="h-3 w-3" /> Original: {card.defaultTitle}
                             </p>
                           ) : null}
@@ -242,7 +247,7 @@ export const DashboardCustomizerDrawer: React.FC<DashboardCustomizerDrawerProps>
                           type="button"
                           disabled={idx === 0}
                           onClick={() => handleMoveCard(idx, 'up')}
-                          className="rounded-lg p-1 text-gray-400 hover:bg-gray-100 disabled:opacity-30"
+                          className="ui-icon-btn h-8 w-8"
                           title="Move up"
                         >
                           <ChevronUp className="h-4 w-4" />
@@ -251,7 +256,7 @@ export const DashboardCustomizerDrawer: React.FC<DashboardCustomizerDrawerProps>
                           type="button"
                           disabled={idx === cards.length - 1}
                           onClick={() => handleMoveCard(idx, 'down')}
-                          className="rounded-lg p-1 text-gray-400 hover:bg-gray-100 disabled:opacity-30"
+                          className="ui-icon-btn h-8 w-8"
                           title="Move down"
                         >
                           <ChevronDown className="h-4 w-4" />
@@ -260,8 +265,8 @@ export const DashboardCustomizerDrawer: React.FC<DashboardCustomizerDrawerProps>
                     </div>
 
                     {canRename && (
-                      <div className="pt-1.5 border-t border-gray-100/80">
-                        <label className="block text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1">
+                      <div className="pt-1.5 border-t border-line">
+                        <label className="ui-label block mb-1">
                           Display Name
                         </label>
                         <input
@@ -269,7 +274,7 @@ export const DashboardCustomizerDrawer: React.FC<DashboardCustomizerDrawerProps>
                           value={card.customTitle ?? card.defaultTitle}
                           placeholder={card.defaultTitle}
                           onChange={(e) => handleRenameCard(card.key, e.target.value)}
-                          className="w-full rounded-xl border border-gray-200 px-3 py-1.5 text-xs font-semibold text-gray-800 focus:border-emerald-500 focus:outline-none"
+                          className="ui-input"
                         />
                       </div>
                     )}
@@ -279,12 +284,12 @@ export const DashboardCustomizerDrawer: React.FC<DashboardCustomizerDrawerProps>
             </div>
 
             {/* Group B: Dashboard Sections */}
-            <div className="space-y-3.5 pt-2 border-t border-gray-100">
+            <div className="space-y-3.5 pt-2 border-t border-line">
               <div className="flex items-center justify-between">
-                <h4 className="text-xs font-black uppercase tracking-widest text-emerald-700">
+                <h4 className="text-xs font-semibold text-emerald-700">
                   Dashboard Sections ({sections.length})
                 </h4>
-                <span className="text-[11px] font-semibold text-gray-400">
+                <span className="text-xs text-ink-faint">
                   {sections.filter((s) => s.isVisible).length} visible
                 </span>
               </div>
@@ -293,10 +298,10 @@ export const DashboardCustomizerDrawer: React.FC<DashboardCustomizerDrawerProps>
                 {sections.map((sec, idx) => (
                   <div
                     key={sec.key}
-                    className={`flex flex-col gap-2 rounded-2xl border p-3.5 transition-all ${
+                    className={`flex flex-col gap-2 rounded-surface border p-3.5 transition-colors ${
                       sec.isVisible
-                        ? 'border-gray-200 bg-white shadow-sm'
-                        : 'border-gray-100 bg-gray-50/60 opacity-60'
+                        ? 'border-line bg-white '
+                        : 'border-line bg-canvas opacity-60'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-3">
@@ -305,14 +310,14 @@ export const DashboardCustomizerDrawer: React.FC<DashboardCustomizerDrawerProps>
                           type="checkbox"
                           checked={sec.isVisible}
                           onChange={() => handleToggleSection(sec.key)}
-                          className="h-4 w-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer"
+                          className="h-4 w-4 rounded border-gray-300 text-emerald-700 focus:ring-emerald-500 cursor-pointer"
                         />
                         <div>
-                          <p className="text-xs font-black text-gray-900 leading-snug">
+                          <p className="text-xs font-semibold text-ink leading-snug">
                             {sec.defaultTitle}
                           </p>
                           {sec.customTitle && sec.customTitle !== sec.defaultTitle ? (
-                            <p className="text-[10px] font-semibold text-emerald-700 flex items-center gap-1 mt-0.5">
+                            <p className="text-xs font-semibold text-emerald-700 flex items-center gap-1 mt-0.5">
                               <Info className="h-3 w-3" /> Original: {sec.defaultTitle}
                             </p>
                           ) : null}
@@ -324,7 +329,7 @@ export const DashboardCustomizerDrawer: React.FC<DashboardCustomizerDrawerProps>
                           type="button"
                           disabled={idx === 0}
                           onClick={() => handleMoveSection(idx, 'up')}
-                          className="rounded-lg p-1 text-gray-400 hover:bg-gray-100 disabled:opacity-30"
+                          className="ui-icon-btn h-8 w-8"
                           title="Move up"
                         >
                           <ChevronUp className="h-4 w-4" />
@@ -333,7 +338,7 @@ export const DashboardCustomizerDrawer: React.FC<DashboardCustomizerDrawerProps>
                           type="button"
                           disabled={idx === sections.length - 1}
                           onClick={() => handleMoveSection(idx, 'down')}
-                          className="rounded-lg p-1 text-gray-400 hover:bg-gray-100 disabled:opacity-30"
+                          className="ui-icon-btn h-8 w-8"
                           title="Move down"
                         >
                           <ChevronDown className="h-4 w-4" />
@@ -342,8 +347,8 @@ export const DashboardCustomizerDrawer: React.FC<DashboardCustomizerDrawerProps>
                     </div>
 
                     {canRename && (
-                      <div className="pt-1.5 border-t border-gray-100/80">
-                        <label className="block text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1">
+                      <div className="pt-1.5 border-t border-line">
+                        <label className="ui-label block mb-1">
                           Display Name
                         </label>
                         <input
@@ -351,7 +356,7 @@ export const DashboardCustomizerDrawer: React.FC<DashboardCustomizerDrawerProps>
                           value={sec.customTitle ?? sec.defaultTitle}
                           placeholder={sec.defaultTitle}
                           onChange={(e) => handleRenameSection(sec.key, e.target.value)}
-                          className="w-full rounded-xl border border-gray-200 px-3 py-1.5 text-xs font-semibold text-gray-800 focus:border-emerald-500 focus:outline-none"
+                          className="ui-input"
                         />
                       </div>
                     )}
@@ -362,13 +367,13 @@ export const DashboardCustomizerDrawer: React.FC<DashboardCustomizerDrawerProps>
           </div>
 
           {/* Drawer Footer */}
-          <div className="flex items-center justify-between border-t border-gray-100 px-6 py-4 bg-white sticky bottom-0 z-10">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-4 sm:px-6 bg-white sticky bottom-0 z-10">
             <button
               type="button"
               onClick={() => setIsResetConfirmOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 px-3.5 py-2 text-xs font-bold text-gray-600 hover:bg-gray-50 transition-colors"
+              className="ui-btn ui-btn-secondary"
             >
-              <RotateCcw className="h-3.5 w-3.5 text-gray-400" />
+              <RotateCcw className="h-3.5 w-3.5 text-ink-faint" />
               Reset to Default
             </button>
 
@@ -376,7 +381,7 @@ export const DashboardCustomizerDrawer: React.FC<DashboardCustomizerDrawerProps>
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-xl border border-gray-200 px-4 py-2 text-xs font-bold text-gray-700 hover:bg-gray-50 transition-colors"
+                className="ui-btn ui-btn-secondary"
               >
                 Cancel
               </button>
@@ -384,7 +389,7 @@ export const DashboardCustomizerDrawer: React.FC<DashboardCustomizerDrawerProps>
                 type="button"
                 disabled={updateMut.isPending}
                 onClick={handleSave}
-                className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2 text-xs font-bold text-white shadow-md shadow-emerald-600/20 hover:bg-emerald-700 disabled:opacity-50 transition-all cursor-pointer"
+                className="ui-btn ui-btn-primary"
               >
                 {updateMut.isPending ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -400,58 +405,49 @@ export const DashboardCustomizerDrawer: React.FC<DashboardCustomizerDrawerProps>
         {/* Reset Confirmation Modal */}
         <AnimatePresence>
           {isResetConfirmOpen && (
-            <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4">
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                onClick={() => setIsResetConfirmOpen(false)}
-                className="absolute inset-0 bg-gray-900/60 backdrop-blur-sm"
-              />
-              <motion.div
-                initial={{ opacity: 0, scale: 0.95, y: 12 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.95, y: 12 }}
-                className="relative z-10 w-full max-w-sm overflow-hidden rounded-3xl bg-white p-6 shadow-2xl border border-gray-100 space-y-4"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="p-3 rounded-2xl bg-amber-100 text-amber-700">
-                    <RotateCcw className="h-6 w-6" />
-                  </div>
-                  <div>
-                    <h4 className="text-base font-black text-gray-900">Reset Dashboard?</h4>
-                    <p className="text-xs font-semibold text-gray-500 mt-0.5">
-                      Restores default visibility, order, and display names.
-                    </p>
-                  </div>
+            <DialogFrame
+              labelledBy="dashboard-customizer-drawer-confirm-title"
+              zIndex={OVERLAY_Z_INDEX.CRITICAL_MODAL}
+              onDismiss={() => setIsResetConfirmOpen(false)}
+              className="max-w-sm overflow-hidden p-6 space-y-4"
+            >
+              <div className="flex items-center gap-3">
+                <div className="p-3 rounded-surface bg-amber-100 text-amber-700">
+                  <RotateCcw className="h-6 w-6" />
                 </div>
+                <div>
+                  <h4 id="dashboard-customizer-drawer-confirm-title" className="text-base font-semibold text-ink">Reset Dashboard?</h4>
+                  <p className="text-xs text-ink-faint mt-0.5">
+                    Restores default visibility, order, and display names.
+                  </p>
+                </div>
+              </div>
 
-                <div className="flex items-center gap-2 pt-2">
-                  <button
-                    type="button"
-                    onClick={() => setIsResetConfirmOpen(false)}
-                    className="flex-1 rounded-xl border border-gray-200 py-2.5 text-xs font-bold text-gray-700 hover:bg-gray-50"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="button"
-                    disabled={resetMut.isPending}
-                    onClick={handleConfirmReset}
-                    className="flex-1 rounded-xl bg-amber-600 py-2.5 text-xs font-black text-white hover:bg-amber-700 disabled:opacity-50 shadow-md shadow-amber-600/20 inline-flex items-center justify-center gap-1.5"
-                  >
-                    {resetMut.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Reset'}
-                  </button>
-                </div>
-              </motion.div>
-            </div>
+              <div className="flex items-center gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setIsResetConfirmOpen(false)}
+                  className="ui-btn ui-btn-secondary flex-1"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={resetMut.isPending}
+                  onClick={handleConfirmReset}
+                  className="ui-btn ui-btn-primary flex-1"
+                >
+                  {resetMut.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Reset'}
+                </button>
+              </div>
+            </DialogFrame>
           )}
         </AnimatePresence>
       </div>
     </AnimatePresence>
   );
 
-  return typeof document !== 'undefined' ? createPortal(drawerNode, document.body) : drawerNode;
+  return createPortal(drawerNode, document.body);
 };
 
 export default DashboardCustomizerDrawer;

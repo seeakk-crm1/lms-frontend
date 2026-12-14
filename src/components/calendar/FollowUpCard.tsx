@@ -28,32 +28,32 @@ const FollowUpCard: React.FC<Props> = ({ followUp, compact = false, onComplete, 
       whileHover={{ y: -2 }}
       type="button"
       onClick={() => onOpen?.(followUp)}
-      className="w-full rounded-2xl border border-red-200 bg-red-50/70 p-3 text-left shadow-sm transition-colors hover:border-red-300 hover:bg-red-50"
+      className="w-full rounded-surface border border-red-200 bg-red-50/70 p-3 text-left transition-colors hover:border-red-300 hover:bg-red-50"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <div className="rounded-xl bg-emerald-50 p-2 text-emerald-600">
+            <div className="ui-kpi-icon">
               <Icon className="h-4 w-4" />
             </div>
             <div className="min-w-0">
-              <p className="truncate text-sm font-black text-gray-900">{followUp.lead?.name || followUp.user.displayName}</p>
-              <p className="text-[11px] font-bold uppercase tracking-widest text-gray-400">
+              <p className="truncate text-sm font-semibold text-ink">{followUp.lead?.name || followUp.user.displayName}</p>
+              <p className="text-xs text-ink-faint">
                 {formatFollowUpTypeLabel(followUp.type)}
               </p>
             </div>
           </div>
-          <p className="mt-2 text-xs font-semibold text-gray-500">
-            Lead ID: <span className="font-black text-gray-700">{followUp.leadId}</span>
+          <p className="mt-2 text-xs text-ink-faint">
+            Lead ID: <span className="font-semibold text-gray-700">{followUp.leadId}</span>
           </p>
           {!compact && (followUp.recentDescription || followUp.description) ? (
-            <p className="mt-2 line-clamp-2 text-xs text-gray-500">{followUp.recentDescription || followUp.description}</p>
+            <p className="mt-2 line-clamp-2 text-xs text-ink-faint">{followUp.recentDescription || followUp.description}</p>
           ) : null}
         </div>
 
         <span
-          className={`rounded-full px-2.5 py-1 text-[10px] font-black uppercase tracking-widest ${
-            followUp.status === 'COMPLETED' ? 'bg-blue-50 text-blue-600' : 'bg-amber-50 text-amber-700'
+          className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
+            followUp.status === 'COMPLETED' ? 'bg-accent-soft text-emerald-800' : 'bg-amber-50 text-amber-700'
           }`}
         >
           {followUp.status}
@@ -61,7 +61,7 @@ const FollowUpCard: React.FC<Props> = ({ followUp, compact = false, onComplete, 
       </div>
 
       <div className="mt-3 flex items-center justify-between gap-2">
-        <p className="text-[11px] font-bold text-gray-500">{format(new Date(followUp.scheduledAt), 'dd MMM, hh:mm a')}</p>
+        <p className="text-xs text-ink-faint">{format(new Date(followUp.scheduledAt), 'dd MMM, hh:mm a')}</p>
         <div className="flex items-center gap-1.5">
           <WhatsAppActionButton
             phone={followUp.lead?.phone}
@@ -81,7 +81,7 @@ const FollowUpCard: React.FC<Props> = ({ followUp, compact = false, onComplete, 
                 event.stopPropagation();
                 onComplete(followUp);
               }}
-              className="rounded-xl bg-emerald-500 px-3 py-1.5 text-[11px] font-black text-white hover:bg-emerald-600"
+              className="ui-btn ui-btn-primary"
             >
               Complete
             </button>

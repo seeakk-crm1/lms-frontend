@@ -98,18 +98,18 @@ const CalendarView: React.FC<Props> = ({
 
   if (view !== 'month') {
     return (
-      <div className="flex flex-col items-center justify-center rounded-3xl border border-gray-100 bg-white p-10 text-center shadow-sm">
-        <p className="text-sm font-semibold text-gray-500">The advanced calendar redesign only supports Month view currently.</p>
+      <div className="flex flex-col items-center justify-center ui-surface p-10 text-center">
+        <p className="text-sm text-ink-faint">The advanced calendar redesign only supports Month view currently.</p>
       </div>
     );
   }
 
   return (
     <>
-      <div className="rounded-3xl border border-gray-100 bg-white p-4 shadow-sm md:p-6">
-        <div className="mb-3 grid grid-cols-7 gap-3">
+      <div className="ui-surface p-4 md:p-6">
+        <div className="mb-3 grid grid-cols-7 gap-1 sm:gap-2">
           {dayNames.map((day) => (
-            <div key={day} className="px-2 text-center text-[11px] font-black uppercase tracking-widest text-gray-400">
+            <div key={day} className="px-2 text-center text-xs text-ink-faint">
               {day}
             </div>
           ))}
@@ -121,7 +121,7 @@ const CalendarView: React.FC<Props> = ({
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            className="grid grid-cols-7 gap-3"
+            className="grid grid-cols-7 gap-1 sm:gap-2"
           >
             {monthDays.map((day) => {
               const key = format(day, 'yyyy-MM-dd');
@@ -131,18 +131,17 @@ const CalendarView: React.FC<Props> = ({
               return (
                 <motion.div
                   key={key}
-                  whileHover={{ y: -2 }}
-                  className={`flex min-h-[160px] flex-col rounded-2xl border p-3 transition-all ${
+                  className={`flex min-h-24 min-w-0 flex-col rounded-control border p-1 sm:min-h-36 sm:p-2 transition-colors ${
                     isCurrentMonth
-                      ? 'border-gray-100 bg-gray-50/30 hover:border-emerald-200 hover:bg-white'
-                      : 'border-gray-50 bg-gray-50/60 opacity-60'
+                      ? 'border-accent/15 bg-canvas hover:border-accent/50 hover:bg-white'
+                      : 'border-transparent bg-canvas opacity-60'
                   }`}
                 >
-                  <div className="mb-3 flex items-center justify-between">
+                  <div className="mb-1 flex items-center justify-between">
                     <button
                       type="button"
                       onClick={() => onSelectDate(day.toISOString())}
-                      className={`text-sm font-black hover:text-emerald-600 ${isCurrentMonth ? 'text-gray-900' : 'text-gray-400'}`}
+                      className={`text-sm font-semibold hover:text-emerald-700 ${isCurrentMonth ? 'text-ink' : 'text-ink-faint'}`}
                     >
                       {format(day, 'dd')}
                     </button>
@@ -166,21 +165,15 @@ const CalendarView: React.FC<Props> = ({
                                   sf.count,
                                 )
                               }
-                              className="flex w-full items-center justify-between rounded-lg border px-2 py-1 text-left transition-colors"
-                              style={{
-                                borderColor: `${chipColor}40`,
-                                backgroundColor: isOverdueChip ? '#fef2f2' : `${sf.color}15`,
-                              }}
+                              className={`flex w-full cursor-pointer items-center gap-1.5 rounded-md border px-1.5 py-1 text-left text-xs transition-colors ${
+                                isOverdueChip ? 'border-red-200 bg-red-50 text-red-800 hover:bg-red-100' : 'border-line bg-white text-gray-700 hover:bg-accent-faint'
+                              }`}
                             >
-                              <span className="truncate text-[10px] font-bold" style={{ color: chipColor }}>
+                              <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: chipColor }} aria-hidden="true" />
+                              <span className="min-w-0 flex-1 truncate max-sm:sr-only">
                                 {calendarStageLabel(sf)} Follow-Up - {sf.count}
                               </span>
-                              <span
-                                className="rounded-full px-1.5 py-0.5 text-[9px] font-black"
-                                style={{ backgroundColor: `${chipColor}30`, color: chipColor }}
-                              >
-                                {sf.count}
-                              </span>
+                              <span className="font-semibold tabular-nums">{sf.count}</span>
                             </button>
                           );
                         })
@@ -194,18 +187,13 @@ const CalendarView: React.FC<Props> = ({
                             onClick={() =>
                               openDetails(key, 'LEAD_STAGE_CREATED', `${calendarStageLabel(st)} Created - ${st.count}`, st.stageId, st.count)
                             }
-                            className="flex w-full items-center justify-between rounded-lg border px-2 py-1 text-left transition-colors"
-                            style={{ borderColor: `${st.color}40`, backgroundColor: `${st.color}15` }}
-                          >
-                            <span className="truncate text-[10px] font-bold" style={{ color: st.color }}>
-                              {calendarStageLabel(st)} Created - {st.count}
-                            </span>
-                            <span
-                              className="rounded-full px-1.5 py-0.5 text-[9px] font-black"
-                              style={{ backgroundColor: `${st.color}30`, color: st.color }}
+                            className="flex w-full cursor-pointer items-center gap-1.5 rounded-md border border-line bg-white px-1.5 py-1 text-left text-xs text-gray-700 transition-colors hover:bg-accent-faint"
                             >
-                              {st.count}
-                            </span>
+                              <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: st.color }} aria-hidden="true" />
+                              <span className="min-w-0 flex-1 truncate max-sm:sr-only">
+                                {calendarStageLabel(st)} Created - {st.count}
+                              </span>
+                              <span className="font-semibold tabular-nums">{st.count}</span>
                           </button>
                         ))}
 
@@ -215,18 +203,13 @@ const CalendarView: React.FC<Props> = ({
                             onClick={() =>
                               openDetails(key, 'STAGE_CREATED', `${calendarStageLabel(st)} Created - ${st.count}`, st.stageId, st.count)
                             }
-                            className="flex w-full items-center justify-between rounded-lg border px-2 py-1 text-left transition-colors"
-                            style={{ borderColor: `${st.color}40`, backgroundColor: `${st.color}15` }}
-                          >
-                            <span className="truncate text-[10px] font-bold" style={{ color: st.color }}>
-                              {calendarStageLabel(st)} Created - {st.count}
-                            </span>
-                            <span
-                              className="rounded-full px-1.5 py-0.5 text-[9px] font-black"
-                              style={{ backgroundColor: `${st.color}30`, color: st.color }}
+                            className="flex w-full cursor-pointer items-center gap-1.5 rounded-md border border-line bg-white px-1.5 py-1 text-left text-xs text-gray-700 transition-colors hover:bg-accent-faint"
                             >
-                              {st.count}
-                            </span>
+                              <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: st.color }} aria-hidden="true" />
+                              <span className="min-w-0 flex-1 truncate max-sm:sr-only">
+                                {calendarStageLabel(st)} Created - {st.count}
+                              </span>
+                              <span className="font-semibold tabular-nums">{st.count}</span>
                           </button>
                         ))}
                       </>

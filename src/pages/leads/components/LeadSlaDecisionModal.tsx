@@ -1,9 +1,9 @@
 import React, { memo, useEffect, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence } from 'framer-motion';
 import { AlarmClock, AlertTriangle, ArrowRightCircle } from 'lucide-react';
 import SearchableSelect from '../../../components/SearchableSelect';
 import type { LeadListItem } from '../../../types/lead.types';
+import DialogFrame from '../../../components/common/DialogFrame';
 
 interface LeadSlaDecisionModalProps {
   isOpen: boolean;
@@ -15,8 +15,7 @@ interface LeadSlaDecisionModalProps {
   onMoveToLob: (payload: { reasonId: string; remarks: string }) => void;
 }
 
-const inputClassName =
-  'w-full rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm font-semibold text-gray-900 outline-none transition-all placeholder:text-gray-400 focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10';
+const inputClassName = 'ui-input';
 
 const LeadSlaDecisionModal: React.FC<LeadSlaDecisionModalProps> = ({
   isOpen,
@@ -71,130 +70,118 @@ const LeadSlaDecisionModal: React.FC<LeadSlaDecisionModalProps> = ({
   const modalNode = (
     <AnimatePresence>
       {isOpen && lead ? (
-        <div className="fixed inset-0 z-[10500] flex items-end justify-center p-0 sm:items-center sm:p-4">
-          <motion.button
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={onClose}
-            className="absolute inset-0 bg-slate-950/55 backdrop-blur-sm"
-            aria-label="Close lifecycle SLA modal"
-          />
-
-          <motion.div
-            initial={{ opacity: 0, y: 22, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 16, scale: 0.97 }}
-            className="relative w-full max-w-2xl rounded-t-3xl border border-slate-100 bg-white shadow-2xl sm:rounded-3xl"
-          >
-            <div className="border-b border-slate-100 px-5 py-4 sm:px-6">
-              <div className="mb-2 flex items-center gap-2 text-amber-600">
-                <AlarmClock className="h-5 w-5" />
-                <span className="text-xs font-black uppercase tracking-[0.28em]">Lifecycle Warning</span>
-              </div>
-              <h3 className="text-xl font-black text-slate-900">{lead.name} needs a lifecycle decision</h3>
-              <p className="mt-1 text-sm font-semibold text-slate-500">
-                This lead will hit its lifecycle deadline on {expiryText}. Extend the timer if work is still active, or move it to LOB now. If no action is taken before the deadline, the system will move it to LOB automatically.
-              </p>
+        <DialogFrame
+          labelledBy="lead-sla-decision-modal-title"
+          onDismiss={onClose}
+          className="max-w-2xl"
+        >
+          <div className="border-b border-line px-5 py-4 sm:px-6">
+            <div className="mb-2 flex items-center gap-2 text-amber-700">
+              <AlarmClock className="h-5 w-5" />
+              <span className="text-xs font-semibold">Lifecycle Warning</span>
             </div>
+            <h3 id="lead-sla-decision-modal-title" className="text-base font-semibold text-ink">{lead.name} needs a lifecycle decision</h3>
+            <p className="mt-1 text-sm text-ink-faint">
+              This lead will hit its lifecycle deadline on {expiryText}. Extend the timer if work is still active, or move it to LOB now. If no action is taken before the deadline, the system will move it to LOB automatically.
+            </p>
+          </div>
 
-            <div className="grid gap-5 px-5 py-5 sm:px-6 lg:grid-cols-2">
-              <section className="rounded-3xl border border-emerald-100 bg-emerald-50/70 p-4">
-                <div className="mb-3 flex items-center gap-2 text-emerald-700">
-                  <AlarmClock className="h-4 w-4" />
-                  <h4 className="text-sm font-black">Extend Lead Timer</h4>
-                </div>
-                <p className="text-sm font-semibold text-emerald-800/80">
-                  Add extra days when the opportunity is still active and the team needs more time.
-                </p>
+          <div className="grid gap-5 px-5 py-5 sm:px-6 lg:grid-cols-2">
+            <section className="rounded-surface border border-accent/30 bg-canvas p-4">
+              <div className="mb-3 flex items-center gap-2 text-emerald-700">
+                <AlarmClock className="h-4 w-4" />
+                <h4 className="text-sm font-semibold">Extend Lead Timer</h4>
+              </div>
+              <p className="text-sm font-semibold text-emerald-800/80">
+                Add extra days when the opportunity is still active and the team needs more time.
+              </p>
 
-                <div className="mt-4">
-                  <label className="mb-2 block text-sm font-black text-slate-900">Extra Days</label>
-                  <input
-                    type="number"
-                    min={1}
-                    value={extraDays}
-                    onChange={(event) => setExtraDays(event.target.value)}
-                    className={inputClassName}
-                    placeholder="1"
+              <div className="mt-4">
+                <label className="ui-label mb-2 block">Extra Days</label>
+                <input
+                  type="number"
+                  min={1}
+                  value={extraDays}
+                  onChange={(event) => setExtraDays(event.target.value)}
+                  className={inputClassName}
+                  placeholder="1"
+                />
+              </div>
+
+              <button
+                type="button"
+                onClick={handleExtend}
+                disabled={isSubmitting}
+                className="ui-btn ui-btn-primary mt-4 w-full"
+              >
+                <ArrowRightCircle className="h-4 w-4" />
+                {isSubmitting ? 'Updating…' : 'Extend Lead'}
+              </button>
+            </section>
+
+            <section className="rounded-surface border border-red-100 bg-red-50/70 p-4">
+              <div className="mb-3 flex items-center gap-2 text-red-700">
+                <AlertTriangle className="h-4 w-4" />
+                <h4 className="text-sm font-semibold">Move to LOB</h4>
+              </div>
+              <p className="text-sm font-semibold text-red-800/80">
+                Use this when the opportunity should exit the active pipeline and be tracked as loss of business.
+              </p>
+
+              <div className="mt-4 space-y-4">
+                <div>
+                  <label className="ui-label mb-2 block">LOB Reason</label>
+                  <SearchableSelect
+                    options={lobReasonOptions}
+                    value={reasonId}
+                    onChange={(event) => setReasonId(event.target.value)}
+                    placeholder={lobReasonOptions.length ? 'Select LOB reason' : 'No active LOB reasons'}
+                    name="reasonId"
                   />
                 </div>
 
-                <button
-                  type="button"
-                  onClick={handleExtend}
-                  disabled={isSubmitting}
-                  className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-4 py-3 text-sm font-black text-white shadow-lg shadow-emerald-500/20 transition-all hover:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-70"
-                >
-                  <ArrowRightCircle className="h-4 w-4" />
-                  {isSubmitting ? 'Updating…' : 'Extend Lead'}
-                </button>
-              </section>
-
-              <section className="rounded-3xl border border-rose-100 bg-rose-50/70 p-4">
-                <div className="mb-3 flex items-center gap-2 text-rose-700">
-                  <AlertTriangle className="h-4 w-4" />
-                  <h4 className="text-sm font-black">Move to LOB</h4>
+                <div>
+                  <label className="ui-label mb-2 block">Remarks <span className="text-xs text-ink-faint">(Optional)</span></label>
+                  <textarea
+                    rows={4}
+                    value={remarks}
+                    onChange={(event) => setRemarks(event.target.value)}
+                    className={`${inputClassName} resize-none`}
+                    placeholder="Explain why the lead should move to LOB"
+                  />
                 </div>
-                <p className="text-sm font-semibold text-rose-800/80">
-                  Use this when the opportunity should exit the active pipeline and be tracked as loss of business.
-                </p>
-
-                <div className="mt-4 space-y-4">
-                  <div>
-                    <label className="mb-2 block text-sm font-black text-slate-900">LOB Reason</label>
-                    <SearchableSelect
-                      options={lobReasonOptions}
-                      value={reasonId}
-                      onChange={(event) => setReasonId(event.target.value)}
-                      placeholder={lobReasonOptions.length ? 'Select LOB reason' : 'No active LOB reasons'}
-                      name="reasonId"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="mb-2 block text-sm font-black text-slate-900">Remarks <span className="text-xs font-semibold text-slate-400">(Optional)</span></label>
-                    <textarea
-                      rows={4}
-                      value={remarks}
-                      onChange={(event) => setRemarks(event.target.value)}
-                      className={`${inputClassName} resize-none`}
-                      placeholder="Explain why the lead should move to LOB"
-                    />
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={handleMoveToLob}
-                  disabled={isSubmitting}
-                  className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-rose-500 px-4 py-3 text-sm font-black text-white shadow-lg shadow-rose-500/20 transition-all hover:bg-rose-600 disabled:cursor-not-allowed disabled:opacity-70"
-                >
-                  <AlertTriangle className="h-4 w-4" />
-                  {isSubmitting ? 'Updating…' : 'Move to LOB'}
-                </button>
-              </section>
-            </div>
-
-            <div className="border-t border-slate-100 px-5 py-4 sm:px-6">
-              {error ? <p className="mb-3 text-sm font-bold text-rose-600">{error}</p> : null}
-              <div className="flex justify-end">
-                <button
-                  type="button"
-                  onClick={onClose}
-                  className="rounded-2xl border border-slate-200 px-4 py-3 text-sm font-black text-slate-500 transition-colors hover:bg-slate-50"
-                >
-                  Decide later
-                </button>
               </div>
+
+              <button
+                type="button"
+                onClick={handleMoveToLob}
+                disabled={isSubmitting}
+                className="ui-btn ui-btn-danger mt-4 w-full"
+              >
+                <AlertTriangle className="h-4 w-4" />
+                {isSubmitting ? 'Updating…' : 'Move to LOB'}
+              </button>
+            </section>
+          </div>
+
+          <div className="border-t border-line px-5 py-4 sm:px-6">
+            {error ? <p className="mb-3 text-sm font-medium text-red-700">{error}</p> : null}
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={onClose}
+                className="ui-btn ui-btn-secondary"
+              >
+                Decide later
+              </button>
             </div>
-          </motion.div>
-        </div>
+          </div>
+        </DialogFrame>
       ) : null}
     </AnimatePresence>
   );
 
-  return typeof document !== 'undefined' ? createPortal(modalNode, document.body) : modalNode;
+  return modalNode;
 };
 
 export default memo(LeadSlaDecisionModal);

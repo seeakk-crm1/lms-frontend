@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { requestAdvancePayment } from '../../../services/leads.api';
+import DialogFrame from '../../../components/common/DialogFrame';
 
 interface AdvancePaymentModalProps {
   isOpen: boolean;
@@ -13,8 +13,7 @@ interface AdvancePaymentModalProps {
   currentUser?: { name?: string; displayName?: string } | null;
 }
 
-const inputClassName =
-  'w-full rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm font-semibold text-gray-900 outline-none transition-all placeholder:text-gray-400 focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10';
+const inputClassName = 'ui-input';
 
 const AdvancePaymentModal: React.FC<AdvancePaymentModalProps> = ({
   isOpen,
@@ -125,94 +124,88 @@ const AdvancePaymentModal: React.FC<AdvancePaymentModalProps> = ({
   if (!isOpen) return null;
 
   const content = (
-    <div className="fixed inset-0 z-[10500] flex items-center justify-center p-4">
-      <button
-        type="button"
-        onClick={(e) => {
-          e.stopPropagation();
-          onClose();
-        }}
-        className="absolute inset-0 bg-black/50 backdrop-blur-sm"
-        aria-label="Close modal backdrop"
-      />
-      <div className="relative w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl">
-        <h3 className="text-lg font-black text-gray-900 mb-4">Request Advance Payment</h3>
-        <div className="space-y-4">
-          <div>
-            <label className="mb-2 block text-sm font-black text-gray-900">Amount <span className="text-red-500">*</span></label>
-            <input
-              type="number"
-              min="0.01"
-              step="0.01"
-              value={advanceAmount}
-              onChange={(e) => setAdvanceAmount(e.target.value)}
-              className={inputClassName}
-              placeholder="0.00"
-            />
-          </div>
-          <div>
-            <label className="mb-2 block text-sm font-black text-gray-900">Payment Date <span className="text-red-500">*</span></label>
-            <input
-              type="date"
-              value={advancePaymentDate}
-              onChange={(e) => setAdvancePaymentDate(e.target.value)}
-              className={inputClassName}
-            />
-          </div>
-          <div>
-            <label className="mb-2 block text-sm font-black text-gray-900">Remarks</label>
-            <textarea
-              value={advanceRemarks}
-              onChange={(e) => setAdvanceRemarks(e.target.value)}
-              className={`${inputClassName} resize-none`}
-              rows={2}
-              placeholder="e.g. Check clearance details or cash reference"
-            />
-          </div>
-          <div>
-            <label className="mb-2 block text-sm font-black text-gray-900">Upload Receipt Proof (Max 1MB)</label>
-            <input
-              type="file"
-              accept="image/png, image/jpeg, image/jpg, image/webp"
-              onChange={handleProofChange}
-              className="w-full text-xs font-semibold text-gray-500 file:mr-4 file:rounded-xl file:border-0 file:bg-emerald-50 file:px-4 file:py-2 file:text-xs file:font-black file:text-emerald-700 file:transition-colors hover:file:bg-emerald-100"
-            />
-            {advanceProofUrl && (
-              <div className="mt-2 relative inline-block">
-                <img src={advanceProofUrl} alt="Preview" className="h-20 w-20 rounded-xl object-cover border border-gray-100" />
-                <button
-                  type="button"
-                  onClick={() => setAdvanceProofUrl('')}
-                  className="absolute -top-1.5 -right-1.5 rounded-full bg-red-100 p-0.5 text-red-600 hover:bg-red-200"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            )}
-          </div>
+    <DialogFrame
+      labelledBy="advance-payment-modal-title"
+      onDismiss={onClose}
+      dismissOnEscape={false}
+      className="max-w-md p-6"
+    >
+      <h3 id="advance-payment-modal-title" className="text-lg font-semibold text-ink mb-4">Request Advance Payment</h3>
+      <div className="space-y-4">
+        <div>
+          <label className="ui-label mb-2 block">Amount <span className="text-red-700">*</span></label>
+          <input
+            type="number"
+            min="0.01"
+            step="0.01"
+            value={advanceAmount}
+            onChange={(e) => setAdvanceAmount(e.target.value)}
+            className={inputClassName}
+            placeholder="0.00"
+          />
         </div>
-        <div className="mt-6 flex justify-end gap-3">
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-2xl border border-gray-200 px-4 py-2.5 text-sm font-black text-gray-500 hover:bg-gray-50"
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
-            disabled={isSubmittingAdvance || !advanceAmount || Number(advanceAmount) <= 0}
-            onClick={handleSaveAdvancePayment}
-            className="rounded-2xl bg-emerald-500 px-5 py-2.5 text-sm font-black text-white hover:bg-emerald-600 shadow-lg shadow-emerald-500/20 disabled:opacity-50"
-          >
-            {isSubmittingAdvance ? 'Submitting…' : 'Submit Request'}
-          </button>
+        <div>
+          <label className="ui-label mb-2 block">Payment Date <span className="text-red-700">*</span></label>
+          <input
+            type="date"
+            value={advancePaymentDate}
+            onChange={(e) => setAdvancePaymentDate(e.target.value)}
+            className={inputClassName}
+          />
+        </div>
+        <div>
+          <label className="ui-label mb-2 block">Remarks</label>
+          <textarea
+            value={advanceRemarks}
+            onChange={(e) => setAdvanceRemarks(e.target.value)}
+            className={`${inputClassName} resize-none`}
+            rows={2}
+            placeholder="e.g. Check clearance details or cash reference"
+          />
+        </div>
+        <div>
+          <label className="ui-label mb-2 block">Upload Receipt Proof (Max 1MB)</label>
+          <input
+            type="file"
+            accept="image/png, image/jpeg, image/jpg, image/webp"
+            onChange={handleProofChange}
+            className="w-full text-xs text-ink-faint file:mr-4 file:rounded-control file:border-0 file:bg-emerald-50 file:px-4 file:py-2 file:text-xs file:font-semibold file:text-emerald-700 file:transition-colors hover:file:bg-emerald-100"
+          />
+          {advanceProofUrl && (
+            <div className="mt-2 relative inline-block">
+              <img src={advanceProofUrl} alt="Preview" className="h-20 w-20 rounded-control object-cover border border-line" />
+              <button aria-label="Remove proof"
+                type="button"
+                onClick={() => setAdvanceProofUrl('')}
+                className="ui-icon-btn h-8 w-8 absolute"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          )}
         </div>
       </div>
-    </div>
+      <div className="mt-6 flex justify-end gap-3">
+        <button
+          type="button"
+          onClick={onClose}
+          className="ui-btn ui-btn-secondary"
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          disabled={isSubmittingAdvance || !advanceAmount || Number(advanceAmount) <= 0}
+          onClick={handleSaveAdvancePayment}
+          className="ui-btn ui-btn-primary"
+        >
+          {isSubmittingAdvance ? 'Submitting…' : 'Submit Request'}
+        </button>
+      </div>
+    </DialogFrame>
   );
 
-  return typeof document !== 'undefined' ? createPortal(content, document.body) : content;
+  return content;
 };
 
 export default AdvancePaymentModal;

@@ -19,13 +19,12 @@ import StageRulesTransitionModal, { type StageRuleValueEntry } from './StageRule
 
 const toInputValue = (date: Date) => format(date, "yyyy-MM-dd'T'HH:mm");
 
-const inputClass =
-  'w-full rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm font-semibold text-gray-900 outline-none transition-all placeholder:text-gray-400 focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10';
-const labelClass = 'mb-2 block text-sm font-black text-gray-900';
+const inputClass = 'ui-input';
+const labelClass = 'ui-label mb-1.5 block';
 
 const ReopenImpact: React.FC<{ preview: ReopenPreview }> = ({ preview }) => (
-  <div className="flex gap-3 rounded-2xl border border-amber-100 bg-amber-50 p-4">
-    <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
+  <div className="flex gap-3 rounded-surface border border-amber-100 bg-amber-50 p-4">
+    <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
     <div className="space-y-2 text-xs font-semibold leading-normal text-amber-800">
       <p>
         {preview.reversedAmount > 0
@@ -155,7 +154,7 @@ const ReopenLeadModal: React.FC<ReopenLeadModalProps> = ({ lead, stages, initial
     <>
       <div
         style={{ zIndex: OVERLAY_Z_INDEX.CHILD_MODAL_OVERLAY }}
-        className="fixed inset-0 flex items-end justify-center bg-gray-900/60 backdrop-blur-sm sm:items-center sm:p-4"
+        className="fixed inset-0 flex items-end justify-center bg-gray-900/50 sm:items-center sm:p-4"
       >
         <motion.form
           initial={{ opacity: 0, scale: 0.96, y: 16 }}
@@ -164,17 +163,17 @@ const ReopenLeadModal: React.FC<ReopenLeadModalProps> = ({ lead, stages, initial
           role="dialog"
           aria-modal="true"
           aria-labelledby="reopen-lead-title"
-          className="flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-t-[28px] bg-white shadow-2xl sm:rounded-[28px]"
+          className="flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-t-surface bg-white shadow-float sm:rounded-surface"
         >
-          <div className="flex items-center gap-3 border-b border-gray-100 p-5 sm:p-6">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-amber-50 text-amber-600">
+          <div className="flex items-center gap-3 border-b border-line p-5 sm:p-6">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-surface bg-amber-50 text-amber-700">
               <RotateCcw className="h-6 w-6" />
             </div>
             <div className="min-w-0">
-              <h2 id="reopen-lead-title" className="text-lg font-black text-gray-900 sm:text-xl">
+              <h2 id="reopen-lead-title" className="text-lg font-semibold text-ink sm:text-xl">
                 Reopen lead
               </h2>
-              <p className="truncate text-sm font-semibold text-gray-500">{lead.name}</p>
+              <p className="truncate text-sm text-ink-faint">{lead.name}</p>
             </div>
           </div>
 
@@ -182,16 +181,16 @@ const ReopenLeadModal: React.FC<ReopenLeadModalProps> = ({ lead, stages, initial
             {preview ? (
               <ReopenImpact preview={preview} />
             ) : previewQuery.isError ? (
-              <p role="alert" className="rounded-2xl border border-red-100 bg-red-50 p-4 text-sm font-semibold text-red-700">
+              <p role="alert" className="rounded-surface border border-red-100 bg-red-50 p-4 text-sm font-semibold text-red-700">
                 {getLeadRequestErrorMessage(previewQuery.error, 'Could not check what reopening would change. Close this and try again.')}
               </p>
             ) : (
-              <div role="status" aria-label="Checking what reopening would change" className="h-16 animate-pulse rounded-2xl bg-gray-100" />
+              <div role="status" aria-label="Checking what reopening would change" className="h-16 animate-pulse rounded-surface bg-gray-100" />
             )}
 
             <div>
               <label htmlFor="reopen-stage" className={labelClass}>
-                Move to stage <span className="text-red-500">*</span>
+                Move to stage <span className="text-red-700">*</span>
               </label>
               <select
                 id="reopen-stage"
@@ -212,7 +211,7 @@ const ReopenLeadModal: React.FC<ReopenLeadModalProps> = ({ lead, stages, initial
 
             <div>
               <label htmlFor="reopen-reason" className={labelClass}>
-                Reason <span className="text-red-500">*</span>
+                Reason <span className="text-red-700">*</span>
               </label>
               <textarea
                 id="reopen-reason"
@@ -231,9 +230,9 @@ const ReopenLeadModal: React.FC<ReopenLeadModalProps> = ({ lead, stages, initial
                 <label htmlFor="reopen-follow-up" className={labelClass}>
                   Next follow-up{' '}
                   {preview?.requiresNextFollowUp ? (
-                    <span className="text-red-500">*</span>
+                    <span className="text-red-700">*</span>
                   ) : (
-                    <span className="font-semibold text-gray-400">(optional)</span>
+                    <span className="text-ink-faint">(optional)</span>
                   )}
                 </label>
                 <input
@@ -264,7 +263,7 @@ const ReopenLeadModal: React.FC<ReopenLeadModalProps> = ({ lead, stages, initial
             {nextFollowUpAt && (
               <div>
                 <label htmlFor="reopen-follow-up-note" className={labelClass}>
-                  Follow-up note <span className="font-semibold text-gray-400">(optional)</span>
+                  Follow-up note <span className="text-ink-faint">(optional)</span>
                 </label>
                 <input
                   id="reopen-follow-up-note"
@@ -278,19 +277,19 @@ const ReopenLeadModal: React.FC<ReopenLeadModalProps> = ({ lead, stages, initial
             )}
           </div>
 
-          <div className="flex items-center justify-end gap-3 border-t border-gray-100 p-5 sm:p-6">
+          <div className="flex items-center justify-end gap-3 border-t border-line p-5 sm:p-6">
             <button
               type="button"
               onClick={onClose}
               disabled={isBusy}
-              className="rounded-2xl border border-gray-200 px-5 py-3 text-sm font-black text-gray-600 hover:bg-gray-50 disabled:opacity-50"
+              className="ui-btn ui-btn-secondary"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={!canSubmit}
-              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-amber-500 px-6 py-3 text-sm font-black text-white shadow-lg shadow-amber-500/20 hover:bg-amber-600 disabled:cursor-not-allowed disabled:opacity-60"
+              className="ui-btn ui-btn-primary"
             >
               <RotateCcw className="h-4 w-4" />
               {isPending ? 'Reopening…' : 'Reopen Lead'}
