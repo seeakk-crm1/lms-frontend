@@ -2,7 +2,7 @@ import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from '
 import { createPortal } from 'react-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { AnimatePresence, motion } from 'framer-motion';
-import { AlertCircle, CalendarClock, Save, Sparkles, X, Banknote, PlusCircle, FileText, History, Trash2, Eye, UploadCloud } from 'lucide-react';
+import { AlertCircle, Save, X, PlusCircle, FileText, History, Trash2, Eye, UploadCloud } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import SearchableSelect from '../../../components/SearchableSelect';
 import PhoneInput from '../../../components/common/PhoneInput';
@@ -44,8 +44,7 @@ interface LeadFormDrawerProps {
   onSuccess?: () => void;
 }
 
-const inputClassName =
-  'w-full rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm font-semibold text-gray-900 outline-none transition-all placeholder:text-gray-400 focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10';
+const inputClassName = 'ui-input';
 
 const toInputDateTime = (value?: string | null) => {
   if (!value) return '';
@@ -316,7 +315,7 @@ const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, sel
       ? getValidationMessage(validationErrors, ...field)
       : validationErrors[field];
     if (!message) return null;
-    return <p className="mt-1 text-xs font-bold text-red-600">{message}</p>;
+    return <p className="mt-1 text-sm text-red-700">{message}</p>;
   };
 
   useEffect(() => {
@@ -336,12 +335,12 @@ const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, sel
     }
   }, [isOpen, mode]);
 
-  const FieldLabel = ({ fieldKey, label, required = false, className = "mb-2 block text-sm font-black text-gray-900" }: { fieldKey: string, label: string, required?: boolean, className?: string }) => {
+  const FieldLabel = ({ fieldKey, label, required = false, className = "ui-label mb-1.5 block" }: { fieldKey: string, label: string, required?: boolean, className?: string }) => {
     const summary = fieldEdits?.summaries.find(s => s.fieldKey === fieldKey);
     const histories = fieldEdits?.histories.filter(h => h.fieldKey === fieldKey) || [];
     return (
       <label className={`${className} flex items-center`}>
-        {label} {required && <span className="text-red-500 ml-1">*</span>}
+        {label} {required && <span className="text-red-700 ml-1">*</span>}
         <FieldEditBadge summary={summary} histories={histories} fieldName={label} />
       </label>
     );
@@ -1208,7 +1207,7 @@ const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, sel
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={handleDrawerClose}
-              className="absolute inset-0 bg-gray-900/40 backdrop-blur-sm"
+              className="absolute inset-0 bg-gray-900/50"
               aria-label="Close lead drawer overlay"
             />
 
@@ -1217,19 +1216,15 @@ const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, sel
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ type: 'spring', damping: 28, stiffness: 250 }}
-              className="absolute inset-y-0 right-0 flex h-full w-full max-w-3xl flex-col border-l border-gray-100 bg-white shadow-2xl"
+              className="absolute inset-y-0 right-0 flex h-full w-full max-w-3xl flex-col border-l border-line bg-white shadow-float"
             >
-              <div className="border-b border-gray-100 px-5 py-4 sm:px-6">
+              <div className="border-b border-line px-5 py-4 sm:px-6">
                 <div className="flex items-start justify-between gap-4">
                   <div>
-                    <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-[10px] font-black uppercase tracking-[0.25em] text-emerald-600">
-                      <Sparkles className="h-3.5 w-3.5" />
-                      <span>{mode === 'create' ? 'New Lead' : mode === 'bulk-edit' ? 'Bulk Edit' : 'Edit Lead'}</span>
-                    </div>
-                    <h2 className="text-2xl font-black text-gray-900">
+                    <h2 className="ui-page-title">
                       {mode === 'create' ? 'Add a new pipeline opportunity' : mode === 'bulk-edit' ? `Bulk Update ${selectedLeadIds?.length || 0} Leads` : `Update ${lead?.name || 'lead'}`}
                     </h2>
-                    <p className="mt-1 max-w-xl text-sm font-semibold text-gray-500">
+                    <p className="ui-hint mt-1 max-w-xl">
                       {mode === 'bulk-edit'
                         ? 'Fields modified here will be updated across all selected leads. Unchanged fields will be ignored.'
                         : 'Capture general lead details, follow-up cadence, and any active advanced fields defined by the workspace.'}
@@ -1238,7 +1233,7 @@ const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, sel
                   <button
                     type="button"
                     onClick={handleDrawerClose}
-                    className="rounded-2xl border border-gray-200 p-2 text-gray-400 transition-colors hover:bg-gray-50"
+                    className="ui-icon-btn"
                     aria-label="Close lead drawer"
                   >
                     <X className="h-5 w-5" />
@@ -1249,28 +1244,28 @@ const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, sel
               <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-6">
                 {isLeadLoading ? (
                   <div className="space-y-4 animate-pulse">
-                    <div className="h-20 rounded-3xl shimmer-bg" />
-                    <div className="h-44 rounded-3xl shimmer-bg" />
-                    <div className="h-56 rounded-3xl shimmer-bg" />
+                    <div className="h-20 rounded-surface shimmer-bg" />
+                    <div className="h-44 rounded-surface shimmer-bg" />
+                    <div className="h-56 rounded-surface shimmer-bg" />
                   </div>
                 ) : (
-                  <form className="space-y-6" onSubmit={handleSubmit}>
-                    <section className="rounded-3xl border border-gray-100 bg-white p-5 shadow-sm">
+                  <form onSubmit={handleSubmit}>
+                    <section className="border-t border-line py-6 first:border-t-0 first:pt-0">
                       <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
                         <LeadAvatar
                           name={formValues.name || hydratedLead?.name || 'Lead'}
                           imageUrl={getImageUrl(hydratedLead?.profileImageUrl || hydratedLead?.profileImageThumbnail)}
                           localPreviewUrl={profileImagePreviewUrl}
-                          className="h-28 w-28"
+                          className="h-16 w-16"
                           textClassName="text-4xl"
                         />
                         <div className="min-w-0 flex-1">
-                          <h3 className="text-lg font-black text-gray-900">Profile Image</h3>
-                          <p className="mt-1 text-sm font-semibold text-gray-500">
+                          <h3 className="ui-section-title">Profile Image</h3>
+                          <p className="mt-1 ui-hint">
                             JPG, PNG, or WEBP up to 20 MB. Images are optimized automatically.
                           </p>
                           {profileImageStorageUnavailable && (
-                            <p className="mt-3 flex items-start gap-2 rounded-2xl border border-amber-100 bg-amber-50 px-3 py-2 text-xs font-bold text-amber-700">
+                            <p className="mt-3 flex items-start gap-2 rounded-surface border border-amber-100 bg-amber-50 px-3 py-2 text-sm text-amber-800">
                               <AlertCircle className="mt-0.5 h-4 w-4 flex-none" />
                               Profile image uploads are temporarily unavailable. Lead details can still be saved.
                             </p>
@@ -1287,7 +1282,7 @@ const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, sel
                               type="button"
                               onClick={() => profileImageInputRef.current?.click()}
                               disabled={profileImageStorageUnavailable || isProfileImageSaving || isBusy}
-                              className="inline-flex items-center gap-2 rounded-2xl bg-emerald-500 px-4 py-2 text-xs font-black uppercase tracking-wider text-white shadow-lg shadow-emerald-500/20 transition-all hover:bg-emerald-600 disabled:cursor-wait disabled:opacity-60"
+                              className="ui-btn ui-btn-secondary"
                             >
                               <UploadCloud className="h-4 w-4" />
                               {hydratedLead?.profileImageUrl || profileImageFile ? 'Change Image' : 'Upload'}
@@ -1297,7 +1292,7 @@ const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, sel
                                 type="button"
                                 onClick={handleRemoveProfileImage}
                                 disabled={profileImageStorageUnavailable || isProfileImageSaving || isBusy}
-                                className="inline-flex items-center gap-2 rounded-2xl border border-rose-100 bg-rose-50 px-4 py-2 text-xs font-black uppercase tracking-wider text-rose-600 transition-all hover:bg-rose-100 disabled:cursor-wait disabled:opacity-60"
+                                className="ui-btn text-red-700 hover:bg-red-50"
                               >
                                 <Trash2 className="h-4 w-4" />
                                 Remove Image
@@ -1308,10 +1303,10 @@ const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, sel
                       </div>
                     </section>
 
-                    <section className="rounded-3xl border border-gray-100 bg-gray-50/70 p-5">
+                    <section className="border-t border-line py-6 first:border-t-0 first:pt-0">
                       <div className="mb-5">
-                        <h3 className="text-lg font-black text-gray-900">General</h3>
-                        <p className="text-sm font-semibold text-gray-500">
+                        <h3 className="ui-section-title">General</h3>
+                        <p className="ui-hint">
                           Core contact details, company, address, source, and owner.
                         </p>
                       </div>
@@ -1332,7 +1327,7 @@ const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, sel
 
                         <div>
                           <div className="mb-2 flex items-center justify-between">
-                            <FieldLabel fieldKey="phone" label="Mobile" className="block text-sm font-black text-gray-900" />
+                            <FieldLabel fieldKey="phone" label="Mobile" className="ui-label block" />
                             {formValues.phone ? (
                               <WhatsAppActionButton
                                 phone={formValues.phone}
@@ -1362,11 +1357,11 @@ const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, sel
 
                         <div>
                           <div className="mb-2 flex items-center justify-between">
-                            <FieldLabel fieldKey="email" label="Email" className="block text-sm font-black text-gray-900" />
+                            <FieldLabel fieldKey="email" label="Email" className="ui-label block" />
                             {formValues.email && (
                               <a
                                 href={`mailto:${formValues.email}`}
-                                className="text-[10px] font-bold text-emerald-600 hover:underline"
+                                className="text-sm font-medium text-emerald-700 hover:underline"
                               >
                                 Send Email
                               </a>
@@ -1468,7 +1463,7 @@ const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, sel
                               onChange={(event) => handleFieldChange('stageId', event.target.value)}
                             />
                             {mode === 'edit' && disabledStageIds.size > 0 ? (
-                              <p className="text-xs font-semibold text-gray-500">
+                              <p className="text-xs text-ink-faint">
                                 Invalid stage transitions are labeled as locked based on the selected life cycle.
                               </p>
                             ) : null}
@@ -1478,35 +1473,35 @@ const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, sel
                       </div>
                     </section>
 
-                    <section className="rounded-3xl border border-gray-100 bg-white p-5 shadow-sm">
+                    <section className="border-t border-line py-6 first:border-t-0 first:pt-0">
                       <div className="mb-5 flex items-start justify-between gap-4">
                         <div>
-                          <FieldLabel fieldKey="remarks" label="Remarks History" className="text-lg font-black text-gray-900" />
-                          <p className="text-sm font-semibold text-gray-500">
+                          <FieldLabel fieldKey="remarks" label="Remarks History" className="ui-section-title" />
+                          <p className="ui-hint">
                             {mode === 'edit' ? 'Timeline of notes and system events for this lead.' : 'Initial notes about this lead.'}
                           </p>
                         </div>
                       </div>
 
                       {mode === 'edit' && (
-                        <div className="mb-4 max-h-[300px] overflow-y-auto rounded-xl border border-gray-100 bg-gray-50 p-4">
+                        <div className="mb-4 max-h-[300px] overflow-y-auto rounded-control border border-line bg-gray-50 p-4">
                           {remarksLoading ? (
-                            <p className="text-sm text-gray-500">Loading remarks...</p>
+                            <p className="text-sm text-ink-faint">Loading remarks...</p>
                           ) : allRemarks.length ? (
                             <div className="space-y-5">
                               {lobReturnRemarks.length > 0 ? (
                                 <div>
-                                  <div className="mb-3 text-[11px] font-black uppercase tracking-[0.18em] text-rose-500">
+                                  <div className="mb-3 text-xs font-semibold text-red-700">
                                     LOB Return Reasons
                                   </div>
                                   <div className="space-y-3">
                                     {lobReturnRemarks.map((remark: any) => (
                                       <div key={remark.id} className="flex gap-3">
-                                        <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-rose-100 text-xs font-bold text-rose-700">
+                                        <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-red-100 text-xs font-medium text-red-700">
                                           {remark.createdBy?.name?.charAt(0)?.toUpperCase() || '?'}
                                         </div>
-                                        <div className="flex-1 rounded-xl border border-rose-100 bg-white p-3 shadow-sm">
-                                          <div className="mb-1 flex items-center justify-between text-xs text-gray-500">
+                                        <div className="flex-1 rounded-control border border-red-100 bg-white p-3">
+                                          <div className="mb-1 flex items-center justify-between text-xs text-ink-faint">
                                             <span className="font-semibold">{remark.createdBy?.name || 'System'}</span>
                                             <span>
                                               {new Date(remark.createdAt).toLocaleDateString()} at{' '}
@@ -1514,7 +1509,7 @@ const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, sel
                                             </span>
                                           </div>
                                           {remark.lobReturnStage ? (
-                                            <p className="mb-2 text-xs font-bold text-rose-600">
+                                            <p className="mb-2 text-xs font-medium text-red-600">
                                               {remark.lobReturnStage.fromStageName || 'LOB'} to {remark.lobReturnStage.toStageName || 'Pipeline'}
                                             </p>
                                           ) : null}
@@ -1528,17 +1523,17 @@ const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, sel
 
                               {generalRemarks.length > 0 ? (
                                 <div>
-                                  <div className="mb-3 text-[11px] font-black uppercase tracking-[0.18em] text-gray-400">
+                                  <div className="mb-3 text-xs font-semibold text-ink-faint">
                                     Remarks
                                   </div>
                                   <div className="space-y-3">
                                     {generalRemarks.map((remark: any) => (
                                       <div key={remark.id} className="flex gap-3">
-                                        <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-blue-100 text-xs font-bold text-blue-700">
+                                        <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-emerald-100 text-xs font-medium text-emerald-900">
                                           {remark.createdBy?.name?.charAt(0)?.toUpperCase() || '?'}
                                         </div>
-                                        <div className="flex-1 rounded-xl bg-white p-3 shadow-sm">
-                                          <div className="mb-1 flex items-center justify-between text-xs text-gray-500">
+                                        <div className="flex-1 rounded-control bg-white p-3">
+                                          <div className="mb-1 flex items-center justify-between text-xs text-ink-faint">
                                             <span className="font-semibold">{remark.createdBy?.name || 'System'}</span>
                                             <span>
                                               {new Date(remark.createdAt).toLocaleDateString()} at{' '}
@@ -1554,17 +1549,17 @@ const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, sel
                               ) : null}
                             </div>
                           ) : (
-                            <p className="text-sm text-gray-500">No remarks yet.</p>
+                            <p className="text-sm text-ink-faint">No remarks yet.</p>
                           )}
                         </div>
                       )}
 
                       <div>
                         <div className="mb-2 flex items-center justify-between">
-                          <label className="text-sm font-bold text-gray-700">
+                          <label className="ui-label">
                             {mode === 'edit' ? 'Add New Remark' : 'Remarks'}
                           </label>
-                          <span className={`text-xs font-black ${formValues.leadRemarks.length > 1000 ? 'text-red-500' : 'text-gray-400'}`}>
+                          <span className={`text-xs font-semibold ${formValues.leadRemarks.length > 1000 ? 'text-red-500' : 'text-ink-faint'}`}>
                             {formValues.leadRemarks.length}/1000
                           </span>
                         </div>
@@ -1580,14 +1575,11 @@ const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, sel
                       </div>
                     </section>
 
-                    <section className="rounded-3xl border border-gray-100 bg-white p-5 shadow-sm">
+                    <section className="border-t border-line py-6 first:border-t-0 first:pt-0">
                       <div className="mb-5 flex items-center gap-3">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-amber-50 text-amber-600">
-                          <CalendarClock className="h-5 w-5" />
-                        </div>
                         <div>
-                          <h3 className="text-lg font-black text-gray-900">Follow-up</h3>
-                          <p className="text-sm font-semibold text-gray-500">Keep the next touchpoint visible directly in the leads table.</p>
+                          <h3 className="ui-section-title">Follow-up</h3>
+                          <p className="ui-hint">Keep the next touchpoint visible directly in the leads table.</p>
                         </div>
                       </div>
 
@@ -1601,7 +1593,7 @@ const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, sel
                             className={inputClassName}
                           />
                           <ErrorText field="nextFollowUpAt" />
-                          <label className="mb-2 mt-4 block text-sm font-black text-gray-900">Follow-up Type</label>
+                          <label className="ui-label mt-4 mb-1.5 block">Follow-up Type</label>
                           <select
                             value={formValues.nextFollowUpType}
                             onChange={(event) => handleFieldChange('nextFollowUpType', event.target.value as FollowUpType)}
@@ -1617,7 +1609,7 @@ const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, sel
                           <ErrorText field="nextFollowUpType" />
                         </div>
                         <div className="md:col-span-1">
-                          <label className="mb-2 block text-sm font-black text-gray-900">Follow-up Note</label>
+                          <label className="ui-label mb-1.5 block">Follow-up Note</label>
                           <textarea
                             rows={4}
                             value={formValues.followUpDescription}
@@ -1630,21 +1622,18 @@ const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, sel
                       </div>
                     </section>
 
-                    <section className="rounded-3xl border border-gray-100 bg-white p-5 shadow-sm">
+                    <section className="border-t border-line py-6 first:border-t-0 first:pt-0">
                       <div className="mb-5 flex items-center justify-between gap-3">
                         <div className="flex items-center gap-3">
-                          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
-                            <PlusCircle className="h-5 w-5" />
-                          </div>
                           <div>
-                            <h3 className="text-lg font-black text-gray-900">Product Selection</h3>
-                            <p className="text-sm font-semibold text-gray-500">Selected products calculate the total amount automatically.</p>
+                            <h3 className="ui-section-title">Product Selection</h3>
+                            <p className="ui-hint">Selected products calculate the total amount automatically.</p>
                           </div>
                         </div>
                         <button
                           type="button"
                           onClick={handleAddProductRow}
-                          className="inline-flex items-center justify-center gap-2 rounded-2xl border border-indigo-100 bg-indigo-50 px-4 py-2 text-sm font-black text-indigo-700 transition hover:bg-indigo-100"
+                          className="ui-btn ui-btn-secondary"
                         >
                           <PlusCircle className="h-4 w-4" />
                           <span>Add Product</span>
@@ -1652,7 +1641,7 @@ const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, sel
                       </div>
 
                       {formValues.products.length === 0 ? (
-                        <div className="rounded-2xl border border-dashed border-gray-200 bg-gray-50 px-4 py-6 text-center text-sm font-bold text-gray-500">
+                        <div className="rounded-surface border border-dashed border-line bg-gray-50 px-4 py-6 text-center text-sm font-medium text-ink-faint">
                           No products selected for this lead.
                         </div>
                       ) : (
@@ -1714,11 +1703,11 @@ const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, sel
                             return (
                               <div
                                 key={`${item.productId || 'product'}-${index}`}
-                                className="rounded-2xl border border-gray-100 bg-gray-50/70 p-3.5 space-y-3 transition hover:border-gray-200"
+                                className="rounded-surface border border-line bg-gray-50/70 p-3.5 space-y-3 transition hover:border-line"
                               >
                                 <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-end">
                                   <div className="md:col-span-5">
-                                    <label className="block text-[11px] font-bold text-gray-500 mb-1">
+                                    <label className="block text-xs font-medium text-ink-soft mb-1">
                                       Product *
                                     </label>
                                     <select
@@ -1736,14 +1725,14 @@ const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, sel
                                   </div>
 
                                   <div className="md:col-span-3">
-                                    <label className="block text-[11px] font-bold text-gray-500 mb-1">
+                                    <label className="block text-xs font-medium text-ink-soft mb-1">
                                       Type
                                     </label>
                                     <select
                                       value={item.type || ''}
                                       disabled={!selectedProduct || availableTypes.length === 0}
                                       onChange={(event) => handleProductRowChange(index, 'type', event.target.value)}
-                                      className={`${inputClassName} disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed`}
+                                      className={`${inputClassName} disabled:bg-gray-100 disabled:text-ink-faint disabled:cursor-not-allowed`}
                                     >
                                       <option value="">
                                         {!selectedProduct
@@ -1764,14 +1753,14 @@ const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, sel
                                   </div>
 
                                   <div className="md:col-span-3">
-                                    <label className="block text-[11px] font-bold text-gray-500 mb-1">
+                                    <label className="block text-xs font-medium text-ink-soft mb-1">
                                       Category
                                     </label>
                                     <select
                                       value={item.category || ''}
                                       disabled={isCategoryDisabled}
                                       onChange={(event) => handleProductRowChange(index, 'category', event.target.value)}
-                                      className={`${inputClassName} disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed`}
+                                      className={`${inputClassName} disabled:bg-gray-100 disabled:text-ink-faint disabled:cursor-not-allowed`}
                                     >
                                       <option value="">{categoryPlaceholder}</option>
                                       {availableCategories.map((c) => (
@@ -1786,7 +1775,7 @@ const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, sel
                                     <button
                                       type="button"
                                       onClick={() => handleRemoveProductRow(index)}
-                                      className="flex h-12 w-12 items-center justify-center rounded-2xl border border-gray-200 bg-white text-gray-400 transition hover:border-rose-200 hover:text-rose-600 hover:bg-rose-50/50 shadow-sm"
+                                      className="ui-icon-btn hover:bg-red-50 hover:text-red-700"
                                       title="Remove product"
                                     >
                                       <Trash2 className="h-4 w-4" />
@@ -1794,9 +1783,9 @@ const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, sel
                                   </div>
                                 </div>
 
-                                <div className="grid grid-cols-3 gap-2.5 pt-2 border-t border-gray-200/60">
+                                <div className="grid grid-cols-3 gap-2.5 pt-2 border-t border-line">
                                   <div>
-                                    <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">
+                                    <label className="block text-xs font-medium text-ink-soft mb-1">
                                       Quantity
                                     </label>
                                     <input
@@ -1809,26 +1798,26 @@ const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, sel
                                     />
                                   </div>
                                   <div>
-                                    <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">
+                                    <label className="block text-xs font-medium text-ink-soft mb-1">
                                       Unit Price
                                     </label>
                                     <input
                                       type="text"
                                       readOnly
                                       value={formatCurrency(unitPrice)}
-                                      className={`${inputClassName} h-10 bg-white text-gray-600 font-semibold`}
+                                      className={`${inputClassName} h-10 bg-white text-ink-soft font-semibold`}
                                       aria-label="Unit price"
                                     />
                                   </div>
                                   <div>
-                                    <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">
+                                    <label className="block text-xs font-medium text-ink-soft mb-1">
                                       Line Total
                                     </label>
                                     <input
                                       type="text"
                                       readOnly
                                       value={formatCurrency(lineTotal)}
-                                      className={`${inputClassName} h-10 bg-white font-black text-gray-900`}
+                                      className={`${inputClassName} h-10 bg-white font-semibold text-ink`}
                                       aria-label="Line total"
                                     />
                                   </div>
@@ -1844,14 +1833,11 @@ const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, sel
                       )}
                     </section>
 
-                    <section className="rounded-3xl border border-gray-100 bg-white p-5 shadow-sm">
+                    <section className="border-t border-line py-6 first:border-t-0 first:pt-0">
                       <div className="mb-5 flex items-center gap-3">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
-                          <Banknote className="h-5 w-5" />
-                        </div>
                         <div>
-                          <h3 className="text-lg font-black text-gray-900">Payment Information</h3>
-                          <p className="text-sm font-semibold text-gray-500">Agreed revenue terms, advance payments, and outstanding balances.</p>
+                          <h3 className="ui-section-title">Payment Information</h3>
+                          <p className="ui-hint">Agreed revenue terms, advance payments, and outstanding balances.</p>
                         </div>
                       </div>
 
@@ -1865,7 +1851,7 @@ const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, sel
                             value={formValues.totalAmount || ''}
                             onChange={(e) => handleFieldChange('totalAmount', e.target.value)}
                             className={`${inputClassName} ${mode === 'edit' && paymentData && Number(formValues.totalAmount) !== Number(paymentData.totalAmount)
-                              ? 'text-red-600 font-bold border-red-300 focus:border-red-500 focus:ring-red-500/10'
+                              ? 'text-red-600 font-medium border-red-300 focus:border-red-500 focus:ring-red-500/10'
                               : ''
                               }`}
                           />
@@ -1876,17 +1862,17 @@ const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, sel
                             const diff = Number(formValues.totalAmount || 0) - calcTotal;
                             const isModified = Math.abs(diff) > 0.01;
                             return (
-                              <div className="mt-2.5 rounded-2xl border border-gray-100 bg-gray-50 p-3 text-xs font-semibold text-gray-600 space-y-1">
+                              <div className="mt-2.5 rounded-surface border border-line bg-gray-50 p-3 text-xs font-semibold text-ink-soft space-y-1">
                                 <div className="flex items-center justify-between gap-2 flex-wrap">
-                                  <span>Calculated Product Total: <strong className="text-gray-900 font-black">{formatCurrency(calcTotal)}</strong></span>
+                                  <span>Calculated Product Total: <strong className="text-ink font-semibold">{formatCurrency(calcTotal)}</strong></span>
                                   {isModified && (
-                                    <span className={`rounded-lg px-2 py-0.5 font-black text-xs ${diff < 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`}>
+                                    <span className={`rounded-control px-2 py-0.5 font-semibold text-xs ${diff < 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`}>
                                       {diff < 0 ? `Discount Applied: -${formatCurrency(Math.abs(diff))}` : `Price Override: +${formatCurrency(diff)}`}
                                     </span>
                                   )}
                                 </div>
                                 {isModified && (
-                                  <p className="text-[11px] font-medium text-gray-500 italic">
+                                  <p className="text-xs font-medium text-ink-faint italic">
                                     Product selections and quantities remain unchanged. Final Amount will be saved as {formatCurrency(formValues.totalAmount || 0)}.
                                   </p>
                                 )}
@@ -1894,18 +1880,18 @@ const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, sel
                             );
                           })()}
                           {mode === 'edit' && paymentData?.amountHistory?.[0] && (
-                            <div className="mt-2 text-xs font-semibold text-gray-500 flex flex-col gap-1">
+                            <div className="mt-2 text-xs text-ink-faint flex flex-col gap-1">
                               <p>
                                 Last changed reason: <span className="text-gray-700 italic">"{paymentData.amountHistory[0].reason}"</span> (by {paymentData.amountHistory[0].changedBy?.name})
                               </p>
                               {paymentData.amountHistory.length > 1 && (
-                                <details className="cursor-pointer text-emerald-600 hover:text-emerald-700">
+                                <details className="cursor-pointer text-emerald-700 hover:text-emerald-700">
                                   <summary className="outline-none">View Amount Change History ({paymentData.amountHistory.length})</summary>
-                                  <div className="mt-2 space-y-2 border-l-2 border-gray-100 pl-3">
+                                  <div className="mt-2 space-y-2 border-l-2 border-line pl-3">
                                     {paymentData.amountHistory.map((hist: any) => (
-                                      <div key={hist.id} className="text-gray-600">
-                                        <span className="font-bold">{hist.oldAmount} &rarr; {hist.newAmount}</span> by {hist.changedBy?.name} on {new Date(hist.createdAt).toLocaleDateString()}:
-                                        <p className="italic text-gray-500 pl-2">"{hist.reason}"</p>
+                                      <div key={hist.id} className="text-ink-soft">
+                                        <span className="font-medium">{hist.oldAmount} &rarr; {hist.newAmount}</span> by {hist.changedBy?.name} on {new Date(hist.createdAt).toLocaleDateString()}:
+                                        <p className="italic text-ink-faint pl-2">"{hist.reason}"</p>
                                       </div>
                                     ))}
                                   </div>
@@ -1916,21 +1902,21 @@ const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, sel
                         </div>
 
                         <div>
-                          <label className="mb-2 block text-sm font-black text-gray-900">Balance Amount (Read-only)</label>
+                          <label className="ui-label mb-1.5 block">Balance Amount (Read-only)</label>
                           <div className="relative">
                             <input
                               type="text"
                               readOnly
                               value={Math.max(0, Number(formValues.totalAmount || 0) - (paymentData?.approvedSum || 0)).toFixed(2)}
-                              className={`${inputClassName} bg-gray-100 cursor-not-allowed font-bold text-gray-700`}
+                              className={`${inputClassName} bg-gray-100 cursor-not-allowed`}
                             />
                             {mode === 'edit' && paymentData && (
-                              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-gray-400">
+                              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-ink-faint">
                                 Approved Advances: {paymentData.approvedSum.toFixed(2)}
                               </span>
                             )}
                             {mode === 'create' && localAdvances.length > 0 && (
-                              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-gray-400">
+                              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-ink-faint">
                                 Pending Advances: {localAdvances.reduce((sum, item) => sum + item.amount, 0).toFixed(2)}
                               </span>
                             )}
@@ -1939,10 +1925,10 @@ const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, sel
                       </div>
 
                       {(mode === 'create' || (mode === 'edit' && paymentData)) && (
-                        <div className="mt-6 border-t border-gray-100 pt-6">
+                        <div className="mt-6 border-t border-line pt-6">
                           <div className="mb-4 flex items-center justify-between">
-                            <h4 className="text-md font-black text-gray-900 flex items-center gap-2">
-                              <History className="h-4 w-4 text-gray-400" />
+                            <h4 className="text-sm font-medium text-ink flex items-center gap-2">
+                              <History className="h-4 w-4 text-ink-faint" />
                               <span>Advance Payments</span>
                             </h4>
                             <button
@@ -1951,7 +1937,7 @@ const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, sel
                                 console.log('[Diagnostic] Add Advance clicked');
                                 setAddAdvanceModalOpen(true);
                               }}
-                              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-50 px-3 py-1.5 text-xs font-black text-emerald-600 transition-colors hover:bg-emerald-100"
+                              className="ui-btn ui-btn-secondary"
                             >
                               <PlusCircle className="h-4 w-4" />
                               <span>Request Advance</span>
@@ -1959,38 +1945,38 @@ const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, sel
                           </div>
 
                           {advancePaymentsList.length === 0 ? (
-                            <p className="text-xs font-bold text-gray-400 py-3 text-center bg-gray-50/50 rounded-2xl border border-dashed border-gray-200">
+                            <p className="text-xs font-medium text-ink-faint py-3 text-center bg-gray-50/50 rounded-surface border border-dashed border-line">
                               No advance payments recorded for this lead.
                             </p>
                           ) : (
                             <div className="space-y-3">
                               {advancePaymentsList.map((adv: any, index: number) => (
-                                <div key={adv.id || `local-adv-${index}`} className="p-3 border border-gray-100 bg-gray-50/50 rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs">
+                                <div key={adv.id || `local-adv-${index}`} className="p-3 border border-line bg-gray-50/50 rounded-surface flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs">
                                   <div className="space-y-1">
                                     <div className="flex items-center gap-2">
-                                      <span className="text-sm font-black text-gray-900">{adv.amount.toFixed(2)}</span>
-                                      <span className={`px-2 py-0.5 rounded-lg border text-[10px] font-bold ${adv.status === 'APPROVED'
+                                      <span className="text-sm font-semibold text-ink">{adv.amount.toFixed(2)}</span>
+                                      <span className={`px-2 py-0.5 rounded-control border text-xs font-medium ${adv.status === 'APPROVED'
                                         ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                                         : adv.status === 'REJECTED' || adv.status === 'DENIED'
-                                          ? 'bg-rose-50 text-rose-700 border-rose-200'
+                                          ? 'bg-red-50 text-red-700 border-red-200'
                                           : 'bg-amber-50 text-amber-700 border-amber-200'
                                         }`}>
                                         {adv.status}
                                       </span>
                                     </div>
-                                    <p className="text-gray-500 font-semibold">
+                                    <p className="text-ink-faint font-semibold">
                                       Requested by {adv.requestedBy?.name} on {new Date(adv.paymentDate).toLocaleDateString()}
                                     </p>
                                     {adv.remarks && (
-                                      <p className="text-gray-600 italic">"{adv.remarks}"</p>
+                                      <p className="text-ink-soft italic">"{adv.remarks}"</p>
                                     )}
                                     {adv.status === 'APPROVED' && (
-                                      <p className="text-emerald-700 font-bold">
+                                      <p className="text-emerald-700 font-medium">
                                         Check Number: {adv.checkNumber || 'N/A'} (Approved by {adv.approvedBy?.name})
                                       </p>
                                     )}
                                     {(adv.status === 'REJECTED' || adv.status === 'DENIED') && adv.rejectionReason && (
-                                      <p className="text-rose-700 font-bold">
+                                      <p className="text-red-700 font-medium">
                                         Rejection Reason: {adv.rejectionReason} (Rejected by {adv.rejectedBy?.name})
                                       </p>
                                     )}
@@ -2002,7 +1988,7 @@ const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, sel
                                         setPreviewImageUrl(adv.proofUrl);
                                         setPreviewModalOpen(true);
                                       }}
-                                      className="inline-flex items-center gap-1 text-emerald-600 hover:text-emerald-700 font-bold self-start md:self-center"
+                                      className="inline-flex items-center gap-1 text-emerald-700 hover:text-emerald-700 font-medium self-start md:self-center"
                                     >
                                       <Eye className="h-3.5 w-3.5" />
                                       <span>View Receipt</span>
@@ -2017,14 +2003,14 @@ const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, sel
                     </section>
 
                     {meta?.dynamicFields?.length ? (
-                      <section className="rounded-3xl border border-gray-100 bg-white p-5 shadow-sm">
+                      <section className="border-t border-line py-6 first:border-t-0 first:pt-0">
                         <div className="mb-5">
-                          <h3 className="text-lg font-black text-gray-900">Advanced Fields</h3>
-                          <p className="text-sm font-semibold text-gray-500">
+                          <h3 className="ui-section-title">Advanced Fields</h3>
+                          <p className="ui-hint">
                             These inputs are generated from the active Lead Dynamics configuration for this workspace.
                           </p>
                           {mode === 'edit' ? (
-                            <p className="mt-2 flex items-center gap-2 text-xs font-semibold text-amber-600">
+                            <p className="mt-2 flex items-center gap-2 text-xs font-medium text-amber-800">
                               <AlertCircle className="h-4 w-4" />
                               Existing dynamic values are preserved unless you explicitly overwrite them here.
                             </p>
@@ -2047,14 +2033,14 @@ const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, sel
                     ) : null}
 
                     {showLobContext ? (
-                      <section className="rounded-3xl border border-rose-100 bg-rose-50/70 p-5">
-                        <h3 className="text-lg font-black text-gray-900">LOB Context</h3>
-                        <p className="mt-1 text-sm font-semibold text-gray-500">
+                      <section className="my-2 rounded-surface bg-red-50 p-5">
+                        <h3 className="ui-section-title">LOB Context</h3>
+                        <p className="mt-1 ui-hint">
                           This lead is being tracked as LOB or is ready for a LOB transition.
                         </p>
                         <div className="mt-4 grid gap-4 md:grid-cols-2">
                           <div>
-                            <label className="mb-2 block text-sm font-black text-gray-900">LOB Reason</label>
+                            <label className="ui-label mb-1.5 block">LOB Reason</label>
                             <SearchableSelect
                               options={lobReasonOptions}
                               value={formValues.reasonId}
@@ -2065,7 +2051,7 @@ const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, sel
                             <ErrorText field="reasonId" />
                           </div>
                           <div>
-                            <label className="mb-2 block text-sm font-black text-gray-900">Remarks <span className="text-xs font-semibold text-gray-400">(Optional)</span></label>
+                            <label className="ui-label mb-1.5 block">Remarks <span className="text-xs font-semibold text-ink-faint">(Optional)</span></label>
                             <textarea
                               rows={4}
                               value={formValues.remarks}
@@ -2079,19 +2065,19 @@ const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, sel
                       </section>
                     ) : null}
 
-                    <div className="sticky bottom-0 z-10 border-t border-gray-100 bg-white/95 px-1 py-4 backdrop-blur">
-                      <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                    <div className="sticky -bottom-5 z-10 -mx-5 border-t border-line bg-white px-5 py-3 sm:-mx-6 sm:px-6">
+                      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                         <button
                           type="button"
                           onClick={handleDrawerClose}
-                          className="rounded-2xl border border-gray-200 px-4 py-3 text-sm font-black text-gray-500 transition-colors hover:bg-gray-50"
+                          className="ui-btn ui-btn-secondary"
                         >
                           Cancel
                         </button>
                         <button
                           type="submit"
                           disabled={isBusy}
-                          className="inline-flex items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-5 py-3 text-sm font-black text-white shadow-lg shadow-emerald-500/20 transition-all hover:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-70"
+                          className="ui-btn ui-btn-primary"
                         >
                           <Save className="h-4 w-4" />
                           <span>
@@ -2120,10 +2106,10 @@ const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, sel
       {totalAmountReasonModalOpen &&
         typeof document !== 'undefined' &&
         createPortal(
-          <div className="fixed inset-0 z-[10500] flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
-            <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl">
-              <h3 className="text-lg font-black text-gray-900 mb-2">Reason for Amount Modification</h3>
-              <p className="text-xs font-semibold text-gray-500 mb-4">
+          <div className="fixed inset-0 z-[10500] flex items-center justify-center bg-black/50 p-4">
+            <div className="w-full max-w-md rounded-surface bg-white p-6 shadow-float">
+              <h3 className="ui-section-title mb-2">Reason for Amount Modification</h3>
+              <p className="text-xs text-ink-faint mb-4">
                 {`You are updating the Total Amount from ${formatCurrency(originalTotalAmountRef.current ?? lead?.totalAmount ?? 0)} to ${formatCurrency(formValues.totalAmount || 0)}. Please provide a reason.`}
               </p>
               <textarea
@@ -2140,7 +2126,7 @@ const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, sel
                     setTotalAmountReasonModalOpen(false);
                     console.log('[Diagnostic] Popup Closed', { popup: 'TotalAmountReasonModal' });
                   }}
-                  className="rounded-2xl border border-gray-200 px-4 py-2.5 text-sm font-black text-gray-500 hover:bg-gray-50"
+                  className="ui-btn ui-btn-secondary"
                 >
                   Cancel
                 </button>
@@ -2158,7 +2144,7 @@ const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, sel
                       handleSubmit({ preventDefault: () => { } } as any);
                     }, 0);
                   }}
-                  className="rounded-2xl bg-emerald-500 px-5 py-2.5 text-sm font-black text-white hover:bg-emerald-600 shadow-lg shadow-emerald-500/20 disabled:opacity-50"
+                  className="ui-btn ui-btn-primary"
                 >
                   Confirm Reason
                 </button>
@@ -2188,8 +2174,8 @@ const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, sel
       {previewModalOpen && previewImageUrl &&
         typeof document !== 'undefined' &&
         createPortal(
-          <div className="fixed inset-0 z-[10600] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-            <div className="relative max-w-2xl w-full rounded-3xl bg-white p-4 shadow-2xl">
+          <div className="fixed inset-0 z-[10600] flex items-center justify-center bg-black/75 p-4">
+            <div className="relative max-w-2xl w-full rounded-surface bg-white p-4 shadow-float">
               <button
                 type="button"
                 onClick={() => {
@@ -2197,12 +2183,12 @@ const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, sel
                   setPreviewModalOpen(false);
                   console.log('[Diagnostic] Popup Closed', { popup: 'ProofReceiptLightbox' });
                 }}
-                className="absolute -top-3 -right-3 rounded-full bg-white p-1 text-gray-700 shadow-lg hover:bg-gray-100"
+                className="absolute -top-3 -right-3 rounded-full bg-white p-1 text-gray-700 hover:bg-gray-100"
               >
                 <X className="h-5 w-5" />
               </button>
-              <div className="flex justify-center max-h-[75vh] overflow-hidden rounded-2xl">
-                <img src={previewImageUrl} alt="Receipt Proof" className="max-w-full max-h-[75vh] object-contain rounded-xl" />
+              <div className="flex justify-center max-h-[75vh] overflow-hidden rounded-surface">
+                <img src={previewImageUrl} alt="Receipt Proof" className="max-w-full max-h-[75vh] object-contain rounded-control" />
               </div>
             </div>
           </div>,

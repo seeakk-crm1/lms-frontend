@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import api from '../../../services/api';
 import { ENV } from '../../../config/env';
 
@@ -9,15 +9,6 @@ type LeadAvatarProps = {
   textClassName?: string;
   localPreviewUrl?: string | null;
 };
-
-const avatarColors = [
-  'bg-emerald-500',
-  'bg-sky-500',
-  'bg-violet-500',
-  'bg-rose-500',
-  'bg-amber-500',
-  'bg-teal-500',
-];
 
 // In-memory cache for failed/missing avatar URLs to prevent repeated requests
 const failedUrlCache = new Set<string>();
@@ -39,11 +30,6 @@ const LeadAvatar: React.FC<LeadAvatarProps> = ({
   });
   const [failed, setFailed] = useState<boolean>(() => Boolean(imageUrl && failedUrlCache.has(imageUrl)));
   const initial = (name || 'Lead').trim().charAt(0).toUpperCase() || 'L';
-  const color = useMemo(() => {
-    const code = initial.charCodeAt(0) || 0;
-    return avatarColors[code % avatarColors.length];
-  }, [initial]);
-
   useEffect(() => {
     if (!imageUrl || localPreviewUrl) {
       setObjectUrl(null);
@@ -98,7 +84,7 @@ const LeadAvatar: React.FC<LeadAvatarProps> = ({
   const src = localPreviewUrl || (!failed ? objectUrl : null);
 
   return (
-    <div className={`${className} ${src ? 'bg-white' : color} flex shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/80 shadow-sm ring-1 ring-gray-100`}>
+    <div className={`${className} ${src ? 'bg-white' : 'bg-emerald-100'} flex shrink-0 items-center justify-center overflow-hidden rounded-full`}>
       {src ? (
         <img
           src={src}
@@ -110,7 +96,7 @@ const LeadAvatar: React.FC<LeadAvatarProps> = ({
           }}
         />
       ) : (
-        <span className={`${textClassName} font-black uppercase text-white`}>{initial}</span>
+        <span className={`${textClassName} font-semibold uppercase text-emerald-900`}>{initial}</span>
       )}
     </div>
   );

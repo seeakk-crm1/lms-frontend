@@ -203,12 +203,11 @@ const NotificationBell: React.FC = () => {
         aria-label="Open notifications"
         aria-haspopup="dialog"
         aria-expanded={isOpen}
-        className="relative flex h-8 w-8 items-center justify-center rounded-full text-gray-400 transition-all hover:bg-gray-100 hover:text-gray-600 sm:h-10 sm:w-10"
+        className="ui-icon-btn relative"
       >
-        <Bell size={18} className="sm:hidden" />
-        <Bell size={20} className="hidden sm:block" />
+        <Bell size={20} strokeWidth={1.75} aria-hidden="true" />
         {totalCount > 0 ? (
-          <span className="absolute -right-1 -top-1 inline-flex min-h-[18px] min-w-[18px] items-center justify-center rounded-full bg-emerald-500 px-1 text-[10px] font-black text-white shadow-lg shadow-emerald-500/30 ring-2 ring-white">
+          <span className="absolute -right-1 -top-1 inline-flex min-h-[18px] min-w-[18px] items-center justify-center rounded-full bg-brand px-1 text-xs font-medium text-white ring-2 ring-white">
             {totalCountLabel}
           </span>
         ) : null}
@@ -221,27 +220,26 @@ const NotificationBell: React.FC = () => {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.96 }}
             transition={{ duration: 0.18, ease: 'easeOut' }}
-            className="absolute right-0 top-[calc(100%+12px)] z-[80] w-[360px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-[28px] border border-gray-100 bg-white/95 shadow-[0_30px_80px_-35px_rgba(15,23,42,0.35)] backdrop-blur-xl"
+            className="ui-float absolute -right-12 top-[calc(100%+8px)] z-[80] w-[360px] max-w-[calc(100vw-2rem)] overflow-hidden sm:right-0"
             role="dialog"
             aria-label="Notifications"
           >
-            <div className="border-b border-gray-100 px-5 py-4">
+            <div className="border-b border-line px-4 py-3">
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <p className="text-[11px] font-black uppercase tracking-[0.24em] text-emerald-500">Notifications</p>
-                  <h3 className="mt-1 text-lg font-black text-gray-900">Workspace updates</h3>
+                  <h3 className="ui-section-title">Notifications</h3>
                 </div>
-                <div className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-black text-emerald-700">
+                <div className="text-sm text-ink-faint">
                   {totalCount} active
                 </div>
               </div>
             </div>
 
-            <div className="max-h-[420px] overflow-y-auto px-3 py-3">
+            <div className="max-h-[420px] overflow-y-auto p-1.5">
               {isLoading && notifications.length === 0 ? (
                 <div className="space-y-3 p-2">
                   {Array.from({ length: 3 }).map((_, index) => (
-                    <div key={index} className="animate-pulse rounded-2xl border border-gray-100 bg-gray-50 p-4">
+                    <div key={index} className="animate-pulse rounded-surface border border-line bg-gray-50 p-4">
                       <div className="h-3 w-24 rounded bg-gray-200" />
                       <div className="mt-3 h-4 w-40 rounded bg-gray-200" />
                       <div className="mt-2 h-3 w-52 rounded bg-gray-200" />
@@ -251,19 +249,16 @@ const NotificationBell: React.FC = () => {
               ) : null}
 
               {!isLoading && notifications.length === 0 ? (
-                <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-gray-200 bg-gray-50/60 px-6 py-12 text-center">
-                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-emerald-500 shadow-sm">
-                    <Bell size={24} />
-                  </div>
-                  <h4 className="mt-4 text-base font-black text-gray-900">All caught up</h4>
-                  <p className="mt-2 text-sm font-medium leading-6 text-gray-500">
+                <div className="flex flex-col items-center justify-center px-6 py-10 text-center">
+                  <h4 className="text-base font-semibold text-ink">All caught up</h4>
+                  <p className="mt-2 text-sm font-medium leading-6 text-ink-faint">
                     New follow-ups, approvals, and required actions will appear here.
                   </p>
                 </div>
               ) : null}
 
               {notifications.length > 0 ? (
-                <div className="space-y-2">
+                <div>
                   {notifications.map((item) => {
                     const icon =
                       item.category === 'mandatory' ? (
@@ -278,30 +273,30 @@ const NotificationBell: React.FC = () => {
 
                     const iconClasses =
                       item.category === 'mandatory'
-                        ? 'bg-amber-50 text-amber-600'
+                        ? 'bg-amber-50 text-amber-700'
                         : item.category === 'approval'
-                          ? 'bg-violet-50 text-violet-600'
+                          ? 'bg-gray-100 text-ink-soft'
                           : item.category === 'system'
-                            ? 'bg-indigo-50 text-indigo-600'
-                            : 'bg-emerald-50 text-emerald-600';
+                            ? 'bg-gray-100 text-ink-soft'
+                            : 'bg-emerald-50 text-emerald-700';
 
                     return (
                       <button
                         key={item.id}
                         type="button"
                         onClick={item.onClick}
-                        className="flex w-full items-start gap-3 rounded-2xl border border-transparent bg-white px-3 py-3 text-left transition-all hover:border-emerald-100 hover:bg-emerald-50/40"
+                        className="flex w-full items-start gap-3 cursor-pointer rounded-control px-2.5 py-2.5 text-left outline-none transition-colors hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-emerald-500"
                       >
-                        <div className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl ${iconClasses}`}>
+                        <div className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${iconClasses}`}>
                           {icon}
                         </div>
                         <div className="min-w-0 flex-1">
                           <div className="flex items-start justify-between gap-3">
-                            <p className="text-sm font-black text-gray-900">{item.title}</p>
-                            <ChevronRight size={16} className="mt-0.5 shrink-0 text-gray-300" />
+                            <p className="text-sm font-medium text-ink">{item.title}</p>
+                            <ChevronRight size={16} className="mt-0.5 shrink-0 text-ink-faint" />
                           </div>
-                          <p className="mt-1 text-sm font-medium text-gray-600">{item.body}</p>
-                          <p className="mt-2 text-[11px] font-bold uppercase tracking-wide text-gray-400">{item.meta}</p>
+                          <p className="mt-0.5 text-sm text-ink-soft">{item.body}</p>
+                          <p className="mt-1 text-xs text-ink-faint">{item.meta}</p>
                         </div>
                       </button>
                     );

@@ -1,7 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Calendar, Clock, Video, Phone } from 'lucide-react';
+import { Video, Phone } from 'lucide-react';
 import useDashboardStore, { type Meeting } from '../../store/useDashboardStore';
 import useAuthStore from '../../store/useAuthStore';
 import { hasAnyPermission } from '../../utils/permission.util';
@@ -32,8 +32,8 @@ const CalendarWidget: React.FC = () => {
 
     if (isLoading) {
         return (
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex flex-col h-full">
-                <div className="flex justify-between items-center mb-6 pb-4 border-b border-gray-50">
+            <div className="ui-surface p-5 flex flex-col h-full">
+                <div className="flex justify-between items-center mb-5">
                     <div className="flex items-center gap-3">
                         <div className="w-8 h-8 rounded-full bg-gray-100 animate-pulse"></div>
                         <div>
@@ -62,30 +62,23 @@ const CalendarWidget: React.FC = () => {
 
     return (
         <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.4, delay: 0.4 }}
-            className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex flex-col h-full hover:shadow-[0_10px_30px_-15px_rgba(16,185,129,0.15)] transition-shadow duration-300"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.2 }}
+            className="ui-surface p-5 flex flex-col h-full"
         >
-            <div className="flex justify-between items-center mb-6 pb-4 border-b border-gray-50">
-                <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-full bg-emerald-50 flex items-center justify-center text-emerald-500">
-                        <Calendar size={16} />
-                    </div>
-                    <div>
-                        <h3 className="text-base font-bold text-gray-900 leading-tight">Schedule</h3>
-                        <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">Today, {scheduleDateLabel || 'No date'}</p>
-                    </div>
-                </div>
+            <div className="mb-5">
+                <h3 className="ui-section-title">Schedule</h3>
+                <p className="ui-hint mt-0.5">Today, {scheduleDateLabel || 'No date'}</p>
             </div>
 
             {meetings.length === 0 ? (
-                <div className="flex-1 flex items-center justify-center rounded-xl border border-dashed border-gray-200 bg-gray-50/60 text-sm font-medium text-gray-400">
+                <div className="flex-1 flex items-center justify-center rounded-control bg-gray-50 px-4 text-center text-sm text-ink-soft">
                     No follow-ups scheduled for today.
                 </div>
             ) : (
-            <div className="flex flex-col gap-4 flex-1">
-                {meetings.map((meeting, i) => (
+            <div className="flex flex-col flex-1">
+                {meetings.map((meeting) => (
                     <div
                         key={meeting.id}
                         role={canSeeCalendar ? 'button' : undefined}
@@ -97,34 +90,28 @@ const CalendarWidget: React.FC = () => {
                                 handleItemClick(meeting);
                             }
                         }}
-                        className={`flex gap-4 group transition-colors rounded-xl p-1.5 -mx-1.5 ${
-                            canSeeCalendar ? 'cursor-pointer hover:bg-emerald-50/50' : ''
+                        className={`-mx-2 flex items-center gap-3 rounded-control px-2 py-2 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-emerald-500 ${
+                            canSeeCalendar ? 'cursor-pointer hover:bg-gray-50' : ''
                         }`}
                     >
-                        <div className="flex flex-col items-center">
-                            <div className="w-2 h-2 rounded-full bg-emerald-500 ring-4 ring-emerald-50 mt-1.5 group-hover:scale-125 group-hover:ring-emerald-100 transition-all"></div>
-                            {i !== meetings.length - 1 && <div className="w-px h-full bg-gray-100 my-1 group-hover:bg-emerald-100 transition-colors"></div>}
-                        </div>
-                        <div className="flex-1 pb-1">
-                            <p className="text-sm font-bold text-gray-900 group-hover:text-emerald-600 transition-colors">{meeting.title}</p>
-                            <div className="flex items-center gap-2 mt-1.5 text-[11px] font-bold text-gray-400">
-                                <Clock size={12} />
-                                <span>{meeting.time}</span>
-                                <span className="w-1 h-1 rounded-full bg-gray-300"></span>
-                                {meeting.type === 'video' ? <Video size={12} className="text-emerald-500" /> : <Phone size={12} className="text-emerald-500" />}
-                            </div>
-                        </div>
+                        <span className="w-18 shrink-0 text-sm text-ink-soft tabular-nums">{meeting.time}</span>
+                        <span className="min-w-0 flex-1 text-sm font-medium text-ink">{meeting.title}</span>
+                        {meeting.type === 'video' ? (
+                            <Video size={16} className="shrink-0 text-ink-faint" aria-hidden="true" />
+                        ) : (
+                            <Phone size={16} className="shrink-0 text-ink-faint" aria-hidden="true" />
+                        )}
                     </div>
                 ))}
             </div>
             )}
 
-            <div className="mt-2 text-center pt-2">
+            <div className="mt-3">
                 <button
                     onClick={() => canSeeCalendar && navigate('/calendar')}
-                    className="text-xs font-bold text-gray-400 hover:text-gray-900 transition-colors uppercase tracking-widest"
+                    className="cursor-pointer rounded text-sm font-medium text-emerald-700 hover:text-emerald-900"
                 >
-                    View Full Calendar →
+                    View full calendar
                 </button>
             </div>
         </motion.div>

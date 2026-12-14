@@ -34,10 +34,10 @@ const PipelineStages: React.FC = () => {
 
     if (isLoading) {
         return (
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 sm:p-8 flex flex-col h-[420px]">
-                <div className="mb-6 border-b border-gray-50 pb-4">
-                    <div className="h-6 w-1/2 bg-gray-100 rounded-lg animate-pulse mb-2"></div>
-                    <div className="h-4 w-3/4 bg-gray-50 rounded-lg animate-pulse"></div>
+            <div className="ui-surface p-5 flex flex-col h-[420px]">
+                <div className="mb-5">
+                    <div className="h-6 w-1/2 bg-gray-100 rounded-control animate-pulse mb-2"></div>
+                    <div className="h-4 w-3/4 bg-gray-50 rounded-control animate-pulse"></div>
                 </div>
                 <div className="flex-1 flex flex-col justify-center gap-6">
                     {[1, 2, 3, 4].map(i => (
@@ -56,22 +56,22 @@ const PipelineStages: React.FC = () => {
 
     return (
         <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 sm:p-8 flex flex-col h-[420px]"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.2 }}
+            className="ui-surface p-5 flex flex-col h-[420px]"
         >
-            <div className="mb-6 border-b border-gray-50 pb-4">
-                <h3 className="text-lg font-bold text-gray-900 leading-tight">Pipeline Stages</h3>
-                <p className="text-sm font-medium text-gray-400 mt-1">Lead stage distribution and funnels</p>
+            <div className="mb-5">
+                <h3 className="ui-section-title">Pipeline Stages</h3>
+                <p className="ui-hint mt-0.5">Lead stage distribution and funnels</p>
             </div>
             {pipelineData.length === 0 ? (
-                <div className="flex-1 flex items-center justify-center rounded-xl border border-dashed border-gray-200 bg-gray-50/60 text-sm font-medium text-gray-400">
+                <div className="flex-1 flex items-center justify-center rounded-control bg-gray-50 px-4 text-center text-sm text-ink-soft">
                     No pipeline stages have lead data yet.
                 </div>
             ) : (
-            <div className="flex-1 flex flex-col gap-5 overflow-y-auto custom-scrollbar pr-1">
-                <div className="flex flex-col gap-3 my-auto">
+            <div className="flex-1 flex flex-col overflow-y-auto px-2">
+                <div className="flex flex-col gap-1">
                     {pipelineData.map((stage, idx) => (
                         <div
                             key={stage.id || stage.stageId || idx}
@@ -84,18 +84,18 @@ const PipelineStages: React.FC = () => {
                             }}
                             role="button"
                             tabIndex={0}
-                            className="group cursor-pointer shrink-0 p-2.5 rounded-xl hover:bg-gray-50/80 transition-all outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                            className="group cursor-pointer -mx-2 shrink-0 rounded-control p-2 outline-none transition-colors hover:bg-gray-50 focus-visible:ring-2 focus-visible:ring-emerald-500"
                         >
-                            <div className="flex justify-between items-end mb-2">
-                                <span className="text-sm font-bold text-gray-700 group-hover:text-emerald-600 transition-colors uppercase tracking-wider">{stage.name}</span>
-                                <span className="text-xs font-black text-gray-900 bg-gray-50 group-hover:bg-emerald-50 group-hover:text-emerald-700 px-2 py-1 rounded transition-colors">{stage.count} Leads</span>
+                            <div className="flex justify-between items-baseline gap-3 mb-1.5">
+                                <span className="truncate text-sm text-ink">{stage.name}</span>
+                                <span className="shrink-0 text-sm text-ink-soft tabular-nums">{stage.count} Leads</span>
                             </div>
-                            <div className="w-full h-3 bg-gray-100 rounded-full overflow-hidden shadow-inner">
+                            <div className="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden">
                                 <motion.div
                                     initial={{ width: 0 }}
                                     animate={{ width: `${stage.percent}%` }}
-                                    transition={{ duration: 1, delay: 0.3 + (idx * 0.1), ease: "easeOut" }}
-                                    className="h-full rounded-full shadow-sm group-hover:brightness-110"
+                                    transition={{ duration: 0.4, ease: "easeOut" }}
+                                    className="h-full rounded-full"
                                     style={{ backgroundColor: stage.color }}
                                 />
                             </div>

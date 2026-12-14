@@ -2,29 +2,15 @@ import React, { useState, ReactNode, useCallback, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import DashboardSidebar from '../dashboard/DashboardSidebar';
 import DashboardHeader from '../dashboard/DashboardHeader';
+import { useSidebarPanel } from '../../hooks/useSidebarPanel';
+import { OVERLAY_Z_INDEX } from '../../constants/overlayZIndex';
 
 interface DashboardLayoutProps {
     children: ReactNode;
 }
 
 const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
-    const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(() => {
-        try {
-            return localStorage.getItem('seeakk_sidebar_collapsed') === 'true';
-        } catch {
-            return false;
-        }
-    });
-
-    const toggleSidebar = useCallback(() => {
-        setIsSidebarCollapsed((prev) => {
-            const next = !prev;
-            try {
-                localStorage.setItem('seeakk_sidebar_collapsed', String(next));
-            } catch {}
-            return next;
-        });
-    }, []);
+    const { panelRef, isPinned, isOpen: isSidebarOpen, togglePinned, openPanel } = useSidebarPanel();
 
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const closeMobileMenu = useCallback(() => setMobileMenuOpen(false), []);
@@ -40,13 +26,13 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
                     return;
                 }
                 event.preventDefault();
-                toggleSidebar();
+                togglePinned();
             }
         };
 
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [toggleSidebar]);
+    }, [togglePinned]);
 
     useEffect(() => {
         if (!mobileMenuOpen) {
@@ -70,12 +56,29 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
     }, [mobileMenuOpen, closeMobileMenu]);
 
     return (
-        <div className="h-screen w-full bg-gray-50 flex overflow-hidden font-sans text-gray-900 selection:bg-emerald-200 selection:text-emerald-900 print:h-auto print:overflow-visible print:bg-white print:static">
+        <div className="h-screen w-full bg-canvas flex overflow-hidden font-sans text-gray-900 selection:bg-emerald-200 selection:text-emerald-900 print:h-auto print:overflow-visible print:bg-white print:static">
             {/* Desktop Sidebar */}
-            <DashboardSidebar
-                isCollapsed={isSidebarCollapsed}
-                toggleCollapsed={toggleSidebar}
-            />
+            {/* The rail keeps its width while the open panel covers the page, so the page does not move. */}
+            <div
+                className={`relative hidden shrink-0 transition-[width] duration-200 motion-reduce:transition-none lg:block ${
+                    isPinned ? 'w-64' : 'w-16'
+                }`}
+            >
+                <aside
+                    ref={panelRef}
+                    style={{ zIndex: isSidebarOpen && !isPinned ? OVERLAY_Z_INDEX.DROPDOWN : 20 }}
+                    className={`absolute inset-y-0 left-0 overflow-hidden transition-[width] duration-200 motion-reduce:transition-none ${
+                        isSidebarOpen ? 'w-64' : 'w-16'
+                    } ${isSidebarOpen && !isPinned ? 'shadow-float' : ''}`}
+                >
+                    <DashboardSidebar
+                        isOpen={isSidebarOpen}
+                        isPinned={isPinned}
+                        onTogglePinned={togglePinned}
+                        openPanel={openPanel}
+                    />
+                </aside>
+            </div>
 
             {/* Mobile Sidebar Overlay */}
             <AnimatePresence>
@@ -85,7 +88,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
-                            className="fixed inset-0 bg-gray-900/50 backdrop-blur-sm z-40 md:hidden"
+                            className="fixed inset-0 bg-gray-900/50 z-40 lg:hidden"
                             onClick={closeMobileMenu}
                         />
                         <motion.div
@@ -93,14 +96,9 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
                             animate={{ x: 0 }}
                             exit={{ x: '-100%' }}
                             transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-                            className="fixed inset-y-0 left-0 z-50 md:hidden"
+                            className="fixed inset-y-0 left-0 z-50 lg:hidden"
                         >
-                            <DashboardSidebar
-                                isMobile={true}
-                                isCollapsed={false}
-                                toggleCollapsed={closeMobileMenu}
-                                onNavigate={closeMobileMenu}
-                            />
+                            <DashboardSidebar isMobile isOpen onNavigate={closeMobileMenu} />
                         </motion.div>
                     </>
                 )}
@@ -111,8 +109,6 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
                 <DashboardHeader
                     isMobileMenuOpen={mobileMenuOpen}
                     onToggleMobileMenu={toggleMobileMenu}
-                    isSidebarCollapsed={isSidebarCollapsed}
-                    onToggleSidebar={toggleSidebar}
                 />
                 {children}
             </main>

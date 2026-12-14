@@ -5,6 +5,7 @@ import { ChevronRight, PencilLine } from 'lucide-react';
 import useAuthStore from '../../store/useAuthStore';
 import { hasPermission } from '../../utils/permissions';
 import WorkspaceBrandModal from './WorkspaceBrandModal';
+import { OVERLAY_Z_INDEX } from '../../constants/overlayZIndex';
 
 interface WorkspaceBrandMenuProps {
   isCollapsed: boolean;
@@ -113,39 +114,17 @@ const WorkspaceBrandMenu: React.FC<WorkspaceBrandMenuProps> = ({ isCollapsed, is
     };
   }, [isMenuOpen, isCollapsed, isMobile]);
 
-  const trigger = isCollapsed ? (
-    workspaceLogo ? (
-      <div className="h-9 w-9 overflow-hidden rounded-xl border border-gray-100 bg-white shadow-2xs">
-        <img src={workspaceLogo} alt={workspaceName} className="h-full w-full object-contain p-1" />
-      </div>
-    ) : (
-      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-600 text-xs font-black text-white shadow-2xs">
-        {workspaceInitials}
-      </div>
-    )
+  const workspaceMark = workspaceLogo ? (
+    <img src={workspaceLogo} alt={workspaceName} className="h-full w-full object-contain p-0.5" />
   ) : (
-    <div className="flex min-w-0 items-center gap-2.5">
-      {workspaceLogo ? (
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-gray-100 bg-white shadow-2xs">
-          <img src={workspaceLogo} alt={workspaceName} className="h-full w-full object-contain p-0.5" />
-        </div>
-      ) : (
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-600 text-xs font-black text-white shadow-2xs">
-          {workspaceInitials}
-        </div>
-      )}
-      <div className="min-w-0 text-left">
-        <p className="truncate text-xs font-bold text-gray-900 leading-tight">{workspaceName}</p>
-        <p className="truncate text-[9px] font-bold uppercase tracking-wider text-gray-400 mt-0.5">
-          Company Workspace
-        </p>
-      </div>
-    </div>
+    workspaceInitials
   );
+  const markClass =
+    'flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-control bg-white text-sm font-semibold text-emerald-900';
 
   return (
     <>
-      <div className={`relative ${isCollapsed ? '' : 'flex-1 min-w-0'}`}>
+      <div className={`relative min-w-0 flex-1`}>
         <button
           ref={buttonRef}
           type="button"
@@ -159,20 +138,20 @@ const WorkspaceBrandMenu: React.FC<WorkspaceBrandMenuProps> = ({ isCollapsed, is
           aria-label="Open company workspace menu"
           aria-haspopup="menu"
           aria-expanded={isMenuOpen}
-          className={`group flex w-full items-center transition-all duration-150 cursor-pointer ${
-            isCollapsed
-              ? 'justify-center rounded-xl p-1.5 hover:bg-gray-100/80'
-              : 'justify-between gap-2 rounded-xl px-2.5 py-1.5 hover:bg-gray-100/80'
-          }`}
+          className="flex h-10 w-full cursor-pointer items-center rounded-control text-left transition-colors outline-none hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-inset"
         >
-          {trigger}
+          <span className="flex w-10 shrink-0 justify-center">
+            <span className={markClass}>{workspaceMark}</span>
+          </span>
           {!isCollapsed ? (
-            <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-gray-400 transition-colors group-hover:text-gray-700">
+            <>
+              <span className="min-w-0 flex-1 truncate pl-2 text-sm font-semibold text-white">{workspaceName}</span>
               <ChevronRight
-                size={14}
-                className={`transition-transform duration-200 ${isMenuOpen ? 'rotate-90 text-emerald-600' : ''}`}
+                size={16}
+                aria-hidden="true"
+                className={`mx-1 shrink-0 text-emerald-100 transition-transform duration-200 ${isMenuOpen ? 'rotate-90' : ''}`}
               />
-            </div>
+            </>
           ) : null}
         </button>
 
@@ -188,33 +167,23 @@ const WorkspaceBrandMenu: React.FC<WorkspaceBrandMenuProps> = ({ isCollapsed, is
                   transition={{ duration: 0.15, ease: 'easeOut' }}
                   style={{
                     position: 'fixed',
+                    zIndex: OVERLAY_Z_INDEX.DROPDOWN + 1,
                     top: `${menuCoords.top}px`,
                     left: `${menuCoords.left}px`,
                     width: `${menuCoords.width}px`,
                   }}
-                  className="z-[100] overflow-hidden rounded-2xl border border-gray-200/90 bg-white/95 p-1.5 shadow-[0_20px_50px_-15px_rgba(15,23,42,0.25)] backdrop-blur-md"
+                  className="ui-float overflow-hidden p-1.5"
                   role="menu"
                   aria-label="Company workspace menu"
                 >
                   {/* Workspace identity header */}
-                  <div className="flex items-center gap-2.5 rounded-xl bg-gray-50/80 p-2.5 border border-gray-100">
-                    {workspaceLogo ? (
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-gray-200 bg-white shadow-2xs">
-                        <img src={workspaceLogo} alt={workspaceName} className="h-full w-full object-contain p-1" />
-                      </div>
-                    ) : (
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-600 text-xs font-black text-white shadow-2xs">
-                        {workspaceInitials}
-                      </div>
-                    )}
-                    <div className="min-w-0 flex-1">
-                      <h4 className="truncate text-xs font-bold text-gray-950 leading-tight">{workspaceName}</h4>
-                      <p className="truncate text-[10px] font-semibold text-gray-500 mt-0.5">Company Workspace</p>
-                    </div>
+                  <div className="flex items-center gap-2.5 px-2 py-1.5">
+                    <div className={`${markClass} border border-line`}>{workspaceMark}</div>
+                    <h4 className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">{workspaceName}</h4>
                   </div>
 
                   {/* Actions list */}
-                  <div className="mt-1 space-y-0.5">
+                  <div className="mt-1 border-t border-line pt-1">
                     <button
                       type="button"
                       role="menuitem"
@@ -223,22 +192,19 @@ const WorkspaceBrandMenu: React.FC<WorkspaceBrandMenuProps> = ({ isCollapsed, is
                         setIsModalOpen(true);
                       }}
                       disabled={!canEditWorkspace}
-                      className="group flex w-full items-center gap-2.5 rounded-xl p-2 text-left transition-colors hover:bg-emerald-50/80 cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
+                      className="flex w-full cursor-pointer items-center gap-2.5 rounded-control p-2 text-left transition-colors outline-none hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 border border-emerald-100 group-hover:bg-emerald-100/80 transition-colors">
-                        <PencilLine size={13} />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <p className="text-xs font-bold text-gray-900 group-hover:text-emerald-950">Workspace Settings</p>
-                        <p className="truncate text-[10px] font-medium text-gray-500">Manage workspace details</p>
-                      </div>
-                      <ChevronRight size={13} className="shrink-0 text-gray-300 group-hover:text-emerald-600 transition-colors" />
+                      <PencilLine size={16} className="shrink-0 text-ink-faint" aria-hidden="true" />
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-medium text-ink">Workspace Settings</span>
+                        <span className="block truncate text-xs text-ink-faint">Manage workspace details</span>
+                      </span>
                     </button>
                   </div>
 
                   {!canEditWorkspace && (
-                    <div className="mt-1 rounded-lg bg-amber-50 px-2.5 py-1.5 text-[10px] font-medium text-amber-700 border border-amber-100">
-                      View only • Configuration restricted to admins
+                    <div className="mt-1 rounded-control bg-amber-50 px-2.5 py-1.5 text-xs text-amber-800">
+                      View only. Admins can change these settings.
                     </div>
                   )}
                 </motion.div>

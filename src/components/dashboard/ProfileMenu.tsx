@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronRight, LogOut, Settings2, ShieldCheck, Sparkles } from 'lucide-react';
+import { LogOut, Settings2, ShieldCheck } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import useAuthStore from '../../store/useAuthStore';
 import { getPrimaryRoleName } from '../../utils/permissions';
@@ -89,27 +89,17 @@ const ProfileMenu: React.FC = () => {
           aria-label="Open profile menu"
           aria-haspopup="menu"
           aria-expanded={isMenuOpen}
-          className={`group flex items-center gap-3 rounded-full pl-2 pr-1.5 sm:pl-4 sm:pr-2 focus:outline-none transition-all duration-200 ${
-            isMenuOpen ? 'bg-emerald-50/90 shadow-sm ring-1 ring-emerald-100' : 'hover:bg-gray-50'
+          className={`flex cursor-pointer items-center gap-2.5 rounded-control p-1 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-emerald-500 ${
+            isMenuOpen ? 'bg-gray-100' : 'hover:bg-gray-100'
           }`}
         >
           <div className="hidden min-w-0 sm:flex flex-col items-end">
-            <span
-              className={`text-sm font-bold leading-tight transition-colors ${
-                isMenuOpen ? 'text-emerald-700' : 'text-gray-900 group-hover:text-emerald-600'
-              }`}
-            >
-              {displayName}
-            </span>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400">
-              {displayRole}
-            </span>
+            <span className="text-sm font-medium leading-tight text-ink">{displayName}</span>
+            <span className="text-xs text-ink-faint capitalize">{displayRole}</span>
           </div>
           <div className="relative">
             <div
-              className={`flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-emerald-400 to-emerald-600 text-xs font-bold text-white shadow-md shadow-emerald-500/20 ring-2 ring-white transition-all sm:h-10 sm:w-10 sm:text-base overflow-hidden ${
-                isMenuOpen ? 'scale-[1.02] ring-emerald-100 shadow-lg shadow-emerald-500/20' : 'group-hover:ring-emerald-100'
-              }`}
+              className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-emerald-100 text-sm font-semibold text-emerald-900"
             >
               {avatarUrl && !imgError ? (
                 <img
@@ -122,7 +112,7 @@ const ProfileMenu: React.FC = () => {
                 displayName.charAt(0).toUpperCase()
               )}
             </div>
-            <div className="absolute bottom-0 right-[-2px] h-2.5 w-2.5 rounded-full border-2 border-white bg-green-500 sm:right-0 sm:h-3 sm:w-3" />
+
           </div>
         </button>
 
@@ -133,14 +123,14 @@ const ProfileMenu: React.FC = () => {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -8, scale: 0.96 }}
               transition={{ type: 'spring', stiffness: 340, damping: 28, mass: 0.8 }}
-              className="absolute right-0 top-[calc(100%+12px)] z-[80] w-[360px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-[28px] border border-gray-100 bg-white/95 shadow-[0_30px_80px_-35px_rgba(15,23,42,0.35)] backdrop-blur-xl"
+              className="ui-float absolute right-0 top-[calc(100%+8px)] z-[80] w-80 max-w-[calc(100vw-2rem)] overflow-hidden"
               role="menu"
               aria-label="Profile menu"
             >
-              <div className="border-b border-gray-100 bg-gradient-to-br from-emerald-50 via-white to-white px-5 py-5">
-                <div className="flex items-start gap-4">
-                  <div className="relative mt-0.5">
-                    <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-600 text-lg font-black text-white shadow-lg shadow-emerald-500/20 overflow-hidden">
+              <div className="border-b border-line p-4">
+                <div className="flex items-center gap-3">
+                  <div>
+                    <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full bg-emerald-100 text-base font-semibold text-emerald-900">
                       {avatarUrl && !imgError ? (
                         <img
                           src={avatarUrl}
@@ -152,64 +142,49 @@ const ProfileMenu: React.FC = () => {
                         initials
                       )}
                     </div>
-                    <div className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-white text-emerald-500 shadow-sm">
-                      <Sparkles size={10} />
-                    </div>
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="text-[11px] font-black uppercase tracking-[0.24em] text-emerald-500">
-                      Account
-                    </p>
-                    <h3 className="mt-1 truncate text-lg font-black text-gray-900">{displayName}</h3>
-                    <p className="truncate text-sm font-medium text-gray-500">{user?.email || 'No email available'}</p>
-                    <div className="mt-3 inline-flex items-center gap-2 rounded-full border border-emerald-100 bg-white/90 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-emerald-700">
-                      <ShieldCheck size={12} />
-                      {displayRole}
-                    </div>
+                    <h3 className="truncate text-base font-semibold text-ink">{displayName}</h3>
+                    <p className="truncate text-sm text-ink-faint">{user?.email || 'No email available'}</p>
+                    <p className="mt-0.5 text-xs text-ink-soft capitalize">{displayRole}</p>
                   </div>
                 </div>
               </div>
 
-              <div className="space-y-2 px-3 py-3">
+              <div className="p-1.5">
                 <button
                   type="button"
                   onClick={() => openProfileModal('profile')}
-                  className="flex w-full items-center gap-3 rounded-2xl px-3 py-3 text-left transition-all hover:bg-emerald-50/60"
+                  className="flex w-full items-center gap-3 cursor-pointer rounded-control px-2.5 py-2 text-left outline-none transition-colors hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-emerald-500"
                 >
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
-                    <Settings2 size={17} />
-                  </div>
+                  <Settings2 size={18} className="shrink-0 text-ink-faint" aria-hidden="true" />
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-black text-gray-900">Profile settings</p>
-                    <p className="mt-1 text-sm font-medium text-gray-500">Update your name, username, and phone details.</p>
+                    <p className="text-sm font-medium text-ink">Profile settings</p>
+                    <p className="text-xs text-ink-faint">Update your name, username, and phone details.</p>
                   </div>
-                  <ChevronRight size={16} className="shrink-0 text-gray-300" />
                 </button>
 
                 <button
                   type="button"
                   onClick={() => openProfileModal('security')}
-                  className="flex w-full items-center gap-3 rounded-2xl px-3 py-3 text-left transition-all hover:bg-violet-50/60"
+                  className="flex w-full items-center gap-3 cursor-pointer rounded-control px-2.5 py-2 text-left outline-none transition-colors hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-emerald-500"
                 >
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-violet-50 text-violet-600">
-                    <ShieldCheck size={17} />
-                  </div>
+                  <ShieldCheck size={18} className="shrink-0 text-ink-faint" aria-hidden="true" />
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-black text-gray-900">Security</p>
-                    <p className="mt-1 text-sm font-medium text-gray-500">Change your password and review account protection.</p>
+                    <p className="text-sm font-medium text-ink">Security</p>
+                    <p className="text-xs text-ink-faint">Change your password and review account protection.</p>
                   </div>
-                  <ChevronRight size={16} className="shrink-0 text-gray-300" />
                 </button>
               </div>
 
-              <div className="border-t border-gray-100 px-4 py-4">
+              <div className="border-t border-line p-1.5">
                 <button
                   type="button"
                   onClick={handleLogout}
                   disabled={isLoggingOut}
-                  className="flex w-full items-center justify-center gap-2 rounded-2xl border border-rose-100 bg-rose-50 px-4 py-3 text-sm font-black text-rose-600 transition-all hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="flex w-full cursor-pointer items-center gap-3 rounded-control px-2.5 py-2 text-sm font-medium text-red-700 outline-none transition-colors hover:bg-red-50 focus-visible:ring-2 focus-visible:ring-red-500 disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  <LogOut size={16} />
+                  <LogOut size={18} aria-hidden="true" />
                   {isLoggingOut ? 'Signing out...' : 'Sign out'}
                 </button>
               </div>

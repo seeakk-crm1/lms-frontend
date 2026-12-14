@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'react-hot-toast';
-import { RotateCcw, LayoutGrid, Sparkles, Plus, Trash2, Loader2 } from 'lucide-react';
+import { RotateCcw, LayoutGrid, Plus, Trash2, Loader2 } from 'lucide-react';
 import DashboardLayout from '../components/dashboard/DashboardLayout';
 import KPICards from '../components/dashboard/KPICards';
 import LeadGrowthChart from '../components/dashboard/LeadGrowthChart';
@@ -415,22 +415,19 @@ const Dashboard: React.FC<DashboardProps> = ({ mode = 'operations' }) => {
         <DashboardLayout>
             <div className="flex-1 overflow-x-hidden overflow-y-auto custom-scrollbar relative">
 
-                    {/* Top Right Background Decorator */}
-                    <div className="absolute top-0 right-0 w-[800px] h-[500px] bg-gradient-to-bl from-emerald-50/80 via-transparent to-transparent pointer-events-none -z-10" />
-
-                    <div className="max-w-[1600px] mx-auto p-3.5 sm:p-5 lg:p-6 space-y-4 sm:space-y-5">
+                    <div className="max-w-[1600px] mx-auto p-3.5 sm:p-5 lg:p-6 space-y-4">
                         {error && (
-                            <div className="rounded-2xl border border-red-100 bg-red-50 px-4 py-3 text-sm font-medium text-red-600">
+                            <div className="rounded-control border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
                                 {error}
                             </div>
                         )}
 
                         {hasAnyDashboardSection ? (
-                            <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
-                                <div className="mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                            <div>
+                                <div className="mb-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
                                     <div>
-                                        <p className="text-xs font-black uppercase tracking-[0.22em] text-emerald-500">Dashboard Filters</p>
-                                        <p className="mt-1 text-sm font-semibold text-gray-500">Metrics refresh for every selected reporting filter.</p>
+                                        <h1 className="ui-page-title">Dashboard</h1>
+                                        <p className="ui-hint mt-0.5">Metrics refresh for every selected reporting filter.</p>
                                     </div>
                                     <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap">
                                         {canCustomizeDashboard && (
@@ -438,17 +435,17 @@ const Dashboard: React.FC<DashboardProps> = ({ mode = 'operations' }) => {
                                                 <button
                                                     type="button"
                                                     onClick={() => setIsCustomizerDrawerOpen(true)}
-                                                    className="inline-flex items-center gap-2 rounded-2xl bg-emerald-500 px-4 py-2.5 text-xs font-black text-white shadow-md shadow-emerald-500/20 hover:bg-emerald-600 transition-all active:scale-95 cursor-pointer"
+                                                    className="ui-btn ui-btn-secondary"
                                                 >
-                                                    <SlidersHorizontal className="h-4 w-4" />
+                                                    <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
                                                     Customize Dashboard
                                                 </button>
                                                 <button
                                                     type="button"
                                                     onClick={() => setIsSectionManagerOpen(true)}
-                                                    className="inline-flex items-center gap-2 rounded-2xl border border-gray-200 bg-white px-4 py-2.5 text-xs font-bold text-gray-700 hover:bg-gray-50 transition-all active:scale-95 cursor-pointer"
+                                                    className="ui-btn ui-btn-secondary"
                                                 >
-                                                    <LayoutGrid className="h-4 w-4 text-emerald-600" />
+                                                    <LayoutGrid className="h-4 w-4" aria-hidden="true" />
                                                     Manage Sections
                                                 </button>
                                             </>
@@ -456,14 +453,14 @@ const Dashboard: React.FC<DashboardProps> = ({ mode = 'operations' }) => {
                                         <button
                                             type="button"
                                             onClick={handleClearFilters}
-                                            className="inline-flex items-center gap-2 rounded-2xl border border-gray-200 bg-gray-50/80 px-4 py-2.5 text-xs font-bold text-gray-700 hover:bg-emerald-50 hover:border-emerald-200 hover:text-emerald-700 transition-all shadow-sm active:scale-95 group cursor-pointer"
+                                            className="ui-btn ui-btn-ghost"
                                         >
-                                            <RotateCcw className="h-3.5 w-3.5 text-gray-500 group-hover:text-emerald-600 transition-colors" />
+                                            <RotateCcw className="h-4 w-4" aria-hidden="true" />
                                             Clear Filters
                                         </button>
                                     </div>
                                 </div>
-                                <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-7">
+                                <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4 xl:grid-cols-7">
                                     {showOfficeFilter ? (
                                     <OfficeFilterSelect
                                         value={selectedOfficeId || ''}
@@ -514,14 +511,14 @@ const Dashboard: React.FC<DashboardProps> = ({ mode = 'operations' }) => {
                                         type="date"
                                         value={dashboardFilters.dateFrom || ''}
                                         onChange={(event) => applyDashboardFilters({ dateFrom: event.target.value || undefined })}
-                                        className="w-full rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm font-semibold text-gray-900 outline-none transition-all focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10"
+                                        className="ui-input"
                                         aria-label="Dashboard date from"
                                     />
                                     <input
                                         type="date"
                                         value={dashboardFilters.dateTo || ''}
                                         onChange={(event) => applyDashboardFilters({ dateTo: event.target.value || undefined })}
-                                        className="w-full rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm font-semibold text-gray-900 outline-none transition-all focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10"
+                                        className="ui-input"
                                         aria-label="Dashboard date to"
                                     />
                                 </div>
@@ -529,14 +526,14 @@ const Dashboard: React.FC<DashboardProps> = ({ mode = 'operations' }) => {
                         ) : null}
 
                         {!hasAnyDashboardSection ? (
-                            <div className="rounded-[28px] border border-slate-200 bg-white px-6 py-10 shadow-[0_20px_60px_-30px_rgba(15,23,42,0.18)]">
-                                <p className="text-xs font-black uppercase tracking-[0.25em] text-emerald-500">
+                            <div className="ui-surface px-6 py-10">
+                                <p className="ui-hint">
                                     {mode === 'admin' ? 'Admin Dashboard' : 'Workspace Dashboard'}
                                 </p>
-                                <h2 className="mt-4 text-3xl font-black tracking-tight text-slate-900">
+                                <h2 className="ui-page-title mt-2">
                                     Dashboard access is ready, but no widgets are allowed for this permission set yet.
                                 </h2>
-                                <p className="mt-4 max-w-2xl text-sm font-medium leading-7 text-slate-500">
+                                <p className="ui-hint mt-2 max-w-2xl">
                                     This is a safe fallback for accounts that can sign in but do not yet have any dashboard-visible permissions assigned.
                                 </p>
                             </div>
@@ -548,7 +545,7 @@ const Dashboard: React.FC<DashboardProps> = ({ mode = 'operations' }) => {
                             switch (sec.key) {
                                 case 'followup_capacity':
                                     return canSeeMetrics ? (
-                                        <div key="followup_capacity" className="mb-6">
+                                        <div key="followup_capacity">
                                             <FollowUpCapacityWidget />
                                         </div>
                                     ) : null;
@@ -558,20 +555,20 @@ const Dashboard: React.FC<DashboardProps> = ({ mode = 'operations' }) => {
                                     ) : null;
                                 case 'growth_and_pipeline':
                                     return canSeeGrowth ? (
-                                        <div key="growth_and_pipeline" className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                                        <div key="growth_and_pipeline" className="grid grid-cols-1 lg:grid-cols-3 gap-4">
                                             <LeadGrowthChart />
                                             <PipelineStages />
                                         </div>
                                     ) : null;
                                 case 'product_performance':
                                     return canSeeMetrics ? (
-                                        <div key="product_performance" className="mb-6">
+                                        <div key="product_performance">
                                             <ProductPerformanceWidget />
                                         </div>
                                     ) : null;
                                 case 'grid_widgets_group':
                                     return (canSeeActivity || canSeeLOB || canSeeCalendar) ? (
-                                        <div key="grid_widgets_group" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                        <div key="grid_widgets_group" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                                             {canSeeActivity && (preferencesData?.sections?.find(s => s.key === 'recent_activity')?.isVisible ?? true) && <RecentActivityWidget />}
                                             {canSeeLOB && (preferencesData?.sections?.find(s => s.key === 'lob_analysis')?.isVisible ?? true) && <LOBAnalysisWidget />}
                                             {canSeeCalendar && (preferencesData?.sections?.find(s => s.key === 'calendar_widget')?.isVisible ?? true) && <CalendarWidget />}
@@ -584,11 +581,10 @@ const Dashboard: React.FC<DashboardProps> = ({ mode = 'operations' }) => {
 
                         {/* Custom Dashboard Pipeline Sections */}
                         {customSections.length > 0 ? (
-                            <div className="space-y-6 pt-4 border-t border-gray-100">
+                            <div className="space-y-6 pt-4 border-t border-line">
                                 <div className="flex items-center justify-between">
                                     <div>
-                                        <p className="text-xs font-black uppercase tracking-[0.25em] text-emerald-500">Custom Lead Pipelines</p>
-                                        <h3 className="text-xl font-black text-gray-900">Customized Reporting & Pipeline Monitoring</h3>
+                                        <h3 className="ui-section-title">Customized Reporting & Pipeline Monitoring</h3>
                                     </div>
                                     {canCustomizeDashboard && (
                                         <button
@@ -598,7 +594,7 @@ const Dashboard: React.FC<DashboardProps> = ({ mode = 'operations' }) => {
                                                 setActiveSectionIdForBuilder(undefined);
                                                 setIsBuilderOpen(true);
                                             }}
-                                            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700 border border-emerald-100 hover:bg-emerald-100 transition-colors cursor-pointer"
+                                            className="ui-btn ui-btn-secondary"
                                         >
                                             <Plus className="h-3.5 w-3.5" />
                                             New Custom Pipeline
@@ -626,10 +622,9 @@ const Dashboard: React.FC<DashboardProps> = ({ mode = 'operations' }) => {
                                 ))}
                             </div>
                         ) : (
-                            <div className="rounded-3xl border border-dashed border-emerald-200 bg-emerald-50/20 p-8 text-center">
-                                <Sparkles className="mx-auto h-8 w-8 text-emerald-500 mb-2" />
-                                <h3 className="text-base font-black text-gray-900">Create Your Own Dashboard Pipelines</h3>
-                                <p className="mt-1 max-w-md mx-auto text-xs font-semibold text-gray-500">
+                            <div className="ui-surface p-8 text-center">
+                                <h3 className="text-base font-semibold text-ink">Create Your Own Dashboard Pipelines</h3>
+                                <p className="ui-hint mx-auto mt-1 max-w-md">
                                     Build custom lead views using stages, users, offices, dates, revenue, follow-ups, dynamic fields, and more.
                                 </p>
                                 {canCustomizeDashboard && (
@@ -643,7 +638,7 @@ const Dashboard: React.FC<DashboardProps> = ({ mode = 'operations' }) => {
                                                 setIsBuilderOpen(true);
                                             }
                                         }}
-                                        className="mt-4 inline-flex items-center gap-2 rounded-2xl bg-emerald-500 px-5 py-2.5 text-xs font-black text-white shadow-md shadow-emerald-500/20 hover:bg-emerald-600 transition-all cursor-pointer"
+                                        className="ui-btn ui-btn-primary mt-4"
                                     >
                                         <Plus className="h-4 w-4" />
                                         Create First Pipeline Section
@@ -692,27 +687,27 @@ const Dashboard: React.FC<DashboardProps> = ({ mode = 'operations' }) => {
                                         animate={{ opacity: 1 }}
                                         exit={{ opacity: 0 }}
                                         onClick={() => setDeletingPipelineConfirm(null)}
-                                        className="absolute inset-0 bg-gray-900/60 backdrop-blur-sm"
+                                        className="absolute inset-0 bg-gray-900/60"
                                     />
 
                                     <motion.div
                                         initial={{ opacity: 0, scale: 0.95, y: 15 }}
                                         animate={{ opacity: 1, scale: 1, y: 0 }}
                                         exit={{ opacity: 0, scale: 0.95, y: 15 }}
-                                        className="relative w-full max-w-md overflow-hidden rounded-3xl border border-gray-100 bg-white p-6 shadow-2xl"
+                                        className="relative w-full max-w-md overflow-hidden ui-float p-6"
                                     >
                                         <div className="flex items-center gap-3">
-                                            <div className="rounded-2xl bg-red-100 p-3 text-red-600">
-                                                <Trash2 className="h-6 w-6" />
+                                            <div className="rounded-control bg-red-50 p-2.5 text-red-700">
+                                                <Trash2 className="h-5 w-5" />
                                             </div>
                                             <div>
-                                                <h3 className="text-base font-black text-gray-900">Delete Custom Pipeline</h3>
-                                                <p className="text-xs font-semibold text-gray-500">This action cannot be undone.</p>
+                                                <h3 className="text-base font-semibold text-ink">Delete Custom Pipeline</h3>
+                                                <p className="ui-hint">This action cannot be undone.</p>
                                             </div>
                                         </div>
 
-                                        <p className="mt-4 text-xs font-semibold text-gray-600 leading-relaxed">
-                                            Are you sure you want to delete pipeline <strong className="text-gray-900">&ldquo;{deletingPipelineConfirm.name}&rdquo;</strong>? It will be permanently removed from your dashboard.
+                                        <p className="mt-4 text-sm leading-relaxed text-ink-soft">
+                                            Are you sure you want to delete pipeline <strong className="text-ink">&ldquo;{deletingPipelineConfirm.name}&rdquo;</strong>? It will be permanently removed from your dashboard.
                                         </p>
 
                                         <div className="mt-6 flex items-center gap-3">
@@ -720,7 +715,7 @@ const Dashboard: React.FC<DashboardProps> = ({ mode = 'operations' }) => {
                                                 type="button"
                                                 onClick={() => setDeletingPipelineConfirm(null)}
                                                 disabled={isDeletingPipeline}
-                                                className="flex-1 rounded-xl border border-gray-200 bg-white py-2.5 text-xs font-bold text-gray-700 hover:bg-gray-50 transition-colors"
+                                                className="ui-btn ui-btn-secondary flex-1"
                                             >
                                                 Cancel
                                             </button>
@@ -728,7 +723,7 @@ const Dashboard: React.FC<DashboardProps> = ({ mode = 'operations' }) => {
                                                 type="button"
                                                 onClick={handleConfirmDeletePipeline}
                                                 disabled={isDeletingPipeline}
-                                                className="flex-1 rounded-xl bg-red-600 py-2.5 text-xs font-black text-white hover:bg-red-700 disabled:opacity-50 transition-all shadow-md shadow-red-600/20 flex items-center justify-center gap-2 cursor-pointer"
+                                                className="ui-btn ui-btn-danger flex-1"
                                             >
                                                 {isDeletingPipeline ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Delete Pipeline'}
                                             </button>

@@ -13,6 +13,97 @@
     --color-emerald-700: #047857;
     --color-emerald-800: #065f46;
     --color-emerald-900: #064e3b;
+
+    /* Corners: controls, surfaces (panels, tables, menus). Pills use rounded-full. */
+    --radius-control: 0.5rem;
+    --radius-surface: 0.75rem;
+    /* Only for layers that float above the page. Page surfaces have a border and no shadow. */
+    --shadow-float: 0 12px 32px -8px rgb(6 78 59 / 0.18), 0 2px 6px rgb(17 24 39 / 0.06);
+}
+
+/* Design-system names for existing palette colours (docs/19 §17). */
+@theme inline {
+    --color-canvas: var(--color-gray-50);
+    --color-line: var(--color-gray-200);
+    --color-ink: var(--color-gray-900);
+    --color-ink-soft: var(--color-gray-600);
+    --color-ink-faint: var(--color-gray-500);
+    --color-brand: var(--color-emerald-700);
+    --color-brand-strong: var(--color-emerald-800);
+    --color-brand-soft: var(--color-emerald-50);
+    --color-rail: var(--color-emerald-900);
+}
+
+@utility ui-surface {
+    @apply rounded-surface border border-line bg-white;
+}
+
+@utility ui-float {
+    @apply rounded-surface border border-line bg-white shadow-float;
+}
+
+@utility ui-page-title {
+    @apply text-xl font-semibold tracking-tight text-ink sm:text-2xl;
+}
+
+@utility ui-section-title {
+    @apply text-base font-semibold text-ink;
+}
+
+@utility ui-label {
+    @apply text-sm font-medium text-gray-700;
+}
+
+@utility ui-hint {
+    @apply text-sm text-ink-faint;
+}
+
+@utility ui-btn {
+    @apply inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-control border border-transparent px-3.5 text-sm font-medium whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 sm:h-9;
+}
+
+@utility ui-btn-primary {
+    @apply bg-brand text-white hover:bg-brand-strong;
+}
+
+@utility ui-btn-secondary {
+    @apply border-gray-300 bg-white text-gray-700 hover:bg-gray-50 hover:text-ink;
+}
+
+@utility ui-btn-ghost {
+    @apply text-ink-soft hover:bg-gray-100 hover:text-ink;
+}
+
+@utility ui-btn-danger {
+    @apply bg-red-600 text-white hover:bg-red-700;
+}
+
+@utility ui-icon-btn {
+    @apply inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-control text-ink-faint transition-colors hover:bg-gray-100 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500;
+}
+
+@utility ui-input {
+    @apply w-full rounded-control border border-gray-300 bg-white px-3 py-2 text-sm text-ink transition-colors outline-none placeholder:text-ink-faint hover:border-gray-400 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-ink-faint;
+}
+
+@utility ui-chip {
+    @apply inline-flex max-w-full items-center gap-1.5 rounded-full border border-line bg-white px-2 py-0.5 text-xs font-medium text-gray-700;
+}
+
+@utility ui-th {
+    @apply px-4 py-2.5 text-xs font-medium text-ink-soft;
+}
+
+@utility ui-stats {
+    @apply grid gap-px overflow-hidden rounded-surface border border-line bg-line;
+}
+
+@utility ui-stat {
+    @apply min-w-0 bg-white px-4 py-3.5 sm:px-5 sm:py-4;
+}
+
+@utility ui-empty {
+    @apply flex items-center justify-center rounded-control bg-gray-50 px-4 py-10 text-center text-sm text-ink-soft;
 }
 
 html {
@@ -25,29 +116,36 @@ body {
     -moz-osx-font-smoothing: grayscale;
 }
 
-/* Custom scrollbar */
+/* Scrollbars */
 ::-webkit-scrollbar {
     width: 10px;
-    height: 8px;
+    height: 10px;
 }
 
 ::-webkit-scrollbar-track {
-    background: #f1f1f1;
+    background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-    background: #a7f3d0;
-    border-radius: 5px;
+    background: var(--color-gray-300) content-box;
+    border: 2px solid transparent;
+    border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background: #34d399;
+    background-color: var(--color-gray-400);
 }
 
 .shimmer-bg {
     background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 37%, #f3f4f6 63%);
     background-size: 400% 100%;
     animation: shimmer 1.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .shimmer-bg {
+        animation: none;
+    }
 }
 
 @keyframes shimmer {

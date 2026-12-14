@@ -76,18 +76,18 @@ const PanelSelect: React.FC<PanelSelectProps> = ({ label, value, placeholder, op
 
   return (
     <div className="min-w-0" title={title}>
-      <span className="mb-1 block text-xs font-semibold text-gray-600">{label}</span>
+      <span className="mb-1 block text-sm font-medium text-gray-700">{label}</span>
       <AnchoredMenu label={label} options={options} value={value} onSelect={onSelect} onClear={onClear}>
         {(trigger, isOpen) => (
           <button
             {...trigger}
             aria-label={`${label}: ${displayValue}`}
-            className={`flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-lg border bg-white px-3 text-left text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/30 ${
-              isOpen ? 'border-emerald-500' : 'border-gray-200 hover:border-gray-300'
-            } ${value ? 'text-gray-900' : 'text-gray-500'}`}
+            className={`flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-control border bg-white px-3 text-left text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/30 ${
+              isOpen ? 'border-emerald-500' : 'border-gray-300 hover:border-gray-400'
+            } ${value ? 'text-ink' : 'text-ink-faint'}`}
           >
             <span className="truncate">{displayValue}</span>
-            <ChevronDown className="h-4 w-4 shrink-0 text-gray-400" aria-hidden="true" />
+            <ChevronDown className="h-4 w-4 shrink-0 text-ink-faint" aria-hidden="true" />
           </button>
         )}
       </AnchoredMenu>
@@ -102,7 +102,7 @@ interface FilterChip {
 }
 
 const dateInputClass =
-  'h-9 w-full min-w-0 rounded-lg border border-gray-200 bg-white px-2.5 text-sm font-medium text-gray-900 outline-none transition-colors hover:border-gray-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20';
+  'h-9 w-full min-w-0 rounded-control border border-gray-300 bg-white px-2.5 text-sm text-ink outline-none transition-colors hover:border-gray-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20';
 
 const LeadFilters: React.FC<LeadFiltersProps> = ({
   search,
@@ -171,11 +171,11 @@ const LeadFilters: React.FC<LeadFiltersProps> = ({
   }
 
   return (
-    <div className="space-y-2.5 rounded-xl border border-gray-200/80 bg-white p-3 shadow-xs">
+    <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative w-full sm:w-72">
           <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-gray-400"
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint"
             aria-hidden="true"
           />
           <input
@@ -183,14 +183,14 @@ const LeadFilters: React.FC<LeadFiltersProps> = ({
             value={search}
             onChange={(event) => onSearchChange(event.target.value)}
             placeholder="Search leads..."
-            className="h-9 w-full rounded-lg border border-gray-200/90 bg-gray-50/70 py-1.5 pl-8 pr-7 text-sm font-medium text-gray-900 outline-none transition-all placeholder:text-gray-400 hover:border-gray-300 focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 [&::-webkit-search-cancel-button]:appearance-none"
+            className="ui-input h-10 py-0 pl-9 pr-8 sm:h-9 [&::-webkit-search-cancel-button]:appearance-none"
             aria-label="Search leads"
           />
           {search && (
             <button
               type="button"
               onClick={() => onSearchChange('')}
-              className="absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer p-0.5 text-gray-400 hover:text-gray-600"
+              className="absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer p-0.5 text-ink-faint hover:text-ink-soft"
               aria-label="Clear search"
             >
               <X size={12} />
@@ -203,7 +203,7 @@ const LeadFilters: React.FC<LeadFiltersProps> = ({
             {chips.map((chip) => (
               <span
                 key={chip.key}
-                className="inline-flex max-w-full items-center gap-1 rounded-md border border-emerald-200/60 bg-emerald-50 py-0.5 pl-2 pr-1 text-xs font-semibold text-emerald-700"
+                className="inline-flex max-w-full items-center gap-1 rounded-md border border-emerald-200 bg-brand-soft py-1 pl-2.5 pr-1 text-sm text-emerald-900"
               >
                 <span className="truncate">{chip.text}</span>
                 <button
@@ -219,7 +219,7 @@ const LeadFilters: React.FC<LeadFiltersProps> = ({
             <button
               type="button"
               onClick={onReset}
-              className="cursor-pointer rounded px-1.5 py-1 text-xs font-semibold text-gray-500 underline hover:text-gray-800"
+              className="cursor-pointer rounded px-1.5 py-1 text-sm font-medium text-ink-faint underline hover:text-gray-800"
             >
               Clear all
             </button>
@@ -232,7 +232,7 @@ const LeadFilters: React.FC<LeadFiltersProps> = ({
           id={panelId}
           role="group"
           aria-label="More lead filters"
-          className="grid grid-cols-1 gap-3 border-t border-gray-100 pt-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5"
+          className="ui-surface grid grid-cols-1 gap-4 p-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5"
         >
           {HEADER_FILTERS.filter(({ filterKey }) => fallbackFilters.includes(filterKey)).map(({ filterKey, label }) => (
             <PanelSelect
@@ -247,7 +247,7 @@ const LeadFilters: React.FC<LeadFiltersProps> = ({
           ))}
 
           <div className="min-w-0">
-            <span className="mb-1 block text-xs font-semibold text-gray-600">Created date</span>
+            <span className="mb-1 block text-sm font-medium text-gray-700">Created date</span>
             <div className="flex items-center gap-1.5">
               <input
                 type="date"
@@ -257,7 +257,7 @@ const LeadFilters: React.FC<LeadFiltersProps> = ({
                 aria-label="Created from date"
                 title="Created from date"
               />
-              <span className="text-xs text-gray-400" aria-hidden="true">-</span>
+              <span className="text-xs text-ink-faint" aria-hidden="true">-</span>
               <input
                 type="date"
                 value={filters.createdTo || ''}

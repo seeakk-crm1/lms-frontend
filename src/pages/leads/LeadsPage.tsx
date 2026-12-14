@@ -535,37 +535,21 @@ const LeadsPage: React.FC = () => {
       {
         label: 'Total Leads',
         value: totalLeads,
-        icon: Users,
-        iconBg: 'bg-emerald-50 text-emerald-600 border-emerald-100/70',
-        lineColor: '#10b981',
-        sparkPath: 'M 2,24 C 20,24 35,22 48,14 C 60,6 68,10 78,4',
       },
       {
         label: 'Open Pipeline',
         value: openLeadCount,
-        icon: Layers,
-        iconBg: 'bg-sky-50 text-sky-600 border-sky-100/70',
-        lineColor: '#0284c7',
-        sparkPath: 'M 2,22 C 18,22 28,26 42,20 C 56,14 66,8 78,6',
       },
       {
         label: 'Due Today',
         value: dueTodayCount,
-        icon: CalendarClock,
-        iconBg: 'bg-amber-50 text-amber-600 border-amber-100/70',
-        lineColor: '#f59e0b',
-        sparkPath: 'M 2,24 C 20,24 38,20 52,16 C 64,12 70,8 78,6',
       },
       {
         label: 'Expected Revenue',
         value: formatCurrency(expectedRevenue),
-        icon: RevenueIcon,
-        iconBg: 'bg-violet-50 text-violet-600 border-violet-100/70',
-        lineColor: '#8b5cf6',
-        sparkPath: 'M 2,24 C 18,24 32,22 46,16 C 60,10 68,14 78,4',
       },
     ],
-    [RevenueIcon, dueTodayCount, expectedRevenue, openLeadCount, totalLeads],
+    [dueTodayCount, expectedRevenue, openLeadCount, totalLeads],
   );
 
   // After an inline change the rows stay visible while this view refreshes; only the cell shows progress.
@@ -623,19 +607,13 @@ const LeadsPage: React.FC = () => {
   return (
     <DashboardLayout>
       <div className="relative flex-1 overflow-x-hidden overflow-y-auto custom-scrollbar p-3.5 sm:p-5 lg:p-6">
-        <div className="absolute right-0 top-0 -z-10 h-[360px] w-[560px] bg-gradient-to-bl from-emerald-50/60 via-transparent to-transparent pointer-events-none" />
-
-        <div className="mx-auto max-w-[1560px] space-y-3.5 sm:space-y-4">
+        <div className="mx-auto max-w-[1560px] space-y-4">
           {/* Page Header */}
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div>
-              <div className="mb-1.5 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-700 border border-emerald-100/80">
-                <TrendingUp className="h-3 w-3" />
-                <span>Pipeline Control Room</span>
-              </div>
               <div className="flex flex-wrap items-center gap-2.5">
-                <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-gray-900">All Leads</h1>
-                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-gray-100 text-gray-600 border border-gray-200/60">
+                <h1 className="ui-page-title">All Leads</h1>
+                <span className="text-sm text-ink-faint">
                   {totalLeads} total leads
                 </span>
 
@@ -643,22 +621,22 @@ const LeadsPage: React.FC = () => {
                   <motion.div
                     initial={{ opacity: 0, scale: 0.95 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    className="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-indigo-50 border border-indigo-100 text-xs font-bold text-indigo-700"
+                    className="inline-flex items-center gap-2 rounded-control bg-brand-soft px-2.5 py-1 text-sm font-medium text-emerald-900"
                   >
                     <span>{selectedLeadIds.length} Selected</span>
                     <button
                       type="button"
                       onClick={() => useLeadStore.getState().openBulkEditDrawer()}
-                      className="text-emerald-600 hover:text-emerald-700 font-semibold cursor-pointer"
+                      className="text-emerald-700 hover:text-emerald-900 font-semibold cursor-pointer"
                     >
                       Edit
                     </button>
-                    <span className="text-indigo-200">|</span>
+                    <span className="text-emerald-300">|</span>
                     <button
                       type="button"
                       onClick={handleBulkDeleteOpen}
                       disabled={bulkDeleteMutation.isPending}
-                      className="text-rose-600 hover:text-rose-700 font-semibold disabled:opacity-50 cursor-pointer"
+                      className="text-red-700 hover:text-red-800 font-semibold disabled:opacity-50 cursor-pointer"
                     >
                       {bulkDeleteMutation.isPending ? 'Processing...' : 'Delete'}
                     </button>
@@ -669,18 +647,18 @@ const LeadsPage: React.FC = () => {
 
             {/* Action Toolbar */}
             <div className="flex flex-wrap items-center gap-2">
-              <div role="group" aria-label="View" className="inline-flex h-9 items-center gap-0.5 rounded-lg border border-gray-200 bg-gray-100 p-0.5">
+              <div role="group" aria-label="View" className="inline-flex h-10 items-center gap-0.5 rounded-control bg-gray-200/70 p-0.5 sm:h-9">
                 {VIEW_OPTIONS.map(({ value, label, icon: Icon }) => (
                   <button
                     key={value}
                     type="button"
                     onClick={() => handleViewChange(value)}
                     aria-pressed={view === value}
-                    className={`inline-flex h-full cursor-pointer items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
-                      view === value ? 'bg-white text-emerald-700 shadow-xs' : 'text-gray-600 hover:text-gray-900'
+                    className={`inline-flex h-full cursor-pointer items-center gap-1.5 rounded-md px-3 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
+                      view === value ? 'bg-white text-emerald-800' : 'text-ink-soft hover:text-ink'
                     }`}
                   >
-                    <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                    <Icon className="h-4 w-4" aria-hidden="true" />
                     <span>{label}</span>
                   </button>
                 ))}
@@ -690,11 +668,7 @@ const LeadsPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleToggleSelectionMode}
-                  className={`inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer ${
-                    isSelectionMode
-                      ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
-                      : 'border border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
-                  }`}
+                  className={`ui-btn ${isSelectionMode ? 'border-emerald-700 bg-brand-soft text-emerald-900' : 'ui-btn-secondary'}`}
                 >
                   <span>{isSelectionMode ? 'Cancel Selection' : 'Select'}</span>
                 </button>
@@ -703,9 +677,9 @@ const LeadsPage: React.FC = () => {
               <button
                 type="button"
                 onClick={handleImportClick}
-                className="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-lg border border-gray-200 bg-white text-xs font-semibold text-gray-700 shadow-xs hover:bg-gray-50 transition-colors cursor-pointer"
+                className="ui-btn ui-btn-secondary"
               >
-                <Upload className="h-3.5 w-3.5" />
+                <Upload className="h-4 w-4" aria-hidden="true" />
                 <span>Import</span>
               </button>
 
@@ -714,10 +688,10 @@ const LeadsPage: React.FC = () => {
                   type="button"
                   onClick={() => setIsExportOpen(!isExportOpen)}
                   disabled={exportMutation.isPending || exportXlsxMutation.isPending}
-                  className="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-lg border border-gray-200 bg-white text-xs font-semibold text-gray-700 shadow-xs hover:bg-gray-50 transition-colors cursor-pointer disabled:opacity-60"
+                  className="ui-btn ui-btn-secondary"
                   title="Export leads to Excel or CSV"
                 >
-                  <Download className="h-3.5 w-3.5" />
+                  <Download className="h-4 w-4" aria-hidden="true" />
                   <span>
                     {exportMutation.isPending || exportXlsxMutation.isPending
                       ? 'Exporting…'
@@ -732,14 +706,14 @@ const LeadsPage: React.FC = () => {
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -4 }}
                       transition={{ duration: 0.12 }}
-                      className="absolute right-0 z-50 mt-1.5 w-60 origin-top-right rounded-xl border border-gray-200 bg-white p-2 shadow-xl focus:outline-none"
+                      className="ui-float absolute left-0 z-50 mt-1.5 w-60 p-1.5 focus:outline-none sm:left-auto sm:right-0"
                     >
-                      <label className="flex items-center gap-2 px-2.5 py-1.5 text-xs font-medium text-gray-600 border-b border-gray-100 mb-1 cursor-pointer">
+                      <label className="flex items-center gap-2 px-2.5 py-2 text-sm text-ink-soft border-b border-line mb-1 cursor-pointer">
                         <input
                           type="checkbox"
                           checked={exportIncludeArchived}
                           onChange={(event) => setExportIncludeArchived(event.target.checked)}
-                          className="h-3.5 w-3.5 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"
+                          className="h-3.5 w-3.5 rounded border-gray-300 text-emerald-700 focus:ring-emerald-500"
                         />
                         <span>Include archived leads</span>
                       </label>
@@ -750,7 +724,7 @@ const LeadsPage: React.FC = () => {
                           setExportModalState({ isOpen: true, format: 'xlsx' });
                         }}
                         disabled={exportMutation.isPending || exportXlsxMutation.isPending}
-                        className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-semibold text-gray-700 hover:bg-emerald-50 hover:text-emerald-700 transition-colors cursor-pointer"
+                        className="flex w-full items-center gap-2 rounded-control px-2.5 py-2 text-left text-sm text-gray-700 outline-none hover:bg-gray-100 hover:text-ink focus-visible:ring-2 focus-visible:ring-emerald-500 transition-colors cursor-pointer"
                       >
                         <span>Excel Workbook (.xlsx)</span>
                       </button>
@@ -761,7 +735,7 @@ const LeadsPage: React.FC = () => {
                           setExportModalState({ isOpen: true, format: 'csv' });
                         }}
                         disabled={exportMutation.isPending || exportXlsxMutation.isPending}
-                        className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-semibold text-gray-700 hover:bg-emerald-50 hover:text-emerald-700 transition-colors cursor-pointer"
+                        className="flex w-full items-center gap-2 rounded-control px-2.5 py-2 text-left text-sm text-gray-700 outline-none hover:bg-gray-100 hover:text-ink focus-visible:ring-2 focus-visible:ring-emerald-500 transition-colors cursor-pointer"
                       >
                         <span>CSV (.csv)</span>
                       </button>
@@ -774,9 +748,9 @@ const LeadsPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setIsColumnsModalOpen(true)}
-                  className="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-lg border border-gray-200 bg-white text-xs font-semibold text-gray-700 shadow-xs hover:bg-gray-50 transition-colors cursor-pointer"
+                  className="ui-btn ui-btn-secondary"
                 >
-                  <SlidersHorizontal className="h-3.5 w-3.5 text-emerald-600" />
+                  <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
                   <span>Columns</span>
                 </button>
               )}
@@ -786,16 +760,12 @@ const LeadsPage: React.FC = () => {
                 onClick={() => setShowFilters((value) => !value)}
                 aria-expanded={showFilters}
                 aria-controls={showFilters ? filterPanelId : undefined}
-                className={`inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-lg text-xs font-semibold shadow-xs transition-colors cursor-pointer ${
-                  showFilters
-                    ? 'bg-gray-900 text-white'
-                    : 'border border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
-                }`}
+                className={`ui-btn ${showFilters ? 'border-emerald-700 bg-brand-soft text-emerald-900' : 'ui-btn-secondary'}`}
               >
-                <Filter className="h-3.5 w-3.5" />
+                <Filter className="h-4 w-4" aria-hidden="true" />
                 <span>Filters</span>
                 {panelFilterCount > 0 && (
-                  <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-emerald-600 px-1.5 text-xs font-bold text-white">
+                  <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1.5 text-xs font-bold text-white">
                     {panelFilterCount}
                     <span className="sr-only"> active</span>
                   </span>
@@ -805,7 +775,7 @@ const LeadsPage: React.FC = () => {
               <button
                 type="button"
                 onClick={openCreateDrawer}
-                className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-xs font-bold text-white shadow-xs transition-all active:scale-95 cursor-pointer"
+                className="ui-btn ui-btn-primary"
               >
                 <Plus className="h-4 w-4" />
                 <span>New Lead</span>
@@ -813,59 +783,20 @@ const LeadsPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Statistics Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-3.5">
-            {stats.map((stat, index) => (
-              <motion.div
-                key={stat.label}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.04 }}
-                className="group rounded-xl border border-gray-200/80 bg-white p-3 sm:p-3.5 shadow-xs flex flex-col justify-between hover:border-gray-300 hover:shadow-sm transition-all min-h-[88px] sm:min-h-[92px]"
-              >
-                {/* Header: Icon + Full Label */}
-                <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
-                  <div className={`h-7 w-7 sm:h-8 sm:w-8 rounded-lg flex items-center justify-center shrink-0 border ${stat.iconBg}`}>
-                    <stat.icon size={15} strokeWidth={2.2} />
-                  </div>
-                  <span
-                    className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-gray-500 leading-tight whitespace-normal break-words"
-                    title={stat.label}
-                  >
-                    {stat.label}
-                  </span>
-                </div>
-
-                {/* Body: Value + Flexible Sparkline */}
-                <div className="flex items-baseline sm:items-end justify-between gap-2 pt-2 min-w-0">
-                  <div
-                    className={`font-black text-gray-900 tracking-tight leading-none shrink-0 ${getValueFontSize(stat.value)}`}
-                    title={typeof stat.value === 'string' ? stat.value : String(stat.value)}
-                  >
-                    {stat.value}
-                  </div>
-
-                  <div className="min-w-0 shrink flex items-end justify-end self-end pb-0.5">
-                    <svg
-                      className="w-14 sm:w-16 h-6 sm:h-7 shrink overflow-visible opacity-75 group-hover:opacity-100 transition-opacity"
-                      viewBox="0 0 80 32"
-                      fill="none"
-                      preserveAspectRatio="xMidYMid meet"
-                      aria-hidden="true"
-                    >
-                      <path
-                        d={stat.sparkPath}
-                        stroke={stat.lineColor}
-                        strokeWidth="2.4"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                  </div>
-                </div>
-              </motion.div>
+          {/* Statistics */}
+          <dl className="ui-stats grid-cols-2 xl:grid-cols-4">
+            {stats.map((stat) => (
+              <div key={stat.label} className="ui-stat">
+                <dt className="truncate text-sm text-ink-soft" title={stat.label}>{stat.label}</dt>
+                <dd
+                  className={`mt-1 truncate font-semibold tracking-tight text-ink tabular-nums ${getValueFontSize(stat.value)}`}
+                  title={String(stat.value)}
+                >
+                  {stat.value}
+                </dd>
+              </div>
             ))}
-          </div>
+          </dl>
 
           {/* Filter Toolbar */}
           <LeadFilters

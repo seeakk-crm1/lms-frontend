@@ -136,23 +136,23 @@ export default function PhoneInput({ value = '', onChange, error = false, disabl
   return (
     <div className="relative w-full" ref={dropdownRef} onKeyDown={handleKeyDown}>
       <div
-        className={`flex items-center w-full rounded-2xl border bg-gray-50 text-sm font-semibold transition-all focus-within:border-emerald-500 focus-within:bg-white focus-within:ring-4 focus-within:ring-emerald-500/10 ${
-          error ? 'border-red-500 bg-red-50/50' : 'border-gray-200'
+        className={`flex items-center w-full rounded-control border bg-white text-sm transition-colors focus-within:border-emerald-600 focus-within:ring-2 focus-within:ring-emerald-500/20 ${
+          error ? 'border-red-500 bg-red-50/50' : 'border-gray-300 hover:border-gray-400'
         } ${disabled ? 'opacity-60 cursor-not-allowed pointer-events-none' : ''}`}
       >
         {/* Country Flag Dropdown Trigger */}
         <button
           type="button"
           onClick={() => setIsOpen(!isOpen)}
-          className="flex items-center gap-1.5 px-3 py-3 hover:bg-gray-100/80 rounded-l-2xl border-r border-gray-200 text-gray-700 shrink-0 transition-colors"
+          className="flex items-center gap-1.5 px-3 py-2 hover:bg-gray-100 rounded-l-control border-r border-gray-200 text-gray-700 shrink-0 transition-colors"
           disabled={disabled}
         >
-          <span className="text-xl leading-none select-none">{selectedCountry.flag}</span>
+          <span className="text-base leading-5 select-none">{selectedCountry.flag}</span>
           <ChevronDown className="w-3.5 h-3.5 text-gray-400" />
         </button>
 
         {/* Dial Code Prefix Display */}
-        <span className="pl-3 pr-2 text-gray-500 select-none shrink-0 font-bold">
+        <span className="pl-3 pr-2 text-gray-500 select-none shrink-0">
           {selectedCountry.dialCode}
         </span>
 
@@ -165,7 +165,7 @@ export default function PhoneInput({ value = '', onChange, error = false, disabl
           value={nationalNumber}
           onChange={handleNationalNumberChange}
           placeholder="Mobile Number"
-          className="w-full bg-transparent px-3 py-3 text-gray-900 outline-none placeholder:text-gray-400 font-semibold"
+          className="w-full bg-transparent px-3 py-2 text-gray-900 outline-none placeholder:text-gray-500"
           disabled={disabled}
         />
       </div>

@@ -57,10 +57,10 @@ export const CallButton: React.FC<CallButtonProps> = ({
         onClick={handleClick}
         disabled={!hasPhone}
         title={hasPhone ? `Call ${phone}` : 'No phone number available'}
-        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full font-bold text-xs shadow-sm transition-all ${
+        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full font-medium text-xs transition-colors ${
           hasPhone
-            ? 'bg-emerald-600 hover:bg-emerald-700 text-white active:scale-95 shadow-emerald-600/20'
-            : 'bg-slate-200 text-slate-400 cursor-not-allowed dark:bg-slate-800'
+            ? 'cursor-pointer bg-brand text-white hover:bg-brand-strong'
+            : 'bg-gray-100 text-gray-500 cursor-not-allowed'
         } ${className}`}
       >
         <PhoneCall className="w-3.5 h-3.5" />
@@ -76,10 +76,10 @@ export const CallButton: React.FC<CallButtonProps> = ({
         onClick={handleClick}
         disabled={!hasPhone}
         title={hasPhone ? `Call ${phone}` : 'No phone number available'}
-        className={`inline-flex items-center justify-center gap-2 rounded-xl font-bold transition-all shadow-sm ${
+        className={`inline-flex items-center justify-center gap-2 rounded-control font-medium transition-colors ${
           hasPhone
-            ? 'bg-emerald-600 hover:bg-emerald-700 text-white active:scale-95 shadow-emerald-600/20'
-            : 'bg-slate-200 text-slate-400 cursor-not-allowed dark:bg-slate-800'
+            ? 'cursor-pointer bg-brand text-white hover:bg-brand-strong'
+            : 'bg-gray-100 text-gray-500 cursor-not-allowed'
         } ${sizeClasses} ${className}`}
       >
         <PhoneCall className="w-4 h-4" />
@@ -94,10 +94,10 @@ export const CallButton: React.FC<CallButtonProps> = ({
       onClick={handleClick}
       disabled={!hasPhone}
       title={hasPhone ? `Call ${phone}` : 'No phone number available'}
-      className={`inline-flex items-center justify-center rounded-xl transition-all ${
+      className={`inline-flex items-center justify-center rounded-control transition-colors ${
         hasPhone
-          ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white border border-emerald-200 dark:bg-emerald-950/40 dark:border-emerald-800/60 dark:text-emerald-300 dark:hover:bg-emerald-600 dark:hover:text-white'
-          : 'bg-slate-100 text-slate-300 cursor-not-allowed dark:bg-slate-800/50 dark:text-slate-600'
+          ? 'cursor-pointer text-emerald-700 hover:bg-emerald-50'
+          : 'text-gray-300 cursor-not-allowed'
       } ${sizeClasses} ${className}`}
     >
       <PhoneCall className="w-4 h-4" />

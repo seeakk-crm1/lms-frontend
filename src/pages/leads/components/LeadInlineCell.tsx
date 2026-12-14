@@ -44,7 +44,7 @@ const LeadInlineCell: React.FC<LeadInlineCellProps> = ({ fieldLabel, leadName, e
             title={isSaving ? 'Saving…' : `Change ${fieldLabel}`}
             className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
               isSaving
-                ? 'cursor-wait text-emerald-600'
+                ? 'cursor-wait text-emerald-700'
                 : isOpen
                   ? 'cursor-pointer bg-emerald-50 text-emerald-700'
                   : 'cursor-pointer text-gray-400 hover:bg-gray-200/70 hover:text-gray-700'
