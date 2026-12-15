@@ -23,17 +23,17 @@ const RangeSelector: React.FC<Props> = ({ index, range, canDelete, rowError, onC
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -10 }}
-      className={`rounded-2xl border p-3 md:p-4 bg-white transition-all ${
-        rowError ? 'border-red-200 shadow-sm shadow-red-100/60' : 'border-gray-100 shadow-sm'
+      className={`rounded-surface border p-3 md:p-4 bg-white transition-colors ${
+        rowError ? 'border-red-200' : 'border-line'
       }`}
     >
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-12 gap-3 items-end">
         <div className="sm:col-span-1 md:col-span-4">
-          <label className="text-[10px] uppercase tracking-widest text-gray-400 font-black">Start Date</label>
+          <label className="ui-label">Start Date</label>
           <select
             value={range.startDay}
             onChange={(event) => onChange(index, { startDay: Number(event.target.value) })}
-            className="w-full mt-1 px-3 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+            className="ui-input mt-1"
           >
             {dayOptions.map((day) => (
               <option key={`start-${index}-${day}`} value={day}>
@@ -44,11 +44,11 @@ const RangeSelector: React.FC<Props> = ({ index, range, canDelete, rowError, onC
         </div>
 
         <div className="sm:col-span-1 md:col-span-4">
-          <label className="text-[10px] uppercase tracking-widest text-gray-400 font-black">End Date</label>
+          <label className="ui-label">End Date</label>
           <select
             value={range.endDay}
             onChange={(event) => onChange(index, { endDay: Number(event.target.value) })}
-            className="w-full mt-1 px-3 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+            className="ui-input mt-1"
           >
             {dayOptions.map((day) => (
               <option key={`end-${index}-${day}`} value={day}>
@@ -59,8 +59,8 @@ const RangeSelector: React.FC<Props> = ({ index, range, canDelete, rowError, onC
         </div>
 
         <div className="sm:col-span-1 md:col-span-3">
-          <label className="text-[10px] uppercase tracking-widest text-gray-400 font-black">Selected Days</label>
-          <div className="mt-1 px-3 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-sm font-black text-gray-700">
+          <label className="ui-label">Selected Days</label>
+          <div className="mt-1 px-3 py-2.5 rounded-control border border-line bg-canvas text-sm font-medium text-gray-700">
             {selectedDays}
           </div>
         </div>
@@ -70,10 +70,10 @@ const RangeSelector: React.FC<Props> = ({ index, range, canDelete, rowError, onC
             type="button"
             onClick={() => onDelete(index)}
             disabled={!canDelete}
-            className={`w-full sm:h-[42px] md:w-10 md:h-10 rounded-xl inline-flex items-center justify-center transition-all ${
+            className={`w-full sm:h-[42px] md:w-10 md:h-10 rounded-control inline-flex items-center justify-center transition-colors ${
               canDelete
-                ? 'bg-red-50 text-red-600 hover:bg-red-100'
-                : 'bg-gray-100 text-gray-300 cursor-not-allowed'
+                ? 'bg-red-50 text-red-700 hover:bg-red-100'
+                : 'bg-gray-100 text-gray-500 cursor-not-allowed'
             }`}
             title={canDelete ? 'Delete range' : 'At least one range is required'}
           >
@@ -83,7 +83,7 @@ const RangeSelector: React.FC<Props> = ({ index, range, canDelete, rowError, onC
       </div>
 
       {rowError ? (
-        <div className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-bold text-red-600" title={rowError}>
+        <div className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-red-700" title={rowError}>
           <AlertTriangle className="w-3.5 h-3.5" />
           <span>{rowError}</span>
         </div>

@@ -319,7 +319,7 @@ export const CreateWorkflowPage: React.FC = () => {
   return (
     <DashboardLayout>
       <div className="flex-1 overflow-x-hidden overflow-y-auto custom-scrollbar relative p-4 md:p-8">
-        <div className="p-6 max-w-7xl mx-auto flex flex-col lg:flex-row gap-6">
+        <div className="max-w-7xl mx-auto flex flex-col lg:flex-row gap-6">
       
       {/* Left side: Main Editor */}
       <div className="flex-1 space-y-6">
@@ -328,42 +328,42 @@ export const CreateWorkflowPage: React.FC = () => {
         <div className="flex items-center gap-4">
           <button 
             onClick={() => navigate('/settings/automations')}
-            className="rounded-lg p-2 hover:bg-slate-100 text-slate-500 hover:text-slate-700 transition"
+            className="ui-icon-btn" aria-label="Back to automations"
           >
             <ArrowLeft className="h-5 w-5" />
           </button>
           <div>
-            <h1 className="text-xl font-bold text-slate-800">
+            <h1 className="ui-page-title">
               {isEditMode ? `Edit Workflow: ${name}` : 'Create Workflow Automation'}
             </h1>
-            <p className="text-xs text-slate-500">Design your business automation flow card by card.</p>
+            <p className="text-xs text-ink-faint">Design your business automation flow card by card.</p>
           </div>
         </div>
 
         {/* Card 1: Meta Details */}
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
-          <h3 className="text-sm font-semibold text-slate-900 border-b border-slate-100 pb-2">
+        <div className="ui-surface p-5 space-y-4">
+          <h3 className="text-sm font-semibold text-ink border-b border-line pb-2">
             1. Workflow Details
           </h3>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="block text-xs font-semibold text-slate-500 mb-1">Workflow Name</label>
+              <label className="ui-label block mb-1">Workflow Name</label>
               <input 
                 type="text" 
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g. Auto assign Facebook Leads"
-                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                className="ui-input"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-500 mb-1">Description (Optional)</label>
+              <label className="ui-label block mb-1">Description (Optional)</label>
               <input 
                 type="text" 
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="e.g. Runs onFacebook lead source creation and maps supervisor"
-                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                className="ui-input"
               />
             </div>
           </div>
@@ -373,27 +373,27 @@ export const CreateWorkflowPage: React.FC = () => {
               id="active" 
               checked={active}
               onChange={(e) => setActive(e.target.checked)}
-              className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 h-4 w-4"
+              className="accent-emerald-700 h-4 w-4"
             />
-            <label htmlFor="active" className="text-sm text-slate-700 font-medium">Activate this workflow immediately</label>
+            <label htmlFor="active" className="text-sm text-gray-700 font-medium">Activate this workflow immediately</label>
           </div>
         </div>
 
         {/* Card 2: WHEN Trigger Event */}
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
-          <h3 className="text-sm font-semibold text-slate-900 border-b border-slate-100 pb-2">
+        <div className="ui-surface p-5 space-y-4">
+          <h3 className="text-sm font-semibold text-ink border-b border-line pb-2">
             2. WHEN (Trigger Event)
           </h3>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="block text-xs font-semibold text-slate-500 mb-1">Choose Trigger Event</label>
+              <label className="ui-label block mb-1">Choose Trigger Event</label>
               <select
                 value={triggerType}
                 onChange={(e) => {
                   setTriggerType(e.target.value);
                   setTriggerConfig({});
                 }}
-                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                className="ui-input"
               >
                 {TRIGGERS.map(t => (
                   <option key={t.id} value={t.id}>{t.label}</option>
@@ -404,11 +404,11 @@ export const CreateWorkflowPage: React.FC = () => {
             {/* Sub-config depending on selected trigger */}
             {triggerType === 'lead.stage_changed' && (
               <div>
-                <label className="block text-xs font-semibold text-slate-500 mb-1">Enters Specific Stage</label>
+                <label className="ui-label block mb-1">Enters Specific Stage</label>
                 <select
                   value={triggerConfig.stageId || ''}
                   onChange={(e) => setTriggerConfig({ stageId: e.target.value })}
-                  className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                  className="ui-input"
                 >
                   <option value="">Any Stage Changes</option>
                   {meta?.stages.map(s => (
@@ -421,9 +421,9 @@ export const CreateWorkflowPage: React.FC = () => {
         </div>
 
         {/* Card 3: IF Conditions */}
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
-          <div className="flex justify-between items-center border-b border-slate-100 pb-2">
-            <h3 className="text-sm font-semibold text-slate-900">
+        <div className="ui-surface p-5 space-y-4">
+          <div className="flex justify-between items-center border-b border-line pb-2">
+            <h3 className="text-sm font-semibold text-ink">
               3. IF ({(() => {
                 const total = conditionGroups.reduce((acc, curr) => acc + (curr.rules?.length || 0), 0);
                 return `${total} condition${total !== 1 ? 's' : ''}`;
@@ -431,7 +431,7 @@ export const CreateWorkflowPage: React.FC = () => {
             </h3>
             <button
               onClick={addConditionGroup}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-700"
+              className="inline-flex items-center gap-1 text-xs font-medium text-emerald-800 hover:text-emerald-800"
             >
               <Plus className="h-3.5 w-3.5" />
               Add OR Group
@@ -439,22 +439,22 @@ export const CreateWorkflowPage: React.FC = () => {
           </div>
 
           {conditionGroups.length === 0 ? (
-            <p className="text-xs text-slate-400 italic">
+            <p className="text-xs text-ink-faint italic">
               No conditions set. This workflow will always run when the trigger event fires.
             </p>
           ) : (
             <div className="space-y-4">
               {conditionGroups.map((group, gIdx) => (
-                <div key={gIdx} className="rounded-lg border border-slate-100 bg-slate-50 p-4 relative">
+                <div key={gIdx} className="rounded-control border border-line bg-canvas p-4 relative">
                   
                   {/* OR Group Header */}
                   <div className="flex justify-between items-center mb-3">
-                    <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                    <span className="text-xs font-medium text-ink-faint">
                       Condition Group {gIdx > 0 ? `(OR)` : ''}
                     </span>
                     <button
                       onClick={() => removeConditionGroup(gIdx)}
-                      className="text-xs text-red-500 hover:text-red-600"
+                      className="text-xs text-red-700 hover:text-red-700"
                     >
                       Remove Group
                     </button>
@@ -477,13 +477,13 @@ export const CreateWorkflowPage: React.FC = () => {
                       return (
                         <div key={rIdx} className="flex flex-wrap items-center gap-2">
                           {/* AND indicator */}
-                          {rIdx > 0 && <span className="text-xs font-bold text-slate-400 px-1">AND</span>}
+                          {rIdx > 0 && <span className="text-xs font-medium text-ink-faint px-1">AND</span>}
 
                           {/* Field Dropdown */}
                           <select
                             value={rule.field}
                             onChange={(e) => updateRule(gIdx, rIdx, 'field', e.target.value)}
-                            className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs focus:outline-none"
+                            className="ui-input w-auto"
                           >
                             {visibleFields.map(f => (
                               <option key={f.id} value={f.id}>{f.label}</option>
@@ -494,7 +494,7 @@ export const CreateWorkflowPage: React.FC = () => {
                           <select
                             value={rule.operator}
                             onChange={(e) => updateRule(gIdx, rIdx, 'operator', e.target.value)}
-                            className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs focus:outline-none"
+                            className="ui-input w-auto"
                           >
                             {operators.map(op => (
                               <option key={op} value={op}>{op}</option>
@@ -514,9 +514,9 @@ export const CreateWorkflowPage: React.FC = () => {
                                       updateRule(gIdx, rIdx, 'value', [e.target.value, prev[1] || '']);
                                     }}
                                     placeholder="Min"
-                                    className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs focus:outline-none w-24"
+                                    className="ui-input w-24"
                                   />
-                                  <span className="text-slate-400 font-medium">to</span>
+                                  <span className="text-ink-faint font-medium">to</span>
                                   <input
                                     type={currentField?.type === 'DATE' ? 'date' : 'number'}
                                     value={Array.isArray(rule.value) ? rule.value[1] || '' : ''}
@@ -525,7 +525,7 @@ export const CreateWorkflowPage: React.FC = () => {
                                       updateRule(gIdx, rIdx, 'value', [prev[0] || '', e.target.value]);
                                     }}
                                     placeholder="Max"
-                                    className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs focus:outline-none w-24"
+                                    className="ui-input w-24"
                                   />
                                 </div>
                               ) : ['Is Any Of', 'Is None Of'].includes(rule.operator) && currentField?.type === 'SELECT' ? (
@@ -536,7 +536,7 @@ export const CreateWorkflowPage: React.FC = () => {
                                     const opts = Array.from(e.target.selectedOptions, option => option.value);
                                     updateRule(gIdx, rIdx, 'value', opts);
                                   }}
-                                  className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs focus:outline-none min-w-[120px]"
+                                  className="ui-input min-w-[120px] w-auto"
                                 >
                                   {currentField.provider === 'stages' && meta?.stages.map(s => (
                                     <option key={s.id} value={s.id}>{s.name}</option>
@@ -552,7 +552,7 @@ export const CreateWorkflowPage: React.FC = () => {
                                 <select
                                   value={rule.value || ''}
                                   onChange={(e) => updateRule(gIdx, rIdx, 'value', e.target.value)}
-                                  className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs focus:outline-none min-w-[120px]"
+                                  className="ui-input min-w-[120px] w-auto"
                                 >
                                   <option value="">Select Option</option>
                                   {currentField.provider === 'stages' && meta?.stages.map(s => (
@@ -570,7 +570,7 @@ export const CreateWorkflowPage: React.FC = () => {
                                   type="date"
                                   value={rule.value || ''}
                                   onChange={(e) => updateRule(gIdx, rIdx, 'value', e.target.value)}
-                                  className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs focus:outline-none"
+                                  className="ui-input w-auto"
                                 />
                               ) : currentField?.type === 'NUMBER' ? (
                                 <input
@@ -578,7 +578,7 @@ export const CreateWorkflowPage: React.FC = () => {
                                   value={rule.value || ''}
                                   onChange={(e) => updateRule(gIdx, rIdx, 'value', e.target.value)}
                                   placeholder="0"
-                                  className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs focus:outline-none w-20"
+                                  className="ui-input w-20"
                                 />
                               ) : (
                                 <input
@@ -586,7 +586,7 @@ export const CreateWorkflowPage: React.FC = () => {
                                   value={rule.value || ''}
                                   onChange={(e) => updateRule(gIdx, rIdx, 'value', e.target.value)}
                                   placeholder="value..."
-                                  className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs focus:outline-none"
+                                  className="ui-input w-auto"
                                 />
                               )}
                             </>
@@ -595,7 +595,8 @@ export const CreateWorkflowPage: React.FC = () => {
                           {/* Delete rule button */}
                           <button
                             onClick={() => removeRule(gIdx, rIdx)}
-                            className="rounded p-1 hover:bg-slate-200 text-slate-400 hover:text-red-500"
+                            aria-label="Remove condition"
+                            className="rounded p-1 hover:bg-gray-200 text-ink-faint hover:text-red-700"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -607,7 +608,7 @@ export const CreateWorkflowPage: React.FC = () => {
                   {/* Add rule button */}
                   <button
                     onClick={() => addRule(gIdx)}
-                    className="mt-3 inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-indigo-600"
+                    className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-ink-faint hover:text-emerald-700"
                   >
                     <Plus className="h-3 w-3" />
                     Add Condition (AND)
@@ -620,14 +621,14 @@ export const CreateWorkflowPage: React.FC = () => {
         </div>
 
         {/* Card 4: THEN Action Steps */}
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
-          <div className="flex justify-between items-center border-b border-slate-100 pb-2">
-            <h3 className="text-sm font-semibold text-slate-900">
+        <div className="ui-surface p-5 space-y-4">
+          <div className="flex justify-between items-center border-b border-line pb-2">
+            <h3 className="text-sm font-semibold text-ink">
               4. THEN (Actions Chain Sequence)
             </h3>
             <button
               onClick={addActionStep}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-700"
+              className="inline-flex items-center gap-1 text-xs font-medium text-emerald-800 hover:text-emerald-800"
             >
               <Plus className="h-3.5 w-3.5" />
               Add Action Step
@@ -635,13 +636,13 @@ export const CreateWorkflowPage: React.FC = () => {
           </div>
 
           {actions.length === 0 ? (
-            <div className="rounded-lg border border-dashed border-slate-200 p-8 text-center bg-slate-50">
-              <p className="text-xs text-slate-400 italic">
+            <div className="rounded-control border border-dashed border-line p-8 text-center bg-canvas">
+              <p className="text-xs text-ink-faint italic">
                 No action steps added yet. Add at least one action step to save the workflow.
               </p>
               <button
                 onClick={addActionStep}
-                className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-700"
+                className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-emerald-800 hover:text-emerald-800"
               >
                 <Plus className="h-3.5 w-3.5" />
                 Add Action Step Now
@@ -653,18 +654,18 @@ export const CreateWorkflowPage: React.FC = () => {
                 const delay = getActionDelayValues(act.delaySeconds);
 
                 return (
-                  <div key={index} className="rounded-lg border border-slate-200 p-4 bg-white relative">
+                  <div key={index} className="rounded-control border border-line p-4 bg-white relative">
                     
                     {/* Action Step Header */}
-                    <div className="flex justify-between items-center mb-4 pb-2 border-b border-slate-100">
+                    <div className="flex justify-between items-center mb-4 pb-2 border-b border-line">
                       <div className="flex items-center gap-2">
-                        <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-indigo-100 text-xs font-bold text-indigo-600">
+                        <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-accent-soft text-xs font-medium text-emerald-800">
                           {index + 1}
                         </span>
                         <select
                           value={act.actionType}
                           onChange={(e) => updateActionType(index, e.target.value)}
-                          className="font-semibold text-slate-800 bg-transparent border-none focus:outline-none focus:ring-0 p-0 text-sm cursor-pointer"
+                          className="font-semibold text-ink bg-transparent border-none focus:outline-none focus:ring-0 p-0 text-sm cursor-pointer"
                         >
                           {ACTIONS.map(option => (
                             <option key={option.id} value={option.id}>{option.label}</option>
@@ -673,7 +674,7 @@ export const CreateWorkflowPage: React.FC = () => {
                       </div>
                       <button
                         onClick={() => removeActionStep(index)}
-                        className="text-xs text-red-500 hover:text-red-600 inline-flex items-center gap-0.5"
+                        className="text-xs text-red-700 hover:text-red-700 inline-flex items-center gap-0.5"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                         Delete Step
@@ -685,11 +686,11 @@ export const CreateWorkflowPage: React.FC = () => {
                       {act.actionType === 'change_stage' && (
                         <div className="grid gap-3 sm:grid-cols-2">
                           <div>
-                            <label className="block text-xs font-semibold text-slate-400 mb-1">Target Stage</label>
+                            <label className="ui-label block mb-1">Target Stage</label>
                             <select
                               value={act.actionConfig.stageId || ''}
                               onChange={(e) => updateActionConfig(index, 'stageId', e.target.value)}
-                              className="w-full rounded-lg border border-slate-200 px-3 py-1.5 text-xs focus:outline-none"
+                              className="ui-input"
                             >
                               <option value="">Select Stage</option>
                               {meta?.stages.map(s => (
@@ -698,13 +699,13 @@ export const CreateWorkflowPage: React.FC = () => {
                             </select>
                           </div>
                           <div>
-                            <label className="block text-xs font-semibold text-slate-400 mb-1">Remarks</label>
+                            <label className="ui-label block mb-1">Remarks</label>
                             <input
                               type="text"
                               value={act.actionConfig.remarks || ''}
                               onChange={(e) => updateActionConfig(index, 'remarks', e.target.value)}
                               placeholder="remarks variable template..."
-                              className="w-full rounded-lg border border-slate-200 px-3 py-1.5 text-xs focus:outline-none"
+                              className="ui-input"
                             />
                           </div>
                         </div>
@@ -714,7 +715,7 @@ export const CreateWorkflowPage: React.FC = () => {
                         <div className="space-y-3">
                           <div className="grid gap-3 sm:grid-cols-2">
                             <div>
-                              <label className="block text-xs font-semibold text-slate-400 mb-1">Assignment Strategy</label>
+                              <label className="ui-label block mb-1">Assignment Strategy</label>
                               <select
                                 value={act.actionConfig.strategy || 'specific'}
                                 onChange={(e) => {
@@ -722,7 +723,7 @@ export const CreateWorkflowPage: React.FC = () => {
                                   updateActionConfig(index, 'assignedToId', '');
                                   updateActionConfig(index, 'userIds', []);
                                 }}
-                                className="w-full rounded-lg border border-slate-200 px-3 py-1.5 text-xs focus:outline-none"
+                                className="ui-input"
                               >
                                 <option value="specific">Specific User</option>
                                 <option value="round_robin">Round Robin Rotation</option>
@@ -733,11 +734,11 @@ export const CreateWorkflowPage: React.FC = () => {
 
                             {(act.actionConfig.strategy === 'specific' || !act.actionConfig.strategy) ? (
                               <div>
-                                <label className="block text-xs font-semibold text-slate-400 mb-1">Assign to User</label>
+                                <label className="ui-label block mb-1">Assign to User</label>
                                 <select
                                   value={act.actionConfig.assignedToId || ''}
                                   onChange={(e) => updateActionConfig(index, 'assignedToId', e.target.value)}
-                                  className="w-full rounded-lg border border-slate-200 px-3 py-1.5 text-xs focus:outline-none"
+                                  className="ui-input"
                                 >
                                   <option value="">Select User</option>
                                   {meta?.users.map(u => (
@@ -747,7 +748,7 @@ export const CreateWorkflowPage: React.FC = () => {
                               </div>
                             ) : (
                               <div>
-                                <label className="block text-xs font-semibold text-slate-400 mb-1">Eligible Users Pool (Multi-Select)</label>
+                                <label className="ui-label block mb-1">Eligible Users Pool (Multi-Select)</label>
                                 <select
                                   multiple
                                   value={act.actionConfig.userIds || []}
@@ -755,13 +756,13 @@ export const CreateWorkflowPage: React.FC = () => {
                                     const opts = Array.from(e.target.selectedOptions, option => option.value);
                                     updateActionConfig(index, 'userIds', opts);
                                   }}
-                                  className="w-full rounded-lg border border-slate-200 px-3 py-1.5 text-xs focus:outline-none h-24"
+                                  className="ui-input h-24"
                                 >
                                   {meta?.users.map(u => (
                                     <option key={u.id} value={u.id}>{u.name}</option>
                                   ))}
                                 </select>
-                                <p className="text-[10px] text-slate-400 mt-1">Hold Cmd/Ctrl to select multiple users</p>
+                                <p className="text-xs text-ink-faint mt-1">Hold Cmd/Ctrl to select multiple users</p>
                               </div>
                             )}
                           </div>
@@ -771,11 +772,11 @@ export const CreateWorkflowPage: React.FC = () => {
                       {act.actionType === 'create_followup' && (
                         <div className="grid gap-3 sm:grid-cols-3">
                           <div>
-                            <label className="block text-xs font-semibold text-slate-400 mb-1">Type</label>
+                            <label className="ui-label block mb-1">Type</label>
                             <select
                               value={act.actionConfig.type || 'CALL'}
                               onChange={(e) => updateActionConfig(index, 'type', e.target.value)}
-                              className="w-full rounded-lg border border-slate-200 px-3 py-1.5 text-xs focus:outline-none"
+                              className="ui-input"
                             >
                               <option value="CALL">Call</option>
                               <option value="VISIT">Visit</option>
@@ -783,23 +784,23 @@ export const CreateWorkflowPage: React.FC = () => {
                             </select>
                           </div>
                           <div>
-                            <label className="block text-xs font-semibold text-slate-400 mb-1">Schedule Delay (Minutes)</label>
+                            <label className="ui-label block mb-1">Schedule Delay (Minutes)</label>
                             <input
                               type="number"
                               value={act.actionConfig.delayMinutes || ''}
                               onChange={(e) => updateActionConfig(index, 'delayMinutes', Number(e.target.value))}
                               placeholder="1440 (24h)"
-                              className="w-full rounded-lg border border-slate-200 px-3 py-1.5 text-xs focus:outline-none"
+                              className="ui-input"
                             />
                           </div>
                           <div>
-                            <label className="block text-xs font-semibold text-slate-400 mb-1">Description</label>
+                            <label className="ui-label block mb-1">Description</label>
                             <input
                               type="text"
                               value={act.actionConfig.description || ''}
                               onChange={(e) => updateActionConfig(index, 'description', e.target.value)}
                               placeholder="Follow up with {{lead.name}}"
-                              className="w-full rounded-lg border border-slate-200 px-3 py-1.5 text-xs focus:outline-none"
+                              className="ui-input"
                             />
                           </div>
                         </div>
@@ -807,12 +808,12 @@ export const CreateWorkflowPage: React.FC = () => {
 
                       {act.actionType === 'add_remark' && (
                         <div>
-                          <label className="block text-xs font-semibold text-slate-400 mb-1">Remark Notes</label>
+                          <label className="ui-label block mb-1">Remark Notes</label>
                           <textarea
                             value={act.actionConfig.remarks || ''}
                             onChange={(e) => updateActionConfig(index, 'remarks', e.target.value)}
                             placeholder="Add remark notes. Supports variables like {{lead.name}}."
-                            className="w-full rounded-lg border border-slate-200 px-3 py-1.5 text-xs focus:outline-none h-16"
+                            className="ui-input h-16"
                           />
                         </div>
                       )}
@@ -821,11 +822,11 @@ export const CreateWorkflowPage: React.FC = () => {
                         <div className="space-y-3">
                           <div className="grid gap-3 sm:grid-cols-2">
                             <div>
-                              <label className="block text-xs font-semibold text-slate-400 mb-1">Recipient User</label>
+                              <label className="ui-label block mb-1">Recipient User</label>
                               <select
                                 value={act.actionConfig.recipientType === LEAD_ASSIGNEE ? LEAD_ASSIGNEE : act.actionConfig.recipientId || ''}
                                 onChange={(e) => updateNotificationRecipient(index, e.target.value)}
-                                className="w-full rounded-lg border border-slate-200 px-3 py-1.5 text-xs focus:outline-none"
+                                className="ui-input"
                               >
                                 <option value="">Select Recipient</option>
                                 <option value={LEAD_ASSIGNEE}>Lead's assigned user</option>
@@ -834,79 +835,79 @@ export const CreateWorkflowPage: React.FC = () => {
                                 ))}
                               </select>
                               {act.actionConfig.recipientType === LEAD_ASSIGNEE && (
-                                <p className="text-[10px] text-slate-400 mt-1">
+                                <p className="text-xs text-ink-faint mt-1">
                                   Skipped if the lead has no active assigned user. If this workflow also assigns the lead, put that step first.
                                 </p>
                               )}
                             </div>
                             <div>
-                              <label className="block text-xs font-semibold text-slate-400 mb-1">Notification Title</label>
+                              <label className="ui-label block mb-1">Notification Title</label>
                               <input
                                 type="text"
                                 value={act.actionConfig.title || ''}
                                 onChange={(e) => updateActionConfig(index, 'title', e.target.value)}
                                 placeholder="Alert for {{lead.name}}"
-                                className="w-full rounded-lg border border-slate-200 px-3 py-1.5 text-xs focus:outline-none"
+                                className="ui-input"
                               />
                             </div>
                           </div>
                           <div>
-                            <label className="block text-xs font-semibold text-slate-400 mb-1">Message Body</label>
+                            <label className="ui-label block mb-1">Message Body</label>
                             <textarea
                               value={act.actionConfig.message || ''}
                               onChange={(e) => updateActionConfig(index, 'message', e.target.value)}
                               placeholder="Message details..."
-                              className="w-full rounded-lg border border-slate-200 px-3 py-1.5 text-xs focus:outline-none h-16"
+                              className="ui-input h-16"
                             />
                           </div>
                         </div>
                       )}
 
                       {/* Step delay config */}
-                      <div className="pt-2 border-t border-slate-100 flex items-center gap-3">
-                        <span className="text-xs text-slate-500 font-semibold">Execute after delay:</span>
+                      <div className="pt-2 border-t border-line flex items-center gap-3">
+                        <span className="text-xs text-ink-faint font-medium">Execute after delay:</span>
                         <input
                           type="number"
                           value={delay.value || 0}
                           onChange={(e) => updateActionDelay(index, Number(e.target.value), delay.unit)}
-                          className="rounded-lg border border-slate-200 px-2 py-1 text-xs focus:outline-none w-16"
+                          className="ui-input w-16"
                         />
                         <select
                           value={delay.unit}
                           onChange={(e) => updateActionDelay(index, delay.value, e.target.value)}
-                          className="rounded-lg border border-slate-200 px-2 py-1 text-xs focus:outline-none"
+                          className="ui-input w-auto"
                         >
                           <option value="seconds">Seconds</option>
                           <option value="minutes">Minutes</option>
                           <option value="hours">Hours</option>
                           <option value="days">Days</option>
                         </select>
-                        <div className="flex gap-1 ml-2">
+                        <div className="flex flex-wrap gap-1 sm:ml-2">
                           <button
                             type="button"
                             onClick={() => updateActionDelay(index, 30, 'minutes')}
-                            className="px-2 py-0.5 bg-slate-100 hover:bg-slate-200 text-[10px] text-slate-600 rounded font-semibold transition"
+                            className="ui-btn ui-btn-secondary"
                           >
                             30m
                           </button>
                           <button
                             type="button"
                             onClick={() => updateActionDelay(index, 1, 'hours')}
-                            className="px-2 py-0.5 bg-slate-100 hover:bg-slate-200 text-[10px] text-slate-600 rounded font-semibold transition"
+                            className="ui-btn ui-btn-secondary"
                           >
                             1h
                           </button>
                           <button
                             type="button"
                             onClick={() => updateActionDelay(index, 2, 'hours')}
-                            className="px-2 py-0.5 bg-slate-100 hover:bg-slate-200 text-[10px] text-slate-600 rounded font-semibold transition"
+                            className="ui-btn ui-btn-secondary"
                           >
                             2h
                           </button>
                           <button
                             type="button"
                             onClick={() => updateActionDelay(index, 24, 'hours')}
-                            className="px-2 py-0.5 bg-slate-100 hover:bg-slate-200 text-[10px] text-slate-600 rounded font-semibold transition"
+                            className="ui-btn ui-btn-secondary"
                           >
                             24h
                           </button>
@@ -914,16 +915,16 @@ export const CreateWorkflowPage: React.FC = () => {
                       </div>
 
                       {/* Run Only If re-check conditions panel */}
-                      <div className="pt-3 border-t border-slate-100 mt-3">
+                      <div className="pt-3 border-t border-line mt-3">
                         <details className="group">
-                          <summary className="text-xs font-semibold text-slate-600 hover:text-slate-800 cursor-pointer flex items-center justify-between">
+                          <summary className="text-xs font-semibold text-ink-soft hover:text-ink cursor-pointer flex items-center justify-between">
                             <span>Conditional Execution (Run only if...)</span>
-                            <span className="text-[10px] text-indigo-600 group-open:hidden">Configure conditions ▼</span>
-                            <span className="text-[10px] text-indigo-600 hidden group-open:inline">Hide conditions ▲</span>
+                            <span className="text-xs text-emerald-800 group-open:hidden">Configure conditions ▼</span>
+                            <span className="text-xs text-emerald-800 hidden group-open:inline">Hide conditions ▲</span>
                           </summary>
                           
                           <div className="pt-3 pl-2 space-y-3">
-                            <p className="text-[10px] text-slate-400">
+                            <p className="text-xs text-ink-faint">
                               Evaluate additional criteria on the lead right before executing this step.
                             </p>
                             
@@ -977,17 +978,17 @@ export const CreateWorkflowPage: React.FC = () => {
                               return (
                                 <div className="space-y-3">
                                   {runIfGroups.length === 0 ? (
-                                    <div className="text-[11px] text-slate-400 italic flex justify-between items-center">
+                                    <div className="text-xs text-ink-faint italic flex justify-between items-center">
                                       <span>Always executes this step after delay.</span>
-                                      <button type="button" onClick={addGroup} className="text-indigo-600 font-semibold hover:underline">+ Add Condition Group</button>
+                                      <button type="button" onClick={addGroup} className="text-emerald-800 font-medium hover:underline">+ Add Condition Group</button>
                                     </div>
                                   ) : (
                                     <div className="space-y-3">
                                       {runIfGroups.map((group, gIdx) => (
-                                        <div key={gIdx} className="rounded border border-slate-100 bg-slate-50 p-2 relative space-y-2">
-                                          <div className="flex justify-between items-center text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                                        <div key={gIdx} className="rounded border border-line bg-canvas p-2 relative space-y-2">
+                                          <div className="flex justify-between items-center text-xs font-medium text-ink-faint">
                                             <span>Group {gIdx > 0 ? '(OR)' : ''}</span>
-                                            <button type="button" onClick={() => removeGroup(gIdx)} className="text-red-500 hover:text-red-600 lowercase font-medium">remove</button>
+                                            <button type="button" onClick={() => removeGroup(gIdx)} className="text-red-700 hover:text-red-700 lowercase font-medium">remove</button>
                                           </div>
 
                                           <div className="space-y-2">
@@ -996,13 +997,13 @@ export const CreateWorkflowPage: React.FC = () => {
                                               const operators = currentField ? OPERATORS_BY_TYPE[currentField.type] : [];
 
                                               return (
-                                                <div key={rIdx} className="flex flex-wrap items-center gap-1.5 text-[11px]">
-                                                  {rIdx > 0 && <span className="font-bold text-slate-400">AND</span>}
+                                                <div key={rIdx} className="flex flex-wrap items-center gap-1.5 text-xs">
+                                                  {rIdx > 0 && <span className="font-medium text-ink-faint">AND</span>}
                                                   
                                                   <select
                                                     value={rule.field}
                                                     onChange={(e) => updateRuleLocal(gIdx, rIdx, 'field', e.target.value)}
-                                                    className="rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[11px] focus:outline-none"
+                                                    className="ui-input w-auto"
                                                   >
                                                     {FIELDS.map(f => (
                                                       <option key={f.id} value={f.id}>{f.label}</option>
@@ -1012,7 +1013,7 @@ export const CreateWorkflowPage: React.FC = () => {
                                                   <select
                                                     value={rule.operator}
                                                     onChange={(e) => updateRuleLocal(gIdx, rIdx, 'operator', e.target.value)}
-                                                    className="rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[11px] focus:outline-none"
+                                                    className="ui-input w-auto"
                                                   >
                                                     {operators.map(op => (
                                                       <option key={op} value={op}>{op}</option>
@@ -1031,9 +1032,9 @@ export const CreateWorkflowPage: React.FC = () => {
                                                               updateRuleLocal(gIdx, rIdx, 'value', [e.target.value, prev[1] || '']);
                                                             }}
                                                             placeholder="Min"
-                                                            className="rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[11px] focus:outline-none w-16"
+                                                            className="ui-input w-16"
                                                           />
-                                                          <span className="text-slate-400 font-medium">to</span>
+                                                          <span className="text-ink-faint font-medium">to</span>
                                                           <input
                                                             type={currentField?.type === 'DATE' ? 'date' : 'number'}
                                                             value={Array.isArray(rule.value) ? rule.value[1] || '' : ''}
@@ -1042,7 +1043,7 @@ export const CreateWorkflowPage: React.FC = () => {
                                                               updateRuleLocal(gIdx, rIdx, 'value', [prev[0] || '', e.target.value]);
                                                             }}
                                                             placeholder="Max"
-                                                            className="rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[11px] focus:outline-none w-16"
+                                                            className="ui-input w-16"
                                                           />
                                                         </div>
                                                       ) : ['Is Any Of', 'Is None Of'].includes(rule.operator) && currentField?.type === 'SELECT' ? (
@@ -1053,7 +1054,7 @@ export const CreateWorkflowPage: React.FC = () => {
                                                             const opts = Array.from(e.target.selectedOptions, option => option.value);
                                                             updateRuleLocal(gIdx, rIdx, 'value', opts);
                                                           }}
-                                                          className="rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[11px] focus:outline-none"
+                                                          className="ui-input w-auto"
                                                         >
                                                           {currentField.provider === 'stages' && meta?.stages.map(s => (
                                                             <option key={s.id} value={s.id}>{s.name}</option>
@@ -1069,7 +1070,7 @@ export const CreateWorkflowPage: React.FC = () => {
                                                         <select
                                                           value={rule.value || ''}
                                                           onChange={(e) => updateRuleLocal(gIdx, rIdx, 'value', e.target.value)}
-                                                          className="rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[11px] focus:outline-none"
+                                                          className="ui-input w-auto"
                                                         >
                                                           <option value="">Select Option</option>
                                                           {currentField.provider === 'stages' && meta?.stages.map(s => (
@@ -1087,7 +1088,7 @@ export const CreateWorkflowPage: React.FC = () => {
                                                           type="date"
                                                           value={rule.value || ''}
                                                           onChange={(e) => updateRuleLocal(gIdx, rIdx, 'value', e.target.value)}
-                                                          className="rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[11px] focus:outline-none"
+                                                          className="ui-input w-auto"
                                                         />
                                                       ) : currentField?.type === 'NUMBER' ? (
                                                         <input
@@ -1095,7 +1096,7 @@ export const CreateWorkflowPage: React.FC = () => {
                                                           value={rule.value || ''}
                                                           onChange={(e) => updateRuleLocal(gIdx, rIdx, 'value', e.target.value)}
                                                           placeholder="0"
-                                                          className="rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[11px] focus:outline-none w-16"
+                                                          className="ui-input w-16"
                                                         />
                                                       ) : (
                                                         <input
@@ -1103,24 +1104,24 @@ export const CreateWorkflowPage: React.FC = () => {
                                                           value={rule.value || ''}
                                                           onChange={(e) => updateRuleLocal(gIdx, rIdx, 'value', e.target.value)}
                                                           placeholder="value..."
-                                                          className="rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[11px] focus:outline-none"
+                                                          className="ui-input w-auto"
                                                         />
                                                       )}
                                                     </>
                                                   )}
 
-                                                  <button type="button" onClick={() => removeRule(gIdx, rIdx)} className="text-red-500 hover:text-red-600 ml-1">×</button>
+                                                  <button type="button" onClick={() => removeRule(gIdx, rIdx)} className="text-red-700 hover:text-red-700 ml-1">×</button>
                                                 </div>
                                               );
                                             })}
                                           </div>
 
-                                          <button type="button" onClick={() => addRule(gIdx)} className="text-[10px] text-indigo-600 font-semibold hover:underline">+ Add Condition (AND)</button>
+                                          <button type="button" onClick={() => addRule(gIdx)} className="text-xs text-emerald-800 font-medium hover:underline">+ Add Condition (AND)</button>
                                         </div>
                                       ))}
 
                                       <div className="flex gap-2">
-                                        <button type="button" onClick={addGroup} className="text-[10px] text-indigo-600 font-semibold hover:underline">+ Add OR Group</button>
+                                        <button type="button" onClick={addGroup} className="text-xs text-emerald-800 font-medium hover:underline">+ Add OR Group</button>
                                       </div>
                                     </div>
                                   )}
@@ -1144,14 +1145,14 @@ export const CreateWorkflowPage: React.FC = () => {
         <div className="flex justify-end gap-3 pt-4">
           <button
             onClick={() => navigate('/settings/automations')}
-            className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition"
+            className="ui-btn ui-btn-secondary"
           >
             Cancel
           </button>
           <button
             onClick={handleSave}
             disabled={saveMutation.isPending}
-            className={`inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 transition ${
+            className={`inline-flex items-center gap-1.5 rounded-control bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-strong transition-colors ${
               saveMutation.isPending ? 'opacity-70 cursor-not-allowed' : ''
             }`}
           >
@@ -1166,37 +1167,37 @@ export const CreateWorkflowPage: React.FC = () => {
       <div className="w-full lg:w-80 space-y-6">
         
         {/* Progress Checklist */}
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
-          <h3 className="text-sm font-semibold text-slate-900">Build Checklist</h3>
+        <div className="ui-surface p-5 space-y-4">
+          <h3 className="text-sm font-semibold text-ink">Build Checklist</h3>
           <div className="space-y-3">
-            <div className="flex items-center gap-2.5 text-sm text-slate-600">
+            <div className="flex items-center gap-2.5 text-sm text-ink-soft">
               {isNameDone ? (
-                <CheckCircle2 className="h-5 w-5 text-emerald-500 fill-emerald-50" />
+                <CheckCircle2 className="h-5 w-5 text-emerald-800 fill-emerald-50" />
               ) : (
-                <Circle className="h-5 w-5 text-slate-300" />
+                <Circle className="h-5 w-5 text-gray-300" />
               )}
-              <span className={isNameDone ? 'line-through text-slate-400' : ''}>Workflow Name defined</span>
+              <span className={isNameDone ? 'line-through text-ink-faint' : ''}>Workflow Name defined</span>
             </div>
-            <div className="flex items-center gap-2.5 text-sm text-slate-600">
+            <div className="flex items-center gap-2.5 text-sm text-ink-soft">
               {isTriggerDone ? (
-                <CheckCircle2 className="h-5 w-5 text-emerald-500 fill-emerald-50" />
+                <CheckCircle2 className="h-5 w-5 text-emerald-800 fill-emerald-50" />
               ) : (
-                <Circle className="h-5 w-5 text-slate-300" />
+                <Circle className="h-5 w-5 text-gray-300" />
               )}
-              <span className={isTriggerDone ? 'line-through text-slate-400' : ''}>Trigger event configured</span>
+              <span className={isTriggerDone ? 'line-through text-ink-faint' : ''}>Trigger event configured</span>
             </div>
-            <div className="flex items-center gap-2.5 text-sm text-slate-600">
+            <div className="flex items-center gap-2.5 text-sm text-ink-soft">
               {isActionsDone ? (
-                <CheckCircle2 className="h-5 w-5 text-emerald-500 fill-emerald-50" />
+                <CheckCircle2 className="h-5 w-5 text-emerald-800 fill-emerald-50" />
               ) : (
-                <Circle className="h-5 w-5 text-slate-300" />
+                <Circle className="h-5 w-5 text-gray-300" />
               )}
-              <span className={isActionsDone ? 'line-through text-slate-400' : ''}>At least one action added</span>
+              <span className={isActionsDone ? 'line-through text-ink-faint' : ''}>At least one action added</span>
             </div>
           </div>
 
           {!isAllValid && (
-            <div className="rounded-lg bg-amber-50 p-3 text-xs text-amber-700 flex gap-2">
+            <div className="rounded-control bg-amber-50 p-3 text-xs text-amber-800 flex gap-2">
               <AlertTriangle className="h-4 w-4 flex-shrink-0" />
               <span>Complete all checklist steps to activate and save your automation flow.</span>
             </div>
@@ -1204,15 +1205,15 @@ export const CreateWorkflowPage: React.FC = () => {
         </div>
 
         {/* Dynamic Variable Reference Card */}
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
-          <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-1.5">
-            <Info className="h-4 w-4 text-indigo-500" />
+        <div className="ui-surface p-5 space-y-3">
+          <h3 className="text-sm font-semibold text-ink flex items-center gap-1.5">
+            <Info className="h-4 w-4 text-emerald-800" />
             Template Variables
           </h3>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-ink-faint">
             Use these variables inside action remarks, comments, and notification fields. They will be auto-replaced at execution time:
           </p>
-          <div className="space-y-2 text-xs font-mono bg-slate-50 p-2.5 rounded-lg border border-slate-100 text-slate-700">
+          <div className="space-y-2 text-xs font-mono bg-canvas p-2.5 rounded-control border border-line text-gray-700">
             <div>{"{{lead.name}}"} - Lead full name</div>
             <div>{"{{lead.email}}"} - Lead email address</div>
             <div>{"{{lead.phone}}"} - Lead phone number</div>

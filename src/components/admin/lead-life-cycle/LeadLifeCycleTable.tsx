@@ -20,13 +20,13 @@ interface Props {
 }
 
 const EmptyIllustration: React.FC = () => (
-  <svg viewBox="0 0 240 140" className="mx-auto h-28 w-48 text-emerald-500/70" fill="none" aria-hidden="true">
+  <svg viewBox="0 0 240 140" className="mx-auto h-28 w-48 text-emerald-800" fill="none" aria-hidden="true">
     <rect x="12" y="30" width="216" height="92" rx="14" className="fill-emerald-50 stroke-emerald-100" />
     <rect x="30" y="48" width="80" height="12" rx="6" className="fill-emerald-200" />
     <rect x="30" y="68" width="60" height="9" rx="4" className="fill-emerald-100" />
     <rect x="132" y="48" width="78" height="8" rx="4" className="fill-emerald-200" />
     <circle cx="156" cy="86" r="14" className="fill-white stroke-emerald-200" />
-    <path d="M156 80v12M150 86h12" className="stroke-emerald-500" strokeWidth="2.5" strokeLinecap="round" />
+    <path d="M156 80v12M150 86h12" className="stroke-emerald-500" strokeLinecap="round" />
   </svg>
 );
 
@@ -49,38 +49,38 @@ const LeadLifeCycleTable: React.FC<Props> = ({
   const safeTo = Math.min(total, page * limit);
 
   return (
-    <div className="flex flex-col overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-sm">
-      <div className="border-b border-gray-100 bg-gray-50/40 p-4 md:p-5">
+    <div className="space-y-3">
+      <div className="ui-surface p-3 sm:p-4">
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint" />
           <input
             value={search}
             onChange={(event) => onSearchChange(event.target.value)}
             placeholder="Search lead life cycles..."
-            className="w-full rounded-xl border border-gray-200 bg-white py-2.5 pl-9 pr-3 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+            className="ui-input pl-9"
             aria-label="Search lead life cycles"
           />
         </div>
       </div>
 
       <div className="hidden overflow-x-auto md:block">
-        <table className="w-full min-w-[980px] text-left">
+        <table className="ui-table min-w-[980px]">
           <thead>
-            <tr className="bg-gray-50/60">
-              <th className="px-5 py-3 text-[11px] font-black uppercase tracking-widest text-gray-400">Cycle Title</th>
-              <th className="px-5 py-3 text-[11px] font-black uppercase tracking-widest text-gray-400">Is Default</th>
-              <th className="px-5 py-3 text-[11px] font-black uppercase tracking-widest text-gray-400">Created Date</th>
-              <th className="px-5 py-3 text-[11px] font-black uppercase tracking-widest text-gray-400">Modified Date</th>
-              <th className="px-5 py-3 text-[11px] font-black uppercase tracking-widest text-gray-400">Created By</th>
-              <th className="px-5 py-3 text-right text-[11px] font-black uppercase tracking-widest text-gray-400">Actions</th>
+            <tr>
+              <th className="ui-th">Cycle Title</th>
+              <th className="ui-th">Is Default</th>
+              <th className="ui-th">Created Date</th>
+              <th className="ui-th">Modified Date</th>
+              <th className="ui-th">Created By</th>
+              <th className="ui-th text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-50">
+          <tbody>
             {isLoading ? (
               Array.from({ length: 6 }).map((_, rowIndex) => (
                 <tr key={`skeleton-${rowIndex}`} className="animate-pulse">
                   {Array.from({ length: 6 }).map((__, colIndex) => (
-                    <td key={`skeleton-col-${rowIndex}-${colIndex}`} className="px-5 py-4">
+                    <td key={`skeleton-col-${rowIndex}-${colIndex}`} className="ui-td">
                       <div className="h-4 w-24 rounded shimmer-bg" />
                     </td>
                   ))}
@@ -88,13 +88,13 @@ const LeadLifeCycleTable: React.FC<Props> = ({
               ))
             ) : items.length === 0 ? (
               <tr>
-                <td colSpan={6} className="px-6 py-16 text-center">
+                <td colSpan={6} className="ui-td py-16 text-center">
                   <EmptyIllustration />
-                  <p className="mt-2 text-sm font-black text-gray-800">No life cycles created yet</p>
-                  <p className="mt-1 text-xs text-gray-500">Create your first lifecycle to define lead progression.</p>
+                  <p className="mt-2 text-sm font-semibold text-ink">No life cycles created yet</p>
+                  <p className="mt-1 text-xs text-ink-faint">Create your first lifecycle to define lead progression.</p>
                   <button
                     onClick={onCreate}
-                    className="mx-auto mt-4 inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-black text-white shadow-lg shadow-emerald-500/20 hover:bg-emerald-600"
+                    className="ui-btn ui-btn-primary mx-auto mt-4"
                   >
                     <Plus className="h-4 w-4" />
                     Create Life Cycle
@@ -108,39 +108,38 @@ const LeadLifeCycleTable: React.FC<Props> = ({
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.2, delay: index * 0.02 }}
-                  className="transition-colors hover:bg-emerald-50/40"
                 >
-                  <td className="px-5 py-4 text-sm font-black text-gray-900">{item.name}</td>
-                  <td className="px-5 py-4">
+                  <td className="ui-td font-medium text-ink">{item.name}</td>
+                  <td className="ui-td">
                     {item.isDefault ? (
-                      <span className="inline-flex rounded-full bg-emerald-100 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-emerald-700">
+                      <span className="ui-chip border-transparent bg-accent-soft text-emerald-800">
                         Default
                       </span>
                     ) : (
-                      <span className="inline-flex rounded-full bg-gray-100 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-gray-500">
+                      <span className="ui-chip">
                         No
                       </span>
                     )}
                   </td>
-                  <td className="px-5 py-4 text-xs font-semibold text-gray-500">
+                  <td className="ui-td text-ink-faint">
                     {format(new Date(item.createdAt), 'dd MMM yyyy')}
                   </td>
-                  <td className="px-5 py-4 text-xs font-semibold text-gray-500">
+                  <td className="ui-td text-ink-faint">
                     {format(new Date(item.updatedAt), 'dd MMM yyyy')}
                   </td>
-                  <td className="px-5 py-4 text-sm font-semibold text-gray-700">{item.createdBy || 'System'}</td>
-                  <td className="px-5 py-4 text-right">
+                  <td className="ui-td text-gray-700">{item.createdBy || 'System'}</td>
+                  <td className="ui-td text-right">
                     <div className="inline-flex gap-2">
                       <button
                         onClick={() => onEdit(item)}
-                        className="rounded-lg bg-blue-50 p-2 text-blue-600 transition-colors hover:bg-blue-100"
+                        className="ui-icon-btn"
                         title="Edit life cycle"
                       >
                         <Edit3 className="h-4 w-4" />
                       </button>
                       <button
                         onClick={() => onDelete(item)}
-                        className="rounded-lg bg-red-50 p-2 text-red-600 transition-colors hover:bg-red-100"
+                        className="ui-icon-btn hover:bg-red-50 hover:text-red-700"
                         title="Delete life cycle"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -154,7 +153,7 @@ const LeadLifeCycleTable: React.FC<Props> = ({
         </table>
       </div>
 
-      <div className="divide-y divide-gray-50 md:hidden">
+      <div className="ui-surface divide-y divide-line overflow-hidden md:hidden">
         {isLoading ? (
           Array.from({ length: 4 }).map((_, index) => (
             <div key={`mobile-skeleton-${index}`} className="space-y-3 p-4 animate-pulse">
@@ -166,10 +165,10 @@ const LeadLifeCycleTable: React.FC<Props> = ({
         ) : items.length === 0 ? (
           <div className="px-4 py-12 text-center">
             <EmptyIllustration />
-            <p className="mt-2 text-sm font-black text-gray-800">No life cycles created yet</p>
+            <p className="mt-2 text-sm font-semibold text-ink">No life cycles created yet</p>
             <button
               onClick={onCreate}
-              className="mx-auto mt-4 inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-black text-white"
+              className="ui-btn ui-btn-primary mx-auto mt-4"
             >
               <Plus className="h-4 w-4" />
               Create Life Cycle
@@ -177,20 +176,20 @@ const LeadLifeCycleTable: React.FC<Props> = ({
           </div>
         ) : (
           items.map((item) => (
-            <div key={item.id} className="space-y-3 p-4 transition-colors hover:bg-emerald-50/30">
+            <div key={item.id} className="space-y-3 p-4 transition-colors hover:bg-accent-faint">
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <p className="text-sm font-black text-gray-900">{item.name}</p>
-                  <p className="mt-0.5 text-[11px] font-semibold text-gray-500">Created By: {item.createdBy || 'System'}</p>
+                  <p className="text-sm font-semibold text-ink">{item.name}</p>
+                  <p className="mt-0.5 text-xs font-medium text-ink-faint">Created By: {item.createdBy || 'System'}</p>
                 </div>
                 {item.isDefault ? (
-                  <span className="rounded-full bg-emerald-100 px-2 py-1 text-[10px] font-black uppercase text-emerald-700">
+                  <span className="ui-chip border-transparent bg-accent-soft text-emerald-800">
                     Default
                   </span>
                 ) : null}
               </div>
 
-              <p className="text-[11px] font-semibold text-gray-500">
+              <p className="text-xs font-medium text-ink-faint">
                 Created: {format(new Date(item.createdAt), 'dd MMM yyyy')} | Modified:{' '}
                 {format(new Date(item.updatedAt), 'dd MMM yyyy')}
               </p>
@@ -198,13 +197,13 @@ const LeadLifeCycleTable: React.FC<Props> = ({
               <div className="grid grid-cols-2 gap-2">
                 <button
                   onClick={() => onEdit(item)}
-                  className="rounded-xl bg-blue-50 py-2 text-xs font-black text-blue-600 hover:bg-blue-100"
+                  className="ui-btn ui-btn-secondary"
                 >
                   Edit
                 </button>
                 <button
                   onClick={() => onDelete(item)}
-                  className="rounded-xl bg-red-50 py-2 text-xs font-black text-red-600 hover:bg-red-100"
+                  className="ui-btn ui-btn-secondary text-red-700 hover:bg-red-50 hover:text-red-800"
                 >
                   Delete
                 </button>
@@ -214,8 +213,8 @@ const LeadLifeCycleTable: React.FC<Props> = ({
         )}
       </div>
 
-      <div className="flex flex-col gap-3 border-t border-gray-50 bg-gray-50/30 p-4 sm:flex-row sm:items-center sm:justify-between">
-        <span className="text-[11px] font-bold text-gray-500">
+      <div className="flex flex-col items-center justify-between gap-3 px-1 sm:flex-row">
+        <span className="text-sm text-ink-soft">
           Showing {safeFrom}-{safeTo} of {total} cycles
         </span>
         <div className="flex items-center gap-1 overflow-x-auto">
@@ -223,11 +222,8 @@ const LeadLifeCycleTable: React.FC<Props> = ({
             <button
               key={entry}
               onClick={() => onPageChange(entry)}
-              className={`h-8 w-8 rounded-lg text-xs font-black ${
-                entry === page
-                  ? 'bg-emerald-500 text-white'
-                  : 'border border-gray-100 bg-white text-gray-500 hover:text-gray-900'
-              }`}
+              className="ui-page-btn"
+              aria-current={entry === page ? 'page' : undefined}
             >
               {entry}
             </button>

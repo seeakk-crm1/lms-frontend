@@ -18,6 +18,7 @@ import {
 import { z } from 'zod';
 import { toast } from 'react-hot-toast';
 import { CreateStageRuleInput, StageRule, StageRuleInputType } from '../../../types/stageRule.types';
+import DialogFrame from '../../common/DialogFrame';
 
 interface StageRuleFormValues {
   name: string;
@@ -95,7 +96,7 @@ const buildPreviewByType = (
         type="text"
         readOnly
         placeholder={placeholder}
-        className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-600"
+        className="ui-input"
       />
     );
   }
@@ -107,12 +108,12 @@ const buildPreviewByType = (
           readOnly
           rows={4}
           placeholder={`${label} notes...`}
-          className="w-full resize-none rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-600"
+          className="ui-input resize-none"
         />
         {minCharacters && minCharacters > 0 ? (
-          <div className="flex items-center justify-between text-[11px] font-semibold text-gray-500">
+          <div className="flex items-center justify-between text-xs font-medium text-ink-faint">
             <span>0 / {minCharacters} minimum characters</span>
-            <span className="font-bold text-emerald-700">Minimum {minCharacters} characters required</span>
+            <span className="font-medium text-emerald-800">Minimum {minCharacters} characters required</span>
           </div>
         ) : null}
       </div>
@@ -121,16 +122,16 @@ const buildPreviewByType = (
 
   if (inputType === 'RADIO') {
     return (
-      <div className="space-y-2 rounded-xl border border-gray-200 bg-white p-3">
+      <div className="ui-surface space-y-2 p-3">
         {previewOptions.map((option) => (
-          <label key={option} className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-gray-700">
+          <label key={option} className="flex cursor-pointer items-center gap-2 text-sm font-medium text-gray-700">
             <input
               type="radio"
               name="preview-radio"
               value={option}
               checked={previewValue === option}
               onChange={(event) => onPreviewValueChange(event.target.value)}
-              className="text-emerald-600 focus:ring-emerald-500"
+              className="accent-emerald-700"
             />
             {option}
           </label>
@@ -144,7 +145,7 @@ const buildPreviewByType = (
       <select
         value={previewValue}
         onChange={(event) => onPreviewValueChange(event.target.value)}
-        className="w-full appearance-none rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+        className="ui-input"
       >
         <option value="">{`Select ${label.toLowerCase()}`}</option>
         {previewOptions.map((option) => (
@@ -153,7 +154,7 @@ const buildPreviewByType = (
           </option>
         ))}
       </select>
-      <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+      <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint" />
     </div>
   );
 };
@@ -270,321 +271,305 @@ const StageRuleFormModal: React.FC<StageRuleFormModalProps> = ({
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-[100] flex items-start sm:items-center justify-center p-2 sm:p-4 overflow-y-auto">
-          <motion.button
-            aria-label="Close modal overlay"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={onClose}
-            className="absolute inset-0 bg-gray-900/60 backdrop-blur-sm"
-          />
-
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.95 }}
-            transition={{ duration: 0.2 }}
-            className="relative w-full max-w-2xl bg-white rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden max-h-[96vh] sm:max-h-[92vh] flex flex-col mt-8 sm:mt-0"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="stage-rule-modal-title"
-          >
-            <div className="p-4 sm:p-6 border-b border-gray-50 flex items-center justify-between gap-3">
-              <div>
-                <h2 id="stage-rule-modal-title" className="text-lg sm:text-xl font-black text-gray-900">
-                  {title}
-                </h2>
-                <p className="text-[11px] sm:text-xs text-gray-400 font-bold uppercase tracking-widest mt-1">Dynamic Form Configuration</p>
-              </div>
-              <button
-                type="button"
-                onClick={onClose}
-                className="p-2 hover:bg-gray-100 rounded-xl transition-colors text-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
-                aria-label="Close stage rule modal"
-              >
-                <X className="w-5 h-5" />
-              </button>
+        <DialogFrame
+          labelledBy="stage-rule-modal-title"
+          onDismiss={onClose}
+          className="flex max-w-2xl flex-col overflow-hidden"
+        >
+          <div className="p-4 sm:p-6 border-b border-line flex items-center justify-between gap-3">
+            <div>
+              <h2 id="stage-rule-modal-title" className="ui-section-title">
+                {title}
+              </h2>
+              <p className="text-xs text-ink-faint font-medium mt-1">Dynamic Form Configuration</p>
             </div>
+            <button
+              type="button"
+              onClick={onClose}
+              className="ui-icon-btn"
+              aria-label="Close stage rule modal"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
 
-            <form onSubmit={handleSubmit(handleFormSubmit)} className="p-4 sm:p-6 space-y-5 sm:space-y-6 overflow-y-auto custom-scrollbar">
-              {isSubmitting ? (
-                <div className="space-y-4" aria-hidden="true">
-                  <div className="h-12 w-full rounded-2xl shimmer-bg" />
-                  <div className="h-12 w-full rounded-2xl shimmer-bg" />
-                  <div className="h-20 w-full rounded-2xl shimmer-bg" />
-                </div>
-              ) : (
-                <>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-1.5 md:col-span-2">
-                      <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Rule Name</label>
-                      <input
-                        {...register('name')}
-                        placeholder="e.g., Customer Comment"
-                        className={`w-full px-4 py-3 bg-gray-50 border rounded-2xl focus:bg-white outline-none transition-all font-bold text-gray-900 ${
-                          errors.name ? 'border-red-300 focus:border-red-500' : 'border-gray-50 focus:border-emerald-500'
-                        }`}
-                        aria-invalid={Boolean(errors.name)}
-                      />
-                      {errors.name && <p className="text-[10px] text-red-500 font-bold">{errors.name.message}</p>}
-                    </div>
+          <form onSubmit={handleSubmit(handleFormSubmit)} className="p-4 sm:p-6 space-y-5 sm:space-y-6 overflow-y-auto custom-scrollbar">
+            {isSubmitting ? (
+              <div className="space-y-4" aria-hidden="true">
+                <div className="h-12 w-full rounded-surface shimmer-bg" />
+                <div className="h-12 w-full rounded-surface shimmer-bg" />
+                <div className="h-20 w-full rounded-surface shimmer-bg" />
+              </div>
+            ) : (
+              <>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-1.5 md:col-span-2">
+                    <label className="ui-label">Rule Name</label>
+                    <input
+                      {...register('name')}
+                      placeholder="e.g., Customer Comment"
+                      className={`ui-input ${
+                        errors.name ? 'border-red-300 focus:border-red-500' : 'border-line focus:border-emerald-600'
+                      }`}
+                      aria-invalid={Boolean(errors.name)}
+                    />
+                    {errors.name && <p className="text-xs text-red-700 font-medium">{errors.name.message}</p>}
+                  </div>
 
-                    <div className="space-y-2 md:col-span-2">
-                      <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Input Type</label>
-                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                        {inputTypeOptions.map((option) => {
-                          const Icon = option.icon;
-                          const isSelected = watchedInputType === option.value;
+                  <div className="space-y-2 md:col-span-2">
+                    <label className="ui-label">Input Type</label>
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                      {inputTypeOptions.map((option) => {
+                        const Icon = option.icon;
+                        const isSelected = watchedInputType === option.value;
 
-                          return (
-                            <label
-                              key={option.value}
-                              className={`cursor-pointer rounded-2xl border p-3 transition-all ${
-                                isSelected
-                                  ? 'border-emerald-300 bg-emerald-50 shadow-sm'
-                                  : 'border-gray-100 bg-gray-50 hover:border-emerald-200 hover:bg-white'
-                              }`}
-                            >
-                              <input
-                                type="radio"
-                                value={option.value}
-                                {...register('inputType')}
-                                className="sr-only"
-                              />
-                              <div className="flex items-start gap-3">
-                                <div className={`rounded-xl p-2 ${isSelected ? 'bg-white text-emerald-600' : 'bg-white text-gray-500'}`}>
-                                  <Icon className="h-4 w-4" />
-                                </div>
-                                <div className="min-w-0 flex-1">
-                                  <div className="flex items-center justify-between gap-2">
-                                    <p className="text-sm font-black text-gray-900">{option.label}</p>
-                                    {isSelected ? <CheckCircle2 className="h-4 w-4 text-emerald-600" /> : null}
-                                  </div>
-                                  <p className="mt-1 text-[11px] font-bold uppercase tracking-widest text-gray-400">
-                                    {option.value === 'TEXT'
-                                      ? 'Single line input'
-                                      : option.value === 'TEXTAREA'
-                                        ? 'Long form response'
-                                        : option.value === 'RADIO'
-                                          ? 'Single choice'
-                                          : 'Dropdown choice'}
-                                  </p>
-                                </div>
+                        return (
+                          <label
+                            key={option.value}
+                            className={`cursor-pointer rounded-surface border p-3 transition-colors ${
+                              isSelected
+                                ? 'border-emerald-600 bg-accent-faint'
+                                : 'border-line bg-white hover:border-accent/40 hover:bg-accent-faint'
+                            }`}
+                          >
+                            <input
+                              type="radio"
+                              value={option.value}
+                              {...register('inputType')}
+                              className="sr-only"
+                            />
+                            <div className="flex items-start gap-3">
+                              <div className={`rounded-control p-2 ${isSelected ? 'bg-white text-emerald-800' : 'bg-white text-ink-faint'}`}>
+                                <Icon className="h-4 w-4" />
                               </div>
-                            </label>
-                          );
-                        })}
-                      </div>
-                      {errors.inputType && <p className="text-[10px] text-red-500 font-bold">{errors.inputType.message}</p>}
+                              <div className="min-w-0 flex-1">
+                                <div className="flex items-center justify-between gap-2">
+                                  <p className="text-sm font-semibold text-ink">{option.label}</p>
+                                  {isSelected ? <CheckCircle2 className="h-4 w-4 text-emerald-800" /> : null}
+                                </div>
+                                <p className="mt-1 text-xs font-medium text-ink-soft">
+                                  {option.value === 'TEXT'
+                                    ? 'Single line input'
+                                    : option.value === 'TEXTAREA'
+                                      ? 'Long form response'
+                                      : option.value === 'RADIO'
+                                        ? 'Single choice'
+                                        : 'Dropdown choice'}
+                                </p>
+                              </div>
+                            </div>
+                          </label>
+                        );
+                      })}
                     </div>
+                    {errors.inputType && <p className="text-xs text-red-700 font-medium">{errors.inputType.message}</p>}
+                  </div>
 
+                  <div className="space-y-1.5">
+                    <label className="ui-label">Sort Order</label>
+                    <input
+                      type="number"
+                      min={1}
+                      {...register('sortOrder', { valueAsNumber: true })}
+                      className={`ui-input ${
+                        errors.sortOrder ? 'border-red-300 focus:border-red-500' : 'border-line focus:border-emerald-600'
+                      }`}
+                      aria-invalid={Boolean(errors.sortOrder)}
+                    />
+                    {errors.sortOrder && <p className="text-xs text-red-700 font-medium">{errors.sortOrder.message}</p>}
+                  </div>
+
+                  {watchedInputType === 'TEXTAREA' ? (
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Sort Order</label>
+                      <label className="ui-label">
+                        Minimum Characters
+                      </label>
                       <input
                         type="number"
                         min={1}
-                        {...register('sortOrder', { valueAsNumber: true })}
-                        className={`w-full px-4 py-3 bg-gray-50 border rounded-2xl focus:bg-white outline-none transition-all font-bold text-gray-900 ${
-                          errors.sortOrder ? 'border-red-300 focus:border-red-500' : 'border-gray-50 focus:border-emerald-500'
+                        max={10000}
+                        placeholder="e.g., 50"
+                        {...register('minCharacters', { valueAsNumber: true })}
+                        className={`ui-input ${
+                          errors.minCharacters ? 'border-red-300 focus:border-red-500' : 'border-line focus:border-emerald-600'
                         }`}
-                        aria-invalid={Boolean(errors.sortOrder)}
+                        aria-invalid={Boolean(errors.minCharacters)}
                       />
-                      {errors.sortOrder && <p className="text-[10px] text-red-500 font-bold">{errors.sortOrder.message}</p>}
-                    </div>
-
-                    {watchedInputType === 'TEXTAREA' ? (
-                      <div className="space-y-1.5">
-                        <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">
-                          Minimum Characters
-                        </label>
-                        <input
-                          type="number"
-                          min={1}
-                          max={10000}
-                          placeholder="e.g., 50"
-                          {...register('minCharacters', { valueAsNumber: true })}
-                          className={`w-full px-4 py-3 bg-gray-50 border rounded-2xl focus:bg-white outline-none transition-all font-bold text-gray-900 ${
-                            errors.minCharacters ? 'border-red-300 focus:border-red-500' : 'border-gray-50 focus:border-emerald-500'
-                          }`}
-                          aria-invalid={Boolean(errors.minCharacters)}
-                        />
-                        {errors.minCharacters ? (
-                          <p className="text-[10px] text-red-500 font-bold">{errors.minCharacters.message}</p>
-                        ) : (
-                          <p className="text-[11px] font-semibold text-gray-500">
-                            Set the minimum number of characters users must enter before this field can be submitted.
-                          </p>
-                        )}
-                      </div>
-                    ) : null}
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    <Controller
-                      name="status"
-                      control={control}
-                      render={({ field }) => (
-                        <div className="space-y-1.5">
-                          <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Status</label>
-                          <div className="flex bg-gray-50 p-1 rounded-xl border border-gray-50 w-full">
-                            <button
-                              type="button"
-                              onClick={() => field.onChange('ACTIVE')}
-                              className={`flex-1 px-3 py-1.5 text-xs font-bold rounded-lg transition-all ${
-                                field.value === 'ACTIVE' ? 'bg-white shadow-sm text-emerald-600' : 'text-gray-500'
-                              }`}
-                            >
-                              Active
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => field.onChange('INACTIVE')}
-                              className={`flex-1 px-3 py-1.5 text-xs font-bold rounded-lg transition-all ${
-                                field.value === 'INACTIVE' ? 'bg-white shadow-sm text-amber-600' : 'text-gray-500'
-                              }`}
-                            >
-                              Inactive
-                            </button>
-                          </div>
-                        </div>
+                      {errors.minCharacters ? (
+                        <p className="text-xs text-red-700 font-medium">{errors.minCharacters.message}</p>
+                      ) : (
+                        <p className="text-xs font-medium text-ink-faint">
+                          Set the minimum number of characters users must enter before this field can be submitted.
+                        </p>
                       )}
-                    />
-
-                    <Controller
-                      name="required"
-                      control={control}
-                      render={({ field }) => (
-                        <div className="space-y-1.5">
-                          <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Required Field</label>
-                          <div className="flex items-center gap-4 p-3 bg-emerald-50/20 rounded-2xl border border-emerald-50/50">
-                            <button
-                              type="button"
-                              onClick={() => field.onChange(!field.value)}
-                              className={`w-14 h-7 rounded-full transition-all relative flex items-center px-1 shrink-0 ${
-                                field.value ? 'bg-emerald-500 shadow-lg shadow-emerald-500/30' : 'bg-gray-300'
-                              }`}
-                              aria-label="Toggle required field"
-                              aria-pressed={field.value}
-                            >
-                              <motion.div
-                                animate={{ x: field.value ? 28 : 0 }}
-                                transition={{ duration: 0.2 }}
-                                className="w-5 h-5 bg-white rounded-full shadow-md"
-                              />
-                            </button>
-                            <p className="text-xs font-bold text-gray-700">{field.value ? 'Mandatory on transition' : 'Optional field'}</p>
-                          </div>
-                        </div>
-                      )}
-                    />
-                  </div>
-
-                  {watchedInputType === 'RADIO' || watchedInputType === 'SELECT' ? (
-                    <div className="space-y-3 rounded-2xl border border-emerald-100 bg-emerald-50/30 p-4">
-                      <div className="flex items-center justify-between gap-2">
-                        <p className="text-[10px] font-black uppercase tracking-widest text-emerald-800">Options</p>
-                        <button
-                          type="button"
-                          onClick={() => setOptionRows((rows) => [...rows, ''])}
-                          className="inline-flex items-center gap-1 rounded-xl bg-white px-3 py-1.5 text-[11px] font-black text-emerald-700 shadow-sm ring-1 ring-emerald-200 hover:bg-emerald-50"
-                        >
-                          <Plus className="h-3.5 w-3.5" />
-                          Add option
-                        </button>
-                      </div>
-                      <div className="space-y-2">
-                        {optionRows.map((row, index) => (
-                          <div key={index} className="flex gap-2">
-                            <input
-                              type="text"
-                              value={row}
-                              onChange={(event) =>
-                                setOptionRows((rows) =>
-                                  rows.map((item, rowIndex) => (rowIndex === index ? event.target.value : item)),
-                                )
-                              }
-                              placeholder={`Option ${index + 1}`}
-                              className="flex-1 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm font-semibold text-gray-900 outline-none focus:border-emerald-500"
-                            />
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setOptionRows((rows) => (rows.length <= 1 ? [''] : rows.filter((_, rowIndex) => rowIndex !== index)))
-                              }
-                              className="shrink-0 rounded-xl border border-gray-200 p-2 text-gray-400 hover:bg-rose-50 hover:text-rose-600"
-                              aria-label="Remove option"
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </button>
-                          </div>
-                        ))}
-                      </div>
-                      <p className="text-[11px] font-semibold text-gray-600">
-                        These values appear in the transition popup and are validated on submit.
-                      </p>
                     </div>
                   ) : null}
+                </div>
 
-                  <div className="space-y-3">
-                    <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Input Preview</p>
-                    <div className="overflow-hidden rounded-2xl border border-gray-100 bg-gray-50/60">
-                      <div className="flex items-center justify-between gap-3 border-b border-gray-100 bg-white/80 px-4 py-3">
-                        <div>
-                          <p className="text-xs font-black text-gray-900">{watchedName?.trim() || 'Field Preview'}</p>
-                          <p className="mt-1 text-[10px] font-bold uppercase tracking-widest text-gray-400">
-                            {selectedInputTypeMeta.label} input
-                          </p>
-                        </div>
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <span
-                            className={`rounded-full px-2.5 py-1 text-[10px] font-black uppercase tracking-widest ${
-                              watchedRequired ? 'bg-red-50 text-red-600' : 'bg-gray-100 text-gray-500'
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <Controller
+                    name="status"
+                    control={control}
+                    render={({ field }) => (
+                      <div className="space-y-1.5">
+                        <label className="ui-label">Status</label>
+                        <div className="flex bg-white gap-1 p-1 rounded-control border border-line w-full">
+                          <button
+                            type="button"
+                            onClick={() => field.onChange('ACTIVE')}
+                            className={`flex-1 px-3 py-1.5 text-xs font-medium rounded-control transition-colors ${
+                              field.value === 'ACTIVE' ? 'bg-accent-soft text-emerald-900' : 'text-ink-soft'
                             }`}
                           >
-                            {watchedRequired ? 'Required' : 'Optional'}
-                          </span>
-                          {watchedInputType === 'TEXTAREA' && watchedMinCharacters && Number(watchedMinCharacters) > 0 ? (
-                            <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-black uppercase tracking-widest text-emerald-700">
-                              Minimum {watchedMinCharacters} characters
-                            </span>
-                          ) : null}
+                            Active
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => field.onChange('INACTIVE')}
+                            className={`flex-1 px-3 py-1.5 text-xs font-medium rounded-control transition-colors ${
+                              field.value === 'INACTIVE' ? 'bg-amber-50 text-amber-800' : 'text-ink-soft'
+                            }`}
+                          >
+                            Inactive
+                          </button>
                         </div>
                       </div>
-                      <div className="p-4">
-                        {previewContent}
-                        <p className="mt-3 text-[11px] font-semibold text-gray-500">
-                          This preview shows how the field will appear during stage transition data entry.
-                        </p>
+                    )}
+                  />
+
+                  <Controller
+                    name="required"
+                    control={control}
+                    render={({ field }) => (
+                      <div className="space-y-1.5">
+                        <label className="ui-label">Required Field</label>
+                        <div className="flex items-center gap-4 p-3 bg-canvas rounded-surface border border-accent/40">
+                          <button
+                            type="button"
+                            onClick={() => field.onChange(!field.value)}
+                            className={`w-14 h-7 rounded-full transition-colors relative flex items-center px-1 shrink-0 ${
+                              field.value ? 'bg-brand' : 'bg-gray-300'
+                            }`}
+                            aria-label="Toggle required field"
+                            aria-pressed={field.value}
+                          >
+                            <motion.div
+                              animate={{ x: field.value ? 28 : 0 }}
+                              transition={{ duration: 0.2 }}
+                              className="w-5 h-5 bg-white rounded-full"
+                            />
+                          </button>
+                          <p className="text-xs font-medium text-gray-700">{field.value ? 'Mandatory on transition' : 'Optional field'}</p>
+                        </div>
                       </div>
+                    )}
+                  />
+                </div>
+
+                {watchedInputType === 'RADIO' || watchedInputType === 'SELECT' ? (
+                  <div className="space-y-3 rounded-surface border border-accent/40 bg-canvas p-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-xs font-medium text-emerald-800">Options</p>
+                      <button
+                        type="button"
+                        onClick={() => setOptionRows((rows) => [...rows, ''])}
+                        className="ui-btn ui-btn-secondary"
+                      >
+                        <Plus className="h-3.5 w-3.5" />
+                        Add option
+                      </button>
                     </div>
-                    <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest">
-                      Keep labels short, specific, and action-oriented for better data quality
+                    <div className="space-y-2">
+                      {optionRows.map((row, index) => (
+                        <div key={index} className="flex gap-2">
+                          <input
+                            type="text"
+                            value={row}
+                            onChange={(event) =>
+                              setOptionRows((rows) =>
+                                rows.map((item, rowIndex) => (rowIndex === index ? event.target.value : item)),
+                              )
+                            }
+                            placeholder={`Option ${index + 1}`}
+                            className="ui-input flex-1"
+                          />
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setOptionRows((rows) => (rows.length <= 1 ? [''] : rows.filter((_, rowIndex) => rowIndex !== index)))
+                            }
+                            className="ui-icon-btn hover:bg-red-50 hover:text-red-700 shrink-0"
+                            aria-label="Remove option"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                    <p className="text-xs font-medium text-ink-soft">
+                      These values appear in the transition popup and are validated on submit.
                     </p>
                   </div>
-                </>
-              )}
+                ) : null}
 
-              <div className="pt-2 flex flex-col-reverse sm:flex-row items-center gap-3">
-                <button
-                  type="button"
-                  onClick={onClose}
-                  className="w-full sm:flex-1 py-3 text-sm font-black text-gray-500 hover:bg-gray-50 rounded-2xl transition-all focus:outline-none focus:ring-2 focus:ring-gray-300"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="w-full sm:flex-1 py-3 bg-emerald-500 text-white rounded-2xl font-black text-sm flex items-center justify-center gap-2 shadow-xl shadow-emerald-500/20 hover:bg-emerald-600 disabled:opacity-60 transition-all focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
-                >
-                  {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-                  {submitText}
-                </button>
-              </div>
-            </form>
-          </motion.div>
-        </div>
+                <div className="space-y-3">
+                  <p className="text-xs font-medium text-ink-faint">Input Preview</p>
+                  <div className="overflow-hidden rounded-surface border border-line bg-canvas">
+                    <div className="flex items-center justify-between gap-3 border-b border-line bg-white/80 px-4 py-3">
+                      <div>
+                        <p className="text-xs font-semibold text-ink">{watchedName?.trim() || 'Field Preview'}</p>
+                        <p className="mt-1 text-xs font-medium text-ink-faint">
+                          {selectedInputTypeMeta.label} input
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <span
+                          className={`ui-chip border-transparent ${
+                            watchedRequired ? 'bg-red-50 text-red-700' : 'bg-gray-100 text-ink-soft'
+                          }`}
+                        >
+                          {watchedRequired ? 'Required' : 'Optional'}
+                        </span>
+                        {watchedInputType === 'TEXTAREA' && watchedMinCharacters && Number(watchedMinCharacters) > 0 ? (
+                          <span className="ui-chip border-transparent bg-accent-soft text-emerald-800">
+                            Minimum {watchedMinCharacters} characters
+                          </span>
+                        ) : null}
+                      </div>
+                    </div>
+                    <div className="p-4">
+                      {previewContent}
+                      <p className="mt-3 text-xs font-medium text-ink-faint">
+                        This preview shows how the field will appear during stage transition data entry.
+                      </p>
+                    </div>
+                  </div>
+                  <p className="text-xs text-ink-faint font-medium">
+                    Keep labels short, specific, and action-oriented for better data quality
+                  </p>
+                </div>
+              </>
+            )}
+
+            <div className="pt-2 flex flex-col-reverse sm:flex-row items-center gap-3">
+              <button
+                type="button"
+                onClick={onClose}
+                className="ui-btn ui-btn-secondary w-full sm:flex-1"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="ui-btn ui-btn-primary w-full sm:flex-1"
+              >
+                {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+                {submitText}
+              </button>
+            </div>
+          </form>
+        </DialogFrame>
       )}
     </AnimatePresence>
   );

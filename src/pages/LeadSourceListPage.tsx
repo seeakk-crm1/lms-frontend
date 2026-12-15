@@ -80,9 +80,9 @@ const LeadSourceListPage: React.FC = () => {
 
   const stats = useMemo(
     () => [
-      { label: 'Total Lead Sources', value: total, icon: Settings2, color: 'emerald' },
-      { label: 'Active Sources', value: activeCount, icon: CheckCircle, color: 'blue' },
-      { label: 'Inactive Sources', value: Math.max(0, total - activeCount), icon: Activity, color: 'amber' },
+      { label: 'Total Lead Sources', value: total, icon: Settings2 },
+      { label: 'Active Sources', value: activeCount, icon: CheckCircle },
+      { label: 'Inactive Sources', value: Math.max(0, total - activeCount), icon: Activity },
     ],
     [activeCount, total],
   );
@@ -134,18 +134,11 @@ const LeadSourceListPage: React.FC = () => {
   return (
     <DashboardLayout>
       <div className="flex-1 overflow-x-hidden overflow-y-auto custom-scrollbar relative p-4 md:p-8">
-        <div className="absolute top-0 right-0 w-[800px] h-[500px] bg-gradient-to-bl from-emerald-50/80 via-transparent to-transparent pointer-events-none -z-10" />
-
         <div className="max-w-[1400px] mx-auto space-y-6 md:space-y-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }}>
-              <div className="flex items-center gap-2 mb-2">
-                <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-600 text-[10px] font-bold uppercase tracking-wider">
-                  Master
-                </span>
-              </div>
-              <h1 className="text-2xl md:text-3xl font-black text-gray-900 tracking-tight">Master {'->'} Lead Source</h1>
-              <p className="text-sm text-gray-500 max-w-lg mt-1">
+              <h1 className="ui-page-title">Lead Sources</h1>
+              <p className="text-sm text-ink-faint max-w-lg mt-1">
                 Manage acquisition channels used across lead creation, analytics, and ROI reporting.
               </p>
             </motion.div>
@@ -154,50 +147,35 @@ const LeadSourceListPage: React.FC = () => {
               <motion.button
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
-                whileHover={{ y: -1 }}
                 onClick={openCreateModal}
-                className="flex items-center justify-center gap-2 px-8 py-3 bg-emerald-500 text-white rounded-2xl text-sm font-black shadow-xl shadow-emerald-500/20 hover:bg-emerald-600 transition-all active:scale-95"
+                className="ui-btn ui-btn-primary"
                 aria-label="Create lead source"
               >
-                <Plus className="w-4 h-4" strokeWidth={3} />
+                <Plus className="w-4 h-4" />
                 <span>Create Lead Source</span>
               </motion.button>
             ) : null}
           </div>
 
           {!canView ? (
-            <div className="rounded-3xl border border-red-100 bg-red-50 px-6 py-8 text-sm font-semibold text-red-700 shadow-sm">
+            <div className="rounded-surface border border-red-100 bg-red-50 px-6 py-8 text-sm font-medium text-red-700">
               Access denied. You do not have permission to view lead sources.
             </div>
           ) : null}
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
-            {stats.map((stat, index) => (
-              <motion.div
-                key={stat.label}
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.08 }}
-                className="p-5 md:p-6 bg-white rounded-3xl border border-gray-100 shadow-sm flex items-center justify-between group hover:border-emerald-500/30 transition-all"
-              >
-                <div>
-                  <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">{stat.label}</p>
-                  <h3 className="text-2xl md:text-3xl font-black text-gray-900">{stat.value}</h3>
+          <dl className="ui-stats sm:grid-cols-3">
+            {stats.map((stat) => (
+              <div key={stat.label} className="ui-stat max-sm:flex-row max-sm:items-center">
+                <span className="ui-kpi-icon">
+                  <stat.icon size={20} aria-hidden="true" />
+                </span>
+                <div className="flex min-w-0 flex-col-reverse">
+                  <dt className="text-xs text-ink-soft">{stat.label}</dt>
+                  <dd className="truncate text-2xl font-bold text-ink tabular-nums">{stat.value}</dd>
                 </div>
-                <div
-                  className={`w-12 h-12 rounded-2xl flex items-center justify-center ${
-                    stat.color === 'emerald'
-                      ? 'bg-emerald-50 text-emerald-500'
-                      : stat.color === 'blue'
-                        ? 'bg-blue-50 text-blue-500'
-                        : 'bg-amber-50 text-amber-500'
-                  }`}
-                >
-                  <stat.icon className="w-6 h-6" />
-                </div>
-              </motion.div>
+              </div>
             ))}
-          </div>
+          </dl>
 
           <LeadSourceTable
             items={records}

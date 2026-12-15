@@ -94,30 +94,28 @@ export const FieldHighlightConfigTab: React.FC = () => {
   if (isLoadingFields || isLoadingConfigs) {
     return (
       <div className="flex items-center justify-center p-12">
-        <Loader2 className="w-8 h-8 text-emerald-500 animate-spin" />
+        <Loader2 className="w-8 h-8 text-emerald-800 animate-spin" />
       </div>
     );
   }
 
   return (
-    <div className="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden flex flex-col mt-6">
-      <div className="p-4 border-b border-gray-100 flex flex-col sm:flex-row items-center gap-4 justify-between bg-gray-50/50">
+    <div className="ui-surface overflow-hidden flex flex-col mt-6">
+      <div className="p-4 border-b border-line flex flex-col sm:flex-row items-center gap-4 justify-between">
         <div className="relative w-full sm:w-64">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-faint" />
           <input
             type="text"
             placeholder="Search fields..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
+            className="ui-input pl-9"
           />
         </div>
         <motion.button
-          whileHover={{ scale: 1.02 }}
-          whileTap={{ scale: 0.98 }}
           onClick={handleSave}
           disabled={mutation.isPending}
-          className="w-full sm:w-auto flex items-center justify-center gap-2 px-5 py-2.5 bg-emerald-500 text-white rounded-xl text-sm font-semibold shadow-md shadow-emerald-500/20 hover:bg-emerald-600 disabled:opacity-70 transition-all"
+          className="ui-btn ui-btn-primary w-full sm:w-auto"
         >
           {mutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
           Save Configuration
@@ -131,18 +129,18 @@ export const FieldHighlightConfigTab: React.FC = () => {
             <div
               key={field.id}
               onClick={() => handleToggle(field.id)}
-              className={`p-4 rounded-2xl border-2 cursor-pointer transition-all ${
+              className={`p-4 rounded-surface border-2 cursor-pointer transition-colors ${
                 isEnabled 
-                  ? 'border-emerald-500 bg-emerald-50' 
-                  : 'border-gray-100 bg-white hover:border-emerald-200'
+                  ? 'border-emerald-600 bg-accent-faint' 
+                  : 'border-line bg-white hover:border-accent/40'
               }`}
             >
               <div className="flex items-center justify-between">
-                <span className={`font-semibold text-sm ${isEnabled ? 'text-emerald-700' : 'text-gray-700'}`}>
+                <span className={`font-medium text-sm ${isEnabled ? 'text-emerald-800' : 'text-gray-700'}`}>
                   {field.name}
                 </span>
                 <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors ${
-                  isEnabled ? 'border-emerald-500 bg-emerald-500' : 'border-gray-300'
+                  isEnabled ? 'border-emerald-600 bg-brand' : 'border-gray-300'
                 }`}>
                   {isEnabled && <div className="w-2 h-2 bg-white rounded-full" />}
                 </div>
@@ -151,7 +149,7 @@ export const FieldHighlightConfigTab: React.FC = () => {
           );
         })}
         {filteredFields.length === 0 && (
-          <div className="col-span-full py-12 text-center text-gray-500 text-sm">
+          <div className="col-span-full py-12 text-center text-ink-faint text-sm">
             No fields found matching "{search}"
           </div>
         )}

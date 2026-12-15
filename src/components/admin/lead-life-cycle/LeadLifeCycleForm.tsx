@@ -183,58 +183,56 @@ const LeadLifeCycleForm: React.FC<Props> = ({
       })}
       className="space-y-5"
     >
-      <div className="rounded-2xl border border-gray-100 bg-gray-50/40 p-4 sm:p-5">
-        <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">Basic Details</p>
+      <div className="rounded-surface border border-line bg-canvas p-4 sm:p-5">
+        <p className="text-xs font-medium text-ink-faint">Basic Details</p>
 
         <div className="mt-3 space-y-4">
           <div>
-            <label className="text-xs font-bold text-gray-600">Lead Life Cycle Name</label>
+            <label className="ui-label">Lead Life Cycle Name</label>
             <input
               {...register('name')}
               placeholder="Sales Pipeline"
-              className={`mt-1.5 w-full rounded-xl border bg-white px-3 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/30 ${
-                errors.name || duplicateNameError ? 'border-red-200' : 'border-gray-200'
+              className={`ui-input mt-1.5 ${
+                errors.name || duplicateNameError ? 'border-red-200' : 'border-line'
               }`}
             />
-            {errors.name?.message ? <p className="mt-1 text-[11px] font-bold text-red-600">{errors.name.message}</p> : null}
+            {errors.name?.message ? <p className="mt-1 text-xs font-medium text-red-700">{errors.name.message}</p> : null}
             {!errors.name?.message && duplicateNameError ? (
-              <p className="mt-1 text-[11px] font-bold text-red-600">{duplicateNameError}</p>
+              <p className="mt-1 text-xs font-medium text-red-700">{duplicateNameError}</p>
             ) : null}
           </div>
 
-          <label className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm font-bold text-emerald-700">
+          <label className="inline-flex items-center gap-2 rounded-control border border-accent/40 bg-canvas px-3 py-2 text-sm font-medium text-emerald-800">
             <input
               type="checkbox"
               {...register('isDefault')}
               checked={watchedDefault}
               onChange={(event) => setValue('isDefault', event.target.checked, { shouldDirty: true, shouldValidate: true })}
-              className="h-4 w-4 rounded border-emerald-300 text-emerald-600 focus:ring-emerald-500"
+              className="accent-emerald-700 h-4 w-4"
             />
             Set as default life cycle
           </label>
 
-          <div className="rounded-2xl border border-amber-100 bg-amber-50 px-4 py-3">
-            <p className="text-[10px] font-black uppercase tracking-widest text-amber-700">On Expiry</p>
-            <p className="mt-1 text-sm font-black text-amber-900">Choose what should happen for each stage</p>
-            <p className="mt-1 text-[11px] font-semibold text-amber-800/80">
+          <div className="rounded-surface border border-amber-100 bg-amber-50 px-4 py-3">
+            <p className="text-xs font-medium text-amber-800">On Expiry</p>
+            <p className="mt-1 text-sm font-medium text-amber-900">Choose what should happen for each stage</p>
+            <p className="mt-1 text-xs font-medium text-amber-800">
               You can auto-move expired leads to LOB, or warn the user first and allow them to extend the deadline.
             </p>
           </div>
         </div>
       </div>
 
-      <div className="rounded-2xl border border-gray-100 bg-white p-4 sm:p-5 shadow-sm">
+      <div className="ui-surface p-4 sm:p-5">
         <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">Lead Life Cycle Details</p>
-            <p className="mt-1 text-xs font-semibold text-gray-500">
+            <p className="text-xs font-medium text-ink-faint">Lead Life Cycle Details</p>
+            <p className="mt-1 text-xs font-medium text-ink-faint">
               Define flow and SLA days between stages using active Master Lead Stages
             </p>
           </div>
           <motion.button
             type="button"
-            whileHover={{ y: -1, scale: 1.01 }}
-            whileTap={{ scale: 0.98 }}
             onClick={() =>
               append({
                 fromStageId: '',
@@ -245,7 +243,7 @@ const LeadLifeCycleForm: React.FC<Props> = ({
                 sortOrder: (watchedTransitions?.length || 0) + 1,
               })
             }
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-500 px-3 py-2 text-xs font-black text-white shadow-lg shadow-emerald-500/20 hover:bg-emerald-600"
+            className="ui-btn ui-btn-primary"
           >
             <Plus className="h-4 w-4" />
             Add More
@@ -253,7 +251,7 @@ const LeadLifeCycleForm: React.FC<Props> = ({
         </div>
 
         {stageOptions.length === 0 ? (
-          <div className="mb-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-bold text-amber-700">
+          <div className="mb-3 rounded-control border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800">
             No lead stages found. Create stages first in Master Configuration to Lead Stages.
           </div>
         ) : null}
@@ -274,14 +272,14 @@ const LeadLifeCycleForm: React.FC<Props> = ({
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -8 }}
                   layout
-                  className="grid grid-cols-1 gap-3 rounded-xl border border-gray-100 bg-gray-50/50 p-3 md:grid-cols-14"
+                  className="grid grid-cols-1 gap-3 rounded-control border border-line bg-canvas p-3 md:grid-cols-14"
                 >
                   <div className="md:col-span-4">
-                    <label className="text-[11px] font-bold text-gray-500">From Stage</label>
+                    <label className="ui-label">From Stage</label>
                     <select
                       {...register(`transitions.${index}.fromStageId`)}
-                      className={`mt-1.5 w-full rounded-lg border bg-white px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/20 ${
-                        rowError?.fromStageId ? 'border-red-200' : 'border-gray-200'
+                      className={`ui-input mt-1.5 ${
+                        rowError?.fromStageId ? 'border-red-200' : 'border-line'
                       }`}
                     >
                       <option value="">Select stage</option>
@@ -292,16 +290,16 @@ const LeadLifeCycleForm: React.FC<Props> = ({
                       ))}
                     </select>
                     {rowError?.fromStageId?.message ? (
-                      <p className="mt-1 text-[10px] font-bold text-red-600">{rowError.fromStageId.message}</p>
+                      <p className="mt-1 text-xs font-medium text-red-700">{rowError.fromStageId.message}</p>
                     ) : null}
                   </div>
 
                   <div className="md:col-span-4">
-                    <label className="text-[11px] font-bold text-gray-500">To Stage</label>
+                    <label className="ui-label">To Stage</label>
                     <select
                       {...register(`transitions.${index}.toStageId`)}
-                      className={`mt-1.5 w-full rounded-lg border bg-white px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/20 ${
-                        rowError?.toStageId ? 'border-red-200' : 'border-gray-200'
+                      className={`ui-input mt-1.5 ${
+                        rowError?.toStageId ? 'border-red-200' : 'border-line'
                       }`}
                     >
                       <option value="">Select stage</option>
@@ -312,65 +310,65 @@ const LeadLifeCycleForm: React.FC<Props> = ({
                       ))}
                     </select>
                     {rowError?.toStageId?.message ? (
-                      <p className="mt-1 text-[10px] font-bold text-red-600">{rowError.toStageId.message}</p>
+                      <p className="mt-1 text-xs font-medium text-red-700">{rowError.toStageId.message}</p>
                     ) : null}
                   </div>
 
                   <div className="md:col-span-2">
-                    <label className="text-[11px] font-bold text-gray-500">Days</label>
+                    <label className="ui-label">Days</label>
                     <input
                       type="number"
                       min={1}
                       {...register(`transitions.${index}.numberOfDays`, { valueAsNumber: true })}
-                      className={`mt-1.5 w-full rounded-lg border bg-white px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/20 ${
-                        rowError?.numberOfDays ? 'border-red-200' : 'border-gray-200'
+                      className={`ui-input mt-1.5 ${
+                        rowError?.numberOfDays ? 'border-red-200' : 'border-line'
                       }`}
                     />
                     {rowError?.numberOfDays?.message ? (
-                      <p className="mt-1 text-[10px] font-bold text-red-600">{rowError.numberOfDays.message}</p>
+                      <p className="mt-1 text-xs font-medium text-red-700">{rowError.numberOfDays.message}</p>
                     ) : null}
                   </div>
 
                   <div className="md:col-span-3">
-                    <label className="text-[11px] font-bold text-gray-500">On Expiry</label>
+                    <label className="ui-label">On Expiry</label>
                     <select
                       {...register(`transitions.${index}.expiryAction`)}
-                      className={`mt-1.5 w-full rounded-lg border bg-white px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/20 ${
-                        rowError?.expiryAction ? 'border-red-200' : 'border-gray-200'
+                      className={`ui-input mt-1.5 ${
+                        rowError?.expiryAction ? 'border-red-200' : 'border-line'
                       }`}
                     >
                       <option value="AUTO_LOB">Move to LOB automatically</option>
                       <option value="WARN_AND_CHOOSE">Warn and allow extension</option>
                     </select>
                     {rowError?.expiryAction?.message ? (
-                      <p className="mt-1 text-[10px] font-bold text-red-600">{rowError.expiryAction.message}</p>
+                      <p className="mt-1 text-xs font-medium text-red-700">{rowError.expiryAction.message}</p>
                     ) : null}
                   </div>
 
                   <div className="md:col-span-2">
-                    <label className="text-[11px] font-bold text-gray-500">Warn Before</label>
+                    <label className="ui-label">Warn Before</label>
                     <input
                       type="number"
                       min={0}
                       {...register(`transitions.${index}.warningDays`, { valueAsNumber: true })}
-                      className={`mt-1.5 w-full rounded-lg border bg-white px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/20 ${
-                        rowError?.warningDays ? 'border-red-200' : 'border-gray-200'
+                      className={`ui-input mt-1.5 ${
+                        rowError?.warningDays ? 'border-red-200' : 'border-line'
                       }`}
                     />
                     {rowError?.warningDays?.message ? (
-                      <p className="mt-1 text-[10px] font-bold text-red-600">{rowError.warningDays.message}</p>
+                      <p className="mt-1 text-xs font-medium text-red-700">{rowError.warningDays.message}</p>
                     ) : null}
                   </div>
 
                   <div className="md:col-span-1">
-                    <label className="text-[11px] font-bold text-gray-500">Order</label>
+                    <label className="ui-label">Order</label>
                     <input
                       type="number"
                       min={1}
                       {...register(`transitions.${index}.sortOrder`, { valueAsNumber: true })}
                       placeholder={`${index + 1}`}
-                      className={`mt-1.5 w-full rounded-lg border bg-white px-2 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/20 ${
-                        rowError?.sortOrder ? 'border-red-200' : 'border-gray-200'
+                      className={`ui-input mt-1.5 ${
+                        rowError?.sortOrder ? 'border-red-200' : 'border-line'
                       }`}
                     />
                   </div>
@@ -380,7 +378,7 @@ const LeadLifeCycleForm: React.FC<Props> = ({
                       type="button"
                       onClick={() => remove(index)}
                       disabled={fields.length === 1}
-                      className="w-full rounded-lg bg-red-50 px-2 py-2.5 text-red-600 transition-colors hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-40"
+                      className="ui-icon-btn hover:bg-red-50 hover:text-red-700"
                       aria-label={`Remove transition ${index + 1}`}
                     >
                       <Trash2 className="mx-auto h-4 w-4" />
@@ -393,7 +391,7 @@ const LeadLifeCycleForm: React.FC<Props> = ({
         </div>
 
         {typeof errors.transitions?.message === 'string' ? (
-          <p className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-bold text-red-600">
+          <p className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-red-700">
             <AlertTriangle className="h-3.5 w-3.5" />
             {errors.transitions.message}
           </p>
@@ -408,16 +406,14 @@ const LeadLifeCycleForm: React.FC<Props> = ({
         <button
           type="button"
           onClick={onCancel}
-          className="w-full rounded-xl border border-gray-200 py-3 text-sm font-black text-gray-500 hover:bg-gray-50 sm:flex-1"
+          className="ui-btn ui-btn-secondary w-full sm:flex-1"
         >
           Cancel
         </button>
         <motion.button
-          whileHover={{ y: -1, boxShadow: '0 10px 20px -12px rgba(34, 197, 94, 0.6)' }}
-          whileTap={{ scale: 0.99 }}
           type="submit"
           disabled={!canSubmit}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 py-3 text-sm font-black text-white hover:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-60 sm:flex-1"
+          className="ui-btn ui-btn-primary w-full sm:flex-1"
         >
           {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
           {initialData ? 'Update Life Cycle' : 'Create Life Cycle'}

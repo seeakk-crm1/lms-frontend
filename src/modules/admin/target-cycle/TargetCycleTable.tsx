@@ -40,23 +40,23 @@ const TargetCycleTable: React.FC<Props> = ({
   const safeTo = Math.min(page * limit, total);
 
   return (
-    <div className="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden flex flex-col">
-      <div className="p-4 md:p-5 border-b border-gray-100 bg-gray-50/40">
+    <div className="space-y-3">
+      <div className="ui-surface p-3 sm:p-4">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <div className="md:col-span-2 relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-faint" />
             <input
               value={search}
               onChange={(event) => onSearchChange(event.target.value)}
               placeholder="Search by target cycle name..."
-              className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-gray-200 bg-white text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+              className="ui-input pl-9"
             />
           </div>
           <div>
             <select
               value={status || ''}
               onChange={(event) => onStatusChange((event.target.value as TargetCycleStatus) || undefined)}
-              className="w-full px-3 py-2.5 rounded-xl border border-gray-200 bg-white text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+              className="ui-input"
             >
               <option value="">All Status</option>
               <option value="ACTIVE">Active</option>
@@ -67,24 +67,24 @@ const TargetCycleTable: React.FC<Props> = ({
       </div>
 
       <div className="hidden md:block overflow-x-auto">
-        <table className="w-full min-w-[1020px] text-left">
+        <table className="ui-table min-w-[1020px]">
           <thead>
-            <tr className="bg-gray-50/60">
-              <th className="px-5 py-3 text-[11px] font-black uppercase tracking-widest text-gray-400">Name</th>
-              <th className="px-5 py-3 text-[11px] font-black uppercase tracking-widest text-gray-400">Total Days</th>
-              <th className="px-5 py-3 text-[11px] font-black uppercase tracking-widest text-gray-400">Status</th>
-              <th className="px-5 py-3 text-[11px] font-black uppercase tracking-widest text-gray-400">Created By</th>
-              <th className="px-5 py-3 text-[11px] font-black uppercase tracking-widest text-gray-400">Created Date</th>
-              <th className="px-5 py-3 text-[11px] font-black uppercase tracking-widest text-gray-400">Modified Date</th>
-              <th className="px-5 py-3 text-[11px] font-black uppercase tracking-widest text-gray-400 text-right">Actions</th>
+            <tr>
+              <th className="ui-th">Name</th>
+              <th className="ui-th">Total Days</th>
+              <th className="ui-th">Status</th>
+              <th className="ui-th">Created By</th>
+              <th className="ui-th">Created Date</th>
+              <th className="ui-th">Modified Date</th>
+              <th className="ui-th text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-50">
+          <tbody>
             {isLoading ? (
               Array.from({ length: 6 }).map((_, index) => (
                 <tr key={`skeleton-${index}`} className="animate-pulse">
                   {Array.from({ length: 7 }).map((__, col) => (
-                    <td key={`col-${index}-${col}`} className="px-5 py-4">
+                    <td key={`col-${index}-${col}`} className="ui-td">
                       <div className="h-4 w-24 rounded shimmer-bg" />
                     </td>
                   ))}
@@ -92,10 +92,10 @@ const TargetCycleTable: React.FC<Props> = ({
               ))
             ) : items.length === 0 ? (
               <tr>
-                <td colSpan={7} className="px-6 py-16 text-center">
+                <td colSpan={7} className="ui-td py-16 text-center">
                   <Search className="w-8 h-8 text-gray-300 mx-auto mb-3" />
-                  <p className="text-sm font-black text-gray-700">No target cycles found</p>
-                  <p className="text-xs text-gray-400 mt-1">Try changing search or filter criteria.</p>
+                  <p className="text-sm font-medium text-gray-700">No target cycles found</p>
+                  <p className="text-xs text-ink-faint mt-1">Try changing search or filter criteria.</p>
                 </td>
               </tr>
             ) : (
@@ -105,42 +105,41 @@ const TargetCycleTable: React.FC<Props> = ({
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.2, delay: index * 0.02 }}
-                  className="hover:bg-gray-50/70 transition-colors"
                 >
-                  <td className="px-5 py-4 text-sm font-black text-gray-900">{item.name}</td>
-                  <td className="px-5 py-4">
-                    <span className="inline-flex px-2.5 py-1 rounded-full bg-blue-50 text-blue-600 text-xs font-black">
+                  <td className="ui-td font-medium text-ink">{item.name}</td>
+                  <td className="ui-td">
+                    <span className="ui-chip border-transparent bg-accent-soft text-emerald-800">
                       {item.totalDays}
                     </span>
                   </td>
-                  <td className="px-5 py-4">
+                  <td className="ui-td">
                     <span
-                      className={`inline-flex px-2.5 py-1 rounded-full text-[10px] font-black uppercase ${
-                        item.status === 'ACTIVE' ? 'bg-emerald-50 text-emerald-600' : 'bg-gray-100 text-gray-500'
+                      className={`ui-chip border-transparent ${
+                        item.status === 'ACTIVE' ? 'bg-accent-soft text-emerald-800' : 'bg-gray-100 text-ink-soft'
                       }`}
                     >
-                      {item.status}
+                      {item.status === 'ACTIVE' ? 'Active' : 'Inactive'}
                     </span>
                   </td>
-                  <td className="px-5 py-4 text-sm font-semibold text-gray-700">{item.createdBy || 'System'}</td>
-                  <td className="px-5 py-4 text-xs font-semibold text-gray-500">
+                  <td className="ui-td text-gray-700">{item.createdBy || 'System'}</td>
+                  <td className="ui-td text-ink-faint">
                     {format(new Date(item.createdAt), 'dd MMM yyyy')}
                   </td>
-                  <td className="px-5 py-4 text-xs font-semibold text-gray-500">
+                  <td className="ui-td text-ink-faint">
                     {format(new Date(item.updatedAt), 'dd MMM yyyy')}
                   </td>
-                  <td className="px-5 py-4 text-right">
+                  <td className="ui-td text-right">
                     <div className="inline-flex gap-2">
                       <button
                         onClick={() => onEdit(item)}
-                        className="p-2 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors"
+                        className="ui-icon-btn"
                         title="Edit target cycle"
                       >
                         <Edit3 className="w-4 h-4" />
                       </button>
                       <button
                         onClick={() => onDelete(item)}
-                        className="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition-colors"
+                        className="ui-icon-btn hover:bg-red-50 hover:text-red-700"
                         title="Delete target cycle"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -154,7 +153,7 @@ const TargetCycleTable: React.FC<Props> = ({
         </table>
       </div>
 
-      <div className="md:hidden divide-y divide-gray-50">
+      <div className="ui-surface divide-y divide-line overflow-hidden md:hidden">
         {isLoading ? (
           Array.from({ length: 4 }).map((_, index) => (
             <div key={`mobile-skeleton-${index}`} className="p-4 animate-pulse space-y-3">
@@ -166,26 +165,26 @@ const TargetCycleTable: React.FC<Props> = ({
         ) : items.length === 0 ? (
           <div className="py-14 text-center px-6">
             <Search className="w-8 h-8 mx-auto text-gray-300" />
-            <p className="text-sm font-black text-gray-700 mt-2">No target cycles found</p>
+            <p className="text-sm font-medium text-gray-700 mt-2">No target cycles found</p>
           </div>
         ) : (
           items.map((item) => (
-            <div key={item.id} className="p-4 space-y-3 hover:bg-gray-50/60 transition-colors">
+            <div key={item.id} className="p-4 space-y-3 hover:bg-accent-faint transition-colors">
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <p className="text-sm font-black text-gray-900">{item.name}</p>
-                  <p className="text-xs font-semibold text-gray-500 mt-0.5">Total Days: {item.totalDays}</p>
+                  <p className="text-sm font-semibold text-ink">{item.name}</p>
+                  <p className="text-xs font-medium text-ink-faint mt-0.5">Total Days: {item.totalDays}</p>
                 </div>
                 <span
-                  className={`px-2 py-1 rounded-full text-[10px] font-black uppercase ${
-                    item.status === 'ACTIVE' ? 'bg-emerald-50 text-emerald-600' : 'bg-gray-100 text-gray-500'
+                  className={`ui-chip border-transparent ${
+                    item.status === 'ACTIVE' ? 'bg-accent-soft text-emerald-800' : 'bg-gray-100 text-ink-soft'
                   }`}
                 >
-                  {item.status}
+                  {item.status === 'ACTIVE' ? 'Active' : 'Inactive'}
                 </span>
               </div>
 
-              <div className="text-[11px] font-semibold text-gray-500 space-y-1">
+              <div className="text-xs font-medium text-ink-faint space-y-1">
                 <p>Created By: {item.createdBy || 'System'}</p>
                 <p>
                   Created: {format(new Date(item.createdAt), 'dd MMM yyyy')} | Modified:{' '}
@@ -196,13 +195,13 @@ const TargetCycleTable: React.FC<Props> = ({
               <div className="grid grid-cols-2 gap-2">
                 <button
                   onClick={() => onEdit(item)}
-                  className="py-2 rounded-xl bg-blue-50 text-blue-600 text-xs font-black hover:bg-blue-100"
+                  className="ui-btn ui-btn-secondary"
                 >
                   Edit
                 </button>
                 <button
                   onClick={() => onDelete(item)}
-                  className="py-2 rounded-xl bg-red-50 text-red-600 text-xs font-black hover:bg-red-100"
+                  className="ui-btn ui-btn-secondary text-red-700 hover:bg-red-50 hover:text-red-800"
                 >
                   Delete
                 </button>
@@ -212,8 +211,8 @@ const TargetCycleTable: React.FC<Props> = ({
         )}
       </div>
 
-      <div className="p-4 border-t border-gray-50 bg-gray-50/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <span className="text-[11px] font-bold text-gray-500">
+      <div className="flex flex-col items-center justify-between gap-3 px-1 sm:flex-row">
+        <span className="text-sm text-ink-soft">
           Showing {safeFrom}-{safeTo} of {total} cycles
         </span>
         <div className="flex items-center gap-1 overflow-x-auto">
@@ -221,11 +220,8 @@ const TargetCycleTable: React.FC<Props> = ({
             <button
               key={entry}
               onClick={() => onPageChange(entry)}
-              className={`w-8 h-8 rounded-lg text-xs font-black ${
-                entry === page
-                  ? 'bg-emerald-500 text-white'
-                  : 'bg-white border border-gray-100 text-gray-500 hover:text-gray-900'
-              }`}
+              className="ui-page-btn"
+              aria-current={entry === page ? 'page' : undefined}
             >
               {entry}
             </button>

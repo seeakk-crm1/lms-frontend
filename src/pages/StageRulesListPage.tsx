@@ -51,9 +51,9 @@ const StageRulesListPage: React.FC = () => {
 
   const stats = useMemo(
     () => [
-      { label: 'Total Stage Rules', value: total, icon: ListFilter, iconBg: 'bg-emerald-50 text-emerald-600 border-emerald-100/60' },
-      { label: 'Active Rules', value: activeCount, icon: CheckCircle, iconBg: 'bg-blue-50 text-blue-600 border-blue-100/60' },
-      { label: 'Inactive Rules', value: Math.max(0, total - activeCount), icon: Activity, iconBg: 'bg-amber-50 text-amber-600 border-amber-100/60' },
+      { label: 'Total Stage Rules', value: total, icon: ListFilter },
+      { label: 'Active Rules', value: activeCount, icon: CheckCircle },
+      { label: 'Inactive Rules', value: Math.max(0, total - activeCount), icon: Activity },
     ],
     [activeCount, total],
   );
@@ -95,18 +95,11 @@ const StageRulesListPage: React.FC = () => {
   return (
     <DashboardLayout>
       <div className="flex-1 overflow-x-hidden overflow-y-auto custom-scrollbar relative p-3.5 sm:p-5 lg:p-6">
-        <div className="absolute top-0 right-0 w-[500px] h-[300px] bg-gradient-to-bl from-emerald-50/60 via-transparent to-transparent pointer-events-none -z-10" />
-
         <div className="max-w-[1560px] mx-auto space-y-3.5 sm:space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }}>
-              <div className="flex items-center gap-2 mb-1">
-                <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[10px] font-bold uppercase tracking-wider">
-                  Master
-                </span>
-              </div>
-              <h1 className="text-xl sm:text-2xl font-bold text-gray-900 tracking-tight">Stage Rules</h1>
-              <p className="text-xs text-gray-500 max-w-lg mt-0.5">
+              <h1 className="ui-page-title">Stage Rules</h1>
+              <p className="text-xs text-ink-faint max-w-lg mt-0.5">
                 Configure dynamic form inputs shown during lead stage transitions.
               </p>
             </motion.div>
@@ -114,37 +107,28 @@ const StageRulesListPage: React.FC = () => {
             <motion.button
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
-              whileHover={{ y: -1 }}
               onClick={openCreateModal}
-              className="inline-flex items-center justify-center gap-1.5 h-9 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold shadow-xs transition-colors cursor-pointer active:scale-95 shrink-0"
+              className="ui-btn ui-btn-primary shrink-0"
               aria-label="Create stage rule"
             >
-              <Plus className="w-3.5 h-3.5" strokeWidth={2.5} />
+              <Plus className="w-3.5 h-3.5" />
               <span>Create Stage Rules</span>
             </motion.button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {stats.map((stat, index) => (
-              <motion.div
-                key={stat.label}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.05 }}
-                className="p-3.5 sm:p-4 bg-white rounded-xl border border-gray-200/90 shadow-2xs flex items-center justify-between group hover:border-emerald-500/30 transition-all"
-              >
-                <div>
-                  <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-0.5">{stat.label}</p>
-                  <h3 className="text-xl sm:text-2xl font-bold text-gray-900">{stat.value}</h3>
+          <dl className="ui-stats sm:grid-cols-3">
+            {stats.map((stat) => (
+              <div key={stat.label} className="ui-stat max-sm:flex-row max-sm:items-center">
+                <span className="ui-kpi-icon">
+                  <stat.icon size={20} aria-hidden="true" />
+                </span>
+                <div className="flex min-w-0 flex-col-reverse">
+                  <dt className="text-xs text-ink-soft">{stat.label}</dt>
+                  <dd className="truncate text-2xl font-bold text-ink tabular-nums">{stat.value}</dd>
                 </div>
-                <div
-                  className={`w-9 h-9 rounded-lg flex items-center justify-center border ${stat.iconBg} group-hover:scale-105 transition-transform shrink-0`}
-                >
-                  <stat.icon className="w-4 h-4" />
-                </div>
-              </motion.div>
+              </div>
             ))}
-          </div>
+          </dl>
 
           <StageRulesTable
               items={records}

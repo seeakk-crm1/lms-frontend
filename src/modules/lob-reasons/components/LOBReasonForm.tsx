@@ -12,10 +12,10 @@ const schema = z.object({
 type FormValues = z.infer<typeof schema>;
 
 const inputStyles =
-  'peer w-full rounded-2xl border border-gray-200 bg-white px-4 pb-3 pt-6 text-sm font-semibold text-gray-900 shadow-sm outline-none transition-all placeholder:text-transparent focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100';
+  'peer w-full rounded-surface border border-line bg-white px-4 pb-3 pt-6 text-sm font-medium text-ink outline-none transition-colors placeholder:text-transparent focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100';
 
 const floatingLabelStyles =
-  'pointer-events-none absolute left-4 top-3 text-[11px] font-black uppercase tracking-[0.18em] text-gray-400 transition-all peer-placeholder-shown:top-4.5 peer-placeholder-shown:text-sm peer-placeholder-shown:font-semibold peer-placeholder-shown:normal-case peer-placeholder-shown:tracking-normal peer-focus:top-3 peer-focus:text-[11px] peer-focus:font-black peer-focus:uppercase peer-focus:tracking-[0.18em] peer-focus:text-emerald-600';
+  'pointer-events-none absolute left-4 top-3 text-xs font-medium text-ink-faint transition-colors peer-placeholder-shown:top-4.5 peer-placeholder-shown:text-sm peer-placeholder-shown:font-medium peer-placeholder-shown:normal-case peer-placeholder-shown:tracking-normal peer-focus:top-3 peer-focus:text-xs peer-focus:font-medium peer-focus:uppercase peer-focus:tracking-[0.18em] peer-focus:text-emerald-700';
 
 const statusOptions: Array<{ value: LOBReasonStatus; label: string }> = [
   { value: 'ACTIVE', label: 'Active' },
@@ -69,11 +69,11 @@ const LOBReasonForm: React.FC<LOBReasonFormProps> = ({ initialValue, onSubmit, o
       <label className="relative block">
         <input {...register('name')} placeholder="Reason Name" className={inputStyles} />
         <span className={floatingLabelStyles}>Reason Name</span>
-        {errors.name ? <span className="mt-2 block text-xs font-bold text-rose-500">{errors.name.message}</span> : null}
+        {errors.name ? <span className="mt-2 block text-xs font-medium text-red-700">{errors.name.message}</span> : null}
       </label>
 
-      <div className="rounded-2xl border border-gray-200 bg-gray-50/70 p-4">
-        <div className="mb-3 text-[11px] font-black uppercase tracking-[0.18em] text-gray-400">Status</div>
+      <div className="rounded-surface border border-line bg-canvas p-4">
+        <div className="mb-3 text-xs font-medium text-ink-faint">Status</div>
         <Controller
           control={control}
           name="status"
@@ -86,13 +86,13 @@ const LOBReasonForm: React.FC<LOBReasonFormProps> = ({ initialValue, onSubmit, o
                     key={option.value}
                     type="button"
                     onClick={() => field.onChange(option.value)}
-                    className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-black transition-all ${
+                    className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
                       active
-                        ? 'border-emerald-200 bg-emerald-50 text-emerald-600 shadow-sm'
-                        : 'border-gray-200 bg-white text-gray-500 hover:border-gray-300 hover:text-gray-700'
+                        ? 'border-accent/40 bg-accent-faint text-emerald-800'
+                        : 'border-line bg-white text-ink-faint hover:border-gray-300 hover:text-gray-700'
                     }`}
                   >
-                    <span className={`h-2.5 w-2.5 rounded-full ${active ? 'bg-emerald-500' : 'bg-gray-300'}`} />
+                    <span className={`h-2.5 w-2.5 rounded-full ${active ? 'bg-brand' : 'bg-gray-300'}`} />
                     <span>{option.label}</span>
                   </button>
                 );
@@ -106,14 +106,14 @@ const LOBReasonForm: React.FC<LOBReasonFormProps> = ({ initialValue, onSubmit, o
         <button
           type="button"
           onClick={onCancel}
-          className="rounded-2xl border border-gray-200 bg-white px-5 py-3 text-sm font-black text-gray-600 transition-colors hover:bg-gray-50"
+          className="ui-btn ui-btn-secondary"
         >
           Cancel
         </button>
         <button
           type="submit"
           disabled={isSubmitting}
-          className="inline-flex items-center justify-center rounded-2xl bg-emerald-500 px-5 py-3 text-sm font-black text-white shadow-[0_18px_40px_-18px_rgba(16,185,129,0.8)] transition-all hover:bg-emerald-600 disabled:cursor-not-allowed disabled:bg-gray-300"
+          className="ui-btn ui-btn-primary"
         >
           {isSubmitting ? 'Saving...' : initialValue ? 'Save Changes' : 'Create Reason'}
         </button>

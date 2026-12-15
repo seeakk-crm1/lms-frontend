@@ -169,28 +169,28 @@ const TargetCycleForm: React.FC<Props> = ({ initialData, existingNames, isSubmit
     >
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div>
-          <label className="text-[10px] uppercase tracking-widest text-gray-400 font-black">Target Cycle Name</label>
+          <label className="ui-label">Target Cycle Name</label>
           <input
             {...register('name')}
             placeholder="January 2026"
-            className={`w-full mt-1 px-3 py-2.5 rounded-xl border bg-gray-50 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/20 ${
-              errors.name || duplicateNameError ? 'border-red-200' : 'border-gray-200'
+            className={`ui-input mt-1 ${
+              errors.name || duplicateNameError ? 'border-red-200' : 'border-line'
             }`}
           />
-          {errors.name ? <p className="text-[11px] text-red-600 font-bold mt-1">{errors.name.message}</p> : null}
+          {errors.name ? <p className="text-xs text-red-700 font-medium mt-1">{errors.name.message}</p> : null}
           {!errors.name && duplicateNameError ? (
-            <p className="text-[11px] text-red-600 font-bold mt-1">{duplicateNameError}</p>
+            <p className="text-xs text-red-700 font-medium mt-1">{duplicateNameError}</p>
           ) : null}
         </div>
 
         <div>
-          <label className="text-[10px] uppercase tracking-widest text-gray-400 font-black">Status</label>
-          <div className="mt-1 p-1 rounded-xl border border-gray-200 bg-gray-50 flex flex-col sm:flex-row gap-1 sm:gap-0">
+          <label className="ui-label">Status</label>
+          <div className="mt-1 p-1 rounded-control border border-line bg-white flex flex-col sm:flex-row gap-1 sm:gap-0">
             <button
               type="button"
               onClick={() => setValue('status', 'ACTIVE', { shouldValidate: true, shouldDirty: true })}
-              className={`flex-1 py-2 rounded-lg text-xs font-black transition-all ${
-                watchedStatus === 'ACTIVE' ? 'bg-white text-emerald-600 shadow-sm' : 'text-gray-500'
+              className={`flex-1 py-2 rounded-control text-xs font-medium transition-colors ${
+                watchedStatus === 'ACTIVE' ? 'bg-accent-soft text-emerald-900' : 'text-ink-soft'
               }`}
             >
               Active
@@ -198,8 +198,8 @@ const TargetCycleForm: React.FC<Props> = ({ initialData, existingNames, isSubmit
             <button
               type="button"
               onClick={() => setValue('status', 'INACTIVE', { shouldValidate: true, shouldDirty: true })}
-              className={`flex-1 py-2 rounded-lg text-xs font-black transition-all ${
-                watchedStatus === 'INACTIVE' ? 'bg-white text-amber-600 shadow-sm' : 'text-gray-500'
+              className={`flex-1 py-2 rounded-control text-xs font-medium transition-colors ${
+                watchedStatus === 'INACTIVE' ? 'bg-amber-50 text-amber-800' : 'text-ink-soft'
               }`}
             >
               Inactive
@@ -208,20 +208,18 @@ const TargetCycleForm: React.FC<Props> = ({ initialData, existingNames, isSubmit
         </div>
       </div>
 
-      <div className="rounded-2xl border border-gray-100 bg-gray-50/40 p-4 md:p-5">
+      <div className="rounded-surface border border-line bg-canvas p-4 md:p-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
           <div>
-            <h4 className="text-sm font-black text-gray-900">Target Definition (Monthly 28 / 30 / 31)</h4>
-            <p className="text-xs text-gray-500 font-semibold mt-0.5">
+            <h4 className="text-sm font-semibold text-ink">Target Definition (Monthly 28 / 30 / 31)</h4>
+            <p className="text-xs text-ink-faint font-medium mt-0.5">
               Configure one or more non-overlapping working ranges.
             </p>
           </div>
           <motion.button
             type="button"
-            whileHover={{ y: -1, scale: 1.01 }}
-            whileTap={{ scale: 0.98 }}
             onClick={handleAddRange}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500 text-white text-xs font-black shadow-lg shadow-emerald-500/20 hover:bg-emerald-600"
+            className="ui-btn ui-btn-primary w-full sm:w-auto"
           >
             <Plus className="w-4 h-4" />
             Add More
@@ -244,14 +242,14 @@ const TargetCycleForm: React.FC<Props> = ({ initialData, existingNames, isSubmit
           </AnimatePresence>
         </div>
 
-        <div className="mt-4 rounded-xl border border-gray-200 bg-white px-4 py-3 flex items-center justify-between">
-          <p className="text-xs font-black uppercase tracking-widest text-gray-400">Total</p>
-          <p className={`text-lg font-black ${totalDaysError ? 'text-red-600' : 'text-emerald-600'}`}>{totalDays}</p>
+        <div className="ui-surface mt-4 px-4 py-3 flex items-center justify-between">
+          <p className="text-xs font-medium text-ink-faint">Total</p>
+          <p className={`text-lg font-semibold ${totalDaysError ? 'text-red-700' : 'text-emerald-800'}`}>{totalDays}</p>
         </div>
 
-        {errors.ranges?.message ? <p className="text-[11px] text-red-600 font-bold mt-2">{errors.ranges.message}</p> : null}
+        {errors.ranges?.message ? <p className="text-xs text-red-700 font-medium mt-2">{errors.ranges.message}</p> : null}
         {totalDaysError ? (
-          <p className="text-[11px] text-red-600 font-bold mt-2 inline-flex items-center gap-1.5" title={totalDaysError}>
+          <p className="text-xs text-red-700 font-medium mt-2 inline-flex items-center gap-1.5" title={totalDaysError}>
             <AlertTriangle className="w-3.5 h-3.5" />
             {totalDaysError}
           </p>
@@ -262,16 +260,14 @@ const TargetCycleForm: React.FC<Props> = ({ initialData, existingNames, isSubmit
         <button
           type="button"
           onClick={onCancel}
-          className="w-full sm:flex-1 py-3 rounded-xl border border-gray-200 text-sm font-black text-gray-500 hover:bg-gray-50"
+          className="ui-btn ui-btn-secondary w-full sm:flex-1"
         >
           Cancel
         </button>
         <motion.button
-          whileHover={{ y: -1, boxShadow: '0 10px 20px -12px rgba(16, 185, 129, 0.55)' }}
-          whileTap={{ scale: 0.99 }}
           type="submit"
           disabled={isSubmitDisabled}
-          className="w-full sm:flex-1 py-3 rounded-xl bg-emerald-500 text-white text-sm font-black hover:bg-emerald-600 inline-flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
+          className="ui-btn ui-btn-primary w-full sm:flex-1"
         >
           {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
           {initialData ? 'Update Target Cycle' : 'Create Target Cycle'}

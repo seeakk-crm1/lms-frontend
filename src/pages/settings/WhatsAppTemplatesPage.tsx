@@ -35,6 +35,7 @@ import {
 } from '../../utils/renderWhatsAppTemplate';
 import toast from 'react-hot-toast';
 import { format } from 'date-fns';
+import DialogFrame from '../../components/common/DialogFrame';
 
 const CATEGORIES: WhatsAppTemplateCategory[] = [
   'Follow-up',
@@ -168,17 +169,17 @@ export const WhatsAppTemplatesPage: React.FC = () => {
       <div className="flex-1 overflow-x-hidden overflow-y-auto custom-scrollbar relative p-4 md:p-8">
         <div className="max-w-[1400px] mx-auto w-full space-y-6 md:space-y-8">
           {/* Header */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-200/80 pb-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-line pb-5">
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-3">
-                <span className="p-2.5 rounded-2xl bg-emerald-100/80 text-emerald-700 shrink-0">
-                  <MessageSquare className="h-6 w-6" />
+                <span className="ui-kpi-icon">
+                  <MessageSquare className="h-5 w-5" />
                 </span>
-                <h1 className="text-2xl sm:text-3xl font-black text-gray-900 tracking-tight truncate">
+                <h1 className="ui-page-title">
                   WhatsApp Templates
                 </h1>
               </div>
-              <p className="mt-1.5 text-xs sm:text-sm font-semibold text-gray-500 max-w-2xl">
+              <p className="mt-1.5 text-xs sm:text-sm font-medium text-ink-faint max-w-2xl">
                 Create reusable WhatsApp messages that can be attached to follow-ups and opened when the follow-up becomes due.
               </p>
             </div>
@@ -186,7 +187,7 @@ export const WhatsAppTemplatesPage: React.FC = () => {
             <button
               type="button"
               onClick={handleOpenCreateModal}
-              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-600/25 hover:bg-emerald-700 transition-all hover:scale-[1.02] active:scale-[0.98] shrink-0 self-start sm:self-center"
+              className="ui-btn ui-btn-primary shrink-0 self-start sm:self-center"
             >
               <Plus className="h-4 w-4" />
               Create Template
@@ -194,15 +195,15 @@ export const WhatsAppTemplatesPage: React.FC = () => {
           </div>
 
           {/* Filters Toolbar */}
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white p-4 rounded-2xl border border-gray-200/80 shadow-sm">
+          <div className="ui-surface flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-4">
             <div className="relative w-full lg:w-80 shrink-0">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-faint" />
               <input
                 type="text"
                 placeholder="Search templates..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full rounded-xl border border-gray-200 bg-gray-50/50 pl-10 pr-4 py-2.5 text-sm font-medium text-gray-800 placeholder-gray-400 focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all"
+                className="ui-input pl-10"
               />
             </div>
 
@@ -210,10 +211,10 @@ export const WhatsAppTemplatesPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setSelectedCategory('ALL')}
-                className={`rounded-xl px-3.5 py-2 text-xs font-bold transition-all ${
+                className={`rounded-control px-3.5 py-1.5 text-sm font-medium transition-colors ${
                   selectedCategory === 'ALL'
-                    ? 'bg-gray-900 text-white shadow-sm'
-                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200 hover:text-gray-900'
+                    ? 'bg-accent-soft text-emerald-900'
+                    : 'text-ink-soft hover:bg-accent-faint hover:text-ink'
                 }`}
               >
                 All Categories
@@ -223,10 +224,10 @@ export const WhatsAppTemplatesPage: React.FC = () => {
                   key={cat}
                   type="button"
                   onClick={() => setSelectedCategory(cat)}
-                  className={`rounded-xl px-3 py-2 text-xs font-bold transition-all ${
+                  className={`rounded-control px-3 py-1.5 text-sm font-medium transition-colors ${
                     selectedCategory === cat
-                      ? 'bg-emerald-600 text-white shadow-sm shadow-emerald-600/20'
-                      : 'bg-gray-100 text-gray-600 hover:bg-gray-200 hover:text-gray-900'
+                      ? 'bg-accent-soft text-emerald-900'
+                      : 'text-ink-soft hover:bg-accent-faint hover:text-ink'
                   }`}
                 >
                   {cat}
@@ -237,15 +238,15 @@ export const WhatsAppTemplatesPage: React.FC = () => {
 
           {/* Template List Grid */}
           {isLoading ? (
-            <div className="flex flex-col items-center justify-center py-16 text-gray-400 space-y-3">
-              <Loader2 className="h-8 w-8 animate-spin text-emerald-600" />
-              <p className="text-sm font-semibold">Loading templates...</p>
+            <div className="flex flex-col items-center justify-center py-16 text-ink-faint space-y-3">
+              <Loader2 className="h-8 w-8 animate-spin text-emerald-800" />
+              <p className="text-sm font-medium">Loading templates...</p>
             </div>
           ) : filteredTemplates.length === 0 ? (
-            <div className="rounded-3xl border border-dashed border-gray-300 bg-white p-12 text-center">
+            <div className="rounded-surface border border-dashed border-gray-300 bg-white p-12 text-center">
               <MessageSquare className="h-12 w-12 text-gray-300 mx-auto mb-3" />
-              <h3 className="text-lg font-bold text-gray-800">No templates found</h3>
-              <p className="text-sm text-gray-500 mt-1 max-w-md mx-auto">
+              <h3 className="ui-section-title">No templates found</h3>
+              <p className="text-sm text-ink-faint mt-1 max-w-md mx-auto">
                 {searchTerm || selectedCategory !== 'ALL'
                   ? 'Try adjusting your search or category filter.'
                   : 'Get started by creating your first WhatsApp follow-up reminder template.'}
@@ -254,7 +255,7 @@ export const WhatsAppTemplatesPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleOpenCreateModal}
-                  className="mt-4 inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700 transition-all"
+                  className="ui-btn ui-btn-primary mt-4"
                 >
                   <Plus className="h-4 w-4" /> Create Template
                 </button>
@@ -265,15 +266,15 @@ export const WhatsAppTemplatesPage: React.FC = () => {
               {filteredTemplates.map((tpl) => (
                 <div
                   key={tpl.id}
-                  className="group flex flex-col justify-between rounded-3xl border border-gray-200/90 bg-white p-5 shadow-sm hover:shadow-md hover:border-emerald-300 transition-all h-full"
+                  className="ui-surface group flex flex-col justify-between p-5 h-full"
                 >
                   <div>
                     <div className="flex items-start justify-between gap-3 mb-3">
                       <div className="min-w-0 flex-1">
-                        <h3 className="text-base font-black text-gray-900 group-hover:text-emerald-700 transition-colors truncate">
+                        <h3 className="ui-section-title truncate">
                           {tpl.name}
                         </h3>
-                        <span className="inline-flex items-center gap-1 mt-1 rounded-md bg-gray-100 px-2.5 py-0.5 text-[11px] font-bold text-gray-600">
+                        <span className="ui-chip mt-1">
                           <Tag className="h-3 w-3" />
                           {tpl.category}
                         </span>
@@ -282,34 +283,34 @@ export const WhatsAppTemplatesPage: React.FC = () => {
                         type="button"
                         onClick={() => handleToggleStatus(tpl)}
                         title="Click to toggle status"
-                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-black uppercase tracking-wider border transition-colors shrink-0 ${
+                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium border transition-colors shrink-0 ${
                           tpl.status === 'ACTIVE'
-                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
-                            : 'bg-gray-100 text-gray-600 border-gray-200 hover:bg-gray-200'
+                            ? 'bg-accent-faint text-emerald-800 border-accent/40 hover:bg-accent-soft'
+                            : 'bg-gray-100 text-ink-soft border-line hover:bg-gray-200'
                         }`}
                       >
                         {tpl.status === 'ACTIVE' ? (
                           <>
-                            <CheckCircle2 className="h-3 w-3 text-emerald-600" /> Active
+                            <CheckCircle2 className="h-3 w-3 text-emerald-800" /> Active
                           </>
                         ) : (
                           <>
-                            <XCircle className="h-3 w-3 text-gray-400" /> Inactive
+                            <XCircle className="h-3 w-3 text-ink-faint" /> Inactive
                           </>
                         )}
                       </button>
                     </div>
 
                     {/* Short Message Preview */}
-                    <div className="rounded-2xl bg-gray-50/80 p-3.5 border border-gray-100 mb-4">
+                    <div className="rounded-surface bg-canvas p-3.5 border border-line mb-4">
                       <p className="text-xs text-gray-700 font-medium line-clamp-3 leading-relaxed whitespace-pre-wrap">
                         {tpl.message}
                       </p>
                     </div>
                   </div>
 
-                  <div className="pt-3 border-t border-gray-100 space-y-3">
-                    <div className="flex items-center justify-between text-[11px] text-gray-400 font-semibold">
+                  <div className="pt-3 border-t border-line space-y-3">
+                    <div className="flex items-center justify-between text-xs text-ink-faint font-medium">
                       <span className="flex items-center gap-1 truncate">
                         <UserIcon className="h-3 w-3 shrink-0" /> {tpl.createdBy?.name || 'System'}
                       </span>
@@ -318,11 +319,11 @@ export const WhatsAppTemplatesPage: React.FC = () => {
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-4 gap-2 pt-1">
+                    <div className="flex items-center gap-2 pt-1">
                       <button
                         type="button"
                         onClick={() => setPreviewTemplate(tpl)}
-                        className="flex items-center justify-center py-2 rounded-xl bg-gray-50 text-gray-600 hover:bg-gray-100 hover:text-gray-900 transition-colors"
+                        className="ui-icon-btn"
                         title="Preview Template"
                       >
                         <Eye className="h-4 w-4" />
@@ -330,7 +331,7 @@ export const WhatsAppTemplatesPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => handleOpenEditModal(tpl)}
-                        className="flex items-center justify-center py-2 rounded-xl bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors"
+                        className="ui-icon-btn"
                         title="Edit Template"
                       >
                         <Edit2 className="h-4 w-4" />
@@ -338,7 +339,7 @@ export const WhatsAppTemplatesPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => handleToggleStatus(tpl)}
-                        className="flex items-center justify-center py-2 rounded-xl bg-amber-50 text-amber-600 hover:bg-amber-100 transition-colors"
+                        className="ui-icon-btn"
                         title={tpl.status === 'ACTIVE' ? 'Deactivate' : 'Activate'}
                       >
                         {tpl.status === 'ACTIVE' ? <XCircle className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" />}
@@ -346,7 +347,7 @@ export const WhatsAppTemplatesPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => handleDelete(tpl)}
-                        className="flex items-center justify-center py-2 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-100 transition-colors"
+                        className="ui-icon-btn hover:bg-red-50 hover:text-red-700"
                         title="Delete Template"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -361,253 +362,245 @@ export const WhatsAppTemplatesPage: React.FC = () => {
           {/* Create / Edit Form Modal */}
           <AnimatePresence>
             {isModalOpen && (
-              <div className="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-gray-900/50 backdrop-blur-sm overflow-y-auto">
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.95, y: 8 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.95, y: 8 }}
-                  className="relative w-full max-w-4xl rounded-3xl bg-white shadow-2xl overflow-hidden my-8"
-                >
-                  {/* Modal Header */}
-                  <div className="flex items-center justify-between border-b border-gray-100 px-6 py-5 bg-white sticky top-0 z-10">
-                    <div className="flex items-center gap-3">
-                      <span className="p-2 rounded-xl bg-emerald-100 text-emerald-700">
-                        <MessageSquare className="h-5 w-5" />
-                      </span>
-                      <h2 className="text-xl font-black text-gray-900">
-                        {editingTemplate ? 'Edit WhatsApp Template' : 'Create WhatsApp Template'}
-                      </h2>
+              <DialogFrame
+                labelledBy="whatsapp-template-title"
+                className="flex max-w-4xl flex-col overflow-hidden"
+              >
+                {/* Modal Header */}
+                <div className="flex items-center justify-between border-b border-line px-6 py-5 bg-white sticky top-0 z-10">
+                  <div className="flex items-center gap-3">
+                    <span className="p-2 rounded-control bg-accent-soft text-emerald-800">
+                      <MessageSquare className="h-5 w-5" />
+                    </span>
+                    <h2 id="whatsapp-template-title" className="ui-section-title">
+                      {editingTemplate ? 'Edit WhatsApp Template' : 'Create WhatsApp Template'}
+                    </h2>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setIsModalOpen(false)}
+                    className="ui-icon-btn" aria-label="Close template form"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+
+                <form onSubmit={handleSubmitForm} className="p-6 space-y-6">
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    {/* Left Column: Form Controls */}
+                    <div className="lg:col-span-7 space-y-5">
+                      <div>
+                        <label className="ui-label block mb-1.5">
+                          Template Name *
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          placeholder="e.g. Follow-up Reminder"
+                          value={name}
+                          onChange={(e) => setName(e.target.value)}
+                          className="ui-input"
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-4">
+                        <div>
+                          <label className="ui-label block mb-1.5">
+                            Category *
+                          </label>
+                          <select
+                            value={category}
+                            onChange={(e) => setCategory(e.target.value as WhatsAppTemplateCategory)}
+                            className="ui-input"
+                          >
+                            {CATEGORIES.map((cat) => (
+                              <option key={cat} value={cat}>
+                                {cat}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+
+                        <div>
+                          <label className="ui-label block mb-1.5">
+                            Status
+                          </label>
+                          <select
+                            value={status}
+                            onChange={(e) => setStatus(e.target.value as WhatsAppTemplateStatus)}
+                            className="ui-input"
+                          >
+                            <option value="ACTIVE">Active</option>
+                            <option value="INACTIVE">Inactive</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      {/* Clickable Variable Chips */}
+                      <div>
+                        <div className="flex items-center justify-between mb-2">
+                          <label className="ui-label block">
+                            Insert Variables
+                          </label>
+                          <span className="text-xs font-medium text-ink-faint">
+                            Click chip to insert at cursor
+                          </span>
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {WHATSAPP_TEMPLATE_VARIABLES.map((item) => (
+                            <button
+                              key={item.variable}
+                              type="button"
+                              onClick={() => handleInsertVariable(item.variable)}
+                              className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-accent-soft px-2.5 py-1 text-xs font-medium text-emerald-800 transition-colors hover:bg-accent/45"
+                            >
+                              <Plus className="h-3 w-3" />
+                              {item.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Textarea Message Editor */}
+                      <div>
+                        <div className="flex items-center justify-between mb-1.5">
+                          <label className="ui-label block">
+                            Message *
+                          </label>
+                          <span
+                            className={`text-xs font-medium ${
+                              message.length > 1000 ? 'text-red-700' : 'text-ink-faint'
+                            }`}
+                          >
+                            {message.length} / 1000
+                          </span>
+                        </div>
+                        <textarea
+                          ref={textareaRef}
+                          required
+                          rows={7}
+                          maxLength={1000}
+                          placeholder="Write message template here..."
+                          value={message}
+                          onChange={(e) => setMessage(e.target.value)}
+                          className="ui-input leading-relaxed"
+                        />
+                      </div>
                     </div>
+
+                    {/* Right Column: Live Preview */}
+                    <div className="lg:col-span-5 flex flex-col">
+                      <label className="ui-label block mb-1.5 flex items-center gap-1.5">
+                        <Sparkles className="h-3.5 w-3.5 text-emerald-800" />
+                        Live WhatsApp Preview
+                      </label>
+                      <div className="flex-1 rounded-surface bg-[#efeae2] p-4 border border-line flex flex-col justify-between min-h-[320px] relative overflow-hidden">
+                        {/* Simulated WhatsApp Header */}
+                        <div className="flex items-center gap-3 bg-[#075e54] text-white px-4 py-2.5 -mx-4 -mt-4 mb-4">
+                          <div className="h-8 w-8 rounded-full bg-accent-soft text-emerald-900 font-medium flex items-center justify-center text-xs">
+                            AK
+                          </div>
+                          <div>
+                            <p className="text-xs font-medium leading-tight">Ahmed Khan (Sample)</p>
+                            <p className="text-xs text-white/80">online</p>
+                          </div>
+                        </div>
+
+                        {/* WhatsApp Bubble */}
+                        <div className="max-w-[88%] self-end bg-[#dcf8c6] text-ink p-3.5 rounded-surface rounded-tr-none space-y-2 border border-accent/40">
+                          <p className="text-xs font-normal whitespace-pre-wrap leading-relaxed">
+                            {renderWhatsAppTemplate(message, SAMPLE_PREVIEW_CONTEXT) || (
+                              <span className="text-ink-faint italic">
+                                Your rendered message preview will appear here...
+                              </span>
+                            )}
+                          </p>
+                          <div className="text-xs text-emerald-800 text-right font-medium">
+                            {format(new Date(), 'hh:mm a')} ✓✓
+                          </div>
+                        </div>
+
+                        <div className="mt-4 pt-3 border-t border-gray-300 text-xs text-ink-soft font-medium text-center">
+                          Uses safe sample data for live preview.
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Modal Actions */}
+                  <div className="flex items-center justify-end gap-3 pt-4 border-t border-line">
                     <button
                       type="button"
                       onClick={() => setIsModalOpen(false)}
-                      className="rounded-xl border border-gray-200 p-2 text-gray-400 hover:bg-gray-50"
+                      className="ui-btn ui-btn-secondary"
                     >
-                      <X className="h-4 w-4" />
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={createMutation.isPending || updateMutation.isPending}
+                      className="ui-btn ui-btn-primary"
+                    >
+                      {(createMutation.isPending || updateMutation.isPending) && (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      )}
+                      {editingTemplate ? 'Save Changes' : 'Create Template'}
                     </button>
                   </div>
-
-                  <form onSubmit={handleSubmitForm} className="p-6 space-y-6">
-                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                      {/* Left Column: Form Controls */}
-                      <div className="lg:col-span-7 space-y-5">
-                        <div>
-                          <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
-                            Template Name *
-                          </label>
-                          <input
-                            type="text"
-                            required
-                            placeholder="e.g. Follow-up Reminder"
-                            value={name}
-                            onChange={(e) => setName(e.target.value)}
-                            className="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm font-semibold text-gray-800 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
-                          />
-                        </div>
-
-                        <div className="grid grid-cols-2 gap-4">
-                          <div>
-                            <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
-                              Category *
-                            </label>
-                            <select
-                              value={category}
-                              onChange={(e) => setCategory(e.target.value as WhatsAppTemplateCategory)}
-                              className="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm font-semibold text-gray-800 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
-                            >
-                              {CATEGORIES.map((cat) => (
-                                <option key={cat} value={cat}>
-                                  {cat}
-                                </option>
-                              ))}
-                            </select>
-                          </div>
-
-                          <div>
-                            <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
-                              Status
-                            </label>
-                            <select
-                              value={status}
-                              onChange={(e) => setStatus(e.target.value as WhatsAppTemplateStatus)}
-                              className="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm font-semibold text-gray-800 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
-                            >
-                              <option value="ACTIVE">ACTIVE</option>
-                              <option value="INACTIVE">INACTIVE</option>
-                            </select>
-                          </div>
-                        </div>
-
-                        {/* Clickable Variable Chips */}
-                        <div>
-                          <div className="flex items-center justify-between mb-2">
-                            <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider">
-                              Insert Variables
-                            </label>
-                            <span className="text-[11px] font-medium text-gray-400">
-                              Click chip to insert at cursor
-                            </span>
-                          </div>
-                          <div className="flex flex-wrap gap-1.5">
-                            {WHATSAPP_TEMPLATE_VARIABLES.map((item) => (
-                              <button
-                                key={item.variable}
-                                type="button"
-                                onClick={() => handleInsertVariable(item.variable)}
-                                className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition-colors"
-                              >
-                                <Plus className="h-3 w-3" />
-                                {item.label}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-
-                        {/* Textarea Message Editor */}
-                        <div>
-                          <div className="flex items-center justify-between mb-1.5">
-                            <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider">
-                              Message *
-                            </label>
-                            <span
-                              className={`text-xs font-bold ${
-                                message.length > 1000 ? 'text-rose-600' : 'text-gray-400'
-                              }`}
-                            >
-                              {message.length} / 1000
-                            </span>
-                          </div>
-                          <textarea
-                            ref={textareaRef}
-                            required
-                            rows={7}
-                            maxLength={1000}
-                            placeholder="Write message template here..."
-                            value={message}
-                            onChange={(e) => setMessage(e.target.value)}
-                            className="w-full rounded-2xl border border-gray-300 p-4 text-sm font-medium text-gray-800 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 leading-relaxed font-sans"
-                          />
-                        </div>
-                      </div>
-
-                      {/* Right Column: Live Preview */}
-                      <div className="lg:col-span-5 flex flex-col">
-                        <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
-                          <Sparkles className="h-3.5 w-3.5 text-emerald-600" />
-                          Live WhatsApp Preview
-                        </label>
-                        <div className="flex-1 rounded-3xl bg-[#efeae2] p-4 border border-gray-200 flex flex-col justify-between min-h-[320px] shadow-inner relative overflow-hidden">
-                          {/* Simulated WhatsApp Header */}
-                          <div className="flex items-center gap-3 bg-[#075e54] text-white px-4 py-2.5 -mx-4 -mt-4 mb-4 shadow-sm">
-                            <div className="h-8 w-8 rounded-full bg-emerald-200 text-emerald-900 font-bold flex items-center justify-center text-xs">
-                              AK
-                            </div>
-                            <div>
-                              <p className="text-xs font-bold leading-tight">Ahmed Khan (Sample)</p>
-                              <p className="text-[10px] text-emerald-100">online</p>
-                            </div>
-                          </div>
-
-                          {/* WhatsApp Bubble */}
-                          <div className="max-w-[88%] self-end bg-[#dcf8c6] text-gray-900 p-3.5 rounded-2xl rounded-tr-none shadow-sm space-y-2 border border-emerald-200/50">
-                            <p className="text-xs font-normal whitespace-pre-wrap leading-relaxed">
-                              {renderWhatsAppTemplate(message, SAMPLE_PREVIEW_CONTEXT) || (
-                                <span className="text-gray-400 italic">
-                                  Your rendered message preview will appear here...
-                                </span>
-                              )}
-                            </p>
-                            <div className="text-[10px] text-emerald-800 text-right font-medium">
-                              {format(new Date(), 'hh:mm a')} ✓✓
-                            </div>
-                          </div>
-
-                          <div className="mt-4 pt-3 border-t border-gray-300/40 text-[11px] text-gray-500 font-medium text-center">
-                            Uses safe sample data for live preview.
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Modal Actions */}
-                    <div className="flex items-center justify-end gap-3 pt-4 border-t border-gray-100">
-                      <button
-                        type="button"
-                        onClick={() => setIsModalOpen(false)}
-                        className="rounded-xl border border-gray-200 px-5 py-2.5 text-sm font-bold text-gray-600 hover:bg-gray-50"
-                      >
-                        Cancel
-                      </button>
-                      <button
-                        type="submit"
-                        disabled={createMutation.isPending || updateMutation.isPending}
-                        className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-6 py-2.5 text-sm font-bold text-white shadow-md shadow-emerald-600/20 hover:bg-emerald-700 disabled:opacity-50"
-                      >
-                        {(createMutation.isPending || updateMutation.isPending) && (
-                          <Loader2 className="h-4 w-4 animate-spin" />
-                        )}
-                        {editingTemplate ? 'Save Changes' : 'Create Template'}
-                      </button>
-                    </div>
-                  </form>
-                </motion.div>
-              </div>
+                </form>
+              </DialogFrame>
             )}
           </AnimatePresence>
 
           {/* Readonly Preview Modal */}
           <AnimatePresence>
             {previewTemplate && (
-              <div className="fixed inset-0 z-[160] flex items-center justify-center p-4 bg-gray-900/50 backdrop-blur-sm">
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
-                  className="relative w-full max-w-lg rounded-3xl bg-white shadow-2xl p-6 space-y-4"
-                >
-                  <div className="flex items-center justify-between border-b border-gray-100 pb-3">
-                    <div>
-                      <h3 className="text-lg font-black text-gray-900">{previewTemplate.name}</h3>
-                      <span className="text-xs font-bold text-emerald-600">{previewTemplate.category}</span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setPreviewTemplate(null)}
-                      className="rounded-xl border border-gray-200 p-2 text-gray-400 hover:bg-gray-50"
-                    >
-                      <X className="h-4 w-4" />
-                    </button>
+              <DialogFrame
+                labelledBy="whatsapp-preview-title"
+                className="max-w-lg space-y-4 p-6"
+              >
+                <div className="flex items-center justify-between border-b border-line pb-3">
+                  <div>
+                    <h3 id="whatsapp-preview-title" className="ui-section-title">{previewTemplate.name}</h3>
+                    <span className="text-xs font-medium text-emerald-800">{previewTemplate.category}</span>
                   </div>
+                  <button
+                    type="button"
+                    onClick={() => setPreviewTemplate(null)}
+                    className="ui-icon-btn" aria-label="Close template preview"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
 
-                  <div className="space-y-2">
-                    <p className="text-xs font-bold text-gray-500 uppercase tracking-wider">Raw Template</p>
-                    <p className="rounded-xl bg-gray-50 p-3 text-xs font-mono text-gray-800 border border-gray-200 whitespace-pre-wrap">
-                      {previewTemplate.message}
-                    </p>
-                  </div>
+                <div className="space-y-2">
+                  <p className="text-xs font-medium text-ink-faint">Raw Template</p>
+                  <p className="rounded-control bg-canvas p-3 text-xs font-mono text-ink border border-line whitespace-pre-wrap">
+                    {previewTemplate.message}
+                  </p>
+                </div>
 
-                  <div className="space-y-2">
-                    <p className="text-xs font-bold text-gray-500 uppercase tracking-wider">
-                      Rendered Preview (Sample Data)
-                    </p>
-                    <div className="rounded-2xl bg-[#efeae2] p-4 border border-gray-200">
-                      <div className="max-w-[90%] ml-auto bg-[#dcf8c6] text-gray-900 p-3 rounded-2xl rounded-tr-none shadow-sm text-xs whitespace-pre-wrap leading-relaxed">
-                        {renderWhatsAppTemplate(previewTemplate.message, SAMPLE_PREVIEW_CONTEXT)}
-                      </div>
+                <div className="space-y-2">
+                  <p className="text-xs font-medium text-ink-faint">
+                    Rendered Preview (Sample Data)
+                  </p>
+                  <div className="rounded-surface bg-[#efeae2] p-4 border border-line">
+                    <div className="max-w-[90%] ml-auto bg-[#dcf8c6] text-ink p-3 rounded-surface rounded-tr-none text-xs whitespace-pre-wrap leading-relaxed">
+                      {renderWhatsAppTemplate(previewTemplate.message, SAMPLE_PREVIEW_CONTEXT)}
                     </div>
                   </div>
+                </div>
 
-                  <div className="flex justify-end pt-2">
-                    <button
-                      type="button"
-                      onClick={() => setPreviewTemplate(null)}
-                      className="rounded-xl bg-gray-900 px-5 py-2 text-xs font-bold text-white"
-                    >
-                      Close
-                    </button>
-                  </div>
-                </motion.div>
-              </div>
+                <div className="flex justify-end pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setPreviewTemplate(null)}
+                    className="ui-btn ui-btn-primary"
+                  >
+                    Close
+                  </button>
+                </div>
+              </DialogFrame>
             )}
           </AnimatePresence>
         </div>

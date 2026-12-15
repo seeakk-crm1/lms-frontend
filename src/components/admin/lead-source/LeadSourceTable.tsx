@@ -52,40 +52,40 @@ const LeadSourceTable: React.FC<LeadSourceTableProps> = ({
   const handleFilterInactive = useCallback(() => onStatusChange('INACTIVE'), [onStatusChange]);
 
   return (
-    <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col">
-      <div className="p-4 border-b border-gray-50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="space-y-3">
+      <div className="ui-surface p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="relative group flex-1 max-w-full sm:max-w-md">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 group-focus-within:text-emerald-500 transition-colors" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-faint group-focus-within:text-emerald-700 transition-colors" />
           <input
             type="text"
             value={search}
             onChange={(event) => onSearchChange(event.target.value)}
             placeholder="Search lead sources..."
             aria-label="Search lead sources"
-            className="w-full pl-10 pr-4 py-2 bg-gray-50 border border-gray-50 rounded-xl focus:bg-white focus:border-emerald-500/30 focus:ring-4 focus:ring-emerald-500/5 outline-none transition-all text-sm"
+            className="ui-input pl-10"
           />
         </div>
-        <div className="flex bg-gray-50 p-1 rounded-xl border border-gray-50">
+        <div className="flex gap-1 self-start rounded-control border border-line bg-white p-1">
           <button
             onClick={handleFilterAll}
-            className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all ${
-              status === undefined ? 'bg-white shadow-sm text-emerald-600' : 'text-gray-500 hover:text-gray-700'
+            className={`px-3 py-1.5 text-xs font-medium rounded-control transition-colors ${
+              status === undefined ? 'bg-accent-soft text-emerald-900' : 'text-ink-soft hover:text-ink'
             }`}
           >
             All
           </button>
           <button
             onClick={handleFilterActive}
-            className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all ${
-              status === 'ACTIVE' ? 'bg-white shadow-sm text-emerald-600' : 'text-gray-500 hover:text-gray-700'
+            className={`px-3 py-1.5 text-xs font-medium rounded-control transition-colors ${
+              status === 'ACTIVE' ? 'bg-accent-soft text-emerald-900' : 'text-ink-soft hover:text-ink'
             }`}
           >
             Active
           </button>
           <button
             onClick={handleFilterInactive}
-            className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all ${
-              status === 'INACTIVE' ? 'bg-white shadow-sm text-amber-600' : 'text-gray-500 hover:text-gray-700'
+            className={`px-3 py-1.5 text-xs font-medium rounded-control transition-colors ${
+              status === 'INACTIVE' ? 'bg-accent-soft text-emerald-900' : 'text-ink-soft hover:text-ink'
             }`}
           >
             Inactive
@@ -94,38 +94,38 @@ const LeadSourceTable: React.FC<LeadSourceTableProps> = ({
       </div>
 
       <div className="hidden md:block overflow-x-auto">
-        <table className="w-full text-left border-collapse min-w-[980px]">
+        <table className="ui-table min-w-[980px]">
           <thead>
-            <tr className="bg-gray-50/50">
-              <th className="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-wider">Lead Source Name</th>
-              <th className="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-wider">Created By</th>
-              <th className="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-wider">Status</th>
-              <th className="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-wider">Created Date</th>
-              <th className="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-wider">Modified Date</th>
-              <th className="px-6 py-4 text-xs font-bold text-gray-400 uppercase tracking-wider text-right">Actions</th>
+            <tr>
+              <th className="ui-th">Lead Source Name</th>
+              <th className="ui-th">Created By</th>
+              <th className="ui-th">Status</th>
+              <th className="ui-th">Created Date</th>
+              <th className="ui-th">Modified Date</th>
+              <th className="ui-th text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-50">
+          <tbody>
             {isLoading ? (
               Array.from({ length: 6 }).map((_, index) => (
                 <tr key={`skeleton-${index}`} className="animate-pulse">
-                  <td className="px-6 py-4"><div className="h-4 w-40 rounded shimmer-bg" /></td>
-                  <td className="px-6 py-4"><div className="h-4 w-24 rounded shimmer-bg" /></td>
-                  <td className="px-6 py-4"><div className="h-6 w-20 rounded-full shimmer-bg" /></td>
-                  <td className="px-6 py-4"><div className="h-4 w-28 rounded shimmer-bg" /></td>
-                  <td className="px-6 py-4"><div className="h-4 w-28 rounded shimmer-bg" /></td>
-                  <td className="px-6 py-4"><div className="h-8 w-20 ml-auto rounded shimmer-bg" /></td>
+                  <td className="ui-td"><div className="h-4 w-40 rounded shimmer-bg" /></td>
+                  <td className="ui-td"><div className="h-4 w-24 rounded shimmer-bg" /></td>
+                  <td className="ui-td"><div className="h-6 w-20 rounded-full shimmer-bg" /></td>
+                  <td className="ui-td"><div className="h-4 w-28 rounded shimmer-bg" /></td>
+                  <td className="ui-td"><div className="h-4 w-28 rounded shimmer-bg" /></td>
+                  <td className="ui-td"><div className="h-8 w-20 ml-auto rounded shimmer-bg" /></td>
                 </tr>
               ))
             ) : items.length === 0 ? (
               <tr>
-                <td colSpan={6} className="px-6 py-20 text-center">
+                <td colSpan={6} className="ui-td py-20 text-center">
                   <div className="flex flex-col items-center gap-3">
-                    <div className="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center">
+                    <div className="w-16 h-16 bg-accent-soft rounded-full flex items-center justify-center">
                       <Search className="w-8 h-8 text-gray-300" />
                     </div>
-                    <p className="text-gray-600 font-bold text-sm">No lead sources available</p>
-                    <p className="text-gray-400 text-xs">Create your first lead source</p>
+                    <p className="text-ink-soft font-medium text-sm">No lead sources available</p>
+                    <p className="text-ink-faint text-xs">Create your first lead source</p>
                   </div>
                 </td>
               </tr>
@@ -136,36 +136,35 @@ const LeadSourceTable: React.FC<LeadSourceTableProps> = ({
                   initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: index * 0.03, duration: 0.2 }}
-                  className="hover:bg-gray-50/60 transition-colors"
                 >
-                  <td className="px-6 py-4 text-sm font-black text-gray-900">{item.name}</td>
-                  <td className="px-6 py-4">
-                    <span className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-bold text-gray-600 bg-gray-100 rounded-lg">
+                  <td className="ui-td font-medium text-ink">{item.name}</td>
+                  <td className="ui-td">
+                    <span className="ui-chip">
                       <User className="w-3 h-3" />
                       {item.createdBy || 'System'}
                     </span>
                   </td>
-                  <td className="px-6 py-4">
+                  <td className="ui-td">
                     <span
-                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${
-                        item.status === 'ACTIVE' ? 'bg-emerald-50 text-emerald-600' : 'bg-gray-100 text-gray-500'
+                      className={`ui-chip border-transparent ${
+                        item.status === 'ACTIVE' ? 'bg-accent-soft text-emerald-800' : 'bg-gray-100 text-ink-soft'
                       }`}
                     >
                       {item.status === 'ACTIVE' ? <CheckCircle2 className="w-3 h-3" /> : <XCircle className="w-3 h-3" />}
-                      {item.status}
+                      {item.status === 'ACTIVE' ? 'Active' : 'Inactive'}
                     </span>
                   </td>
-                  <td className="px-6 py-4 text-[11px] font-bold text-gray-500">
+                  <td className="ui-td text-ink-faint">
                     <span className="inline-flex items-center gap-1">
                       <Calendar className="w-3 h-3 opacity-50" />
                       {format(new Date(item.createdAt), 'MMM dd, yyyy')}
                     </span>
                   </td>
-                  <td className="px-6 py-4 text-[11px] font-bold text-gray-500">{format(new Date(item.updatedAt), 'MMM dd, yyyy p')}</td>
-                  <td className="px-6 py-4 text-right">
+                  <td className="ui-td text-ink-faint">{format(new Date(item.updatedAt), 'MMM dd, yyyy p')}</td>
+                  <td className="ui-td text-right">
                     <div className="inline-flex items-center gap-2">
                       {isTempId(item.id) ? (
-                        <span className="px-3 py-2 rounded-xl text-[11px] font-black text-gray-500 bg-gray-100">
+                        <span className="ui-chip">
                           Saving...
                         </span>
                       ) : null}
@@ -173,7 +172,7 @@ const LeadSourceTable: React.FC<LeadSourceTableProps> = ({
                         <button
                           disabled={isTempId(item.id)}
                           onClick={() => onEdit(item)}
-                          className="p-2 text-blue-500 bg-blue-50 hover:bg-blue-100 rounded-xl transition-all hover:shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500/30 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-blue-50 disabled:hover:shadow-none"
+                          className="ui-icon-btn"
                           aria-label={`Edit ${item.name}`}
                         >
                           <Pencil className="w-4 h-4" />
@@ -183,11 +182,7 @@ const LeadSourceTable: React.FC<LeadSourceTableProps> = ({
                         <button
                           disabled={isTempId(item.id)}
                           onClick={() => onToggleStatus(item.id)}
-                          className={`px-3 py-2 rounded-xl text-[11px] font-black transition-all hover:shadow-md focus:outline-none focus:ring-2 ${
-                            item.status === 'ACTIVE'
-                              ? 'text-amber-700 bg-amber-50 hover:bg-amber-100 focus:ring-amber-500/30'
-                              : 'text-emerald-700 bg-emerald-50 hover:bg-emerald-100 focus:ring-emerald-500/30'
-                          } disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:shadow-none`}
+                          className="ui-btn ui-btn-secondary"
                           aria-label={`${item.status === 'ACTIVE' ? 'Deactivate' : 'Activate'} ${item.name}`}
                         >
                           {item.status === 'ACTIVE' ? 'Deactivate' : 'Activate'}
@@ -197,14 +192,14 @@ const LeadSourceTable: React.FC<LeadSourceTableProps> = ({
                         <button
                           disabled={isTempId(item.id)}
                           onClick={() => onDelete(item)}
-                          className="p-2 text-red-500 bg-red-50 hover:bg-red-100 rounded-xl transition-all hover:shadow-md focus:outline-none focus:ring-2 focus:ring-red-500/30 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-red-50 disabled:hover:shadow-none"
+                          className="ui-icon-btn hover:bg-red-50 hover:text-red-700"
                           aria-label={`Delete ${item.name}`}
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
                       ) : null}
                       {!canEdit && !canDelete ? (
-                        <span className="text-[11px] font-bold text-gray-400">View only</span>
+                        <span className="text-xs font-medium text-ink-faint">View only</span>
                       ) : null}
                     </div>
                   </td>
@@ -215,34 +210,34 @@ const LeadSourceTable: React.FC<LeadSourceTableProps> = ({
         </table>
       </div>
 
-      <div className="md:hidden divide-y divide-gray-50">
+      <div className="ui-surface divide-y divide-line overflow-hidden md:hidden">
         {isLoading ? (
           Array.from({ length: 3 }).map((_, index) => (
             <div key={`mobile-skeleton-${index}`} className="p-5 space-y-3">
               <div className="h-4 w-2/3 rounded shimmer-bg" />
               <div className="h-3 w-1/3 rounded shimmer-bg" />
-              <div className="h-9 w-full rounded-xl shimmer-bg" />
+              <div className="h-9 w-full rounded-control shimmer-bg" />
             </div>
           ))
         ) : items.length === 0 ? (
           <div className="py-16 text-center px-6">
-            <p className="text-gray-600 font-bold text-sm">No lead sources available</p>
-            <p className="text-gray-400 text-xs mt-1">Create your first lead source</p>
+            <p className="text-ink-soft font-medium text-sm">No lead sources available</p>
+            <p className="text-ink-faint text-xs mt-1">Create your first lead source</p>
           </div>
         ) : (
           items.map((item) => (
-            <div key={item.id} className="p-5 space-y-3 hover:bg-gray-50/50 transition-colors">
+            <div key={item.id} className="p-5 space-y-3 hover:bg-accent-faint transition-colors">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <h4 className="text-sm font-black text-gray-900">{item.name}</h4>
-                  <p className="text-[10px] text-gray-400 font-bold mt-1">{item.createdBy || 'System'}</p>
+                  <h4 className="text-sm font-semibold text-ink">{item.name}</h4>
+                  <p className="text-xs text-ink-faint font-medium mt-1">{item.createdBy || 'System'}</p>
                 </div>
                 <span
-                  className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${
-                    item.status === 'ACTIVE' ? 'bg-emerald-50 text-emerald-600' : 'bg-gray-100 text-gray-500'
+                  className={`ui-chip border-transparent ${
+                    item.status === 'ACTIVE' ? 'bg-accent-soft text-emerald-800' : 'bg-gray-100 text-ink-soft'
                   }`}
                 >
-                  {item.status}
+                  {item.status === 'ACTIVE' ? 'Active' : 'Inactive'}
                 </span>
               </div>
               {canEdit || canDelete ? (
@@ -251,7 +246,7 @@ const LeadSourceTable: React.FC<LeadSourceTableProps> = ({
                     <button
                       disabled={isTempId(item.id)}
                       onClick={() => onEdit(item)}
-                      className="py-2 rounded-xl text-xs font-black text-blue-600 bg-blue-50 hover:bg-blue-100 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-blue-50"
+                      className="ui-btn ui-btn-secondary"
                       aria-label={`Edit ${item.name}`}
                     >
                       Edit
@@ -261,7 +256,7 @@ const LeadSourceTable: React.FC<LeadSourceTableProps> = ({
                     <button
                       disabled={isTempId(item.id)}
                       onClick={() => onToggleStatus(item.id)}
-                      className="py-2 rounded-xl text-xs font-black text-emerald-600 bg-emerald-50 hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-emerald-50"
+                      className="ui-btn ui-btn-secondary"
                       aria-label={`${item.status === 'ACTIVE' ? 'Deactivate' : 'Activate'} ${item.name}`}
                     >
                       {item.status === 'ACTIVE' ? 'Deactivate' : 'Activate'}
@@ -271,7 +266,7 @@ const LeadSourceTable: React.FC<LeadSourceTableProps> = ({
                     <button
                       disabled={isTempId(item.id)}
                       onClick={() => onDelete(item)}
-                      className="py-2 rounded-xl text-xs font-black text-red-600 bg-red-50 hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-red-50"
+                      className="ui-btn ui-btn-secondary text-red-700 hover:bg-red-50 hover:text-red-800"
                       aria-label={`Delete ${item.name}`}
                     >
                       Delete
@@ -279,7 +274,7 @@ const LeadSourceTable: React.FC<LeadSourceTableProps> = ({
                   ) : null}
                 </div>
               ) : (
-                <div className="rounded-xl bg-gray-50 px-3 py-2 text-center text-xs font-bold text-gray-400">
+                <div className="rounded-control bg-canvas px-3 py-2 text-center text-xs font-medium text-ink-faint">
                   View only
                 </div>
               )}
@@ -288,21 +283,18 @@ const LeadSourceTable: React.FC<LeadSourceTableProps> = ({
         )}
       </div>
 
-      <div className="p-4 bg-gray-50/30 border-t border-gray-50 flex flex-col sm:flex-row items-center justify-between gap-4 mt-auto">
-        <span className="text-[10px] sm:text-xs text-gray-400 font-bold uppercase tracking-widest">
-          Displaying <span className="text-gray-900 font-black">{safeFrom}-{safeTo}</span> of{' '}
-          <span className="text-gray-900 font-black">{total}</span> Lead Sources
+      <div className="flex flex-col items-center justify-between gap-3 px-1 sm:flex-row">
+        <span className="text-sm text-ink-soft">
+          Displaying <span className="text-ink font-semibold">{safeFrom}-{safeTo}</span> of{' '}
+          <span className="text-ink font-semibold">{total}</span> Lead Sources
         </span>
         <div className="flex items-center gap-1">
           {pageButtons.map((value) => (
             <button
               key={value}
               onClick={() => onPageChange(value)}
-              className={`w-9 h-9 rounded-xl text-xs font-black transition-all ${
-                value === page
-                  ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/20'
-                  : 'bg-white border border-gray-100 text-gray-400 hover:text-gray-900'
-              }`}
+              className="ui-page-btn"
+              aria-current={value === page ? 'page' : undefined}
               aria-label={`Page ${value}`}
             >
               {value}

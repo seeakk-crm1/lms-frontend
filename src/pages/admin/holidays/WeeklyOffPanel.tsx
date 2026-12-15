@@ -77,8 +77,8 @@ const WeeklyOffPanel: React.FC = () => {
 
   if (settingsQuery.isLoading) {
     return (
-      <div className="flex min-h-[320px] items-center justify-center rounded-[2rem] border border-white/70 bg-white p-10 shadow-[0_30px_90px_-40px_rgba(15,23,42,0.18)]">
-        <Loader2 className="h-8 w-8 animate-spin text-emerald-500" />
+      <div className="ui-surface flex min-h-[320px] items-center justify-center p-10">
+        <Loader2 className="h-8 w-8 animate-spin text-emerald-800" />
       </div>
     );
   }
@@ -89,16 +89,16 @@ const WeeklyOffPanel: React.FC = () => {
       (settingsQuery.error as Error)?.message ||
       'Unable to load weekly-off settings.';
     return (
-      <div className="rounded-[2rem] border border-rose-100 bg-rose-50 p-6 text-sm font-semibold text-rose-700">
-        <p className="font-black">Weekly-off settings could not be loaded.</p>
+      <div className="rounded-surface border border-red-100 bg-red-50 p-6 text-sm font-medium text-red-700">
+        <p className="font-medium">Weekly-off settings could not be loaded.</p>
         <p className="mt-2">{message}</p>
-        <p className="mt-2 text-xs text-rose-600">
+        <p className="mt-2 text-xs text-red-700">
           If this persists, redeploy the backend and ensure database migrations have run.
         </p>
         <button
           type="button"
           onClick={() => settingsQuery.refetch()}
-          className="mt-4 rounded-2xl bg-white px-4 py-2 text-xs font-black text-rose-700 border border-rose-200 hover:bg-rose-100"
+          className="ui-btn ui-btn-secondary text-red-700 hover:bg-red-50 hover:text-red-800 mt-4"
         >
           Retry
         </button>
@@ -107,11 +107,11 @@ const WeeklyOffPanel: React.FC = () => {
   }
 
   return (
-    <div className="rounded-[2rem] border border-white/70 bg-white p-6 shadow-[0_30px_90px_-40px_rgba(15,23,42,0.18)] md:p-8">
+    <div className="ui-surface p-6 md:p-8">
       <div className="max-w-3xl space-y-8">
         <div>
-          <h2 className="text-xl font-black text-gray-900">Weekly-Off Days</h2>
-          <p className="mt-2 text-sm font-semibold text-gray-500">
+          <h2 className="ui-section-title">Weekly-Off Days</h2>
+          <p className="mt-2 text-sm font-medium text-ink-faint">
             Select non-working days for the entire workspace. These apply to attendance, targets, calendars, and
             follow-up scheduling.
           </p>
@@ -123,25 +123,25 @@ const WeeklyOffPanel: React.FC = () => {
             return (
               <label
                 key={day.value}
-                className={`flex cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 transition-colors ${
-                  checked ? 'border-emerald-200 bg-emerald-50' : 'border-gray-200 bg-gray-50/60 hover:bg-white'
+                className={`flex cursor-pointer items-center gap-3 rounded-surface border px-4 py-3 transition-colors ${
+                  checked ? 'border-accent/40 bg-accent-faint' : 'border-line bg-white hover:bg-accent-faint'
                 }`}
               >
                 <input
                   type="checkbox"
                   checked={checked}
                   onChange={() => toggleDay(day.value)}
-                  className="h-4 w-4 rounded border-gray-300 text-emerald-500 focus:ring-emerald-500"
+                  className="accent-emerald-700 h-4 w-4"
                 />
-                <span className="text-sm font-black text-gray-800">{day.label}</span>
+                <span className="text-sm font-semibold text-ink">{day.label}</span>
               </label>
             );
           })}
         </div>
 
         <div>
-          <label className="text-[11px] font-black uppercase tracking-widest text-gray-400">Choose Weekly-Off Colour</label>
-          <p className="mt-2 text-sm font-semibold text-gray-500">
+          <label className="ui-label">Choose Weekly-Off Colour</label>
+          <p className="mt-2 text-sm font-medium text-ink-faint">
             Used to highlight weekly-off days across calendars. Holiday colours remain managed per holiday.
           </p>
 
@@ -150,18 +150,18 @@ const WeeklyOffPanel: React.FC = () => {
               type="color"
               value={normalizeWeeklyOffColor(color)}
               onChange={(event) => setColor(event.target.value)}
-              className="h-12 w-16 cursor-pointer rounded-xl border border-gray-200 bg-white"
+              className="h-12 w-16 cursor-pointer rounded-control border border-line bg-white"
               aria-label="Weekly-off color picker"
             />
             <input
               type="text"
               value={color}
               onChange={(event) => setColor(event.target.value)}
-              className="w-full rounded-2xl border border-gray-200 px-4 py-3 text-sm font-bold text-gray-700 focus:border-emerald-300 focus:outline-none focus:ring-2 focus:ring-emerald-100 sm:max-w-[180px]"
+              className="ui-input sm:max-w-[180px]"
               aria-label="Weekly-off color hex code"
             />
             <span
-              className="inline-flex h-10 w-10 rounded-full border border-gray-200"
+              className="inline-flex h-10 w-10 rounded-full border border-line"
               style={{ backgroundColor: normalizeWeeklyOffColor(color) }}
               aria-hidden="true"
             />
@@ -173,7 +173,7 @@ const WeeklyOffPanel: React.FC = () => {
                 key={preset}
                 type="button"
                 onClick={() => setColor(preset)}
-                className={`h-8 w-8 rounded-full border-2 transition-transform hover:scale-105 ${
+                className={`h-8 w-8 rounded-full border-2 transition-colors ${
                   normalizeWeeklyOffColor(color) === preset ? 'border-gray-900' : 'border-white'
                 }`}
                 style={{ backgroundColor: preset }}
@@ -183,15 +183,15 @@ const WeeklyOffPanel: React.FC = () => {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-gray-100 bg-gray-50/80 px-4 py-3 text-sm font-semibold text-gray-600">
-          Active weekly-offs: <span className="font-black text-gray-900">{selectedDayLabels || 'None'}</span>
+        <div className="rounded-surface border border-line bg-canvas px-4 py-3 text-sm font-medium text-ink-soft">
+          Active weekly-offs: <span className="font-semibold text-ink">{selectedDayLabels || 'None'}</span>
         </div>
 
         <button
           type="button"
           onClick={handleSave}
           disabled={updateMutation.isPending}
-          className="inline-flex items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-6 py-3 text-sm font-black text-white shadow-[0_18px_40px_-18px_rgba(16,185,129,0.8)] hover:bg-emerald-600 disabled:opacity-70"
+          className="ui-btn ui-btn-primary"
         >
           {updateMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
           Save Weekly-Off Settings

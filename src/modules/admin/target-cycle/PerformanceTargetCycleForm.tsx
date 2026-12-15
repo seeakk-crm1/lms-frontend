@@ -380,21 +380,21 @@ const PerformanceTargetCycleForm: React.FC<Props> = ({ initialData, isSubmitting
     <form onSubmit={handleSubmit} className="space-y-6">
       <div className="grid gap-4 md:grid-cols-2">
         <div className="space-y-1">
-          <label className="text-xs font-bold text-gray-600">Target Cycle Name</label>
+          <label className="ui-label">Target Cycle Name</label>
           <input
             required
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm focus:outline-emerald-500"
+            className="ui-input"
             placeholder="e.g. Q2 Sales Targets"
           />
         </div>
         <div className="space-y-1">
-          <label className="text-xs font-bold text-gray-600">Status</label>
+          <label className="ui-label">Status</label>
           <select
             value={status}
             onChange={(e) => setStatus(e.target.value as 'ACTIVE' | 'INACTIVE')}
-            className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm focus:outline-emerald-500"
+            className="ui-input"
           >
             <option value="ACTIVE">Active</option>
             <option value="INACTIVE">Inactive</option>
@@ -403,23 +403,23 @@ const PerformanceTargetCycleForm: React.FC<Props> = ({ initialData, isSubmitting
       </div>
 
       <div className="space-y-1">
-        <label className="text-xs font-bold text-gray-600">Description</label>
+        <label className="ui-label">Description</label>
         <textarea
           rows={2}
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm focus:outline-emerald-500"
+          className="ui-input"
           placeholder="Optional notes for admins"
         />
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
         <div className="space-y-1">
-          <label className="text-xs font-bold text-gray-600">Target Type</label>
+          <label className="ui-label">Target Type</label>
           <select
             value={targetType}
             onChange={(e) => setTargetType(e.target.value as PerformanceTargetCyclePayload['targetType'])}
-            className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm focus:outline-emerald-500"
+            className="ui-input"
           >
             <option value="WEEKLY">Weekly</option>
             <option value="MONTHLY">Monthly</option>
@@ -428,44 +428,44 @@ const PerformanceTargetCycleForm: React.FC<Props> = ({ initialData, isSubmitting
           </select>
         </div>
         <div className="space-y-1">
-          <label className="text-xs font-bold text-gray-600">Start Date</label>
+          <label className="ui-label">Start Date</label>
           <input
             type="date"
             required
             value={startDate}
             onChange={(e) => setStartDate(e.target.value)}
-            className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm focus:outline-emerald-500"
+            className="ui-input"
           />
         </div>
       </div>
 
       {targetType !== 'MANUAL' && (targetType === 'MONTHLY' || targetType === 'WEEKLY') && (
         <div className="space-y-1">
-          <label className="text-xs font-bold text-gray-600">Number of Months</label>
+          <label className="ui-label block">Number of Months</label>
           <input
             type="number"
             min={1}
             max={24}
             value={numberOfMonths}
             onChange={(e) => setNumberOfMonths(parseInt(e.target.value, 10) || 1)}
-            className="w-full max-w-[160px] rounded-xl border border-gray-200 px-3 py-2 text-sm focus:outline-emerald-500"
+            className="ui-input max-w-[160px]"
           />
         </div>
       )}
 
-      <div className="rounded-xl border border-emerald-100 bg-emerald-50/50 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs font-black uppercase tracking-wider text-emerald-700">Total target days</p>
-        <p className="text-lg font-black text-emerald-800">{totalTargetDays}</p>
+      <div className="rounded-control border border-accent/40 bg-canvas px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs font-medium text-emerald-800">Total target days</p>
+        <p className="text-lg font-semibold text-emerald-800">{totalTargetDays}</p>
       </div>
 
       <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <p className="text-xs font-black uppercase tracking-wider text-gray-500">Locking Periods Config</p>
+          <p className="text-xs font-medium text-ink-faint">Locking Periods Config</p>
           {targetType === 'MANUAL' && (
             <button
               type="button"
               onClick={addManualPeriod}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700 transition-colors hover:bg-emerald-100"
+              className="ui-btn ui-btn-secondary"
             >
               <Plus className="h-3.5 w-3.5" />
               Add Period
@@ -484,15 +484,15 @@ const PerformanceTargetCycleForm: React.FC<Props> = ({ initialData, isSubmitting
             return (
               <div
                 key={`period-card-${period.periodIndex}`}
-                className="bg-white border border-gray-100 rounded-2xl overflow-hidden shadow-sm hover:border-gray-200 transition-colors"
+                className="ui-surface overflow-hidden"
               >
                 <div
                   onClick={() => togglePeriodExpanded(period.periodIndex)}
-                  className="flex items-center justify-between p-4 cursor-pointer select-none bg-gray-50/40 hover:bg-gray-50/80 transition-colors"
+                  className="flex items-center justify-between p-4 cursor-pointer select-none bg-canvas hover:bg-accent-faint transition-colors"
                 >
                   <div className="space-y-1">
-                    <span className="text-xs font-bold text-gray-900">{period.label}</span>
-                    <p className="text-[10px] font-semibold text-gray-500">
+                    <span className="text-xs font-semibold text-ink">{period.label}</span>
+                    <p className="text-xs font-medium text-ink-faint">
                       {period.startDate} to {period.lockingDate}
                     </p>
                   </div>
@@ -500,51 +500,51 @@ const PerformanceTargetCycleForm: React.FC<Props> = ({ initialData, isSubmitting
                   <div className="flex items-center gap-3">
                     <div className="flex flex-wrap gap-1">
                       {leadsMetric && (
-                        <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold">
+                        <span className="ui-chip border-transparent bg-accent-soft text-emerald-800">
                           Leads: {leadsMetric.targetValue}
                         </span>
                       )}
                       {revenueMetric && (
-                        <span className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[10px] font-bold">
+                        <span className="ui-chip border-transparent bg-accent-soft text-emerald-800">
                           Rev: ${revenueMetric.targetValue}
                         </span>
                       )}
                       {followupMetric && (
-                        <span className="px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 text-[10px] font-bold">
+                        <span className="ui-chip border-transparent bg-accent-soft text-emerald-800">
                           F-Up: {followupMetric.targetValue}
                         </span>
                       )}
                       {productsMetric && (
-                        <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 text-[10px] font-bold">
+                        <span className="ui-chip border-transparent bg-amber-50 text-amber-800">
                           Prod: {productsMetric.targetValue}
                         </span>
                       )}
                       {!period.metrics?.length && (
-                        <span className="px-2 py-0.5 rounded-full bg-rose-50 text-rose-600 text-[10px] font-bold">
+                        <span className="ui-chip border-transparent bg-red-50 text-red-700">
                           No Metrics
                         </span>
                       )}
                     </div>
-                    {isExpanded ? <ChevronUp className="h-4 w-4 text-gray-400" /> : <ChevronDown className="h-4 w-4 text-gray-400" />}
+                    {isExpanded ? <ChevronUp className="h-4 w-4 text-ink-faint" /> : <ChevronDown className="h-4 w-4 text-ink-faint" />}
                   </div>
                 </div>
 
                 {isExpanded && (
-                  <div className="p-4 border-t border-gray-50 space-y-4 bg-white">
+                  <div className="p-4 border-t border-line space-y-4 bg-white">
                     {targetType === 'MANUAL' && (
                       <div className="grid gap-3 sm:grid-cols-4 items-end">
                         <div className="space-y-1 sm:col-span-2">
-                          <label className="text-[10px] font-bold text-gray-500 uppercase">Period Label</label>
+                          <label className="ui-label">Period Label</label>
                           <input
                             required
                             value={period.label}
                             onChange={(e) => updateManualPeriodBounds(index, { label: e.target.value })}
-                            className="w-full rounded-xl border border-gray-200 px-3 py-1.5 text-xs focus:outline-emerald-500"
+                            className="ui-input"
                             placeholder="e.g. Week 1"
                           />
                         </div>
                         <div className="space-y-1">
-                          <label className="text-[10px] font-bold text-gray-500 uppercase">Start Date</label>
+                          <label className="ui-label">Start Date</label>
                           <input
                             type="date"
                             required
@@ -557,12 +557,12 @@ const PerformanceTargetCycleForm: React.FC<Props> = ({ initialData, isSubmitting
                                 lockingDate: !period.lockingDate || new Date(period.lockingDate) < new Date(val) ? val : period.lockingDate,
                               });
                             }}
-                            className="w-full rounded-xl border border-gray-200 px-3 py-1.5 text-xs focus:outline-emerald-500"
+                            className="ui-input"
                           />
                         </div>
                         <div className="space-y-1 flex items-center gap-2">
                           <div className="w-full">
-                            <label className="text-[10px] font-bold text-gray-500 uppercase">Lock Date</label>
+                            <label className="ui-label">Lock Date</label>
                             <input
                               type="date"
                               required
@@ -575,13 +575,13 @@ const PerformanceTargetCycleForm: React.FC<Props> = ({ initialData, isSubmitting
                                   lockingDate: val,
                                 });
                               }}
-                              className="w-full rounded-xl border border-gray-200 px-3 py-1.5 text-xs focus:outline-emerald-500"
+                              className="ui-input"
                             />
                           </div>
                           <button
                             type="button"
                             onClick={() => removeManualPeriod(index)}
-                            className="h-8 w-8 mt-4 shrink-0 flex items-center justify-center rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-100 transition-colors"
+                            className="ui-icon-btn hover:bg-red-50 hover:text-red-700 mt-4 shrink-0"
                             title="Remove period"
                           >
                             <Trash2 className="h-4 w-4" />
@@ -591,53 +591,53 @@ const PerformanceTargetCycleForm: React.FC<Props> = ({ initialData, isSubmitting
                     )}
 
                     <div className="space-y-2">
-                      <label className="text-[10px] font-bold text-gray-500 uppercase tracking-wider block">Target Metrics</label>
+                      <label className="ui-label block">Target Metrics</label>
                       <div className="flex flex-wrap gap-3">
-                        <label className="inline-flex items-center gap-2 text-xs font-semibold text-gray-700 cursor-pointer">
+                        <label className="inline-flex items-center gap-2 text-xs font-medium text-gray-700 cursor-pointer">
                           <input
                             type="checkbox"
                             checked={!!leadsMetric}
                             onChange={() => handleToggleMetric(period.periodIndex, 'LEADS')}
-                            className="rounded text-emerald-600"
+                            className="accent-emerald-700"
                           />
                           Leads Target
                         </label>
-                        <label className="inline-flex items-center gap-2 text-xs font-semibold text-gray-700 cursor-pointer">
+                        <label className="inline-flex items-center gap-2 text-xs font-medium text-gray-700 cursor-pointer">
                           <input
                             type="checkbox"
                             checked={!!revenueMetric}
                             onChange={() => handleToggleMetric(period.periodIndex, 'REVENUE')}
-                            className="rounded text-emerald-600"
+                            className="accent-emerald-700"
                           />
                           Revenue Target
                         </label>
-                        <label className="inline-flex items-center gap-2 text-xs font-semibold text-gray-700 cursor-pointer">
+                        <label className="inline-flex items-center gap-2 text-xs font-medium text-gray-700 cursor-pointer">
                           <input
                             type="checkbox"
                             checked={!!followupMetric}
                             onChange={() => handleToggleMetric(period.periodIndex, 'FOLLOW_UP')}
-                            className="rounded text-emerald-600"
+                            className="accent-emerald-700"
                           />
                           Follow-Up Target
                         </label>
-                        <label className="inline-flex items-center gap-2 text-xs font-semibold text-gray-700 cursor-pointer">
+                        <label className="inline-flex items-center gap-2 text-xs font-medium text-gray-700 cursor-pointer">
                           <input
                             type="checkbox"
                             checked={!!productsMetric}
                             onChange={() => handleToggleMetric(period.periodIndex, 'PRODUCTS')}
-                            className="rounded text-emerald-600"
+                            className="accent-emerald-700"
                           />
                           Products Target
                         </label>
                       </div>
                     </div>
 
-                    <div className="grid gap-4 md:grid-cols-2 pt-2 border-t border-gray-50">
+                    <div className="grid gap-4 md:grid-cols-2 pt-2 border-t border-line">
                       {leadsMetric && (
-                        <div className="space-y-3 bg-gray-50/50 p-3 rounded-xl border border-gray-100">
+                        <div className="space-y-3 bg-canvas p-3 rounded-control border border-line">
                           <div className="flex items-center justify-between">
-                            <span className="text-xs font-black uppercase tracking-wider text-emerald-800">Leads by Stage</span>
-                            <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">
+                            <span className="text-xs font-medium text-emerald-800">Leads by Stage</span>
+                            <span className="ui-chip border-transparent bg-accent-soft text-emerald-800">
                               Total: {leadsMetric.targetValue}
                             </span>
                           </div>
@@ -650,16 +650,16 @@ const PerformanceTargetCycleForm: React.FC<Props> = ({ initialData, isSubmitting
                               return (
                                 <div
                                   key={stage.id}
-                                  className="flex items-center justify-between gap-2 p-2 rounded-lg bg-white border border-gray-100"
+                                  className="flex items-center justify-between gap-2 p-2 rounded-control bg-white border border-line"
                                 >
-                                  <label className="flex items-center gap-2 text-xs font-semibold text-gray-700 cursor-pointer truncate">
+                                  <label className="flex items-center gap-2 text-xs font-medium text-gray-700 cursor-pointer truncate">
                                     <input
                                       type="checkbox"
                                       checked={isChecked}
                                       onChange={(e) => {
                                         handleUpdateStageTarget(period.periodIndex, stage.id, e.target.checked ? 5 : 0);
                                       }}
-                                      className="rounded text-emerald-600"
+                                      className="accent-emerald-700"
                                     />
                                     <span className="truncate">{stage.name}</span>
                                   </label>
@@ -675,7 +675,7 @@ const PerformanceTargetCycleForm: React.FC<Props> = ({ initialData, isSubmitting
                                           parseInt(e.target.value, 10) || 1,
                                         );
                                       }}
-                                      className="w-12 text-center rounded border border-gray-200 px-1 py-0.5 text-xs font-black"
+                                      className="ui-input w-12 text-center"
                                     />
                                   )}
                                 </div>
@@ -683,25 +683,25 @@ const PerformanceTargetCycleForm: React.FC<Props> = ({ initialData, isSubmitting
                             })}
                           </div>
                           {(!leadsMetric.stageTargets || leadsMetric.stageTargets.length === 0) && (
-                            <p className="text-[10px] text-gray-400 font-medium">Please check at least one stage and set a target.</p>
+                            <p className="text-xs text-ink-faint font-medium">Please check at least one stage and set a target.</p>
                           )}
                         </div>
                       )}
 
                       {productsMetric && (
-                        <div className="space-y-3 bg-gray-50/50 p-3 rounded-xl border border-gray-100">
+                        <div className="space-y-3 bg-canvas p-3 rounded-control border border-line">
                           <div className="flex items-center justify-between">
-                            <span className="text-xs font-black uppercase tracking-wider text-emerald-800">Product Targets</span>
-                            <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">
+                            <span className="text-xs font-medium text-emerald-800">Product Targets</span>
+                            <span className="ui-chip border-transparent bg-accent-soft text-emerald-800">
                               Total: {productsMetric.targetValue}
                             </span>
                           </div>
 
                           {activeProducts.length === 0 ? (
-                            <div className="p-4 text-center text-xs text-gray-500 bg-white rounded-lg border border-gray-100 space-y-1">
-                              <p className="font-semibold text-gray-700">No products have been created yet.</p>
-                              <p className="text-[11px] text-gray-500">
-                                Create products from: <span className="font-bold text-emerald-700">Master Configuration → Products</span>
+                            <div className="p-4 text-center text-xs text-ink-faint bg-white rounded-control border border-line space-y-1">
+                              <p className="font-medium text-gray-700">No products have been created yet.</p>
+                              <p className="text-xs text-ink-faint">
+                                Create products from: <span className="font-medium text-emerald-800">Master Configuration → Products</span>
                               </p>
                             </div>
                           ) : (
@@ -713,16 +713,16 @@ const PerformanceTargetCycleForm: React.FC<Props> = ({ initialData, isSubmitting
                                 return (
                                   <div
                                     key={product.id}
-                                    className="flex items-center justify-between gap-2 p-2 rounded-lg bg-white border border-gray-100 hover:border-gray-200 transition-colors"
+                                    className="flex items-center justify-between gap-2 p-2 rounded-control bg-white border border-line hover:border-line transition-colors"
                                   >
-                                    <label className="flex items-center gap-2 text-xs font-semibold text-gray-700 cursor-pointer truncate">
+                                    <label className="flex items-center gap-2 text-xs font-medium text-gray-700 cursor-pointer truncate">
                                       <input
                                         type="checkbox"
                                         checked={isChecked}
                                         onChange={(e) => {
                                           handleUpdateProductTarget(period.periodIndex, product.id, e.target.checked ? 10 : 0);
                                         }}
-                                        className="rounded text-emerald-600 focus:ring-emerald-500"
+                                        className="accent-emerald-700"
                                       />
                                       <span className="truncate">{product.name}</span>
                                     </label>
@@ -739,7 +739,7 @@ const PerformanceTargetCycleForm: React.FC<Props> = ({ initialData, isSubmitting
                                             val,
                                           );
                                         }}
-                                        className="w-16 text-center rounded border border-gray-200 px-1.5 py-0.5 text-xs font-black focus:outline-emerald-500"
+                                        className="ui-input w-16 text-center"
                                       />
                                     )}
                                   </div>
@@ -751,10 +751,10 @@ const PerformanceTargetCycleForm: React.FC<Props> = ({ initialData, isSubmitting
                       )}
 
                       {(revenueMetric || followupMetric) && (
-                        <div className="space-y-3 bg-gray-50/50 p-3 rounded-xl border border-gray-100 flex flex-col justify-center">
+                        <div className="space-y-3 bg-canvas p-3 rounded-control border border-line flex flex-col justify-center">
                           {revenueMetric && (
                             <div className="space-y-1">
-                              <label className="text-[10px] font-black uppercase text-blue-800">Revenue Goal ($)</label>
+                              <label className="ui-label">Revenue Goal ($)</label>
                               <input
                                 type="number"
                                 min={0}
@@ -766,13 +766,13 @@ const PerformanceTargetCycleForm: React.FC<Props> = ({ initialData, isSubmitting
                                     parseInt(e.target.value, 10) || 0,
                                   );
                                 }}
-                                className="w-full rounded-xl border border-gray-200 px-3 py-1.5 text-xs focus:outline-emerald-500 font-bold"
+                                className="ui-input"
                               />
                             </div>
                           )}
                           {followupMetric && (
                             <div className="space-y-1 mt-2">
-                              <label className="text-[10px] font-black uppercase text-purple-800">Follow-Up Goal</label>
+                              <label className="ui-label">Follow-Up Goal</label>
                               <input
                                 type="number"
                                 min={0}
@@ -784,7 +784,7 @@ const PerformanceTargetCycleForm: React.FC<Props> = ({ initialData, isSubmitting
                                     parseInt(e.target.value, 10) || 0,
                                   );
                                 }}
-                                className="w-full rounded-xl border border-gray-200 px-3 py-1.5 text-xs focus:outline-emerald-500 font-bold"
+                                className="ui-input"
                               />
                             </div>
                           )}
@@ -793,25 +793,25 @@ const PerformanceTargetCycleForm: React.FC<Props> = ({ initialData, isSubmitting
                     </div>
 
                     {/* Self-Unlock & Escalation Rules Section */}
-                    <div className="pt-4 border-t border-gray-100 space-y-4">
+                    <div className="pt-4 border-t border-line space-y-4">
                       <div className="flex items-center justify-between">
                         <div>
-                          <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
-                            <ShieldAlert className="w-4 h-4 text-emerald-600" />
+                          <h4 className="text-sm font-semibold text-ink flex items-center gap-1.5">
+                            <ShieldAlert className="w-4 h-4 text-emerald-800" />
                             Self-Unlock & Escalation Rules
                           </h4>
-                          <p className="text-[11px] text-slate-500">
+                          <p className="text-xs text-ink-faint">
                             Configure period-specific self-unlock policy and supervisor re-lock escalation.
                           </p>
                         </div>
                       </div>
 
-                      <div className="grid gap-3 sm:grid-cols-2 bg-slate-50/70 p-4 rounded-xl border border-slate-200/80">
+                      <div className="grid gap-3 sm:grid-cols-2 bg-canvas p-4 rounded-control border border-line">
                         {/* Field 1: Allow User Self-Unlock */}
-                        <div className="flex items-start justify-between gap-3 sm:col-span-2 bg-white p-3 rounded-xl border border-slate-100 shadow-xs">
+                        <div className="ui-surface flex items-start justify-between gap-3 sm:col-span-2 p-3">
                           <div>
-                            <label className="text-xs font-bold text-slate-900 block">Allow User Self-Unlock</label>
-                            <p className="text-[11px] text-slate-500 mt-0.5">
+                            <label className="ui-label block">Allow User Self-Unlock</label>
+                            <p className="text-xs text-ink-faint mt-0.5">
                               Allow users locked for missing this target period to unlock their own account once and receive a limited grace period to complete the target.
                             </p>
                           </div>
@@ -834,16 +834,16 @@ const PerformanceTargetCycleForm: React.FC<Props> = ({ initialData, isSubmitting
                                 ),
                               );
                             }}
-                            className="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 mt-1 cursor-pointer"
+                            className="accent-emerald-700 w-4 h-4 mt-1 cursor-pointer"
                           />
                         </div>
 
                         {period.allowSelfUnlock && (
                           <>
                             {/* Field 2: Self-Unlock Grace Days */}
-                            <div className="space-y-1 bg-white p-3 rounded-xl border border-slate-100 shadow-xs">
-                              <label className="text-xs font-bold text-slate-900 block">Days Allowed After Self-Unlock</label>
-                              <p className="text-[11px] text-slate-500">
+                            <div className="ui-surface space-y-1 p-3">
+                              <label className="ui-label block">Days Allowed After Self-Unlock</label>
+                              <p className="text-xs text-ink-faint">
                                 Number of calendar days (1–365) the user receives after self-unlocking before the target is evaluated again.
                               </p>
                               <div className="flex items-center gap-2 mt-2">
@@ -861,17 +861,17 @@ const PerformanceTargetCycleForm: React.FC<Props> = ({ initialData, isSubmitting
                                       ),
                                     );
                                   }}
-                                  className="w-28 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-bold focus:outline-emerald-500"
+                                  className="ui-input w-28"
                                 />
-                                <span className="text-xs text-slate-600 font-medium">Days</span>
+                                <span className="text-xs text-ink-soft font-medium">Days</span>
                               </div>
                             </div>
 
                             {/* Field 3: Lock Supervisor On Re-Failure */}
-                            <div className="flex items-start justify-between gap-3 bg-white p-3 rounded-xl border border-slate-100 shadow-xs">
+                            <div className="ui-surface flex items-start justify-between gap-3 p-3">
                               <div>
-                                <label className="text-xs font-bold text-slate-900 block">Lock Supervisor If User Fails Again</label>
-                                <p className="text-[11px] text-slate-500 mt-0.5">
+                                <label className="ui-label block">Lock Supervisor If User Fails Again</label>
+                                <p className="text-xs text-ink-faint mt-0.5">
                                   If the user still does not meet the target after the self-unlock grace period, lock the user again and optionally lock the user’s valid supervisor.
                                 </p>
                               </div>
@@ -892,16 +892,16 @@ const PerformanceTargetCycleForm: React.FC<Props> = ({ initialData, isSubmitting
                                     ),
                                   );
                                 }}
-                                className="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 mt-1 cursor-pointer"
+                                className="accent-emerald-700 w-4 h-4 mt-1 cursor-pointer"
                               />
                             </div>
 
                             {/* Field 4: Enable Supervisor Lock Chain */}
                             {period.lockSupervisorOnRefailure && (
-                              <div className="flex items-start justify-between gap-3 sm:col-span-2 bg-amber-50/70 p-3 rounded-xl border border-amber-200/80">
+                              <div className="flex items-start justify-between gap-3 sm:col-span-2 bg-amber-50/70 p-3 rounded-control border border-amber-200/80">
                                 <div>
-                                  <label className="text-xs font-bold text-amber-950 block">Continue Locking Through Supervisor Chain</label>
-                                  <p className="text-[11px] text-amber-800 mt-0.5">
+                                  <label className="ui-label block">Continue Locking Through Supervisor Chain</label>
+                                  <p className="text-xs text-amber-800 mt-0.5">
                                     When enabled, the system may continue locking eligible supervisors upward through the reporting chain, according to configured rules and hierarchy safeguards.
                                   </p>
                                 </div>
@@ -918,14 +918,14 @@ const PerformanceTargetCycleForm: React.FC<Props> = ({ initialData, isSubmitting
                                       ),
                                     );
                                   }}
-                                  className="w-4 h-4 rounded text-amber-600 focus:ring-amber-500 mt-1 cursor-pointer"
+                                  className="accent-emerald-700 w-4 h-4 mt-1 cursor-pointer"
                                 />
                               </div>
                             )}
 
                             {/* Dynamic Workflow Preview */}
-                            <div className="sm:col-span-2 bg-emerald-50/90 p-3 rounded-xl border border-emerald-200/90 text-xs text-emerald-900">
-                              <span className="font-bold block mb-0.5 text-emerald-950">Workflow Rule Preview:</span>
+                            <div className="sm:col-span-2 bg-canvas p-3 rounded-control border border-accent/40 text-xs text-emerald-900">
+                              <span className="font-medium block mb-0.5 text-emerald-900">Workflow Rule Preview:</span>
                               <p>
                                 If a user misses this target, they may self-unlock once. They will receive{' '}
                                 <strong>{period.selfUnlockGraceDays || 2} days</strong> to complete the target.{' '}
@@ -948,12 +948,12 @@ const PerformanceTargetCycleForm: React.FC<Props> = ({ initialData, isSubmitting
         </div>
       </div>
 
-      <label className="flex items-center gap-2 text-sm font-semibold text-gray-700">
+      <label className="flex items-center gap-2 text-sm font-medium text-gray-700">
         <input
           type="checkbox"
           checked={lockingEnabled}
           onChange={(e) => setLockingEnabled(e.target.checked)}
-          className="rounded text-emerald-500"
+          className="accent-emerald-700"
         />
         Enable automatic locking when targets are incomplete
       </label>
@@ -962,14 +962,14 @@ const PerformanceTargetCycleForm: React.FC<Props> = ({ initialData, isSubmitting
         <button
           type="button"
           onClick={onCancel}
-          className="rounded-xl border border-gray-200 px-4 py-2 text-sm font-bold text-gray-600 hover:bg-gray-50 transition-colors"
+          className="ui-btn ui-btn-secondary"
         >
           Cancel
         </button>
         <button
           type="submit"
           disabled={isSubmitting}
-          className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-50 transition-colors"
+          className="ui-btn ui-btn-primary"
         >
           {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
           {isSubmitting ? 'Saving cycle...' : 'Save cycle'}

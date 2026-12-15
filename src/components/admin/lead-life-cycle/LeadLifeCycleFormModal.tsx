@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence } from 'framer-motion';
 import type {
   LeadLifeCycle,
   LeadLifeCycleFormValues,
   LeadStageOption,
 } from '../../../types/admin/lead-life-cycle/leadLifeCycle.types';
 import LeadLifeCycleForm from './LeadLifeCycleForm';
+import DialogFrame from '../../common/DialogFrame';
 
 interface Props {
   isOpen: boolean;
@@ -42,62 +43,49 @@ const LeadLifeCycleFormModal: React.FC<Props> = ({
   return (
     <AnimatePresence>
       {isOpen ? (
-        <div className="fixed inset-0 z-[120] flex items-end justify-center p-0 sm:items-center sm:p-4">
-          <motion.button
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={onClose}
-            className="absolute inset-0 bg-gray-900/60 backdrop-blur-sm"
-            aria-label="Close lead life cycle modal"
-          />
+        <DialogFrame
+          labelledBy="life-cycle-modal-title"
+          onDismiss={onClose}
+          className="flex max-w-5xl flex-col overflow-hidden"
+        >
+          <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3 sm:px-6 sm:py-4">
+            <div>
+              <h2 id="life-cycle-modal-title" className="ui-section-title">
+                {mode === 'create' ? 'Create Lead Life Cycle' : 'Edit Lead Life Cycle'}
+              </h2>
+              <p className="mt-1 text-xs font-medium text-ink-faint">
+                Configure stage transitions and SLA expectations for lead progression.
+              </p>
+            </div>
 
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 8 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 8 }}
-            transition={{ duration: 0.2 }}
-            className="relative flex h-[94vh] w-full max-w-5xl flex-col overflow-hidden rounded-t-3xl border border-gray-100 bg-white shadow-2xl sm:h-auto sm:max-h-[92vh] sm:rounded-3xl"
-          >
-            <div className="flex items-center justify-between gap-3 border-b border-gray-100 px-4 py-3 sm:px-6 sm:py-4">
-              <div>
-                <h2 className="text-lg font-black text-gray-900 sm:text-xl">
-                  {mode === 'create' ? 'Create Lead Life Cycle' : 'Edit Lead Life Cycle'}
-                </h2>
-                <p className="mt-1 text-xs font-semibold text-gray-500">
-                  Configure stage transitions and SLA expectations for lead progression.
-                </p>
+            <button
+              onClick={onClose}
+              className="ui-btn ui-btn-secondary shrink-0"
+            >
+              Close
+            </button>
+          </div>
+
+          <div className="custom-scrollbar overflow-y-auto p-4 sm:p-6">
+            {isHydrating || isLoadingStages ? (
+              <div className="space-y-4 animate-pulse">
+                <div className="h-10 rounded-control shimmer-bg" />
+                <div className="h-10 rounded-control shimmer-bg" />
+                <div className="h-40 rounded-surface shimmer-bg" />
+                <div className="h-10 rounded-control shimmer-bg" />
               </div>
-
-              <button
-                onClick={onClose}
-                className="shrink-0 rounded-xl border border-gray-200 px-3 py-2 text-xs font-black text-gray-500 hover:bg-gray-50"
-              >
-                Close
-              </button>
-            </div>
-
-            <div className="custom-scrollbar overflow-y-auto p-4 sm:p-6">
-              {isHydrating || isLoadingStages ? (
-                <div className="space-y-4 animate-pulse">
-                  <div className="h-10 rounded-xl shimmer-bg" />
-                  <div className="h-10 rounded-xl shimmer-bg" />
-                  <div className="h-40 rounded-2xl shimmer-bg" />
-                  <div className="h-10 rounded-xl shimmer-bg" />
-                </div>
-              ) : (
-                <LeadLifeCycleForm
-                  initialData={selectedLifeCycle}
-                  stageOptions={stageOptions}
-                  existingNames={existingNames}
-                  isSubmitting={isSubmitting}
-                  onCancel={onClose}
-                  onSubmit={onSubmit}
-                />
-              )}
-            </div>
-          </motion.div>
-        </div>
+            ) : (
+              <LeadLifeCycleForm
+                initialData={selectedLifeCycle}
+                stageOptions={stageOptions}
+                existingNames={existingNames}
+                isSubmitting={isSubmitting}
+                onCancel={onClose}
+                onSubmit={onSubmit}
+              />
+            )}
+          </div>
+        </DialogFrame>
       ) : null}
     </AnimatePresence>
   );

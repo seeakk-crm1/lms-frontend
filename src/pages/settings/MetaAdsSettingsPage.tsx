@@ -21,6 +21,7 @@ import {
   ToggleRight,
   FileText,
   Workflow,
+  X,
   HelpCircle,
 } from 'lucide-react';
 import {
@@ -50,6 +51,8 @@ import { getLeadStages } from '../../services/leadStage.api';
 import { getLeadSources } from '../../services/leadSource.api';
 import { getUsers } from '../../services/users.api';
 import DashboardLayout from '../../components/dashboard/DashboardLayout';
+import DialogFrame from '../../components/common/DialogFrame';
+import { sentenceCase } from '../../utils/sentenceCase';
 
 const DEFAULT_AUTO_MAPPING: Record<string, string> = {
   full_name: 'name',
@@ -888,15 +891,15 @@ const MetaAdsSettingsPage: React.FC = () => {
     <DashboardLayout>
       <div className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 space-y-6 max-w-7xl mx-auto w-full">
         {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-3">
-              <div className="p-2.5 bg-blue-50 text-blue-600 rounded-xl">
+              <div className="ui-kpi-icon">
                 <Facebook size={24} />
               </div>
               <div>
-                <h1 className="text-xl font-bold text-slate-900">Settings → Meta Ads</h1>
-                <p className="text-xs text-slate-500">
+                <h1 className="ui-page-title">Meta Ads</h1>
+                <p className="text-xs text-ink-faint">
                   Configure multi-automation workflows to capture leads from Facebook &amp; Instagram Lead Ads into Seeakk CRM.
                 </p>
               </div>
@@ -909,14 +912,14 @@ const MetaAdsSettingsPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleConnectMeta}
-                  className="px-4 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition flex items-center gap-2 cursor-pointer"
+                  className="ui-btn ui-btn-secondary"
                 >
                   <RefreshCw size={14} /> Reconnect
                 </button>
                 <button
                   type="button"
                   onClick={handleDisconnect}
-                  className="px-4 py-2 text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-xl transition flex items-center gap-2 cursor-pointer"
+                  className="ui-btn ui-btn-secondary text-red-700 hover:bg-red-50 hover:text-red-800"
                 >
                   <Power size={14} /> Disconnect
                 </button>
@@ -925,7 +928,7 @@ const MetaAdsSettingsPage: React.FC = () => {
               <button
                 type="button"
                 onClick={handleConnectMeta}
-                className="px-5 py-2.5 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-sm transition flex items-center gap-2 cursor-pointer"
+                className="ui-btn ui-btn-primary"
               >
                 <Facebook size={16} /> Connect Meta Account
               </button>
@@ -935,11 +938,11 @@ const MetaAdsSettingsPage: React.FC = () => {
 
         {message && (
           <div
-            className={`p-4 rounded-xl text-xs font-semibold flex items-center gap-2 ${message.type === 'success'
-              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+            className={`p-4 rounded-control text-xs font-medium flex items-center gap-2 ${message.type === 'success'
+              ? 'bg-accent-faint text-emerald-800 border border-accent/40'
               : message.type === 'warning'
                 ? 'bg-amber-50 text-amber-800 border border-amber-200'
-                : 'bg-rose-50 text-rose-700 border border-rose-200'
+                : 'bg-red-50 text-red-700 border border-red-200'
               }`}
           >
             {message.type === 'success' ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />}
@@ -949,44 +952,44 @@ const MetaAdsSettingsPage: React.FC = () => {
 
         {/* Metrics Cards */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-1">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Connection Status</span>
+          <div className="ui-surface p-4 space-y-1">
+            <span className="text-xs font-medium text-ink-faint">Connection Status</span>
             <div className="flex items-center gap-2">
-              <span className={`w-2.5 h-2.5 rounded-full ${isConnected ? 'bg-emerald-500 animate-pulse' : 'bg-slate-300'}`} />
-              <span className="text-base font-bold text-slate-800">{isConnected ? 'Connected' : 'Not Connected'}</span>
+              <span className={`w-2.5 h-2.5 rounded-full ${isConnected ? 'bg-brand animate-pulse' : 'bg-gray-300'}`} />
+              <span className="text-base font-semibold text-ink">{isConnected ? 'Connected' : 'Not Connected'}</span>
             </div>
-            <span className="text-[11px] text-slate-400 block truncate">{status?.accountName || 'No account linked'}</span>
+            <span className="text-xs text-ink-faint block truncate">{status?.accountName || 'No account linked'}</span>
           </div>
 
-          <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-1">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Active Automations</span>
-            <div className="text-xl font-bold text-slate-900">{automations.filter((a) => a.enabled).length}</div>
-            <span className="text-[11px] text-slate-400 block">{automations.length} Total Workflows</span>
+          <div className="ui-surface p-4 space-y-1">
+            <span className="text-xs font-medium text-ink-faint">Active Automations</span>
+            <div className="text-xl font-semibold text-ink">{automations.filter((a) => a.enabled).length}</div>
+            <span className="text-xs text-ink-faint block">{automations.length} Total Workflows</span>
           </div>
 
-          <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-1">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Imported Today</span>
-            <div className="text-xl font-bold text-emerald-600">{status?.importedToday || 0}</div>
-            <span className="text-[11px] text-slate-400 block">{status?.importedMonth || 0} This Month</span>
+          <div className="ui-surface p-4 space-y-1">
+            <span className="text-xs font-medium text-ink-faint">Imported Today</span>
+            <div className="text-xl font-semibold text-emerald-800">{status?.importedToday || 0}</div>
+            <span className="text-xs text-ink-faint block">{status?.importedMonth || 0} This Month</span>
           </div>
 
-          <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-1">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Failed Imports</span>
-            <div className="text-xl font-bold text-rose-600">{status?.failedImports || 0}</div>
-            <span className="text-[11px] text-slate-400 block truncate">
+          <div className="ui-surface p-4 space-y-1">
+            <span className="text-xs font-medium text-ink-faint">Failed Imports</span>
+            <div className="text-xl font-semibold text-red-700">{status?.failedImports || 0}</div>
+            <span className="text-xs text-ink-faint block truncate">
               Last Sync: {status?.lastSync ? new Date(status.lastSync).toLocaleTimeString() : 'Never'}
             </span>
           </div>
         </div>
 
         {/* Tabs & Main Container */}
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-200 px-6 pt-4 gap-4 bg-slate-50/50">
-            <div className="flex gap-6">
+        <div className="ui-surface overflow-hidden">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between border-b border-line px-6 pt-4 gap-4">
+            <div className="flex gap-6 overflow-x-auto">
               <button
                 type="button"
                 onClick={() => setActiveTab('automations')}
-                className={`pb-3 text-xs font-bold transition border-b-2 flex items-center gap-2 cursor-pointer ${activeTab === 'automations' ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-700'
+                className={`shrink-0 whitespace-nowrap pb-3 text-sm font-medium transition-colors border-b-2 flex items-center gap-2 cursor-pointer ${activeTab === 'automations' ? 'border-emerald-600 text-emerald-800' : 'border-transparent text-ink-faint hover:text-gray-700'
                   }`}
               >
                 <Workflow size={14} /> Meta Lead Automations ({automations.length})
@@ -994,7 +997,7 @@ const MetaAdsSettingsPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setActiveTab('pages')}
-                className={`pb-3 text-xs font-bold transition border-b-2 flex items-center gap-2 cursor-pointer ${activeTab === 'pages' ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-700'
+                className={`shrink-0 whitespace-nowrap pb-3 text-sm font-medium transition-colors border-b-2 flex items-center gap-2 cursor-pointer ${activeTab === 'pages' ? 'border-emerald-600 text-emerald-800' : 'border-transparent text-ink-faint hover:text-gray-700'
                   }`}
               >
                 <Layers size={14} /> Connected Accounts &amp; Pages ({connections.length})
@@ -1002,7 +1005,7 @@ const MetaAdsSettingsPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setActiveTab('activity')}
-                className={`pb-3 text-xs font-bold transition border-b-2 flex items-center gap-2 cursor-pointer ${activeTab === 'activity' ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-700'
+                className={`shrink-0 whitespace-nowrap pb-3 text-sm font-medium transition-colors border-b-2 flex items-center gap-2 cursor-pointer ${activeTab === 'activity' ? 'border-emerald-600 text-emerald-800' : 'border-transparent text-ink-faint hover:text-gray-700'
                   }`}
               >
                 <Activity size={14} /> Sync Activity ({syncLogs.length})
@@ -1014,7 +1017,7 @@ const MetaAdsSettingsPage: React.FC = () => {
                 type="button"
                 onClick={handleOpenCreate}
                 disabled={!isConnected}
-                className="mb-3 px-4 py-2 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-sm transition inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                className="ui-btn ui-btn-primary mb-3"
               >
                 <Plus size={16} /> Create Automation
               </button>
@@ -1027,34 +1030,34 @@ const MetaAdsSettingsPage: React.FC = () => {
               <div className="space-y-4">
                 {!isConnected ? (
                   <div className="text-center py-12 space-y-4 max-w-md mx-auto">
-                    <div className="w-16 h-16 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center mx-auto">
+                    <div className="w-16 h-16 bg-accent-soft text-emerald-800 rounded-full flex items-center justify-center mx-auto">
                       <Facebook size={32} />
                     </div>
-                    <h3 className="text-base font-bold text-slate-900">Connect Meta Account</h3>
-                    <p className="text-xs text-slate-500">
+                    <h3 className="ui-section-title">Connect Meta Account</h3>
+                    <p className="text-xs text-ink-faint">
                       Connect your Facebook Business account to set up lead form automations, field mappings, and automatic lead creation.
                     </p>
                     <button
                       type="button"
                       onClick={handleConnectMeta}
-                      className="px-6 py-2.5 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-sm transition inline-flex items-center gap-2 cursor-pointer"
+                      className="ui-btn ui-btn-primary"
                     >
                       <Facebook size={16} /> Connect Meta Account
                     </button>
                   </div>
                 ) : automations.length === 0 ? (
-                  <div className="text-center py-12 space-y-4 border border-dashed border-slate-200 rounded-2xl bg-slate-50/50">
-                    <Workflow className="w-12 h-12 text-slate-300 mx-auto" />
+                  <div className="text-center py-12 space-y-4 border border-dashed border-line rounded-surface bg-canvas">
+                    <Workflow className="w-12 h-12 text-gray-300 mx-auto" />
                     <div>
-                      <h3 className="text-sm font-bold text-slate-800">No Meta Lead Automations Configured</h3>
-                      <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
+                      <h3 className="text-sm font-semibold text-ink">No Meta Lead Automations Configured</h3>
+                      <p className="text-xs text-ink-faint mt-1 max-w-sm mx-auto">
                         Create your first automation workflow to map Facebook Lead Ads forms to Seeakk CRM lead fields.
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={handleOpenCreate}
-                      className="px-5 py-2 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-sm transition inline-flex items-center gap-2 cursor-pointer"
+                      className="ui-btn ui-btn-primary"
                     >
                       <Plus size={16} /> Create First Automation
                     </button>
@@ -1064,46 +1067,46 @@ const MetaAdsSettingsPage: React.FC = () => {
                     {automations.map((auto) => (
                       <div
                         key={auto.id}
-                        className="p-5 border border-slate-200 rounded-2xl bg-white hover:border-slate-300 transition shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4"
+                        className="ui-surface p-5 flex flex-col md:flex-row md:items-center justify-between gap-4"
                       >
                         <div className="space-y-2 flex-1">
                           <div className="flex items-center gap-3">
-                            <span className="font-bold text-sm text-slate-900">{auto.name}</span>
+                            <span className="font-semibold text-sm text-ink">{auto.name}</span>
                             <button
                               type="button"
                               onClick={() => handleToggleActive(auto.id, auto.enabled)}
-                              className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border transition cursor-pointer ${auto.enabled
-                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
-                                : 'bg-slate-100 text-slate-500 border-slate-200 hover:bg-slate-200'
+                              className={`px-2.5 py-0.5 rounded-full text-xs font-medium border transition-colors cursor-pointer ${auto.enabled
+                                ? 'bg-accent-faint text-emerald-800 border-accent/40 hover:bg-accent-soft'
+                                : 'bg-gray-100 text-ink-soft border-line hover:bg-gray-200'
                                 }`}
                             >
                               {auto.enabled ? '● Active' : '○ Inactive'}
                             </button>
                           </div>
 
-                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs text-slate-600">
+                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs text-ink-soft">
                             <div>
-                              <span className="text-[10px] text-slate-400 uppercase font-bold block">Account</span>
-                              <span className="font-semibold text-slate-800 truncate block">{auto.metaConnectionName}</span>
+                              <span className="text-xs text-ink-faint font-medium block">Account</span>
+                              <span className="font-semibold text-ink truncate block">{auto.metaConnectionName}</span>
                             </div>
                             <div>
-                              <span className="text-[10px] text-slate-400 uppercase font-bold block">Page</span>
-                              <span className="font-semibold text-slate-800 truncate block">{auto.pageName}</span>
+                              <span className="text-xs text-ink-faint font-medium block">Page</span>
+                              <span className="font-semibold text-ink truncate block">{auto.pageName}</span>
                             </div>
                             <div>
-                              <span className="text-[10px] text-slate-400 uppercase font-bold block">Lead Form</span>
-                              <span className="font-semibold text-slate-800 truncate block">{auto.formName}</span>
+                              <span className="text-xs text-ink-faint font-medium block">Lead Form</span>
+                              <span className="font-semibold text-ink truncate block">{auto.formName}</span>
                             </div>
                             <div>
-                              <span className="text-[10px] text-slate-400 uppercase font-bold block">Field Mappings</span>
-                              <span className="font-semibold text-slate-800 block">{auto.fieldMappings?.length || 0} fields</span>
+                              <span className="text-xs text-ink-faint font-medium block">Field Mappings</span>
+                              <span className="font-semibold text-ink block">{auto.fieldMappings?.length || 0} fields</span>
                             </div>
                           </div>
 
-                          <div className="flex flex-wrap items-center gap-4 text-[11px] text-slate-500 pt-1 border-t border-slate-100">
-                            <span>Stage: <strong className="text-slate-700">{auto.defaultLeadStage?.name || 'Default'}</strong></span>
-                            <span>Source: <strong className="text-slate-700">{auto.leadSource?.name || 'Meta Ads'}</strong></span>
-                            <span>Assignment: <strong className="text-slate-700">{auto.assignmentType}</strong></span>
+                          <div className="flex flex-wrap items-center gap-4 text-xs text-ink-faint pt-1 border-t border-line">
+                            <span>Stage: <strong className="text-gray-700">{auto.defaultLeadStage?.name || 'Default'}</strong></span>
+                            <span>Source: <strong className="text-gray-700">{auto.leadSource?.name || 'Meta Ads'}</strong></span>
+                            <span>Assignment: <strong className="text-gray-700">{sentenceCase(auto.assignmentType)}</strong></span>
                           </div>
                         </div>
 
@@ -1113,7 +1116,7 @@ const MetaAdsSettingsPage: React.FC = () => {
                             type="button"
                             onClick={() => handleOpenEdit(auto)}
                             title="Edit Automation"
-                            className="p-2 text-slate-600 bg-slate-100 hover:bg-blue-50 hover:text-blue-600 rounded-xl transition cursor-pointer"
+                            className="ui-icon-btn"
                           >
                             <Pencil size={15} />
                           </button>
@@ -1121,7 +1124,7 @@ const MetaAdsSettingsPage: React.FC = () => {
                             type="button"
                             onClick={() => handleDuplicate(auto.id)}
                             title="Duplicate Automation"
-                            className="p-2 text-slate-600 bg-slate-100 hover:bg-purple-50 hover:text-purple-600 rounded-xl transition cursor-pointer"
+                            className="ui-icon-btn"
                           >
                             <Copy size={15} />
                           </button>
@@ -1129,7 +1132,7 @@ const MetaAdsSettingsPage: React.FC = () => {
                             type="button"
                             onClick={() => handleDelete(auto.id, auto.name)}
                             title="Delete Automation"
-                            className="p-2 text-slate-600 bg-slate-100 hover:bg-rose-50 hover:text-rose-600 rounded-xl transition cursor-pointer"
+                            className="ui-icon-btn hover:bg-red-50 hover:text-red-700"
                           >
                             <Trash2 size={15} />
                           </button>
@@ -1145,36 +1148,36 @@ const MetaAdsSettingsPage: React.FC = () => {
             {activeTab === 'pages' && (
               <div className="space-y-6">
                 {connections.length === 0 ? (
-                  <div className="text-center py-8 text-xs text-slate-500">No Meta Business accounts connected yet.</div>
+                  <div className="text-center py-8 text-xs text-ink-faint">No Meta Business accounts connected yet.</div>
                 ) : (
                   connections.map((conn) => (
-                    <div key={conn.id} className="border border-slate-200 rounded-xl overflow-hidden">
-                      <div className="bg-slate-50 px-4 py-3 border-b border-slate-200 flex items-center justify-between">
+                    <div key={conn.id} className="border border-line rounded-control overflow-hidden">
+                      <div className="bg-canvas px-4 py-3 border-b border-line flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
-                          <Facebook size={16} className="text-blue-600" />
-                          <span className="font-bold text-xs text-slate-900">{conn.metaUserName || 'Meta Business Account'}</span>
-                          <span className="text-[10px] px-2 py-0.5 rounded-full font-semibold bg-emerald-100 text-emerald-700">
-                            {conn.status}
+                          <Facebook size={16} className="text-emerald-800" />
+                          <span className="font-semibold text-xs text-ink">{conn.metaUserName || 'Meta Business Account'}</span>
+                          <span className="ui-chip border-transparent bg-accent-soft text-emerald-800">
+                            {sentenceCase(conn.status)}
                           </span>
                         </div>
-                        <span className="text-xs text-slate-500 font-medium">Meta User ID: {conn.metaUserId}</span>
+                        <span className="text-xs text-ink-faint font-medium">Meta User ID: {conn.metaUserId}</span>
                       </div>
 
                       <div className="p-4 space-y-2">
-                        <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">Connected Pages</h4>
+                        <h4 className="text-sm font-semibold text-ink">Connected Pages</h4>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                           {conn.pages?.map((page: any) => (
-                            <div key={page.id} className="p-3 border border-slate-100 rounded-xl bg-slate-50/50 flex items-center justify-between">
+                            <div key={page.id} className="p-3 border border-line rounded-control bg-canvas flex flex-wrap items-center justify-between gap-2">
                               <div>
-                                <span className="font-bold text-xs text-slate-800 block">{page.pageName}</span>
-                                <span className="text-[10px] text-slate-400">Page ID: {page.metaPageId}</span>
+                                <span className="font-semibold text-xs text-ink block">{page.pageName}</span>
+                                <span className="text-xs text-ink-faint">Page ID: {page.metaPageId}</span>
                                 <div className="mt-1 flex items-center gap-1.5">
                                   {page.subscribedToLeadgen ? (
-                                    <span className="inline-flex items-center gap-1 text-[10px] text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded font-medium">
+                                    <span className="ui-chip border-transparent bg-accent-soft text-emerald-800">
                                       <CheckCircle2 size={10} /> Webhook Subscribed
                                     </span>
                                   ) : (
-                                    <span className="inline-flex items-center gap-1 text-[10px] text-amber-700 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded font-medium">
+                                    <span className="ui-chip border-transparent bg-amber-50 text-amber-800">
                                       <AlertCircle size={10} /> Webhook Not Subscribed
                                     </span>
                                   )}
@@ -1186,14 +1189,14 @@ const MetaAdsSettingsPage: React.FC = () => {
                                     type="button"
                                     onClick={() => handleSubscribePage(page.id)}
                                     disabled={subscribingPageId === page.id}
-                                    className="text-[11px] font-bold px-2.5 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                                    className="ui-btn ui-btn-primary"
                                   >
                                     <Zap size={11} className={subscribingPageId === page.id ? 'animate-spin' : ''} />
                                     {subscribingPageId === page.id ? 'Subscribing...' : 'Subscribe Webhook'}
                                   </button>
                                 )}
-                                <span className="text-[10px] px-2 py-0.5 rounded-md font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                  {page.status}
+                                <span className="ui-chip border-transparent bg-accent-soft text-emerald-800">
+                                  {sentenceCase(page.status)}
                                 </span>
                               </div>
                             </div>
@@ -1209,51 +1212,51 @@ const MetaAdsSettingsPage: React.FC = () => {
             {/* Tab 3: Sync Activity */}
             {activeTab === 'activity' && (
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
+                <table className="ui-table [&_td]:bg-canvas">
                   <thead>
-                    <tr className="bg-slate-50 text-slate-500 font-semibold border-b border-slate-200">
-                      <th className="p-3">Received Time</th>
-                      <th className="p-3">Meta Lead ID</th>
-                      <th className="p-3">Status</th>
-                      <th className="p-3">Created Lead</th>
-                      <th className="p-3">Stage</th>
-                      <th className="p-3">Actions</th>
+                    <tr>
+                      <th className="ui-th">Received Time</th>
+                      <th className="ui-th">Meta Lead ID</th>
+                      <th className="ui-th">Status</th>
+                      <th className="ui-th">Created Lead</th>
+                      <th className="ui-th">Stage</th>
+                      <th className="ui-th">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody>
                     {syncLogs.length === 0 ? (
                       <tr>
-                        <td colSpan={6} className="p-8 text-center text-slate-400">
+                        <td colSpan={6} className="ui-td text-center text-ink-faint">
                           No lead imports recorded yet.
                         </td>
                       </tr>
                     ) : (
                       syncLogs.map((log) => (
-                        <tr key={log.id} className="hover:bg-slate-50/50">
-                          <td className="p-3 text-slate-600">{new Date(log.receivedAt).toLocaleString()}</td>
-                          <td className="p-3 font-mono text-slate-800">{log.metaLeadId}</td>
-                          <td className="p-3">
+                        <tr key={log.id}>
+                          <td className="ui-td text-ink-soft">{new Date(log.receivedAt).toLocaleString()}</td>
+                          <td className="ui-td text-ink">{log.metaLeadId}</td>
+                          <td className="ui-td">
                             <span
-                              className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${log.status === 'IMPORTED'
-                                ? 'bg-emerald-100 text-emerald-800'
+                              className={`ui-chip border-transparent ${log.status === 'IMPORTED'
+                                ? 'bg-accent-soft text-emerald-800'
                                 : log.status === 'PROCESSING'
-                                  ? 'bg-blue-100 text-blue-800'
+                                  ? 'bg-accent-soft text-emerald-800'
                                   : log.status === 'DUPLICATE'
-                                    ? 'bg-purple-100 text-purple-800'
-                                    : 'bg-rose-100 text-rose-800'
+                                    ? 'bg-accent-soft text-emerald-800'
+                                    : 'bg-red-100 text-red-700'
                                 }`}
                             >
-                              {log.status}
+                              {sentenceCase(log.status)}
                             </span>
                           </td>
-                          <td className="p-3 font-medium text-slate-900">{log.lead?.name || '—'}</td>
-                          <td className="p-3 text-slate-600">{log.lead?.stage?.name || '—'}</td>
-                          <td className="p-3">
+                          <td className="ui-td font-medium text-ink">{log.lead?.name || '—'}</td>
+                          <td className="ui-td text-ink-soft">{log.lead?.stage?.name || '—'}</td>
+                          <td className="ui-td">
                             {log.status !== 'IMPORTED' && log.status !== 'DUPLICATE' && (
                               <button
                                 type="button"
                                 onClick={() => handleRetryImport(log.id)}
-                                className="text-blue-600 hover:text-blue-800 font-bold text-[11px] flex items-center gap-1 cursor-pointer"
+                                className="text-emerald-800 hover:text-emerald-800 font-medium text-xs flex items-center gap-1 cursor-pointer"
                               >
                                 <RefreshCw size={12} /> Retry
                               </button>
@@ -1271,290 +1274,150 @@ const MetaAdsSettingsPage: React.FC = () => {
 
         {/* Create / Edit Automation Modal */}
         {isModalOpen && (
-          <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-            <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-3xl overflow-hidden max-h-[90vh] flex flex-col">
-              {/* Modal Header */}
-              <div className="bg-slate-50 px-6 py-4 border-b border-slate-200 flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 bg-blue-100 text-blue-600 rounded-xl">
-                    <Workflow size={20} />
-                  </div>
-                  <div>
-                    <h3 className="font-bold text-slate-900 text-sm">
-                      {editingAutomationId ? 'Edit Meta Lead Automation' : 'Create Meta Lead Automation'}
-                    </h3>
-                    <p className="text-xs text-slate-500">Configure Facebook Lead Ads form mapping &amp; automated lead creation</p>
-                  </div>
+          <DialogFrame
+            labelledBy="meta-automation-title"
+            className="flex max-w-3xl flex-col overflow-hidden"
+          >
+            {/* Modal Header */}
+            <div className=" px-6 py-4 border-b border-line flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-accent-soft text-emerald-800 rounded-control">
+                  <Workflow size={20} />
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  className="text-slate-400 hover:text-slate-600 font-bold text-lg p-1.5 rounded-full hover:bg-slate-200 transition cursor-pointer"
-                >
-                  ✕
-                </button>
+                <div>
+                  <h3 id="meta-automation-title" className="ui-section-title">
+                    {editingAutomationId ? 'Edit Meta Lead Automation' : 'Create Meta Lead Automation'}
+                  </h3>
+                  <p className="text-xs text-ink-faint">Configure Facebook Lead Ads form mapping &amp; automated lead creation</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsModalOpen(false)}
+                className="ui-icon-btn" aria-label="Close automation form"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            {/* Modal Scrollable Body */}
+            <div className="p-6 space-y-6 overflow-y-auto flex-1 text-ink">
+              {/* 1. Workflow Name */}
+              <div>
+                <label className="ui-label block mb-1.5">
+                  1. Automation Name <span className="text-red-700">*</span>
+                </label>
+                <input
+                  type="text"
+                  value={workflowName}
+                  onChange={(e) => setWorkflowName(e.target.value)}
+                  placeholder="e.g. Kerala Property Campaign Leads"
+                  className="ui-input"
+                />
               </div>
 
-              {/* Modal Scrollable Body */}
-              <div className="p-6 space-y-6 overflow-y-auto flex-1 text-slate-800">
-                {/* 1. Workflow Name */}
+              {/* 2. Connected Account & Page Selection */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-                    1. Automation Name <span className="text-rose-500">*</span>
+                  <label className="ui-label block mb-1.5">
+                    2. Meta Connection <span className="text-red-700">*</span>
                   </label>
-                  <input
-                    type="text"
-                    value={workflowName}
-                    onChange={(e) => setWorkflowName(e.target.value)}
-                    placeholder="e.g. Kerala Property Campaign Leads"
-                    className="w-full text-xs p-3 rounded-xl border border-slate-200 bg-white font-semibold text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10"
-                  />
-                </div>
-
-                {/* 2. Connected Account & Page Selection */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-                      2. Meta Connection <span className="text-rose-500">*</span>
-                    </label>
-                    <select
-                      value={selectedConnectionId}
-                      onChange={(e) => void handleConnectionChange(e.target.value)}
-                      className="w-full text-xs p-3 rounded-xl border border-slate-200 bg-white font-medium text-slate-900 outline-none focus:border-blue-500"
-                    >
-                      <option value="">Select Meta Connection...</option>
-                      {connections.map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.metaUserName || 'Meta Account'} ({c.status})
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div>
-                    <div className="flex items-center justify-between mb-1.5">
-                      <label className="block text-xs font-bold uppercase tracking-wider text-slate-600">
-                        3. Facebook Page <span className="text-rose-500">*</span>
-                      </label>
-                      {selectedConnectionId && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            void loadPagesForConnection(selectedConnectionId, {
-                              forceRefresh: true,
-                              preservePageId: selectedPageConnectionId,
-                              preserveMappings: true,
-                            })
-                          }
-                          disabled={fetchingPages}
-                          className="text-[11px] text-blue-600 hover:text-blue-800 font-bold flex items-center gap-1 cursor-pointer disabled:opacity-50"
-                        >
-                          <RefreshCw size={11} className={fetchingPages ? 'animate-spin' : ''} /> Refresh Pages
-                        </button>
-                      )}
-                    </div>
-                    <select
-                      value={selectedPageConnectionId}
-                      onChange={(e) => void handlePageChange(e.target.value)}
-                      disabled={!selectedConnectionId || fetchingPages || availablePages.length === 0}
-                      className="w-full text-xs p-3 rounded-xl border border-slate-200 bg-white font-medium text-slate-900 outline-none focus:border-blue-500 disabled:bg-slate-100 disabled:opacity-60"
-                    >
-                      <option value="">
-                        {!selectedConnectionId
-                          ? 'Select Meta Connection first...'
-                          : fetchingPages
-                            ? 'Loading authorized Pages...'
-                            : pagesStatus === 'empty'
-                              ? 'No Pages authorized for this connection.'
-                              : pagesStatus === 'permission_error'
-                                ? 'Meta permission or asset-access error.'
-                                : pagesStatus === 'error'
-                                  ? 'Failed to load Pages.'
-                                  : 'Select Facebook Page...'}
+                  <select
+                    value={selectedConnectionId}
+                    onChange={(e) => void handleConnectionChange(e.target.value)}
+                    className="ui-input"
+                  >
+                    <option value="">Select Meta Connection...</option>
+                    {connections.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.metaUserName || 'Meta Account'} ({sentenceCase(c.status)})
                       </option>
-                      {availablePages.map((p) => (
-                        <option key={p.id} value={p.id}>
-                          {p.pageName} (ID: {p.metaPageId})
-                        </option>
-                      ))}
-                    </select>
-
-                    {selectedConnectionId && !fetchingPages && pagesStatus !== 'idle' && (
-                      <div className="mt-2 text-[11px]">
-                        {pagesStatus === 'loaded' && (
-                          <span className="inline-flex items-center gap-1.5 text-emerald-700 font-semibold">
-                            <CheckCircle2 size={13} />
-                            {pagesFeedback}
-                          </span>
-                        )}
-
-                        {pagesStatus === 'empty' && (
-                          <div className="w-full rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-amber-800 flex flex-wrap items-center justify-between gap-2">
-                            <span className="inline-flex items-start gap-1.5 font-medium">
-                              <AlertCircle size={13} className="shrink-0 mt-0.5" />
-                              <span>
-                                No Pages authorized for this connection.
-                                {pagesDiagnostics && (
-                                  <span className="block font-normal text-amber-700">
-                                    {describeMetaPagesDiagnostics(pagesDiagnostics)}
-                                  </span>
-                                )}
-                              </span>
-                            </span>
-                            <div className="flex items-center gap-3 shrink-0">
-                              <button
-                                type="button"
-                                onClick={handleConnectMeta}
-                                className="font-bold text-blue-700 hover:underline cursor-pointer"
-                              >
-                                Reconnect
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => void loadPagesForConnection(selectedConnectionId, { forceRefresh: true })}
-                                className="font-bold text-amber-900 hover:underline cursor-pointer"
-                              >
-                                Retry
-                              </button>
-                            </div>
-                          </div>
-                        )}
-
-                        {pagesStatus === 'permission_error' && (
-                          <div className="w-full rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-rose-700 flex flex-wrap items-center justify-between gap-2">
-                            <span className="inline-flex items-center gap-1.5 font-semibold">
-                              <XCircle size={13} className="shrink-0" />
-                              Insufficient permissions or asset access to list Pages. Reconnect and select your Pages.
-                            </span>
-                            <div className="flex items-center gap-3 shrink-0">
-                              <button
-                                type="button"
-                                onClick={handleConnectMeta}
-                                className="font-bold text-blue-700 hover:underline cursor-pointer"
-                              >
-                                Reconnect
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => void loadPagesForConnection(selectedConnectionId, { forceRefresh: true })}
-                                className="font-bold text-rose-800 hover:underline cursor-pointer"
-                              >
-                                Retry
-                              </button>
-                            </div>
-                          </div>
-                        )}
-
-                        {pagesStatus === 'error' && (
-                          <div className="w-full rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-rose-700 flex items-center justify-between gap-2">
-                            <span className="inline-flex items-center gap-1.5 font-semibold">
-                              <XCircle size={13} className="shrink-0" />
-                              Failed to load authorized Pages.
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => void loadPagesForConnection(selectedConnectionId, { forceRefresh: true })}
-                              className="font-bold text-rose-800 hover:underline cursor-pointer"
-                            >
-                              Retry
-                            </button>
-                          </div>
-                        )}
-                      </div>
-                    )}
-                  </div>
+                    ))}
+                  </select>
                 </div>
 
-                {/* 3. Lead Form Selection */}
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-600">
-                      4. Facebook Lead Form <span className="text-rose-500">*</span>
+                    <label className="ui-label block">
+                      3. Facebook Page <span className="text-red-700">*</span>
                     </label>
-                    {selectedPageConnectionId && (
+                    {selectedConnectionId && (
                       <button
                         type="button"
                         onClick={() =>
-                          void loadFormsForPage(selectedPageConnectionId, {
+                          void loadPagesForConnection(selectedConnectionId, {
                             forceRefresh: true,
-                            preserveFormId: selectedMetaFormId,
+                            preservePageId: selectedPageConnectionId,
                             preserveMappings: true,
                           })
                         }
-                        disabled={fetchingForms}
-                        className="text-[11px] text-blue-600 hover:text-blue-800 font-bold flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                        disabled={fetchingPages}
+                        className="text-xs text-emerald-800 hover:text-emerald-800 font-medium flex items-center gap-1 cursor-pointer disabled:opacity-50"
                       >
-                        <RefreshCw size={11} className={fetchingForms ? 'animate-spin' : ''} /> Refresh Live Forms
+                        <RefreshCw size={11} className={fetchingPages ? 'animate-spin' : ''} /> Refresh Pages
                       </button>
                     )}
                   </div>
                   <select
-                    value={selectedMetaFormId}
-                    onChange={(e) => void handleFormChange(e.target.value)}
-                    disabled={!selectedPageConnectionId || fetchingForms || availableForms.length === 0}
-                    className="w-full text-xs p-3 rounded-xl border border-slate-200 bg-white font-medium text-slate-900 outline-none focus:border-blue-500 disabled:bg-slate-100 disabled:opacity-60"
+                    value={selectedPageConnectionId}
+                    onChange={(e) => void handlePageChange(e.target.value)}
+                    disabled={!selectedConnectionId || fetchingPages || availablePages.length === 0}
+                    className="ui-input"
                   >
                     <option value="">
-                      {fetchingForms
-                        ? 'Loading forms from Meta Graph API...'
-                        : formsStatus === 'empty'
-                          ? 'No published forms found for this Page.'
-                          : formsStatus === 'permission_error'
-                            ? 'Insufficient permissions to retrieve forms.'
-                            : formsStatus === 'error'
-                              ? 'Failed to load forms.'
-                              : 'Select Lead Form...'}
+                      {!selectedConnectionId
+                        ? 'Select Meta Connection first...'
+                        : fetchingPages
+                          ? 'Loading authorized Pages...'
+                          : pagesStatus === 'empty'
+                            ? 'No Pages authorized for this connection.'
+                            : pagesStatus === 'permission_error'
+                              ? 'Meta permission or asset-access error.'
+                              : pagesStatus === 'error'
+                                ? 'Failed to load Pages.'
+                                : 'Select Facebook Page...'}
                     </option>
-                    {availableForms.map((f) => (
-                      <option key={f.id || f.metaFormId} value={f.metaFormId || f.id}>
-                        {f.name || f.formName} ({f.status || 'ACTIVE'})
+                    {availablePages.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.pageName} (ID: {p.metaPageId})
                       </option>
                     ))}
                   </select>
 
-                  {selectedPageConnectionId && !fetchingForms && formsStatus !== 'idle' && (
-                    <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                      {formsStatus === 'loaded' && (
-                        <span className="inline-flex items-center gap-1.5 text-emerald-700 font-semibold">
+                  {selectedConnectionId && !fetchingPages && pagesStatus !== 'idle' && (
+                    <div className="mt-2 text-xs">
+                      {pagesStatus === 'loaded' && (
+                        <span className="inline-flex items-center gap-1.5 text-emerald-800 font-medium">
                           <CheckCircle2 size={13} />
-                          {formsFeedback} ({availableForms.length} form{availableForms.length === 1 ? '' : 's'})
+                          {pagesFeedback}
                         </span>
                       )}
 
-                      {formsStatus === 'empty' && (
-                        <div className="w-full rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-amber-800 flex items-center justify-between gap-2">
-                          <span className="inline-flex items-center gap-1.5 font-medium">
-                            <AlertCircle size={13} className="shrink-0" />
-                            No published forms found for this Page.
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => void loadFormsForPage(selectedPageConnectionId, { forceRefresh: true })}
-                            className="font-bold text-amber-900 hover:underline shrink-0 cursor-pointer"
-                          >
-                            Retry
-                          </button>
-                        </div>
-                      )}
-
-                      {formsStatus === 'permission_error' && (
-                        <div className="w-full rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-rose-700 flex flex-wrap items-center justify-between gap-2">
-                          <span className="inline-flex items-center gap-1.5 font-semibold">
-                            <XCircle size={13} className="shrink-0" />
-                            Insufficient permissions to retrieve forms. Check Meta Leads Access Manager / Page tasks or reconnect.
+                      {pagesStatus === 'empty' && (
+                        <div className="w-full rounded-control bg-amber-50 border border-amber-200 px-3 py-2 text-amber-800 flex flex-wrap items-center justify-between gap-2">
+                          <span className="inline-flex items-start gap-1.5 font-medium">
+                            <AlertCircle size={13} className="shrink-0 mt-0.5" />
+                            <span>
+                              No Pages authorized for this connection.
+                              {pagesDiagnostics && (
+                                <span className="block font-normal text-amber-800">
+                                  {describeMetaPagesDiagnostics(pagesDiagnostics)}
+                                </span>
+                              )}
+                            </span>
                           </span>
                           <div className="flex items-center gap-3 shrink-0">
                             <button
                               type="button"
                               onClick={handleConnectMeta}
-                              className="font-bold text-blue-700 hover:underline cursor-pointer"
+                              className="font-medium text-emerald-800 hover:underline cursor-pointer"
                             >
                               Reconnect
                             </button>
                             <button
                               type="button"
-                              onClick={() => void loadFormsForPage(selectedPageConnectionId, { forceRefresh: true })}
-                              className="font-bold text-rose-800 hover:underline cursor-pointer"
+                              onClick={() => void loadPagesForConnection(selectedConnectionId, { forceRefresh: true })}
+                              className="font-medium text-amber-900 hover:underline cursor-pointer"
                             >
                               Retry
                             </button>
@@ -1562,16 +1425,41 @@ const MetaAdsSettingsPage: React.FC = () => {
                         </div>
                       )}
 
-                      {formsStatus === 'error' && (
-                        <div className="w-full rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-rose-700 flex items-center justify-between gap-2">
-                          <span className="inline-flex items-center gap-1.5 font-semibold">
+                      {pagesStatus === 'permission_error' && (
+                        <div className="w-full rounded-control bg-red-50 border border-red-200 px-3 py-2 text-red-700 flex flex-wrap items-center justify-between gap-2">
+                          <span className="inline-flex items-center gap-1.5 font-medium">
                             <XCircle size={13} className="shrink-0" />
-                            Failed to load forms.
+                            Insufficient permissions or asset access to list Pages. Reconnect and select your Pages.
+                          </span>
+                          <div className="flex items-center gap-3 shrink-0">
+                            <button
+                              type="button"
+                              onClick={handleConnectMeta}
+                              className="font-medium text-emerald-800 hover:underline cursor-pointer"
+                            >
+                              Reconnect
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => void loadPagesForConnection(selectedConnectionId, { forceRefresh: true })}
+                              className="font-medium text-red-700 hover:underline cursor-pointer"
+                            >
+                              Retry
+                            </button>
+                          </div>
+                        </div>
+                      )}
+
+                      {pagesStatus === 'error' && (
+                        <div className="w-full rounded-control bg-red-50 border border-red-200 px-3 py-2 text-red-700 flex items-center justify-between gap-2">
+                          <span className="inline-flex items-center gap-1.5 font-medium">
+                            <XCircle size={13} className="shrink-0" />
+                            Failed to load authorized Pages.
                           </span>
                           <button
                             type="button"
-                            onClick={() => void loadFormsForPage(selectedPageConnectionId, { forceRefresh: true })}
-                            className="font-bold text-rose-800 hover:underline cursor-pointer"
+                            onClick={() => void loadPagesForConnection(selectedConnectionId, { forceRefresh: true })}
+                            className="font-medium text-red-700 hover:underline cursor-pointer"
                           >
                             Retry
                           </button>
@@ -1580,269 +1468,386 @@ const MetaAdsSettingsPage: React.FC = () => {
                     </div>
                   )}
                 </div>
+              </div>
 
-                {/* 4. Field Mapping Builder */}
-                <div className="space-y-3 p-4 bg-slate-50/80 rounded-2xl border border-slate-200/80">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h4 className="font-bold text-xs uppercase tracking-wider text-slate-700">
-                        5. Field Mapping Schema
-                      </h4>
-                      <p className="text-[11px] text-slate-500">Map Meta Lead Form questions to Seeakk Lead fields.</p>
-                    </div>
+              {/* 3. Lead Form Selection */}
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="ui-label block">
+                    4. Facebook Lead Form <span className="text-red-700">*</span>
+                  </label>
+                  {selectedPageConnectionId && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void loadFormsForPage(selectedPageConnectionId, {
+                          forceRefresh: true,
+                          preserveFormId: selectedMetaFormId,
+                          preserveMappings: true,
+                        })
+                      }
+                      disabled={fetchingForms}
+                      className="text-xs text-emerald-800 hover:text-emerald-800 font-medium flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                    >
+                      <RefreshCw size={11} className={fetchingForms ? 'animate-spin' : ''} /> Refresh Live Forms
+                    </button>
+                  )}
+                </div>
+                <select
+                  value={selectedMetaFormId}
+                  onChange={(e) => void handleFormChange(e.target.value)}
+                  disabled={!selectedPageConnectionId || fetchingForms || availableForms.length === 0}
+                  className="ui-input"
+                >
+                  <option value="">
+                    {fetchingForms
+                      ? 'Loading forms from Meta Graph API...'
+                      : formsStatus === 'empty'
+                        ? 'No published forms found for this Page.'
+                        : formsStatus === 'permission_error'
+                          ? 'Insufficient permissions to retrieve forms.'
+                          : formsStatus === 'error'
+                            ? 'Failed to load forms.'
+                            : 'Select Lead Form...'}
+                  </option>
+                  {availableForms.map((f) => (
+                    <option key={f.id || f.metaFormId} value={f.metaFormId || f.id}>
+                      {f.name || f.formName} ({f.status || 'ACTIVE'})
+                    </option>
+                  ))}
+                </select>
 
-                    <div className="flex items-center gap-2">
-                      {availableMetaFields.length > 0 && (
+                {selectedPageConnectionId && !fetchingForms && formsStatus !== 'idle' && (
+                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    {formsStatus === 'loaded' && (
+                      <span className="inline-flex items-center gap-1.5 text-emerald-800 font-medium">
+                        <CheckCircle2 size={13} />
+                        {formsFeedback} ({availableForms.length} form{availableForms.length === 1 ? '' : 's'})
+                      </span>
+                    )}
+
+                    {formsStatus === 'empty' && (
+                      <div className="w-full rounded-control bg-amber-50 border border-amber-200 px-3 py-2 text-amber-800 flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 font-medium">
+                          <AlertCircle size={13} className="shrink-0" />
+                          No published forms found for this Page.
+                        </span>
                         <button
                           type="button"
-                          onClick={handleAutoSuggestMappings}
-                          className="px-3 py-1.5 text-[11px] font-bold text-blue-700 bg-blue-100 hover:bg-blue-200 rounded-lg transition cursor-pointer"
-                        >
-                          Auto-Suggest
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={handleAddMappingRow}
-                        className="px-3 py-1.5 text-[11px] font-bold text-emerald-700 bg-emerald-100 hover:bg-emerald-200 rounded-lg transition flex items-center gap-1 cursor-pointer"
-                      >
-                        <Plus size={13} /> Add Row
-                      </button>
-                    </div>
-                  </div>
-
-                  {fetchingFields ? (
-                    <div className="py-6 text-center text-xs text-slate-400">Loading form question schema from Meta...</div>
-                  ) : fieldsFeedback ? (
-                    <div className="py-4 px-4 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 flex items-center justify-between gap-2">
-                      <span>{fieldsFeedback}</span>
-                      {selectedPageConnectionId && selectedMetaFormId && (
-                        <button
-                          type="button"
-                          onClick={() => void loadFormFields(selectedPageConnectionId, selectedMetaFormId)}
-                          className="font-bold text-rose-800 hover:underline cursor-pointer"
+                          onClick={() => void loadFormsForPage(selectedPageConnectionId, { forceRefresh: true })}
+                          className="font-medium text-amber-900 hover:underline shrink-0 cursor-pointer"
                         >
                           Retry
                         </button>
-                      )}
-                    </div>
-                  ) : fieldMappings.length === 0 ? (
-                    <div className="py-6 text-center text-xs text-slate-400 italic">
-                      Select a Lead Form to load questions, or click "Add Row" to manually configure field mapping.
-                    </div>
-                  ) : (
-                    <div className="space-y-2">
-                      <div className="grid grid-cols-12 gap-2 text-[10px] font-bold uppercase text-slate-400 px-2">
-                        <div className="col-span-5">Seeakk Lead Field (Destination)</div>
-                        <div className="col-span-1 text-center">Direction</div>
-                        <div className="col-span-5">Meta Form Question / Value (Source)</div>
-                        <div className="col-span-1 text-right">Action</div>
                       </div>
+                    )}
 
-                      {fieldMappings.map((mapping, idx) => (
-                        <div key={idx} className="grid grid-cols-12 gap-2 items-center bg-white p-2.5 rounded-xl border border-slate-200 shadow-xs">
-                          {/* SEEAKK Field (Label) */}
-                          <div className="col-span-5">
-                            <select
-                              value={mapping.seeakkFieldKey}
-                              onChange={(e) => {
-                                const val = e.target.value;
-                                setFieldMappings(
-                                  fieldMappings.map((m, i) => (i === idx ? { ...m, seeakkFieldKey: val } : m))
-                                );
-                              }}
-                              className="w-full text-xs p-2 rounded-lg border border-slate-200 bg-slate-50 font-semibold text-slate-900 outline-none focus:border-blue-500"
-                            >
-                              <option value="ignore">-- Do Not Import --</option>
-                              {seeakkFields.map((sf) => (
-                                <option key={sf.key} value={sf.key}>
-                                  {sf.label} {sf.isRequired ? '*' : ''}
-                                </option>
-                              ))}
-                            </select>
-                          </div>
-
-                          {/* Direction Indicator */}
-                          <div className="col-span-1 text-center font-bold text-slate-400 text-xs">
-                            ←
-                          </div>
-
-                          {/* Meta Field (Value) */}
-                          <div className="col-span-5">
-                            <select
-                              value={mapping.metaFieldName}
-                              onChange={(e) => {
-                                const val = e.target.value;
-                                const mfObj = availableMetaFields.find((f) => f.key === val);
-                                setFieldMappings(
-                                  fieldMappings.map((m, i) =>
-                                    i === idx ? { ...m, metaFieldName: val, metaFieldLabel: mfObj?.label || val } : m
-                                  )
-                                );
-                              }}
-                              className="w-full text-xs p-2 rounded-lg border border-slate-200 bg-white font-medium text-slate-900 outline-none focus:border-blue-500"
-                            >
-                              {availableMetaFields.map((mf) => (
-                                <option key={mf.key} value={mf.key}>
-                                  {mf.label} ({mf.key})
-                                </option>
-                              ))}
-                            </select>
-                          </div>
-
-                          {/* Remove */}
-                          <div className="col-span-1 text-right">
-                            <button
-                              type="button"
-                              onClick={() => handleRemoveMappingRow(idx)}
-                              className="p-1 text-slate-400 hover:text-rose-600 rounded-md transition cursor-pointer"
-                            >
-                              <Trash2 size={14} />
-                            </button>
-                          </div>
+                    {formsStatus === 'permission_error' && (
+                      <div className="w-full rounded-control bg-red-50 border border-red-200 px-3 py-2 text-red-700 flex flex-wrap items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 font-medium">
+                          <XCircle size={13} className="shrink-0" />
+                          Insufficient permissions to retrieve forms. Check Meta Leads Access Manager / Page tasks or reconnect.
+                        </span>
+                        <div className="flex items-center gap-3 shrink-0">
+                          <button
+                            type="button"
+                            onClick={handleConnectMeta}
+                            className="font-medium text-emerald-800 hover:underline cursor-pointer"
+                          >
+                            Reconnect
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => void loadFormsForPage(selectedPageConnectionId, { forceRefresh: true })}
+                            className="font-medium text-red-700 hover:underline cursor-pointer"
+                          >
+                            Retry
+                          </button>
                         </div>
+                      </div>
+                    )}
+
+                    {formsStatus === 'error' && (
+                      <div className="w-full rounded-control bg-red-50 border border-red-200 px-3 py-2 text-red-700 flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 font-medium">
+                          <XCircle size={13} className="shrink-0" />
+                          Failed to load forms.
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => void loadFormsForPage(selectedPageConnectionId, { forceRefresh: true })}
+                          className="font-medium text-red-700 hover:underline cursor-pointer"
+                        >
+                          Retry
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {/* 4. Field Mapping Builder */}
+              <div className="space-y-3 p-4 bg-canvas rounded-surface border border-line">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h4 className="text-sm font-semibold text-ink">
+                      5. Field Mapping Schema
+                    </h4>
+                    <p className="text-xs text-ink-faint">Map Meta Lead Form questions to Seeakk Lead fields.</p>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    {availableMetaFields.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={handleAutoSuggestMappings}
+                        className="ui-btn ui-btn-secondary"
+                      >
+                        Auto-Suggest
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={handleAddMappingRow}
+                      className="ui-btn ui-btn-secondary"
+                    >
+                      <Plus size={13} /> Add Row
+                    </button>
+                  </div>
+                </div>
+
+                {fetchingFields ? (
+                  <div className="py-6 text-center text-xs text-ink-faint">Loading form question schema from Meta...</div>
+                ) : fieldsFeedback ? (
+                  <div className="py-4 px-4 rounded-control bg-red-50 border border-red-200 text-xs text-red-700 flex items-center justify-between gap-2">
+                    <span>{fieldsFeedback}</span>
+                    {selectedPageConnectionId && selectedMetaFormId && (
+                      <button
+                        type="button"
+                        onClick={() => void loadFormFields(selectedPageConnectionId, selectedMetaFormId)}
+                        className="font-medium text-red-700 hover:underline cursor-pointer"
+                      >
+                        Retry
+                      </button>
+                    )}
+                  </div>
+                ) : fieldMappings.length === 0 ? (
+                  <div className="py-6 text-center text-xs text-ink-faint italic">
+                    Select a Lead Form to load questions, or click "Add Row" to manually configure field mapping.
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    <div className="grid grid-cols-12 gap-2 text-xs font-medium text-ink-faint px-2">
+                      <div className="col-span-5">Seeakk Lead Field (Destination)</div>
+                      <div className="col-span-1 text-center max-sm:invisible">Direction</div>
+                      <div className="col-span-5">Meta Form Question / Value (Source)</div>
+                      <div className="col-span-1 text-right">Action</div>
+                    </div>
+
+                    {fieldMappings.map((mapping, idx) => (
+                      <div key={idx} className="ui-surface grid grid-cols-12 gap-2 items-center p-2.5">
+                        {/* SEEAKK Field (Label) */}
+                        <div className="col-span-5">
+                          <select
+                            value={mapping.seeakkFieldKey}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              setFieldMappings(
+                                fieldMappings.map((m, i) => (i === idx ? { ...m, seeakkFieldKey: val } : m))
+                              );
+                            }}
+                            className="ui-input"
+                          >
+                            <option value="ignore">-- Do Not Import --</option>
+                            {seeakkFields.map((sf) => (
+                              <option key={sf.key} value={sf.key}>
+                                {sf.label} {sf.isRequired ? '*' : ''}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+
+                        {/* Direction Indicator */}
+                        <div className="col-span-1 text-center font-medium text-ink-faint text-xs">
+                          ←
+                        </div>
+
+                        {/* Meta Field (Value) */}
+                        <div className="col-span-5">
+                          <select
+                            value={mapping.metaFieldName}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              const mfObj = availableMetaFields.find((f) => f.key === val);
+                              setFieldMappings(
+                                fieldMappings.map((m, i) =>
+                                  i === idx ? { ...m, metaFieldName: val, metaFieldLabel: mfObj?.label || val } : m
+                                )
+                              );
+                            }}
+                            className="ui-input"
+                          >
+                            {availableMetaFields.map((mf) => (
+                              <option key={mf.key} value={mf.key}>
+                                {mf.label} ({mf.key})
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+
+                        {/* Remove */}
+                        <div className="col-span-1 text-right">
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveMappingRow(idx)}
+                            aria-label="Remove field mapping"
+                            className="p-1 text-ink-faint hover:text-red-700 rounded-md transition-colors cursor-pointer"
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* 5. Lead Setup & Assignment Settings */}
+              <div className="space-y-4">
+                <h4 className="text-sm font-semibold text-ink">6. Lead Setup &amp; Assignment</h4>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="ui-label block mb-1">Initial Lead Stage *</label>
+                    <select
+                      value={selectedStageId}
+                      onChange={(e) => setSelectedStageId(e.target.value)}
+                      className="ui-input"
+                    >
+                      {stages.map((st) => (
+                        <option key={st.id} value={st.id}>
+                          {st.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="ui-label block mb-1">Lead Source *</label>
+                    <select
+                      value={selectedSourceId}
+                      onChange={(e) => setSelectedSourceId(e.target.value)}
+                      className="ui-input"
+                    >
+                      {sources.map((src) => (
+                        <option key={src.id} value={src.id}>
+                          {src.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <label className="ui-label block">Assignment Strategy</label>
+                  <div className="grid grid-cols-3 gap-2">
+                    {(['UNASSIGNED', 'SPECIFIC_USER', 'ROUND_ROBIN'] as const).map((type) => (
+                      <button
+                        key={type}
+                        type="button"
+                        onClick={() => setAssignmentType(type)}
+                        className={`p-2 rounded-control text-xs font-medium border transition-colors cursor-pointer ${assignmentType === type
+                          ? 'bg-accent-faint border-emerald-600 text-emerald-800'
+                          : 'bg-white border-line text-ink-soft hover:bg-accent-faint'
+                          }`}
+                      >
+                        {type === 'UNASSIGNED' ? 'Unassigned' : type === 'SPECIFIC_USER' ? 'Specific User' : 'Round Robin'}
+                      </button>
+                    ))}
+                  </div>
+
+                  {assignmentType === 'SPECIFIC_USER' && (
+                    <div className="mt-2">
+                      <select
+                        value={assignmentUserId}
+                        onChange={(e) => setAssignmentUserId(e.target.value)}
+                        className="ui-input"
+                      >
+                        <option value="">Select Sales Rep...</option>
+                        {users.map((u) => (
+                          <option key={u.id} value={u.id}>
+                            {u.name || u.username || u.email}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+
+                  {assignmentType === 'ROUND_ROBIN' && (
+                    <div className="ui-surface mt-2 max-h-36 overflow-y-auto p-2 space-y-1">
+                      {users.map((u) => (
+                        <label key={u.id} className="flex items-center gap-2 text-xs text-gray-700 font-medium p-1 hover:bg-accent-faint rounded cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={roundRobinUserIds.includes(u.id)}
+                            onChange={(e) => {
+                              if (e.target.checked) {
+                                setRoundRobinUserIds([...roundRobinUserIds, u.id]);
+                              } else {
+                                setRoundRobinUserIds(roundRobinUserIds.filter((id) => id !== u.id));
+                              }
+                            }}
+                            className="accent-emerald-700"
+                          />
+                          {u.name || u.username || u.email}
+                        </label>
                       ))}
                     </div>
                   )}
-                </div>
-
-                {/* 5. Lead Setup & Assignment Settings */}
-                <div className="space-y-4">
-                  <h4 className="font-bold text-xs uppercase tracking-wider text-slate-600">6. Lead Setup &amp; Assignment</h4>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-700 mb-1">Initial Lead Stage *</label>
-                      <select
-                        value={selectedStageId}
-                        onChange={(e) => setSelectedStageId(e.target.value)}
-                        className="w-full text-xs p-2.5 rounded-xl border border-slate-200 bg-white font-medium text-slate-900 focus:outline-none focus:border-blue-500"
-                      >
-                        {stages.map((st) => (
-                          <option key={st.id} value={st.id}>
-                            {st.name}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-700 mb-1">Lead Source *</label>
-                      <select
-                        value={selectedSourceId}
-                        onChange={(e) => setSelectedSourceId(e.target.value)}
-                        className="w-full text-xs p-2.5 rounded-xl border border-slate-200 bg-white font-medium text-slate-900 focus:outline-none focus:border-blue-500"
-                      >
-                        {sources.map((src) => (
-                          <option key={src.id} value={src.id}>
-                            {src.name}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-
-                  <div className="space-y-2">
-                    <label className="block text-xs font-semibold text-slate-700">Assignment Strategy</label>
-                    <div className="grid grid-cols-3 gap-2">
-                      {(['UNASSIGNED', 'SPECIFIC_USER', 'ROUND_ROBIN'] as const).map((type) => (
-                        <button
-                          key={type}
-                          type="button"
-                          onClick={() => setAssignmentType(type)}
-                          className={`p-2 rounded-xl text-xs font-bold border transition cursor-pointer ${assignmentType === type
-                            ? 'bg-blue-50 border-blue-600 text-blue-600'
-                            : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
-                            }`}
-                        >
-                          {type === 'UNASSIGNED' ? 'Unassigned' : type === 'SPECIFIC_USER' ? 'Specific User' : 'Round Robin'}
-                        </button>
-                      ))}
-                    </div>
-
-                    {assignmentType === 'SPECIFIC_USER' && (
-                      <div className="mt-2">
-                        <select
-                          value={assignmentUserId}
-                          onChange={(e) => setAssignmentUserId(e.target.value)}
-                          className="w-full text-xs p-2.5 rounded-xl border border-slate-200 bg-white font-medium text-slate-900"
-                        >
-                          <option value="">Select Sales Rep...</option>
-                          {users.map((u) => (
-                            <option key={u.id} value={u.id}>
-                              {u.name || u.username || u.email}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                    )}
-
-                    {assignmentType === 'ROUND_ROBIN' && (
-                      <div className="mt-2 max-h-36 overflow-y-auto border border-slate-200 rounded-xl p-2 space-y-1 bg-white">
-                        {users.map((u) => (
-                          <label key={u.id} className="flex items-center gap-2 text-xs text-slate-700 font-medium p-1 hover:bg-slate-50 rounded cursor-pointer">
-                            <input
-                              type="checkbox"
-                              checked={roundRobinUserIds.includes(u.id)}
-                              onChange={(e) => {
-                                if (e.target.checked) {
-                                  setRoundRobinUserIds([...roundRobinUserIds, u.id]);
-                                } else {
-                                  setRoundRobinUserIds(roundRobinUserIds.filter((id) => id !== u.id));
-                                }
-                              }}
-                              className="rounded text-blue-600"
-                            />
-                            {u.name || u.username || u.email}
-                          </label>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                {/* 6. Active Toggle */}
-                <div className="flex items-center justify-between p-4 bg-blue-50/60 border border-blue-100 rounded-2xl">
-                  <div>
-                    <span className="font-bold text-xs text-slate-900 block">7. Automation Active Status</span>
-                    <span className="text-[11px] text-slate-500">Enable automatic lead creation when Meta Lead Ads form is submitted</span>
-                  </div>
-                  <input
-                    type="checkbox"
-                    checked={formEnabled}
-                    onChange={(e) => setFormEnabled(e.target.checked)}
-                    className="w-5 h-5 accent-blue-600 rounded cursor-pointer"
-                  />
                 </div>
               </div>
 
-              {/* Modal Sticky Footer */}
-              <div className="bg-slate-50 px-6 py-4 border-t border-slate-200 flex items-center justify-end gap-3">
-                <button
-                  type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2.5 text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  onClick={handleSaveAutomation}
-                  disabled={saving}
-                  className="px-6 py-2.5 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-md transition disabled:opacity-50 flex items-center gap-2 cursor-pointer"
-                >
-                  {saving ? (
-                    <>
-                      <RefreshCw size={14} className="animate-spin" />
-                      <span>Saving Automation...</span>
-                    </>
-                  ) : (
-                    <span>Save &amp; Activate Automation</span>
-                  )}
-                </button>
+              {/* 6. Active Toggle */}
+              <div className="flex items-center justify-between p-4 bg-canvas border border-accent/40 rounded-surface">
+                <div>
+                  <span className="font-semibold text-xs text-ink block">7. Automation Active Status</span>
+                  <span className="text-xs text-ink-faint">Enable automatic lead creation when Meta Lead Ads form is submitted</span>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={formEnabled}
+                  onChange={(e) => setFormEnabled(e.target.checked)}
+                  className="w-5 h-5 accent-emerald-700 rounded cursor-pointer"
+                />
               </div>
             </div>
-          </div>
+
+            {/* Modal Sticky Footer */}
+            <div className=" px-6 py-4 border-t border-line flex items-center justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => setIsModalOpen(false)}
+                className="ui-btn ui-btn-secondary"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleSaveAutomation}
+                disabled={saving}
+                className="ui-btn ui-btn-primary"
+              >
+                {saving ? (
+                  <>
+                    <RefreshCw size={14} className="animate-spin" />
+                    <span>Saving Automation...</span>
+                  </>
+                ) : (
+                  <span>Save &amp; Activate Automation</span>
+                )}
+              </button>
+            </div>
+          </DialogFrame>
         )}
       </div>
     </DashboardLayout>

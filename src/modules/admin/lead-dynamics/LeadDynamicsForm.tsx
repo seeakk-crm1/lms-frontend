@@ -242,50 +242,50 @@ const LeadDynamicsForm: React.FC<Props> = ({
     >
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div>
-          <label className="text-[10px] uppercase tracking-widest text-gray-400 font-black">Field Name</label>
+          <label className="ui-label">Field Name</label>
           <input
             {...register('name')}
             placeholder="Call Category"
-            className={`w-full mt-1 px-3 py-2.5 rounded-xl border bg-gray-50 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/20 ${
-              errors.name || duplicateNameError ? 'border-red-200' : 'border-gray-200'
+            className={`ui-input mt-1 ${
+              errors.name || duplicateNameError ? 'border-red-200' : 'border-line'
             }`}
           />
-          {errors.name ? <p className="text-[11px] text-red-600 font-bold mt-1">{errors.name.message}</p> : null}
+          {errors.name ? <p className="text-xs text-red-700 font-medium mt-1">{errors.name.message}</p> : null}
           {!errors.name && duplicateNameError ? (
-            <p className="text-[11px] text-red-600 font-bold mt-1">{duplicateNameError}</p>
+            <p className="text-xs text-red-700 font-medium mt-1">{duplicateNameError}</p>
           ) : null}
         </div>
 
         <div>
-          <label className="text-[10px] uppercase tracking-widest text-gray-400 font-black">Input Type</label>
+          <label className="ui-label">Input Type</label>
           <select
             value={values.inputType}
             onChange={(event) => onInputTypeChange(event.target.value as LeadDynamicsInputType)}
-            className="w-full mt-1 px-3 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+            className="ui-input mt-1"
           >
-            <option value="TEXT">TEXT</option>
-            <option value="TEXTAREA">TEXTAREA</option>
-            <option value="NUMBER">NUMBER</option>
-            <option value="SELECT">SELECT</option>
-            <option value="RADIO">RADIO</option>
-            <option value="CHECKBOX">CHECKBOX</option>
-            <option value="DATE">DATE</option>
-            <option value="FILE">FILE</option>
-            <option value="DATETIME">DATETIME</option>
+            <option value="TEXT">Text</option>
+            <option value="TEXTAREA">Text area</option>
+            <option value="NUMBER">Number</option>
+            <option value="SELECT">Select</option>
+            <option value="RADIO">Radio</option>
+            <option value="CHECKBOX">Checkbox</option>
+            <option value="DATE">Date</option>
+            <option value="FILE">File</option>
+            <option value="DATETIME">Date and time</option>
           </select>
           <div className="mt-2 min-h-[34px]">
             {values.inputType === 'FILE' ? (
-              <div className="rounded-xl border border-emerald-100 bg-emerald-50/70 px-3 py-2">
-                <p className="text-[11px] font-black uppercase tracking-widest text-emerald-600">
+              <div className="rounded-control border border-accent/40 bg-canvas px-3 py-2">
+                <p className="text-xs font-medium text-emerald-800">
                   File Upload Field
                 </p>
-                <p className="mt-1 text-[11px] font-semibold leading-5 text-emerald-800/80">
+                <p className="mt-1 text-xs font-medium leading-5 text-emerald-800">
                   Leads will upload a document or image here. The app should save only the final
                   secure file URL from S3 or Cloudinary, not a local file path.
                 </p>
               </div>
             ) : (
-              <p className="text-[11px] font-semibold text-gray-500">
+              <p className="text-xs font-medium text-ink-faint">
                 Pick the best input format for how your team will capture this lead detail.
               </p>
             )}
@@ -295,31 +295,31 @@ const LeadDynamicsForm: React.FC<Props> = ({
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div>
-          <label className="text-[10px] uppercase tracking-widest text-gray-400 font-black">Sort Order</label>
+          <label className="ui-label">Sort Order</label>
           <input
             type="number"
             min={1}
             {...register('sortOrder', { valueAsNumber: true })}
-            className={`w-full mt-1 px-3 py-2.5 rounded-xl border bg-gray-50 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/20 ${
-              errors.sortOrder ? 'border-red-200' : 'border-gray-200'
+            className={`ui-input mt-1 ${
+              errors.sortOrder ? 'border-red-200' : 'border-line'
             }`}
           />
-          <p className="text-[11px] font-semibold text-gray-500 mt-1">
+          <p className="text-xs font-medium text-ink-faint mt-1">
             Suggested: {suggestedSortOrder}
           </p>
           {errors.sortOrder ? (
-            <p className="text-[11px] text-red-600 font-bold mt-1">{errors.sortOrder.message}</p>
+            <p className="text-xs text-red-700 font-medium mt-1">{errors.sortOrder.message}</p>
           ) : null}
         </div>
 
         <div>
-          <label className="text-[10px] uppercase tracking-widest text-gray-400 font-black">Required</label>
-          <div className="mt-1 p-1 rounded-xl border border-gray-200 bg-gray-50 flex gap-1">
+          <label className="ui-label">Required</label>
+          <div className="mt-1 p-1 rounded-control border border-line bg-white flex gap-1">
             <button
               type="button"
               onClick={() => setValue('isRequired', true, { shouldDirty: true, shouldValidate: true })}
-              className={`flex-1 py-2 rounded-lg text-xs font-black transition-all ${
-                values.isRequired ? 'bg-white text-emerald-600 shadow-sm' : 'text-gray-500'
+              className={`flex-1 py-2 rounded-control text-xs font-medium transition-colors ${
+                values.isRequired ? 'bg-accent-soft text-emerald-900' : 'text-ink-soft'
               }`}
             >
               Mandatory
@@ -327,8 +327,8 @@ const LeadDynamicsForm: React.FC<Props> = ({
             <button
               type="button"
               onClick={() => setValue('isRequired', false, { shouldDirty: true, shouldValidate: true })}
-              className={`flex-1 py-2 rounded-lg text-xs font-black transition-all ${
-                !values.isRequired ? 'bg-white text-gray-700 shadow-sm' : 'text-gray-500'
+              className={`flex-1 py-2 rounded-control text-xs font-medium transition-colors ${
+                !values.isRequired ? 'bg-accent-soft text-emerald-900' : 'text-ink-soft'
               }`}
             >
               Optional
@@ -337,13 +337,13 @@ const LeadDynamicsForm: React.FC<Props> = ({
         </div>
 
         <div>
-          <label className="text-[10px] uppercase tracking-widest text-gray-400 font-black">Status</label>
-          <div className="mt-1 p-1 rounded-xl border border-gray-200 bg-gray-50 flex gap-1">
+          <label className="ui-label">Status</label>
+          <div className="mt-1 p-1 rounded-control border border-line bg-white flex gap-1">
             <button
               type="button"
               onClick={() => setValue('isActive', true, { shouldDirty: true, shouldValidate: true })}
-              className={`flex-1 py-2 rounded-lg text-xs font-black transition-all ${
-                values.isActive ? 'bg-white text-emerald-600 shadow-sm' : 'text-gray-500'
+              className={`flex-1 py-2 rounded-control text-xs font-medium transition-colors ${
+                values.isActive ? 'bg-accent-soft text-emerald-900' : 'text-ink-soft'
               }`}
             >
               Active
@@ -351,8 +351,8 @@ const LeadDynamicsForm: React.FC<Props> = ({
             <button
               type="button"
               onClick={() => setValue('isActive', false, { shouldDirty: true, shouldValidate: true })}
-              className={`flex-1 py-2 rounded-lg text-xs font-black transition-all ${
-                !values.isActive ? 'bg-white text-amber-600 shadow-sm' : 'text-gray-500'
+              className={`flex-1 py-2 rounded-control text-xs font-medium transition-colors ${
+                !values.isActive ? 'bg-amber-50 text-amber-800' : 'text-ink-soft'
               }`}
             >
               Inactive
@@ -373,27 +373,27 @@ const LeadDynamicsForm: React.FC<Props> = ({
       ) : null}
 
       {errors.options?.message ? (
-        <p className="text-[11px] text-red-600 font-bold inline-flex items-center gap-1.5" title={errors.options.message}>
+        <p className="text-xs text-red-700 font-medium inline-flex items-center gap-1.5" title={errors.options.message}>
           <AlertTriangle className="w-3.5 h-3.5" />
           {errors.options.message}
         </p>
       ) : null}
 
-      <div className="rounded-2xl border border-blue-100 bg-blue-50/40 p-4 space-y-2">
-        <p className="text-xs font-black uppercase tracking-widest text-blue-500">Live Preview</p>
-        <label className="text-xs font-black text-gray-700">
+      <div className="rounded-surface border border-accent/40 bg-canvas p-4 space-y-2">
+        <p className="text-xs font-medium text-emerald-800">Live Preview</p>
+        <label className="ui-label">
           {values.name || 'Field Preview'}
-          {values.isRequired ? <span className="text-red-500 ml-1">*</span> : null}
+          {values.isRequired ? <span className="text-red-700 ml-1">*</span> : null}
         </label>
         {values.inputType === 'TEXTAREA' ? (
           <textarea
             disabled
             placeholder="Preview textarea"
-            className="w-full h-20 resize-none rounded-xl border border-gray-200 bg-white/80 px-3 py-2 text-sm"
+            className="ui-input h-20 resize-none"
           />
         ) : null}
         {values.inputType === 'SELECT' ? (
-          <select disabled className="w-full rounded-xl border border-gray-200 bg-white/80 px-3 py-2 text-sm">
+          <select disabled className="ui-input">
             <option>Select option</option>
             {options.map((option) => (
               <option key={`preview-select-${option.sortOrder}`} value={option.value}>
@@ -403,75 +403,75 @@ const LeadDynamicsForm: React.FC<Props> = ({
           </select>
         ) : null}
         {values.inputType === 'RADIO' ? (
-          <div className="space-y-2 rounded-xl border border-gray-200 bg-white/80 px-3 py-2">
-            {options.length === 0 ? <p className="text-xs text-gray-400">No options yet</p> : null}
+          <div className="space-y-2 rounded-control border border-line bg-white/80 px-3 py-2">
+            {options.length === 0 ? <p className="text-xs text-ink-faint">No options yet</p> : null}
             {options.map((option) => (
               <label
                 key={`preview-radio-${option.sortOrder}`}
                 className="flex items-center gap-2 text-sm text-gray-700"
               >
-                <input type="radio" disabled />
+                <input type="radio" disabled className="accent-emerald-700" />
                 {option.value || `Option ${option.sortOrder}`}
               </label>
             ))}
           </div>
         ) : null}
         {values.inputType === 'CHECKBOX' ? (
-          <div className="space-y-2 rounded-xl border border-gray-200 bg-white/80 px-3 py-2">
-            {options.length === 0 ? <p className="text-xs text-gray-400">No options yet</p> : null}
+          <div className="space-y-2 rounded-control border border-line bg-white/80 px-3 py-2">
+            {options.length === 0 ? <p className="text-xs text-ink-faint">No options yet</p> : null}
             {options.map((option) => (
               <label
                 key={`preview-check-${option.sortOrder}`}
                 className="flex items-center gap-2 text-sm text-gray-700"
               >
-                <input type="checkbox" disabled />
+                <input type="checkbox" disabled className="accent-emerald-700" />
                 {option.value || `Option ${option.sortOrder}`}
               </label>
             ))}
           </div>
         ) : null}
         {values.inputType === 'FILE' ? (
-          <div className="rounded-2xl border border-dashed border-emerald-200 bg-gradient-to-br from-white via-emerald-50/60 to-teal-50/50 p-4">
+          <div className="rounded-surface border border-dashed border-accent/40 p-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div className="flex items-start gap-3">
-                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-600">
+                <div className="flex h-11 w-11 items-center justify-center rounded-surface bg-accent-soft text-emerald-800">
                   <Upload className="h-5 w-5" />
                 </div>
                 <div>
-                  <p className="text-sm font-black text-gray-800">Upload supporting file</p>
-                  <p className="mt-1 text-xs font-semibold leading-5 text-gray-500">
+                  <p className="text-sm font-semibold text-ink">Upload supporting file</p>
+                  <p className="mt-1 text-xs font-medium leading-5 text-ink-faint">
                     Drag and drop a file here, or browse from your device. Uploaded files should
                     resolve to a secure HTTPS URL before saving.
                   </p>
                 </div>
               </div>
-              <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white/90 px-3 py-1.5 text-[11px] font-black uppercase tracking-widest text-emerald-700">
+              <div className="inline-flex items-center gap-2 rounded-full border border-accent/40 bg-white/90 px-3 py-1.5 text-xs font-medium text-emerald-800">
                 <ShieldCheck className="h-3.5 w-3.5" />
                 URL Validated
               </div>
             </div>
 
             <div className="mt-4 grid gap-3 lg:grid-cols-[minmax(0,1fr)_220px]">
-              <div className="flex min-h-[116px] items-center justify-center rounded-2xl border border-dashed border-emerald-200 bg-white/90 px-4 py-6 text-center">
+              <div className="flex min-h-[116px] items-center justify-center rounded-surface border border-dashed border-accent/40 bg-white/90 px-4 py-6 text-center">
                 <div className="space-y-2">
-                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
+                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-surface bg-accent-soft text-emerald-800">
                     <FileImage className="h-5 w-5" />
                   </div>
-                  <p className="text-sm font-black text-gray-700">Drop file to upload</p>
-                  <p className="text-xs font-semibold text-gray-500">
+                  <p className="text-sm font-medium text-gray-700">Drop file to upload</p>
+                  <p className="text-xs font-medium text-ink-faint">
                     PNG, JPG, PDF, DOCX or any supported CRM attachment
                   </p>
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-gray-200 bg-white/90 p-3">
-                <p className="text-[11px] font-black uppercase tracking-widest text-gray-400">
+              <div className="rounded-surface border border-line bg-white/90 p-3">
+                <p className="text-xs font-medium text-ink-faint">
                   Stored Value
                 </p>
-                <code className="mt-2 block rounded-xl bg-gray-950 px-3 py-2 text-[11px] font-semibold text-emerald-300 break-all">
+                <code className="mt-2 block rounded-control bg-ink px-3 py-2 text-xs font-medium text-emerald-800 break-all">
                   https://files.seeakk.com/leads/proof-of-visit.pdf
                 </code>
-                <p className="mt-2 text-[11px] font-semibold leading-5 text-gray-500">
+                <p className="mt-2 text-xs font-medium leading-5 text-ink-faint">
                   Backend accepts only uploaded file URLs, which keeps lead submissions auditable
                   and safe across devices.
                 </p>
@@ -492,7 +492,7 @@ const LeadDynamicsForm: React.FC<Props> = ({
                     : 'text'
             }
             placeholder={`Preview ${values.inputType.toLowerCase()} input`}
-            className="w-full rounded-xl border border-gray-200 bg-white/80 px-3 py-2 text-sm"
+            className="ui-input"
           />
         ) : null}
       </div>
@@ -501,16 +501,14 @@ const LeadDynamicsForm: React.FC<Props> = ({
         <button
           type="button"
           onClick={onCancel}
-          className="w-full sm:flex-1 py-3 rounded-xl border border-gray-200 text-sm font-black text-gray-500 hover:bg-gray-50"
+          className="ui-btn ui-btn-secondary w-full sm:flex-1"
         >
           Cancel
         </button>
         <motion.button
-          whileHover={{ y: -1, boxShadow: '0 10px 20px -12px rgba(16, 185, 129, 0.55)' }}
-          whileTap={{ scale: 0.99 }}
           type="submit"
           disabled={isSubmitDisabled}
-          className="w-full sm:flex-1 py-3 rounded-xl bg-emerald-500 text-white text-sm font-black hover:bg-emerald-600 inline-flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
+          className="ui-btn ui-btn-primary w-full sm:flex-1"
         >
           {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
           {initialData ? 'Update Field' : 'Create Field'}
