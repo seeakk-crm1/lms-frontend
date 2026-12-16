@@ -336,7 +336,7 @@ body:has(.app-shell, .glass-page) {
 
 /* Initials or photo of a person. */
 @utility ui-avatar {
-    @apply flex shrink-0 items-center justify-center overflow-hidden rounded-full font-medium text-emerald-800;
+    @apply flex shrink-0 items-center justify-center overflow-hidden rounded-full font-medium text-emerald-900;
     background-image: linear-gradient(145deg, #e3f3d9, #c3dfc8);
 }
 

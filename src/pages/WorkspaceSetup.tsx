@@ -202,7 +202,7 @@ const WorkspaceSetup = () => {
                 initial={{ opacity: 0, y: 30 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, ease: "easeOut" }}
-                className="border border-white/80 bg-white/97 shadow-float rounded-surface w-full max-w-[1000px] max-sm:mt-12 flex flex-col md:flex-row overflow-hidden relative z-10"
+                className="border border-white/80 bg-white/97 shadow-float rounded-surface w-full max-w-[1000px] max-xl:mt-12 flex flex-col md:flex-row overflow-hidden relative z-10"
             >
                 <WorkspaceSidebar user={user} />
                 <WorkspaceForm
