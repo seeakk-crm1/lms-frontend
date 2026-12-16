@@ -387,7 +387,7 @@ const LeadsTable: React.FC<LeadsTableProps> = ({
 
   return (
     <div className="ui-surface ui-solid overflow-hidden">
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto overflow-y-hidden">
         <table className="ui-table min-w-[1050px]">
           <thead className="sticky top-0 z-10 bg-gray-50">
             <tr>
@@ -496,7 +496,7 @@ const LeadsTable: React.FC<LeadsTableProps> = ({
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: index * 0.02 }}
                     onClick={() => onView(lead)}
-                    className={`group cursor-pointer ${
+                    className={`group cursor-pointer ${isSelectionMode ? '' : 'ui-row-lift'} ${
                       isSelectionMode && isSelected ? '[&>td]:bg-brand-soft!' : ''
                     }`}
                   >

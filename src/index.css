@@ -513,7 +513,7 @@ body:has(.app-shell, .glass-page) {
     }
 }
 
-/* Table rows never move: the row under the mouse gets a soft tint over whatever colour its cells have.
+/* Table rows do not move (except All Leads, below): the row under the mouse gets a soft tint over whatever colour its cells have.
    Not on loading rows or "nothing found" rows, and not in Sheets, which has its own. */
 @property --row-tint {
     syntax: '<percentage>';
@@ -526,6 +526,84 @@ body:has(.app-shell, .glass-page) {
         --row-tint: 7%;
         background-image: linear-gradient(0deg, color-mix(in srgb, var(--color-accent) var(--row-tint), transparent) 0 100%);
         transition: --row-tint 150ms ease-out, background-color 150ms ease-out, color 150ms ease-out;
+    }
+}
+
+/* All Leads list: the row rises like a card. It is done on the cells, because Safari does not reliably move or
+   shade a whole <tr>. The scroll container needs overflow-y-hidden: the shadow would give it a scrollbar. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    table:not(.sheet-grid) > tbody > tr.ui-row-lift:not(.animate-pulse) > td:not([colspan]) {
+        position: relative;
+        z-index: 0;
+        transition: translate 200ms ease-out, box-shadow 200ms ease-out, border-radius 200ms ease-out, background-color 150ms ease-out, --row-tint 150ms ease-out, z-index 0s 200ms;
+    }
+
+    /* The shadow below the row: a gradient per cell joins up without seams, a box-shadow per cell would not. */
+    .ui-row-lift > td::after {
+        content: '';
+        position: absolute;
+        inset: 100% 0 auto;
+        height: 14px;
+        opacity: 0;
+        pointer-events: none;
+        background: linear-gradient(rgb(18 54 31 / 0.16), rgb(18 54 31 / 0.05) 45%, transparent);
+        transition: opacity 200ms ease-out;
+    }
+
+    /* Below the last row it would only be cut off, and it would add height to the scroll container. */
+    .ui-row-lift:last-child > td::after {
+        content: none;
+    }
+
+    .ui-row-lift > td:first-child {
+        box-shadow: inset 0 0 0 0 var(--color-accent);
+    }
+
+    .ui-row-lift > td:first-child::after {
+        mask-image: linear-gradient(90deg, transparent 4px, #000 28px);
+    }
+
+    .ui-row-lift > td:last-child::after {
+        mask-image: linear-gradient(-90deg, transparent 4px, #000 28px);
+    }
+
+    table:not(.sheet-grid) > tbody > tr.ui-row-lift:not(.animate-pulse):hover > td:not([colspan]) {
+        z-index: 1;
+        translate: 0 -2px;
+        transition: translate 250ms var(--ease-spring), box-shadow 200ms ease-out, border-radius 200ms ease-out, background-color 150ms ease-out, --row-tint 150ms ease-out;
+    }
+
+    .ui-row-lift:hover > td::after {
+        opacity: 1;
+    }
+
+    .ui-row-lift:hover > td:first-child {
+        border-radius: var(--radius-control) 0 0 var(--radius-control);
+        box-shadow: inset 3px 0 0 0 var(--color-accent);
+    }
+
+    .ui-row-lift:hover > td:last-child {
+        border-radius: 0 var(--radius-control) var(--radius-control) 0;
+    }
+
+    /* The strip the row has just left still belongs to it, so it does not flicker at its lower edge. */
+    .ui-row-lift:hover > td::before {
+        content: '';
+        position: absolute;
+        inset: 100% 0 auto;
+        height: 2.5px;
+    }
+
+    /* Flat while a menu of this row is open or its button or a field has the focus, and behind a dialog. Not while
+       the mouse button is down: the row would drop away from under the click. */
+    table:not(.sheet-grid) > tbody > tr.ui-row-lift:is(:has([aria-expanded='true']), :has(:is([aria-haspopup], input, select, textarea):focus:not(:active))):not(.animate-pulse) > td:not([colspan]),
+    body:has([aria-modal='true'], .fixed.inset-0) table:not(.sheet-grid) > tbody > tr.ui-row-lift:not(.animate-pulse) > td:not([colspan]) {
+        translate: none;
+    }
+
+    .ui-row-lift:is(:has([aria-expanded='true']), :has(:is([aria-haspopup], input, select, textarea):focus:not(:active))) > td::after,
+    body:has([aria-modal='true'], .fixed.inset-0) .ui-row-lift > td::after {
+        opacity: 0;
     }
 }
 
