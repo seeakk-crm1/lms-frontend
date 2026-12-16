@@ -131,7 +131,7 @@ const MultiSearchableSelect: React.FC<MultiSearchableSelectProps> = ({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -5 }}
             transition={{ duration: 0.15 }}
-            className="absolute z-50 mt-2 flex max-h-[320px] w-full flex-col overflow-hidden ui-surface"
+            className="absolute z-50 mt-2 flex max-h-[320px] w-full flex-col overflow-hidden ui-float"
           >
             <div className="sticky top-0 z-10 shrink-0 border-b border-line bg-canvas px-3 py-2">
               <div className="flex items-center gap-2">

@@ -45,6 +45,13 @@
     --color-brand-soft: var(--color-accent-soft);
 }
 
+/* Hints in fields without their own placeholder colour: the browser default is half-transparent and too pale. */
+@layer base {
+    body:has(.app-shell, .glass-page) :is(input, textarea)::placeholder {
+        color: var(--color-gray-500);
+    }
+}
+
 /* Inside the app the greens are built around the logo's deep green, #257638 (700).
    The neutrals lean the same way. "glass-page" is the login page; the other public pages keep the palette above. */
 body:has(.app-shell, .glass-page) {

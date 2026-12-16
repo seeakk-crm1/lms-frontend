@@ -198,7 +198,7 @@ const OrganisationChartPage: React.FC = () => {
                 <span className="text-xs font-medium text-ink-faint inline-flex items-center gap-1">
                   <GitBranch className="w-3.5 h-3.5" />
                   {isEditMode ? (
-                    <span className="text-emerald-700 font-semibold animate-pulse">
+                    <span className="text-emerald-700 font-semibold">
                       Editing hierarchy (Drag users to change reporting structure)
                     </span>
                   ) : (
