@@ -144,7 +144,7 @@ const SeeakkProductLoader: React.FC<SeeakkProductLoaderProps> = ({
 
   if (fullScreen) {
     return (
-      <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-white/95 backdrop-blur-md">
+      <div className="glass-page fixed inset-0 z-[10000] flex items-center justify-center bg-white/95 backdrop-blur-md">
         {content}
       </div>
     );

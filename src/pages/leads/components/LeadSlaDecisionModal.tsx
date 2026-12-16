@@ -92,7 +92,7 @@ const LeadSlaDecisionModal: React.FC<LeadSlaDecisionModalProps> = ({
                 <AlarmClock className="h-4 w-4" />
                 <h4 className="text-sm font-semibold">Extend Lead Timer</h4>
               </div>
-              <p className="text-sm font-semibold text-emerald-800/80">
+              <p className="text-sm font-semibold text-emerald-800">
                 Add extra days when the opportunity is still active and the team needs more time.
               </p>
 
@@ -124,7 +124,7 @@ const LeadSlaDecisionModal: React.FC<LeadSlaDecisionModalProps> = ({
                 <AlertTriangle className="h-4 w-4" />
                 <h4 className="text-sm font-semibold">Move to LOB</h4>
               </div>
-              <p className="text-sm font-semibold text-red-800/80">
+              <p className="text-sm font-semibold text-red-800">
                 Use this when the opportunity should exit the active pipeline and be tracked as loss of business.
               </p>
 

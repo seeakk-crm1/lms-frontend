@@ -233,7 +233,7 @@ const ApprovalModal: React.FC<ApprovalModalProps> = ({
                   </div>
                   <div className="mt-3 grid gap-3 sm:grid-cols-2">
                     <div className="sm:col-span-2">
-                      <div className="text-xs font-semibold text-red-700/80">
+                      <div className="text-xs font-semibold text-red-700">
                         LOB Reason
                       </div>
                       <div className="mt-1 text-sm font-semibold text-ink">
@@ -241,7 +241,7 @@ const ApprovalModal: React.FC<ApprovalModalProps> = ({
                       </div>
                     </div>
                     <div className="sm:col-span-2">
-                      <div className="text-xs font-semibold text-red-700/80">
+                      <div className="text-xs font-semibold text-red-700">
                         Description
                       </div>
                       <div className="mt-1 text-sm font-semibold text-ink whitespace-pre-wrap leading-relaxed">

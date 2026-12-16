@@ -161,7 +161,7 @@ export default function LeadImportPage() {
             : 'idle';
 
   return (
-    <div className="min-h-screen bg-canvas">
+    <div className="glass-page ui-backdrop min-h-screen">
     <div className="p-4 sm:p-6 max-w-7xl mx-auto h-[calc(100vh-64px)] overflow-y-auto">
       <div className="mb-8 flex items-center gap-4">
         <button
