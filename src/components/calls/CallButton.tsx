@@ -57,7 +57,7 @@ export const CallButton: React.FC<CallButtonProps> = ({
         onClick={handleClick}
         disabled={!hasPhone}
         title={hasPhone ? `Call ${phone}` : 'No phone number available'}
-        className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-control font-medium text-xs transition-colors ${
+        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full font-medium text-xs transition-colors ${
           hasPhone
             ? 'cursor-pointer bg-brand text-white hover:bg-brand-strong'
             : 'bg-gray-100 text-gray-500 cursor-not-allowed'
@@ -76,7 +76,7 @@ export const CallButton: React.FC<CallButtonProps> = ({
         onClick={handleClick}
         disabled={!hasPhone}
         title={hasPhone ? `Call ${phone}` : 'No phone number available'}
-        className={`inline-flex items-center justify-center gap-2 rounded-control font-medium transition-colors ${
+        className={`inline-flex items-center justify-center gap-2 rounded-full font-medium transition-colors ${
           hasPhone
             ? 'cursor-pointer bg-brand text-white hover:bg-brand-strong'
             : 'bg-gray-100 text-gray-500 cursor-not-allowed'
@@ -94,9 +94,9 @@ export const CallButton: React.FC<CallButtonProps> = ({
       onClick={handleClick}
       disabled={!hasPhone}
       title={hasPhone ? `Call ${phone}` : 'No phone number available'}
-      className={`inline-flex items-center justify-center rounded-control transition-colors ${
+      className={`inline-flex items-center justify-center rounded-full transition-colors ${
         hasPhone
-          ? 'cursor-pointer text-ink-soft hover:bg-gray-200/70 hover:text-ink'
+          ? 'cursor-pointer text-ink-soft hover:bg-accent-soft hover:text-emerald-800'
           : 'text-gray-400 cursor-not-allowed'
       } ${sizeClasses} ${className}`}
     >

@@ -1,7 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { Video, Phone } from 'lucide-react';
+import { CalendarDays, Video, Phone } from 'lucide-react';
 import useDashboardStore, { type Meeting } from '../../store/useDashboardStore';
 import useAuthStore from '../../store/useAuthStore';
 import { hasAnyPermission } from '../../utils/permission.util';
@@ -61,15 +60,18 @@ const CalendarWidget: React.FC = () => {
     }
 
     return (
-        <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.2 }}
-            className="ui-surface p-4 flex flex-col h-full"
+        <div
+            style={{ '--i': 8 } as React.CSSProperties}
+            className="ui-rise ui-surface p-4 flex flex-col h-full"
         >
             <div className="mb-4">
-                <h3 className="ui-section-title">Schedule</h3>
-                <p className="ui-hint mt-0.5">Today, {scheduleDateLabel || 'No date'}</p>
+                <div className="flex items-center gap-3">
+                    <span className="ui-icon-tile-soft"><CalendarDays size={18} aria-hidden="true" /></span>
+                    <div className="min-w-0">
+                        <h3 className="ui-section-title">Schedule</h3>
+                        <p className="ui-hint">Today, {scheduleDateLabel || 'No date'}</p>
+                    </div>
+                </div>
             </div>
 
             {meetings.length === 0 ? (
@@ -114,7 +116,7 @@ const CalendarWidget: React.FC = () => {
                     View full calendar
                 </button>
             </div>
-        </motion.div>
+        </div>
     );
 };
 

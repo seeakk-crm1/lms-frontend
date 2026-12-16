@@ -1,6 +1,5 @@
 import React from 'react';
-import { motion } from 'framer-motion';
-import { CheckCircle2 } from 'lucide-react';
+import { Activity, CheckCircle2 } from 'lucide-react';
 import useDashboardStore from '../../store/useDashboardStore';
 
 const RecentActivityWidget: React.FC = () => {
@@ -35,15 +34,18 @@ const RecentActivityWidget: React.FC = () => {
     }
 
     return (
-        <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.2 }}
-            className="ui-surface p-4 flex flex-col h-full"
+        <div
+            style={{ '--i': 6 } as React.CSSProperties}
+            className="ui-rise ui-surface p-4 flex flex-col h-full"
         >
             <div className="mb-4">
-                <h3 className="ui-section-title">Live Activity</h3>
-                <p className="ui-hint mt-0.5">Team updates</p>
+                <div className="flex items-center gap-3">
+                    <span className="ui-icon-tile-soft"><Activity size={18} aria-hidden="true" /></span>
+                    <div className="min-w-0">
+                        <h3 className="ui-section-title">Live Activity</h3>
+                        <p className="ui-hint">Team updates</p>
+                    </div>
+                </div>
             </div>
 
             {activities.length === 0 ? (
@@ -77,7 +79,7 @@ const RecentActivityWidget: React.FC = () => {
                 ))}
             </div>
             )}
-        </motion.div>
+        </div>
     );
 };
 

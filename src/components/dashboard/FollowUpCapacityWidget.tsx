@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
-import { AlertCircle, CheckCircle2 } from 'lucide-react';
+import { CalendarClock, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { getTodayFollowUpUtilization } from '../../services/followupSettings.api';
 
 type FollowUpUtilization = { count: number; limit: number; limitEnabled: boolean };
@@ -62,7 +61,7 @@ const FollowUpCapacityWidget: React.FC = () => {
   const pct = limit > 0 ? Math.min(100, Math.round((count / limit) * 100)) : 0;
   const isOverLimit = limitEnabled && count >= limit;
 
-  let barColor = 'bg-emerald-700';
+  let barColor = 'bg-linear-to-r from-accent to-emerald-700';
   let badgeBg = 'text-ink';
   if (isOverLimit) {
     barColor = 'bg-red-500';
@@ -73,12 +72,11 @@ const FollowUpCapacityWidget: React.FC = () => {
   }
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      className="ui-surface flex w-full flex-col justify-between gap-3 px-4 py-3 md:flex-row md:items-center"
+    <div
+      className="ui-rise ui-surface flex w-full flex-col justify-between gap-3 px-4 py-3 md:flex-row md:items-center"
     >
-      <div>
+      <div className="flex items-center gap-3">
+        <span className="ui-icon-tile-soft"><CalendarClock size={18} aria-hidden="true" /></span>
         <div>
           <h4 className="text-sm font-medium text-gray-900">Daily Follow-Up Capacity</h4>
           <p className="text-sm text-gray-600">
@@ -99,13 +97,11 @@ const FollowUpCapacityWidget: React.FC = () => {
               <span>Utilization</span>
               <span>{pct}%</span>
             </div>
-            <div className="w-full h-1.5 bg-gray-200 rounded-full overflow-hidden">
-              <motion.div
-                initial={{ width: 0 }}
-                animate={{ width: `${pct}%` }}
-                transition={{ duration: 0.4, ease: 'easeOut' }}
-                className={`h-full rounded-full ${barColor}`}
-              ></motion.div>
+            <div className="w-full h-2 bg-emerald-900/10 rounded-full overflow-hidden">
+              <div
+                style={{ width: `${pct}%` }}
+                className={`h-full origin-left animate-grow rounded-full ${barColor}`}
+              ></div>
             </div>
           </div>
         )}
@@ -115,7 +111,7 @@ const FollowUpCapacityWidget: React.FC = () => {
           Today's Follow-Ups: {count} {limitEnabled ? `/ ${limit}` : ''}
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 };
 

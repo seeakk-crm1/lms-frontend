@@ -1,10 +1,11 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { Layers } from 'lucide-react';
 import useDashboardStore, { PipelineData } from '../../store/useDashboardStore';
 import { useLeadStore } from '../../store/leadStore';
 import useAuthStore from '../../store/useAuthStore';
 import { hasAnyPermission } from '../../utils/permission.util';
+import { stageTone } from '../../utils/stageTone';
 import { toast } from 'react-hot-toast';
 
 const PipelineStages: React.FC = () => {
@@ -55,15 +56,18 @@ const PipelineStages: React.FC = () => {
     }
 
     return (
-        <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.2 }}
-            className="ui-surface p-4 flex flex-col h-[420px]"
+        <div
+            style={{ '--i': 3 } as React.CSSProperties}
+            className="ui-rise ui-surface p-4 flex flex-col h-[420px]"
         >
             <div className="mb-4">
-                <h3 className="ui-section-title">Pipeline Stages</h3>
-                <p className="ui-hint mt-0.5">Lead stage distribution and funnels</p>
+                <div className="flex items-center gap-3">
+                    <span className="ui-icon-tile-soft"><Layers size={18} aria-hidden="true" /></span>
+                    <div className="min-w-0">
+                        <h3 className="ui-section-title">Pipeline Stages</h3>
+                        <p className="ui-hint">Lead stage distribution and funnels</p>
+                    </div>
+                </div>
             </div>
             {pipelineData.length === 0 ? (
                 <div className="flex-1 flex items-center justify-center rounded-control bg-gray-50 px-4 text-center text-sm text-ink-soft">
@@ -84,19 +88,16 @@ const PipelineStages: React.FC = () => {
                             }}
                             role="button"
                             tabIndex={0}
-                            className="group cursor-pointer -mx-2 shrink-0 rounded-control p-2 outline-none transition-colors hover:bg-canvas focus-visible:ring-2 focus-visible:ring-emerald-500"
+                            className="group cursor-pointer -mx-2 shrink-0 rounded-control p-2 outline-none transition-colors hover:bg-white/80 focus-visible:ring-2 focus-visible:ring-emerald-500"
                         >
                             <div className="flex justify-between items-baseline gap-3 mb-1.5">
                                 <span className="truncate text-sm text-ink">{stage.name}</span>
                                 <span className="shrink-0 text-sm text-ink-soft tabular-nums">{stage.count} Leads</span>
                             </div>
-                            <div className="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden">
-                                <motion.div
-                                    initial={{ width: 0 }}
-                                    animate={{ width: `${stage.percent}%` }}
-                                    transition={{ duration: 0.4, ease: "easeOut" }}
-                                    className="h-full rounded-full"
-                                    style={{ backgroundColor: stage.color }}
+                            <div className="w-full h-2 bg-emerald-900/8 rounded-full overflow-hidden">
+                                <div
+                                    className="h-full origin-left animate-grow rounded-full"
+                                    style={{ width: `${stage.percent}%`, backgroundColor: stageTone(stage.color) }}
                                 />
                             </div>
                         </div>
@@ -104,7 +105,7 @@ const PipelineStages: React.FC = () => {
                 </div>
             </div>
             )}
-        </motion.div>
+        </div>
     );
 };
 

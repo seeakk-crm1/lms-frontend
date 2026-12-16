@@ -27,7 +27,9 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({
     };
 
     return (
-        <header className="h-14 bg-white border-b border-line flex items-center justify-between px-3 sm:px-5 shrink-0 relative z-30 w-full">
+        <header className="h-14 flex items-center justify-between px-3 sm:px-5 shrink-0 relative z-30 w-full">
+            {/* The glass is a layer of its own: on the header itself, its blur would trap the profile dialog. */}
+            <div className="ui-glass absolute inset-0 -z-10 border-b border-white/80 shadow-[0_8px_24px_-20px_rgb(18_54_31/0.5)]" aria-hidden="true" />
             {/* Left Section: Mobile Menu */}
             <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
                 {/* Mobile Hamburger (hidden on large screens) */}

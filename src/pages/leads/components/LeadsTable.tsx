@@ -55,7 +55,7 @@ interface LeadsTableProps {
 }
 
 
-const cellClass = 'ui-td group-hover:bg-gray-50';
+const cellClass = 'ui-td transition-colors duration-200 group-hover:bg-accent-faint';
 // Amounts are compared from row to row, so they line up on the right.
 const NUMERIC_COLUMNS = new Set(['total_amount', 'advance_amount']);
 
@@ -330,7 +330,7 @@ const LeadsTable: React.FC<LeadsTableProps> = ({
       case 'status':
         return (
           <span
-            className={`inline-flex rounded-[4px] px-1.5 py-0.5 text-xs font-medium ${
+            className={`inline-flex rounded-full px-1.5 py-0.5 text-xs font-medium ${
               lead.status === 'ACTIVE'
                 ? 'bg-accent-soft text-emerald-800'
                 : 'bg-gray-100 text-ink-soft'
@@ -386,7 +386,7 @@ const LeadsTable: React.FC<LeadsTableProps> = ({
   };
 
   return (
-    <div className="ui-surface overflow-hidden">
+    <div className="ui-surface ui-solid overflow-hidden">
       <div className="overflow-x-auto">
         <table className="ui-table min-w-[1050px]">
           <thead className="sticky top-0 z-10 bg-gray-50">
@@ -433,7 +433,7 @@ const LeadsTable: React.FC<LeadsTableProps> = ({
                     <span>{col.label}</span>
                     {renderHeaderFilter(col)}
                     {col.isSortable && (
-                      <span className="text-xs opacity-70">
+                      <span className="text-xs opacity-90">
                         {col.key === 'total_amount' ? (sortAmountDirection === 'asc' ? '↑' : sortAmountDirection === 'desc' ? '↓' : '↕') : ''}
                         {col.key === 'advance_amount' ? (sortAdvanceAmountDirection === 'asc' ? '↑' : sortAdvanceAmountDirection === 'desc' ? '↓' : '↕') : ''}
                         {col.key === 'last_remark' ? (sortRemarkDirection === 'asc' ? '↑' : sortRemarkDirection === 'desc' ? '↓' : '↕') : ''}

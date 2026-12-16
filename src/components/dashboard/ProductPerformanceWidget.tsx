@@ -22,6 +22,7 @@ import {
 } from '../../services/dashboard.api';
 import useDashboardStore from '../../store/useDashboardStore';
 import { formatCurrency } from '../../utils/currency';
+import { stageTone } from '../../utils/stageTone';
 import StageChip from '../common/StageChip';
 import LeadViewDrawer from '../../pages/leads/components/LeadViewDrawer';
 
@@ -130,9 +131,12 @@ export default function ProductPerformanceWidget() {
     <div className="ui-surface space-y-5 p-4">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h3 className="ui-section-title">Product Performance Analytics</h3>
-          <p className="ui-hint mt-0.5">Real-time performance of products across all leads.</p>
+        <div className="flex items-center gap-3">
+          <span className="ui-icon-tile-soft"><Package size={18} aria-hidden="true" /></span>
+          <div>
+            <h3 className="ui-section-title">Product Performance Analytics</h3>
+            <p className="ui-hint">Real-time performance of products across all leads.</p>
+          </div>
         </div>
 
         <button
@@ -191,7 +195,7 @@ export default function ProductPerformanceWidget() {
                           {prod.name}
                         </span>
                         {prod.code && (
-                          <span className="text-xs font-medium px-1.5 py-0.5 rounded-[4px] bg-gray-100 text-ink-soft">
+                          <span className="text-xs font-medium px-1.5 py-0.5 rounded-full bg-gray-100 text-ink-soft">
                             {prod.code}
                           </span>
                         )}
@@ -220,9 +224,9 @@ export default function ProductPerformanceWidget() {
                   </div>
 
                   {/* Horizontal Bar Chart Representation */}
-                  <div className="w-full bg-gray-200 h-1.5 rounded-full overflow-hidden relative flex">
+                  <div className="w-full bg-emerald-900/8 h-2 rounded-full overflow-hidden relative flex">
                     <div
-                      className="h-full bg-emerald-700 rounded-full"
+                      className="h-full origin-left animate-grow bg-linear-to-r from-accent to-emerald-700 rounded-full"
                       style={{ width: `${widthPct}%` }}
                     />
                   </div>
@@ -314,9 +318,9 @@ export default function ProductPerformanceWidget() {
                       <div
                         key={stg.id}
                         className="rounded-surface border px-3.5 py-2 text-xs font-medium flex items-center gap-2"
-                        style={{ borderColor: `${stg.color}30`, backgroundColor: `${stg.color}10` }}
+                        style={{ borderColor: 'var(--color-line)', backgroundColor: 'var(--color-accent-faint)' }}
                       >
-                        <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: stg.color }} />
+                        <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: stageTone(stg.color) }} />
                         <span className="text-ink">{stg.name}</span>
                         <span className="px-1.5 py-0.5 rounded-full bg-white text-gray-800 text-xs">
                           {stg.count} ({formatCurrency(stg.revenue)})

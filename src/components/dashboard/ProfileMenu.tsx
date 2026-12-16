@@ -89,8 +89,8 @@ const ProfileMenu: React.FC = () => {
           aria-label="Open profile menu"
           aria-haspopup="menu"
           aria-expanded={isMenuOpen}
-          className={`flex cursor-pointer items-center gap-2.5 rounded-control p-1 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-emerald-500 ${
-            isMenuOpen ? 'bg-gray-100' : 'hover:bg-gray-100'
+          className={`flex cursor-pointer items-center gap-2.5 rounded-full p-1 sm:pl-3 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-emerald-500 ${
+            isMenuOpen ? 'bg-white/80' : 'hover:bg-white/80'
           }`}
         >
           <div className="hidden min-w-0 sm:flex flex-col items-end">

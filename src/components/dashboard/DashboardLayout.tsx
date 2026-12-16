@@ -56,7 +56,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
     }, [mobileMenuOpen, closeMobileMenu]);
 
     return (
-        <div className="app-shell h-screen w-full bg-canvas flex overflow-hidden font-sans text-gray-900 selection:bg-emerald-200 selection:text-emerald-900 print:h-auto print:overflow-visible print:bg-white print:static">
+        <div className="app-shell h-screen w-full ui-backdrop flex overflow-hidden font-sans text-gray-900 selection:bg-emerald-200 selection:text-emerald-900 print:h-auto print:overflow-visible print:bg-white print:static">
             {/* Desktop Sidebar */}
             {/* The rail keeps its width while the open panel covers the page, so the page does not move. */}
             <div
@@ -67,7 +67,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
                 <aside
                     ref={panelRef}
                     style={{ zIndex: isSidebarOpen && !isPinned ? OVERLAY_Z_INDEX.DROPDOWN : 20 }}
-                    className={`absolute inset-y-0 left-0 overflow-hidden transition-[width] duration-200 motion-reduce:transition-none ${
+                    className={`absolute inset-y-0 left-0 overflow-hidden rounded-r-3xl transition-[width] duration-200 motion-reduce:transition-none ${
                         isSidebarOpen ? 'w-64' : 'w-16'
                     } ${isSidebarOpen && !isPinned ? 'shadow-float' : ''}`}
                 >
@@ -88,14 +88,14 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
-                            className="fixed inset-0 bg-gray-900/50 z-40 lg:hidden"
+                            className="fixed inset-0 bg-emerald-950/45 z-40 lg:hidden"
                             onClick={closeMobileMenu}
                         />
                         <motion.div
                             initial={{ x: '-100%' }}
                             animate={{ x: 0 }}
                             exit={{ x: '-100%' }}
-                            transition={{ type: 'spring', damping: 25, stiffness: 200 }}
+                            transition={{ duration: 0.25, ease: 'easeOut' }}
                             className="fixed inset-y-0 left-0 z-50 lg:hidden"
                         >
                             <DashboardSidebar isMobile isOpen onNavigate={closeMobileMenu} />

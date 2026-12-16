@@ -145,8 +145,11 @@ const findActiveGroup = (pathname: string): string | undefined =>
         .find((item) => item.subItems?.some((sub) => isSubItemActive(sub.path, pathname)))?.label;
 
 // The icon keeps its place in the rail and in the open panel; only the text next to it appears.
-const iconCellClass = 'flex h-10 w-10 lg:h-9 shrink-0 items-center justify-center';
-// The only use of the leaf green in the menu: a short bar in front of the current page.
+const iconCellClass = 'flex h-10 w-10 shrink-0 items-center justify-center lg:h-9';
+// A glass bubble; on the current page it carries the leaf green of the logo.
+const iconBubbleClass =
+    'flex h-8 w-8 items-center justify-center rounded-[10px] transition-[background-color,box-shadow,color] duration-200';
+// A short bar in front of the current page inside an open group.
 const activeMarkClass =
     'before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:bg-accent';
 const focusClass = 'outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white';
@@ -190,14 +193,22 @@ const MenuItem: React.FC<MenuItemProps> = ({ item, isOpen, isActive, isExpanded,
                 aria-label={item.label}
                 aria-expanded={hasSubItems ? isOpen && isExpanded : undefined}
                 aria-current={isActive && !hasSubItems ? 'page' : undefined}
-                className={`relative flex w-full cursor-pointer items-center rounded-control text-left text-sm font-medium transition-colors ${focusClass} ${
+                className={`group relative flex w-full cursor-pointer items-center rounded-control text-left text-sm font-medium transition-colors duration-200 ${focusClass} ${
                     isHighlighted
-                        ? `bg-white/10 text-white ${activeMarkClass}`
-                        : `${isActive ? 'text-white' : 'text-emerald-200'} hover:bg-white/5 hover:text-white`
+                        ? 'bg-white/14 text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.18)]'
+                        : `${isActive ? 'text-white' : 'text-emerald-100'} hover:bg-white/8 hover:text-white`
                 }`}
             >
                 <span className={iconCellClass}>
-                    <item.icon size={20} aria-hidden="true" />
+                    <span
+                        className={`${iconBubbleClass} ${
+                            isHighlighted
+                                ? 'bg-linear-145 from-[#a5dc7d] to-accent text-emerald-950 shadow-[0_6px_16px_-6px_rgb(110_188_67/0.8)]'
+                                : 'bg-white/8'
+                        }`}
+                    >
+                        <item.icon size={18} aria-hidden="true" />
+                    </span>
                 </span>
                 {isOpen && (
                     <>
@@ -238,8 +249,8 @@ const MenuItem: React.FC<MenuItemProps> = ({ item, isOpen, isActive, isExpanded,
                                         aria-current={isSubActive ? 'page' : undefined}
                                         className={`block w-full cursor-pointer truncate relative rounded-control px-3 py-2 text-left text-sm transition-colors lg:py-1.5 ${focusClass} ${
                                             isSubActive
-                                                ? `bg-white/10 font-medium text-white ${activeMarkClass}`
-                                                : 'text-emerald-200 hover:bg-white/5 hover:text-white'
+                                                ? `bg-white/14 font-medium text-white ${activeMarkClass}`
+                                                : 'text-emerald-100 hover:bg-white/8 hover:text-white'
                                         }`}
                                     >
                                         {sub.label}
@@ -339,7 +350,7 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
     return (
         <div
             id={isMobile ? 'mobile-dashboard-sidebar' : undefined}
-            className={`flex h-full flex-col overflow-hidden bg-rail select-none ${isMobile ? 'w-[85vw] max-w-[300px]' : 'w-full'}`}
+            className={`flex h-full flex-col overflow-hidden ui-rail select-none ${isMobile ? 'w-[85vw] max-w-[300px] rounded-r-3xl' : 'w-full rounded-r-3xl'}`}
         >
             <div className="flex shrink-0 items-center border-b border-white/10 px-3 pb-3">
                 <WorkspaceBrandMenu isCollapsed={!isOpen} isMobile={isMobile} />
@@ -385,7 +396,7 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
                         {sectionIndex > 0 && (
                             <div className="flex h-7 items-center">
                                 {isOpen ? (
-                                    <h3 className="truncate px-2.5 text-xs text-emerald-300">{section.title}</h3>
+                                    <h3 className="truncate px-2.5 text-xs text-emerald-200">{section.title}</h3>
                                 ) : (
                                     <div className="mx-2.5 h-px flex-1 bg-white/10" />
                                 )}
@@ -425,7 +436,7 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
                     <>
                         <div className="min-w-0 flex-1 pr-1 pl-1">
                             <p className="truncate text-sm font-medium text-white">{user?.name || 'User'}</p>
-                            <p className="truncate text-xs text-emerald-300 capitalize">
+                            <p className="truncate text-xs text-emerald-200 capitalize">
                                 {typeof user?.role === 'string' ? user.role : user?.role?.name || 'Member'}
                             </p>
                         </div>

@@ -2,14 +2,21 @@ import React, { memo, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   Building2,
+  CalendarClock,
+  ContactRound,
   History,
+  type LucideIcon,
   Mail,
   MapPin,
+  MessageSquareText,
   Pencil,
   Phone,
   Share2,
+  SlidersHorizontal,
   Star,
   Tag,
+  Wallet,
+  Workflow,
   X,
 } from 'lucide-react';
 import { format } from 'date-fns';
@@ -44,6 +51,15 @@ const tabs = [
 ] as const;
 
 import { formatCurrency } from '../../../utils/currency';
+
+const SectionHeading: React.FC<{ icon: LucideIcon; title: string; className?: string }> = ({ icon: Icon, title, className = '' }) => (
+  <div className={`flex items-center gap-2.5 ${className}`}>
+    <span className="ui-icon-tile-soft h-8 w-8">
+      <Icon className="h-4 w-4" aria-hidden="true" />
+    </span>
+    <h3 className="ui-section-title">{title}</h3>
+  </div>
+);
 
 const DetailRow: React.FC<{ label: string; value: React.ReactNode }> = ({ label, value }) => (
   <div className="flex items-start gap-4 py-1">
@@ -172,7 +188,7 @@ const LeadViewDrawer: React.FC<LeadViewDrawerProps> = ({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="absolute inset-0 bg-gray-900/50"
+            className="absolute inset-0 bg-emerald-950/45 lg:backdrop-blur-[3px]"
             aria-label="Close lead details"
           />
 
@@ -180,20 +196,20 @@ const LeadViewDrawer: React.FC<LeadViewDrawerProps> = ({
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
-            transition={{ type: 'spring', stiffness: 280, damping: 30 }}
-            className="relative flex h-full w-full max-w-lg flex-col overflow-hidden border-l border-line bg-white shadow-float"
+            transition={{ duration: 0.25, ease: 'easeOut' }}
+            className="relative flex h-full w-full max-w-lg flex-col overflow-hidden border-l border-white/80 bg-canvas shadow-float sm:rounded-l-3xl"
             role="dialog"
             aria-modal="true"
             aria-labelledby="lead-view-title"
           >
-            <div className="border-b border-line px-5 pt-4">
+            <div className="border-b border-line bg-white/95 px-5 pt-5">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex min-w-0 flex-1 items-center gap-3">
                   <LeadAvatar
                     name={resolvedLead?.name}
                     imageUrl={getImageUrl(resolvedLead?.profileImageThumbnail || resolvedLead?.profileImageUrl)}
-                    className="h-10 w-10"
-                    textClassName="text-base"
+                    className="h-12 w-12"
+                    textClassName="text-lg"
                   />
                   <div className="min-w-0">
                     <p className="text-xs text-ink-faint">{isClosedLead ? 'Closed lead' : 'Lead details'}</p>
@@ -210,7 +226,7 @@ const LeadViewDrawer: React.FC<LeadViewDrawerProps> = ({
                     <button
                       type="button"
                       onClick={() => onToggleStar?.(resolvedLead)}
-                      className={`rounded-control p-1.5 transition-colors hover:bg-amber-50 ${
+                      className={`rounded-full p-1.5 transition-colors hover:bg-amber-50 ${
                         resolvedLead.isStarred ? 'text-amber-500' : 'text-gray-400 hover:text-amber-500'
                       }`}
                       aria-label={resolvedLead.isStarred ? `Unstar ${resolvedLead.name}` : `Star ${resolvedLead.name}`}
@@ -249,7 +265,7 @@ const LeadViewDrawer: React.FC<LeadViewDrawerProps> = ({
               </div>
             </div>
 
-            <div className="flex-1 overflow-y-auto bg-white">
+            <div className="flex-1 overflow-y-auto">
               {isLoading || !resolvedLead ? (
                 <div className="space-y-3 p-5">
                   {Array.from({ length: 5 }).map((_, index) => (
@@ -257,15 +273,15 @@ const LeadViewDrawer: React.FC<LeadViewDrawerProps> = ({
                   ))}
                 </div>
               ) : activeTab === 'overview' ? (
-                <div className="divide-y divide-line">
-                  <section className="px-5 py-4">
+                <div className="space-y-3 p-4">
+                  <section className="ui-surface ui-solid px-4 py-4">
                     <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                      <h3 className="ui-section-title">Contact</h3>
+                      <SectionHeading icon={ContactRound} title="Contact" />
                       {canShareContact && !resolvedLead.deletedAt && (
                         <button
                           type="button"
                           onClick={() => setIsShareModalOpen(true)}
-                          className="inline-flex cursor-pointer items-center gap-1.5 rounded-control px-2 py-1 text-sm font-medium text-emerald-700 transition-colors hover:bg-gray-100"
+                          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 text-sm font-medium text-emerald-700 transition-colors hover:bg-accent-soft"
                           aria-label="Share Contact to WhatsApp"
                         >
                           <Share2 className="h-4 w-4" />
@@ -318,8 +334,8 @@ const LeadViewDrawer: React.FC<LeadViewDrawerProps> = ({
                     </div>
                   </section>
 
-                  <section className="px-5 py-4">
-                    <h3 className="ui-section-title mb-2">Next follow-up</h3>
+                  <section className="ui-surface ui-solid px-4 py-4">
+                    <SectionHeading icon={CalendarClock} title="Next follow-up" className="mb-3" />
                     <div className="flex flex-wrap items-center gap-2">
                       <FollowUpBadge value={resolvedLead.nextFollowUpAt || null} />
                       <WhatsAppActionButton
@@ -349,16 +365,16 @@ const LeadViewDrawer: React.FC<LeadViewDrawerProps> = ({
                     ) : null}
                   </section>
 
-                  <section className="px-5 py-4">
-                    <h3 className="ui-section-title mb-2">Remarks</h3>
+                  <section className="ui-surface ui-solid px-4 py-4">
+                    <SectionHeading icon={MessageSquareText} title="Remarks" className="mb-3" />
                     <p className="whitespace-pre-wrap text-sm leading-relaxed text-gray-700">
                       {resolvedLead.remarks?.trim() || 'No remarks available.'}
                     </p>
                   </section>
 
                   {resolvedLead.dynamicValues?.length ? (
-                    <section className="px-5 py-4">
-                      <h3 className="ui-section-title mb-2">Advanced fields</h3>
+                    <section className="ui-surface ui-solid px-4 py-4">
+                      <SectionHeading icon={SlidersHorizontal} title="Advanced fields" className="mb-3" />
                       <dl>
                         {resolvedLead.dynamicValues.map((entry) => (
                           <DetailRow
@@ -371,8 +387,8 @@ const LeadViewDrawer: React.FC<LeadViewDrawerProps> = ({
                     </section>
                   ) : null}
 
-                  <section className="px-5 py-4">
-                    <h3 className="ui-section-title mb-1">Pipeline</h3>
+                  <section className="ui-surface ui-solid px-4 py-4">
+                    <SectionHeading icon={Workflow} title="Pipeline" className="mb-3" />
                     <dl>
                       <DetailRow
                         label="Assigned to"
@@ -424,8 +440,8 @@ const LeadViewDrawer: React.FC<LeadViewDrawerProps> = ({
                     </dl>
                   </section>
 
-                  <section className="px-5 py-4">
-                    <h3 className="ui-section-title mb-2">Revenue</h3>
+                  <section className="ui-surface ui-solid px-4 py-4">
+                    <SectionHeading icon={Wallet} title="Revenue" className="mb-3" />
                     <div>
                         <p className="text-sm text-ink-faint">Expected</p>
                         <p className="text-base font-semibold tabular-nums text-ink">
@@ -450,7 +466,7 @@ const LeadViewDrawer: React.FC<LeadViewDrawerProps> = ({
                   </section>
 
                   {!isClosedLead && resolvedLead.slaState ? (
-                    <section className="bg-amber-50 px-5 py-3">
+                    <section className="rounded-surface border border-amber-200 bg-amber-50 px-4 py-3">
                       <div className="flex items-center gap-2 text-amber-800">
                         <Tag className="h-4 w-4" />
                         <p className="text-sm font-medium">
@@ -461,7 +477,7 @@ const LeadViewDrawer: React.FC<LeadViewDrawerProps> = ({
                   ) : null}
                 </div>
               ) : (
-                <div className="divide-y divide-line px-5">
+                <div className="ui-surface ui-solid m-4 divide-y divide-line px-4">
                   {timeline.length === 0 ? (
                     <p className="py-10 text-center text-sm text-ink-faint">
                       No activity recorded yet.
@@ -490,7 +506,7 @@ const LeadViewDrawer: React.FC<LeadViewDrawerProps> = ({
             </div>
 
             {resolvedLead && !isLoading && onEdit && !isClosedLead && !resolvedLead.deletedAt ? (
-              <div className="border-t border-line bg-white px-5 py-3">
+              <div className="border-t border-line bg-white/95 px-5 py-3">
                 <button
                   type="button"
                   onClick={() => onEdit(resolvedLead)}

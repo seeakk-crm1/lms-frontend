@@ -1,6 +1,7 @@
 import React from 'react';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
-import { motion } from 'framer-motion';
+import { TrendingUp } from 'lucide-react';
+import { prefersReducedMotion } from '../../utils/reducedMotion';
 import useDashboardStore from '../../store/useDashboardStore';
 
 const LeadGrowthChart: React.FC = () => {
@@ -35,16 +36,19 @@ const LeadGrowthChart: React.FC = () => {
     }
 
     return (
-        <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.2 }}
-            className="ui-surface p-4 flex min-w-0 flex-col col-span-1 lg:col-span-2 relative overflow-hidden h-[420px]"
+        <div
+            style={{ '--i': 2 } as React.CSSProperties}
+            className="ui-rise ui-surface p-4 flex min-w-0 flex-col col-span-1 lg:col-span-2 relative overflow-hidden h-[420px]"
         >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-4 z-10 gap-4">
                     <div>
-                        <h3 className="ui-section-title">Growth Velocity — Lead Acquisition</h3>
-                        <p className="ui-hint mt-0.5">Daily new lead generation volume</p>
+                        <div className="flex items-center gap-3">
+                            <span className="ui-icon-tile-soft"><TrendingUp size={18} aria-hidden="true" /></span>
+                            <div className="min-w-0">
+                                <h3 className="ui-section-title">Growth Velocity — Lead Acquisition</h3>
+                                <p className="ui-hint">Daily new lead generation volume</p>
+                            </div>
+                        </div>
                     </div>
                     <div className="ui-segment h-8 self-start">
                     {filters.map(({ label, value }) => (
@@ -69,16 +73,22 @@ const LeadGrowthChart: React.FC = () => {
                 ) : (
                 <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                     <AreaChart data={leadGrowthData} margin={{ top: 0, right: 0, left: -20, bottom: 0 }}>
-                        <CartesianGrid vertical={false} stroke="#e5e7eb" />
-                        <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#6a7282', fontSize: 12 }} dy={10} />
-                        <YAxis axisLine={false} tickLine={false} tick={{ fill: '#6a7282', fontSize: 12 }} />
-                        <Tooltip contentStyle={{ borderRadius: '6px', border: '1px solid #e5e7eb', boxShadow: 'none', padding: '8px 12px', fontSize: 14 }} itemStyle={{ color: 'var(--color-emerald-700)' }} cursor={{ stroke: '#9ca3af', strokeWidth: 1 }} />
-                        <Area type="monotone" dataKey="leads" stroke="var(--color-emerald-700)" strokeWidth={2} fillOpacity={0.08} fill="var(--color-emerald-700)" animationDuration={400} animationEasing="ease-in-out" />
+                        <defs>
+                            <linearGradient id="lead-growth" x1="0" x2="0" y1="0" y2="1">
+                                <stop offset="0%" stopColor="var(--color-accent)" stopOpacity={0.45} />
+                                <stop offset="100%" stopColor="var(--color-accent)" stopOpacity={0.02} />
+                            </linearGradient>
+                        </defs>
+                        <CartesianGrid vertical={false} stroke="var(--color-gray-200)" />
+                        <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: 'var(--color-gray-500)', fontSize: 12 }} dy={10} />
+                        <YAxis axisLine={false} tickLine={false} tick={{ fill: 'var(--color-gray-500)', fontSize: 12 }} />
+                        <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid var(--color-gray-200)', boxShadow: 'var(--shadow-float)', padding: '8px 12px', fontSize: 14 }} itemStyle={{ color: 'var(--color-emerald-700)' }} cursor={{ stroke: '#9ca3af', strokeWidth: 1 }} />
+                        <Area type="monotone" dataKey="leads" stroke="var(--color-emerald-700)" strokeWidth={2.5} fill="url(#lead-growth)" isAnimationActive={!prefersReducedMotion()} animationDuration={300} animationEasing="ease-in-out" />
                     </AreaChart>
                 </ResponsiveContainer>
                 )}
             </div>
-        </motion.div>
+        </div>
     );
 };
 

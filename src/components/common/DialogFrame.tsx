@@ -59,7 +59,7 @@ const DialogFrame: React.FC<DialogFrameProps> = ({
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         onClick={onDismiss}
-        className="absolute inset-0 bg-gray-900/50"
+        className="absolute inset-0 bg-emerald-950/45 lg:backdrop-blur-[3px]"
       />
       <motion.div
         ref={panelRef}

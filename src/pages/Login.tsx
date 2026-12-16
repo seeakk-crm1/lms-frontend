@@ -108,22 +108,22 @@ const Login = () => {
         <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ duration: 0.5 }}
-            className="min-h-[100dvh] bg-white flex flex-col lg:flex-row overflow-x-hidden"
+            transition={{ duration: 0.2 }}
+            className="glass-page ui-backdrop min-h-[100dvh] flex flex-col lg:flex-row overflow-x-hidden"
         >
             {/* Left Column - Graphic/Branding */}
             <motion.div
-                initial={{ x: -100, opacity: 0 }}
+                initial={{ x: -24, opacity: 0 }}
                 animate={{ x: 0, opacity: 1 }}
-                transition={{ duration: 0.7, ease: "easeOut" }}
-                className="hidden lg:flex w-1/2 bg-emerald-500 relative flex-col justify-between py-12 px-8 xl:px-12 overflow-hidden"
+                transition={{ duration: 0.3, ease: "easeOut" }}
+                className="hidden lg:flex w-1/2 ui-rail rounded-r-[40px] relative flex-col justify-between py-12 px-8 xl:px-12 overflow-hidden"
             >
                 {/* Background Decorative Rings */}
-                <div className="absolute top-[-10%] right-[-10%] w-[500px] h-[500px] border-[40px] border-emerald-400/30 rounded-full blur-3xl" />
-                <div className="absolute bottom-[-10%] left-[-10%] w-[600px] h-[600px] bg-emerald-600/20 rounded-full blur-3xl" />
+                <div className="absolute top-[-10%] right-[-10%] w-[500px] h-[500px] bg-accent/25 rounded-full blur-3xl" />
+                <div className="absolute bottom-[-10%] left-[-10%] w-[600px] h-[600px] bg-accent/15 rounded-full blur-3xl" />
 
                 <div className="relative z-10">
-                    <Link to="/" className="inline-flex items-center justify-center rounded-2xl bg-white/95 px-4 py-2 shadow-sm">
+                    <Link to="/" className="inline-flex items-center justify-center rounded-full bg-white/95 px-6 py-2.5 shadow-sm">
                         <BrandLogo alt="Seeakk" imgClassName="object-center" />
                     </Link>
                 </div>
@@ -132,14 +132,14 @@ const Login = () => {
                 <div className="relative z-10 w-full max-w-lg mx-auto transform translate-x-4 xl:translate-x-12">
 
                     {/* Main Glass Panel */}
-                    <div className="bg-emerald-400/40 backdrop-blur-xl border border-emerald-300/50 rounded-2xl p-6 shadow-2xl relative">
+                    <div className="bg-white/12 backdrop-blur-xl border border-white/25 rounded-[28px] p-6 shadow-2xl relative">
 
                         {/* Top Bar inside glass */}
                         <div className="flex items-center gap-4 mb-6">
-                            <div className="w-3 h-3 rounded-full bg-red-400"></div>
-                            <div className="px-4 py-2 bg-emerald-500/50 rounded-lg flex items-center gap-2 w-48">
+                            <div className="w-3 h-3 rounded-full bg-accent"></div>
+                            <div className="px-4 py-2 bg-white/12 rounded-full flex items-center gap-2 w-48">
                                 <Search size={14} className="text-emerald-100" />
-                                <div className="w-24 h-1.5 bg-emerald-300/50 rounded-full"></div>
+                                <div className="w-24 h-1.5 bg-white/35 rounded-full"></div>
                             </div>
                         </div>
 
@@ -147,54 +147,54 @@ const Login = () => {
                         <div className="grid grid-cols-2 gap-4">
 
                             {/* Customers Card */}
-                            <div className="bg-white rounded-xl p-4 shadow-sm flex flex-col gap-2">
+                            <div className="bg-white/95 rounded-2xl p-4 shadow-sm flex flex-col gap-2">
                                 <div className="flex items-center gap-3">
-                                    <div className="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-500">
+                                    <div className="ui-icon-tile h-9 w-9 shrink-0">
                                         <Users size={16} />
                                     </div>
                                     <div>
-                                        <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Total Customers</p>
+                                        <p className="text-[11px] font-medium text-gray-500">Total Customers</p>
                                         <div className="flex items-baseline gap-2">
                                             <h4 className="text-lg font-bold text-gray-900">12,842</h4>
-                                            <span className="text-xs font-bold text-emerald-500">+14%</span>
+                                            <span className="text-xs font-semibold text-emerald-700">+14%</span>
                                         </div>
                                     </div>
                                 </div>
                             </div>
 
                             {/* Revenue Overview Chart */}
-                            <div className="bg-white rounded-xl p-4 shadow-sm row-span-2 flex flex-col">
-                                <p className="text-[10px] font-bold text-gray-800 uppercase tracking-wider mb-4">Revenue Overview</p>
+                            <div className="bg-white/95 rounded-2xl p-4 shadow-sm row-span-2 flex flex-col">
+                                <p className="text-xs font-semibold text-gray-900 mb-4">Revenue Overview</p>
                                 <div className="flex-grow flex items-end">
                                     <svg className="w-full h-24 overflow-visible" viewBox="0 0 100 50">
-                                        <path d="M0,35 Q15,25 30,30 T50,20 T75,25 T100,5" fill="none" stroke="#10b981" strokeWidth="2" strokeLinecap="round" />
-                                        <path d="M0,35 Q15,25 30,30 T50,20 T75,25 T100,5 L100,50 L0,50 Z" fill="url(#gradient)" opacity="0.2" />
+                                        <path d="M0,35 Q15,25 30,30 T50,20 T75,25 T100,5" fill="none" stroke="var(--color-emerald-700)" strokeWidth="2" strokeLinecap="round" />
+                                        <path d="M0,35 Q15,25 30,30 T50,20 T75,25 T100,5 L100,50 L0,50 Z" fill="url(#gradient)" opacity="0.45" />
                                         <defs>
                                             <linearGradient id="gradient" x1="0" x2="0" y1="0" y2="1">
-                                                <stop offset="0%" stopColor="#10b981" />
-                                                <stop offset="100%" stopColor="transparent" />
+                                                <stop offset="0%" stopColor="var(--color-accent)" />
+                                                <stop offset="100%" stopColor="var(--color-accent)" stopOpacity="0" />
                                             </linearGradient>
                                         </defs>
                                     </svg>
                                 </div>
                                 <div className="flex justify-between items-center mt-4">
-                                    <span className="text-[10px] text-gray-400 font-medium">Avg. Deal Size</span>
+                                    <span className="text-[11px] text-gray-500 font-medium">Avg. Deal Size</span>
                                     <span className="text-xs font-bold text-gray-900">$4,290</span>
                                 </div>
                             </div>
 
                             {/* Recent Activity Card */}
-                            <div className="bg-white rounded-xl p-4 shadow-sm h-[140px]">
+                            <div className="bg-white/95 rounded-2xl p-4 shadow-sm h-[140px]">
                                 <div className="flex justify-between items-center mb-4">
-                                    <p className="text-[10px] font-bold text-gray-800 uppercase tracking-wider">Recent Activity</p>
-                                    <span className="text-[9px] bg-red-100 text-red-600 px-1.5 py-0.5 rounded font-bold">Live</span>
+                                    <p className="text-xs font-semibold text-gray-900">Recent Activity</p>
+                                    <span className="text-[11px] bg-accent-soft text-emerald-800 px-2 py-0.5 rounded-full font-medium">Live</span>
                                 </div>
                                 <div className="space-y-3">
                                     {[1, 2, 3].map((i) => (
                                         <div key={i} className="flex items-center gap-3">
-                                            <img src={`https://i.pravatar.cc/100?img=${i + 10}`} className="w-6 h-6 rounded-full" />
+                                            <span className="ui-avatar h-6 w-6"><Users size={12} aria-hidden="true" /></span>
                                             <div className="w-16 h-1.5 bg-gray-100 rounded-full"></div>
-                                            <div className="ml-auto w-3 h-3 border-2 border-gray-300 rounded flex items-center justify-center">
+                                            <div className="ml-auto w-3 h-3 border-2 border-gray-300 rounded-full flex items-center justify-center">
                                                 <div className="w-1 h-1 bg-emerald-500 rounded-full opacity-50"></div>
                                             </div>
                                         </div>
@@ -208,13 +208,13 @@ const Login = () => {
                         <motion.div
                             animate={{ y: [0, -5, 0] }}
                             transition={{ repeat: Infinity, duration: 4, ease: "easeInOut" }}
-                            className="absolute -top-6 -right-6 bg-white p-3 rounded-xl shadow-xl flex items-center gap-3"
+                            className="absolute -top-6 -right-6 bg-white/95 p-3 rounded-2xl shadow-float flex items-center gap-3"
                         >
-                            <div className="w-8 h-8 rounded-full bg-emerald-500 flex items-center justify-center text-white">
+                            <div className="ui-icon-tile h-9 w-9">
                                 <TrendingUp size={16} />
                             </div>
                             <div>
-                                <p className="text-[9px] text-gray-400 font-medium">Conversion Rate</p>
+                                <p className="text-[11px] text-gray-500 font-medium">Conversion Rate</p>
                                 <p className="text-sm font-bold text-gray-900">32.4%</p>
                             </div>
                         </motion.div>
@@ -222,11 +222,11 @@ const Login = () => {
                         <motion.div
                             animate={{ y: [0, 5, 0] }}
                             transition={{ repeat: Infinity, duration: 5, ease: "easeInOut", delay: 1 }}
-                            className="absolute -bottom-8 -left-8 bg-white p-4 rounded-xl shadow-xl w-48"
+                            className="absolute -bottom-8 -left-8 bg-white/95 p-4 rounded-2xl shadow-float w-48"
                         >
                             <div className="flex items-center gap-2 mb-2">
-                                <Calendar size={14} className="text-emerald-500" />
-                                <p className="text-[10px] font-bold text-gray-800">Upcoming Meetings</p>
+                                <Calendar size={14} className="text-emerald-700" />
+                                <p className="text-xs font-semibold text-gray-900">Upcoming Meetings</p>
                             </div>
                             <div className="w-full h-1.5 bg-gray-100 rounded-full mb-1"></div>
                             <div className="w-2/3 h-1.5 bg-gray-100 rounded-full"></div>
@@ -237,7 +237,7 @@ const Login = () => {
 
                 <div className="relative z-10 pt-16">
                     <div className="flex justify-end pr-10">
-                        <div className="inline-flex items-center justify-center rounded-2xl bg-white/20 px-4 py-2 backdrop-blur-sm">
+                        <div className="inline-flex items-center justify-center rounded-full border border-white/20 bg-white/12 px-6 py-2.5">
                             <BrandLogo tone="white" alt="Seeakk" imgClassName="object-center" />
                         </div>
                     </div>
@@ -246,34 +246,34 @@ const Login = () => {
 
             {/* Right Column - Login Form */}
             <motion.div
-                initial={{ opacity: 0, y: 40 }}
+                initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.7, delay: 0.3, ease: "easeOut" }}
+                transition={{ duration: 0.3, delay: 0.08, ease: "easeOut" }}
                 className="w-full lg:w-1/2 min-h-[100dvh] lg:min-h-0 flex items-center justify-center px-4 py-8 sm:p-12 relative overflow-y-auto overflow-x-hidden"
             >
                 {/* Desktop Back Button */}
                 <Link
                     to="/"
-                    className="hidden lg:inline-flex items-center gap-2 px-4 py-2 bg-white/90 hover:bg-white border border-slate-200/80 rounded-full text-xs font-bold text-slate-700 hover:text-emerald-600 shadow-sm hover:shadow transition-all duration-200 group active:scale-95 absolute top-6 left-6 z-30"
+                    className="hidden lg:inline-flex items-center gap-2 px-4 py-2 bg-white/70 hover:bg-white border border-white/80 rounded-full text-sm font-medium text-gray-700 hover:text-emerald-800 shadow-sm hover:shadow transition-all duration-200 group active:scale-95 absolute top-6 left-6 z-30"
                 >
-                    <ArrowRight className="w-4 h-4 rotate-180 group-hover:-translate-x-0.5 transition-transform text-slate-400 group-hover:text-emerald-600" />
+                    <ArrowRight className="w-4 h-4 rotate-180 group-hover:-translate-x-0.5 transition-transform text-gray-500 group-hover:text-emerald-700" />
                     <span>Back to Landing</span>
                 </Link>
 
-                <div className="w-full max-w-md mx-auto">
+                <div className="ui-glass w-full max-w-md mx-auto rounded-[28px] border border-white/80 p-5 shadow-float sm:p-9">
 
                     {/* Mobile Header (Visible only on small screens) */}
                     <div className="lg:hidden flex items-center justify-between mb-8 sm:mb-10 w-full">
-                        <Link to="/" className="flex items-center gap-1 sm:gap-2 text-gray-500 hover:text-[#22c55e] transition-colors font-medium text-xs sm:text-sm whitespace-nowrap">
+                        <Link to="/" className="flex items-center gap-1 sm:gap-2 text-gray-600 hover:text-emerald-700 transition-colors font-medium text-xs sm:text-sm whitespace-nowrap">
                             <ArrowRight className="rotate-180" size={16} />
                             <span>Back home</span>
                         </Link>
                         <BrandLogo alt="Seeakk" className="flex-shrink-0" imgClassName="object-center" />
                     </div>
 
-                    <div className="mb-10 text-center sm:text-left">
-                        <h1 className="text-[32px] font-extrabold text-gray-900 mb-2 tracking-tight">Welcome Back</h1>
-                        <p className="text-[15px] text-gray-500 font-medium">Please enter your details to sign in to your account.</p>
+                    <div className="mb-7 text-center sm:text-left">
+                        <h1 className="text-3xl font-semibold text-gray-900 mb-2 tracking-tight">Welcome Back</h1>
+                        <p className="text-[15px] text-gray-600">Please enter your details to sign in to your account.</p>
                         {sessionNotice ? (
                             <p className="mt-3 text-sm font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
                                 {sessionNotice}
@@ -281,21 +281,21 @@ const Login = () => {
                         ) : null}
                     </div>
 
-                    <div className="w-full mb-8 flex justify-center">
+                    <div className="w-full mb-6 flex justify-center">
                         <GoogleSignInButton />
                     </div>
 
-                    <div className="flex items-center mb-8 w-full gap-2">
+                    <div className="flex items-center mb-6 w-full gap-2">
                         <div className="flex-grow h-px bg-gray-200"></div>
-                        <span className="text-[10px] sm:text-[11px] flex-shrink-0 font-bold text-gray-400 uppercase tracking-wider sm:tracking-widest text-center">OR CONTINUE WITH EMAIL</span>
+                        <span className="text-[10px] sm:text-[11px] flex-shrink-0 font-medium text-gray-500 uppercase tracking-wider text-center">OR CONTINUE WITH EMAIL</span>
                         <div className="flex-grow h-px bg-gray-200"></div>
                     </div>
-                    <form className="space-y-6" onSubmit={handleLogin}>
+                    <form className="space-y-5" onSubmit={handleLogin}>
                         <div>
-                            <label className="block text-sm font-bold text-gray-900 mb-2">Email Address</label>
+                            <label className="block text-sm font-medium text-gray-900 mb-2">Email Address</label>
                             <div className="relative">
                                 <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                                    <Mail size={18} className="text-gray-400" />
+                                    <Mail size={18} className="text-gray-500" />
                                 </div>
                                 <input
                                     id="login-email"
@@ -305,7 +305,7 @@ const Login = () => {
                                     value={email}
                                     onChange={(e) => setEmail(e.target.value)}
                                     required
-                                    className="block w-full pl-11 pr-4 py-3 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-colors shadow-sm text-gray-900 font-medium placeholder-gray-400"
+                                    className="block w-full pl-11 pr-4 py-3 bg-white border border-gray-300 rounded-2xl outline-none focus:ring-4 focus:ring-accent/20 focus:border-emerald-600 transition-[border-color,box-shadow] duration-200 text-gray-900 placeholder-gray-500"
                                     placeholder="alex@example.com"
                                 />
                             </div>
@@ -313,12 +313,12 @@ const Login = () => {
 
                         <div>
                             <div className="flex justify-between items-center mb-2">
-                                <label className="block text-sm font-bold text-gray-900">Password</label>
-                                <Link to="/forgot-password" className="text-sm font-bold text-emerald-500 hover:text-emerald-600">Forgot password?</Link>
+                                <label className="block text-sm font-medium text-gray-900">Password</label>
+                                <Link to="/forgot-password" className="text-sm font-medium text-emerald-700 hover:text-emerald-900">Forgot password?</Link>
                             </div>
                             <div className="relative">
                                 <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                                    <Lock size={18} className="text-gray-400" />
+                                    <Lock size={18} className="text-gray-500" />
                                 </div>
                                 <input
                                     id="login-password"
@@ -327,15 +327,15 @@ const Login = () => {
                                     onChange={(e) => setPassword(e.target.value)}
                                     autoComplete="current-password"
                                     required
-                                    className={`block w-full pl-11 pr-12 py-3 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-colors shadow-sm text-gray-900 font-medium placeholder-gray-400 ${
-                                        showPassword ? '' : 'tracking-widest'
+                                    className={`block w-full pl-11 pr-12 py-3 bg-white border border-gray-300 rounded-2xl outline-none focus:ring-4 focus:ring-accent/20 focus:border-emerald-600 transition-[border-color,box-shadow] duration-200 text-gray-900 placeholder-gray-500 ${
+                                        showPassword || !password ? '' : 'tracking-widest'
                                     }`}
                                     placeholder="Enter your password"
                                 />
                                 <button
                                     type="button"
                                     onClick={() => setShowPassword((prev) => !prev)}
-                                    className="absolute inset-y-0 right-0 flex items-center pr-4 text-gray-400 hover:text-emerald-600 focus:outline-none focus-visible:text-emerald-600 rounded-r-xl"
+                                    className="absolute inset-y-0 right-0 flex items-center pr-4 text-gray-500 hover:text-emerald-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-500 rounded-r-2xl"
                                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                                     aria-controls="login-password"
                                     aria-pressed={showPassword}
@@ -350,7 +350,7 @@ const Login = () => {
                                 id="remember-me"
                                 name="remember-me"
                                 type="checkbox"
-                                className="h-4 w-4 text-emerald-500 focus:ring-emerald-500 border-gray-300 rounded cursor-pointer"
+                                className="h-4 w-4 accent-brand focus:ring-emerald-500 border-gray-300 rounded cursor-pointer"
                             />
                             <label htmlFor="remember-me" className="ml-3 block text-sm font-medium text-gray-600 cursor-pointer">
                                 Remember this device for 30 days
@@ -361,31 +361,20 @@ const Login = () => {
                             <button
                                 type="submit"
                                 disabled={loginMutation.isPending}
-                                className="w-full flex justify-center items-center gap-2 py-3.5 px-4 rounded-xl text-base font-bold text-white bg-[#22c55e] hover:bg-[#16a34a] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#22c55e] transition-all relative z-10 disabled:opacity-70 disabled:cursor-not-allowed"
+                                className="ui-btn ui-btn-primary h-12 w-full gap-2 text-base sm:h-12"
                             >
                                 {loginMutation.isPending ? 'Logging in...' : 'Login to Account'}
-                                {!loginMutation.isPending && <ArrowRight size={18} strokeWidth={2.5} />}
+                                {!loginMutation.isPending && <ArrowRight size={18} strokeWidth={2.25} />}
                             </button>
-                            {/* The Purple Sweeping Figma Curve specific to design photo */}
-                            <svg className="absolute top-1/2 left-[98%] hidden lg:block pointer-events-none z-0" width="250" height="200" viewBox="0 0 250 200" fill="none">
-                                <path d="M0 0 C 80 0, 100 200, 250 200" stroke="#c4b5fd" strokeWidth="2" fill="none" />
-                            </svg>
                         </div>
                     </form>
 
-                    <p className="mt-8 text-center text-sm font-medium text-gray-500">
+                    <p className="mt-8 text-center text-sm text-gray-600">
                         Don't have an account yet?{' '}
-                        <a href="#" className="font-bold text-[#22c55e] hover:text-[#16a34a] hover:underline">
+                        <a href="#" className="font-semibold text-emerald-700 hover:text-emerald-900 hover:underline">
                             Activate your account
                         </a>
                     </p>
-
-                    {/* Bottom visual filler rects from figma */}
-                    <div className="flex justify-center gap-2 mt-8 opacity-20">
-                        <div className="w-8 h-2 bg-gray-300 rounded-full"></div>
-                        <div className="w-8 h-2 bg-gray-300 rounded-full"></div>
-                        <div className="w-8 h-2 bg-gray-300 rounded-full"></div>
-                    </div>
 
                 </div>
             </motion.div>

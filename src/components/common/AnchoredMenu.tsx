@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef,
 import { createPortal } from 'react-dom';
 import { Check, Search } from 'lucide-react';
 import { OVERLAY_Z_INDEX } from '../../constants/overlayZIndex';
+import { stageTone } from '../../utils/stageTone';
 
 export interface AnchoredMenuOption {
   value: string;
@@ -260,7 +261,7 @@ const AnchoredMenu: React.FC<AnchoredMenuProps> = ({
             onClick={(event) => event.stopPropagation()}
             onKeyDown={handleMenuKeyDown}
             style={{ zIndex, ...(position ?? { top: 0, left: 0, visibility: 'hidden' }) }}
-            className="fixed flex flex-col overflow-hidden rounded-xl border border-gray-200 bg-white text-left font-medium normal-case tracking-normal text-gray-700 shadow-xl"
+            className="fixed flex flex-col ui-float overflow-hidden text-left font-medium normal-case tracking-normal text-gray-700"
           >
             <div className="flex min-h-10 shrink-0 items-center justify-between gap-2 border-b border-gray-100 bg-gray-50 px-3 py-1.5">
               <span className="truncate text-xs font-semibold text-gray-600">{label}</span>
@@ -353,8 +354,8 @@ const AnchoredMenu: React.FC<AnchoredMenuProps> = ({
                       )}
                       {option.color && (
                         <span
-                          className="h-2.5 w-2.5 shrink-0 rounded-full border border-gray-200"
-                          style={{ backgroundColor: option.color }}
+                          className="h-2.5 w-2.5 shrink-0 rounded-full"
+                          style={{ backgroundColor: stageTone(option.color) }}
                           aria-hidden="true"
                         />
                       )}

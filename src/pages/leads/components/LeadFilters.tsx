@@ -83,7 +83,7 @@ const PanelSelect: React.FC<PanelSelectProps> = ({ label, value, placeholder, op
             {...trigger}
             aria-label={`${label}: ${displayValue}`}
             className={`flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-control border bg-white px-3 text-left text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/30 ${
-              isOpen ? 'border-emerald-500' : 'border-gray-300 hover:border-gray-400'
+              isOpen ? 'border-emerald-500' : 'border-gray-300 hover:border-emerald-400'
             } ${value ? 'text-ink' : 'text-ink-faint'}`}
           >
             <span className="truncate">{displayValue}</span>
@@ -183,7 +183,7 @@ const LeadFilters: React.FC<LeadFiltersProps> = ({
             value={search}
             onChange={(event) => onSearchChange(event.target.value)}
             placeholder="Search leads..."
-            className="ui-input h-10 py-0 pl-9 pr-8 sm:h-8 [&::-webkit-search-cancel-button]:appearance-none"
+            className="ui-input h-10 py-0 pl-9 pr-8 sm:h-9 [&::-webkit-search-cancel-button]:appearance-none"
             aria-label="Search leads"
           />
           {search && (
@@ -203,7 +203,7 @@ const LeadFilters: React.FC<LeadFiltersProps> = ({
             {chips.map((chip) => (
               <span
                 key={chip.key}
-                className="inline-flex max-w-full items-center gap-1 rounded-control border border-line bg-white py-0.5 pl-2 pr-1 text-sm text-ink"
+                className="inline-flex max-w-full items-center gap-1 rounded-full border border-emerald-200 bg-white/90 py-0.5 pl-3 pr-1 text-sm text-ink"
               >
                 <span className="truncate">{chip.text}</span>
                 <button
@@ -232,7 +232,7 @@ const LeadFilters: React.FC<LeadFiltersProps> = ({
           id={panelId}
           role="group"
           aria-label="More lead filters"
-          className="ui-surface grid grid-cols-1 gap-4 p-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5"
+          className="ui-surface ui-solid ui-rise grid grid-cols-1 gap-4 p-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5"
         >
           {HEADER_FILTERS.filter(({ filterKey }) => fallbackFilters.includes(filterKey)).map(({ filterKey, label }) => (
             <PanelSelect

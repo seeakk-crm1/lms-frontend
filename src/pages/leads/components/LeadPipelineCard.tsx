@@ -73,7 +73,7 @@ const LeadPipelineCard: React.FC<LeadPipelineCardProps> = ({
           ? 'Waiting for stage approval, so this lead cannot be moved yet'
           : undefined
       }
-      className={`ui-surface ui-lift cursor-pointer space-y-1.5 p-2.5 ${
+      className={`ui-surface ui-solid ui-lift cursor-pointer space-y-1.5 rounded-[14px] p-3 ${
         isDragging || stageEdit?.isSaving ? 'opacity-60' : ''
       }`}
     >
@@ -121,7 +121,7 @@ const LeadPipelineCard: React.FC<LeadPipelineCardProps> = ({
       <div className="flex flex-wrap items-center gap-1.5">
         <FollowUpBadge value={lead.nextFollowUpAt} />
         {lead.approvalState === 'PENDING' && (
-          <span className="rounded-[4px] bg-amber-50 px-1.5 py-0.5 text-xs font-medium text-amber-800">
+          <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800">
             Approval pending
           </span>
         )}

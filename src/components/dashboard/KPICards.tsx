@@ -1,12 +1,13 @@
 import React, { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CheckCircle2, IndianRupee, Target, TrendingDown, TrendingUp, Users, type LucideIcon } from 'lucide-react';
+import CountUp from '../common/CountUp';
 import useDashboardStore from '../../store/useDashboardStore';
 import type { DashboardPreferenceItem } from '../../types/dashboardPreferences.types';
 
 const iconMap: Record<string, LucideIcon> = { Target, Users, CheckCircle2, TrendingUp, IndianRupee };
 
-const getValueFontSize = (val: string | number) => (String(val ?? '').length >= 11 ? 'text-lg sm:text-xl' : 'text-xl');
+const getValueFontSize = (val: string | number) => (String(val ?? '').length >= 11 ? 'text-lg sm:text-xl' : 'text-2xl');
 
 const getKpiRoute = (title: string): string | null => {
     const normalized = title.trim().toLowerCase();
@@ -87,7 +88,7 @@ const KPICards: React.FC<KPICardsProps> = ({ cardPreferences }) => {
             <div className="ui-stats grid-cols-2 lg:grid-cols-4">
                 {[1, 2, 3, 4].map((i) => (
                     <div key={i} className="ui-stat animate-pulse">
-                        <div className="hidden" />
+                        <div className="h-10 w-10 shrink-0 rounded-[14px] bg-gray-100" />
                         <div>
                             <div className="h-6 w-16 rounded bg-gray-100" />
                             <div className="mt-2 h-3 w-24 rounded bg-gray-100" />
@@ -131,9 +132,10 @@ const KPICards: React.FC<KPICardsProps> = ({ cardPreferences }) => {
                         onKeyDown={handleKeyDown}
                         role={isClickable ? 'button' : undefined}
                         tabIndex={isClickable ? 0 : undefined}
-                        className={`ui-stat outline-none ${
+                        style={{ '--i': idx } as React.CSSProperties}
+                        className={`ui-stat ui-rise outline-none ${
                             isClickable
-                                ? 'cursor-pointer transition-colors hover:bg-gray-50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-500'
+                                ? 'cursor-pointer focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-500'
                                 : ''
                         }`}
                     >
@@ -143,10 +145,10 @@ const KPICards: React.FC<KPICardsProps> = ({ cardPreferences }) => {
                         <div className="flex w-full min-w-0 flex-col-reverse gap-0.5 sm:flex-1">
                             <div className="flex flex-wrap items-baseline justify-between gap-x-2">
                                 <h3 className={`font-semibold tracking-tight text-ink tabular-nums ${getValueFontSize(kpi.value)}`}>
-                                    {kpi.value}
+                                    <CountUp value={kpi.value} />
                                 </h3>
                                 <span
-                                    className={`inline-flex items-center gap-1 text-xs font-medium tabular-nums ${isUp ? 'text-emerald-700' : 'text-red-700'}`}
+                                    className={`inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-xs font-medium tabular-nums ${isUp ? 'bg-accent-soft text-emerald-800' : 'bg-red-50 text-red-700'}`}
                                 >
                                     <TrendIcon size={14} aria-hidden="true" />
                                     {kpi.growth}

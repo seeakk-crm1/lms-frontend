@@ -7,6 +7,7 @@ import App from './App'
 import { queryClient } from './lib/queryClient'
 import ChunkLoadBoundary from './components/ChunkLoadBoundary'
 import { installChunkLoadRecovery } from './utils/chunkLoadRecovery'
+import { followReducedMotionSetting } from './utils/reducedMotion'
 const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID?.trim()
 
 const rootElement = document.getElementById('root');
@@ -17,6 +18,7 @@ if (!googleClientId) {
 }
 
 installChunkLoadRecovery();
+followReducedMotionSetting();
 
 (window as any).__SEEAKK_MOUNTED__ = true;
 

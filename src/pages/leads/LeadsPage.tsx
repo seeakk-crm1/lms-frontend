@@ -60,6 +60,7 @@ import {
 } from '../../utils/leadFilterPlacement';
 import { lazyWithChunkRecovery } from '../../utils/chunkLoadRecovery';
 import useAuthStore from '../../store/useAuthStore';
+import CountUp from '../../components/common/CountUp';
 import { formatCurrency, getActiveCurrencyCode } from '../../utils/currency';
 import { canUseOfficeFilter } from '../../utils/officeFilterAccess';
 
@@ -68,7 +69,7 @@ const VIEW_OPTIONS = [
   { value: 'pipeline', label: 'Pipeline', icon: Columns3 },
 ] as const;
 
-const getValueFontSize = (val: string | number) => (String(val ?? '').length >= 11 ? 'text-lg sm:text-xl' : 'text-xl');
+const getValueFontSize = (val: string | number) => (String(val ?? '').length >= 11 ? 'text-lg sm:text-xl' : 'text-2xl');
 
 const LeadFormDrawer = lazyWithChunkRecovery(() => import('./components/LeadFormDrawer'));
 const LeadViewDrawer = lazyWithChunkRecovery(() => import('./components/LeadViewDrawer'));
@@ -551,6 +552,11 @@ const LeadsPage: React.FC = () => {
     [RevenueIcon, dueTodayCount, expectedRevenue, openLeadCount, totalLeads],
   );
 
+  // The figures count up once the data of a new search or filter has arrived, not on a background refresh.
+  const statsKey = JSON.stringify([search, filters]);
+  const [countedStatsKey, setCountedStatsKey] = useState<string | null>(null);
+  if (data && !isFetching && countedStatsKey !== statsKey) setCountedStatsKey(statsKey);
+
   // After an inline change the rows stay visible while this view refreshes; only the cell shows progress.
   const tableLoading = isLoading || (isFetching && inlineEditView !== listView);
   const lobStageId = useMemo(
@@ -646,7 +652,7 @@ const LeadsPage: React.FC = () => {
 
             {/* Action Toolbar */}
             <div className="flex flex-wrap items-center gap-2">
-              <div role="group" aria-label="View" className="ui-segment h-10 sm:h-8">
+              <div role="group" aria-label="View" className="ui-segment h-10 sm:h-9">
                 {VIEW_OPTIONS.map(({ value, label, icon: Icon }) => (
                   <button
                     key={value}
@@ -762,7 +768,7 @@ const LeadsPage: React.FC = () => {
                 <Filter className="h-4 w-4" aria-hidden="true" />
                 <span>Filters</span>
                 {panelFilterCount > 0 && (
-                  <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-[4px] bg-brand px-1.5 text-xs font-medium text-white tabular-nums">
+                  <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1.5 text-xs font-medium text-white tabular-nums">
                     {panelFilterCount}
                     <span className="sr-only"> active</span>
                   </span>
@@ -782,8 +788,8 @@ const LeadsPage: React.FC = () => {
 
           {/* Statistics */}
           <dl className="ui-stats grid-cols-2 xl:grid-cols-4">
-            {stats.map(({ label, value, icon: Icon }) => (
-              <div key={label} className="ui-stat">
+            {stats.map(({ label, value, icon: Icon }, index) => (
+              <div key={label} style={{ '--i': index } as React.CSSProperties} className="ui-stat ui-rise">
                 <span className="ui-kpi-icon">
                   <Icon className="h-5 w-5" aria-hidden="true" />
                 </span>
@@ -793,7 +799,7 @@ const LeadsPage: React.FC = () => {
                     className={`mt-0.5 truncate font-semibold tracking-tight text-ink tabular-nums ${getValueFontSize(value)}`}
                     title={String(value)}
                   >
-                    {value}
+                    <CountUp value={value} runKey={countedStatsKey} />
                   </dd>
                 </div>
               </div>
