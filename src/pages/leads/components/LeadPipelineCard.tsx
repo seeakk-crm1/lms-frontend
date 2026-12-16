@@ -54,8 +54,8 @@ const LeadPipelineCard: React.FC<LeadPipelineCardProps> = ({
   const assigneeEdit = getCellEdit(lead, ASSIGNEE_COLUMN);
 
   const assignee = (
-    <span className="flex items-center gap-1" title={assigneeName}>
-      <LeadAvatar name={assigneeName} className="h-6 w-6" textClassName="text-xs" />
+    <span className="flex items-center gap-1.5" title={assigneeName}>
+      <LeadAvatar name={assigneeName} className="h-5 w-5" textClassName="text-[11px]" />
       <span className="truncate text-xs text-gray-700">{assigneeName}</span>
     </span>
   );
@@ -73,7 +73,7 @@ const LeadPipelineCard: React.FC<LeadPipelineCardProps> = ({
           ? 'Waiting for stage approval, so this lead cannot be moved yet'
           : undefined
       }
-      className={`ui-surface ui-lift cursor-pointer space-y-2 p-3 ${
+      className={`ui-surface ui-lift cursor-pointer space-y-1.5 p-2.5 ${
         isDragging || stageEdit?.isSaving ? 'opacity-60' : ''
       }`}
     >
@@ -104,9 +104,9 @@ const LeadPipelineCard: React.FC<LeadPipelineCardProps> = ({
           >
             {lead.name}
           </button>
-          <span className="shrink-0 text-sm font-bold text-ink tabular-nums">{formatCurrency(lead.totalAmount || 0)}</span>
+          <span className="shrink-0 text-sm font-medium text-ink tabular-nums">{formatCurrency(lead.totalAmount || 0)}</span>
         </div>
-        <div className="mt-1 flex items-center justify-between gap-2">
+        <div className="flex items-center justify-between gap-2">
           <p className="min-w-0 truncate text-xs text-ink-faint" title={detailLine}>
             {detailLine}
           </p>
@@ -121,13 +121,13 @@ const LeadPipelineCard: React.FC<LeadPipelineCardProps> = ({
       <div className="flex flex-wrap items-center gap-1.5">
         <FollowUpBadge value={lead.nextFollowUpAt} />
         {lead.approvalState === 'PENDING' && (
-          <span className="rounded-control bg-amber-50 px-2 py-1 text-xs font-medium text-amber-800">
+          <span className="rounded-[4px] bg-amber-50 px-1.5 py-0.5 text-xs font-medium text-amber-800">
             Approval pending
           </span>
         )}
       </div>
 
-      <div className="flex items-center justify-between gap-1.5 border-t border-accent/20 pt-2">
+      <div className="flex items-center justify-between gap-1.5 border-t border-line pt-1.5">
         <div className="min-w-0">
           {assigneeEdit ? (
             <LeadInlineCell fieldLabel={ASSIGNEE_COLUMN.label} leadName={lead.name} edit={assigneeEdit}>
@@ -139,7 +139,7 @@ const LeadPipelineCard: React.FC<LeadPipelineCardProps> = ({
         </div>
         {/* Dialogs opened from here are portals, whose clicks would otherwise also open the lead. */}
         <div
-          className="flex shrink-0 items-center gap-0.5"
+          className="flex shrink-0 items-center"
           onClick={(event) => event.stopPropagation()}
         >
           <LeadRowActions

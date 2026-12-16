@@ -183,7 +183,7 @@ const LeadFilters: React.FC<LeadFiltersProps> = ({
             value={search}
             onChange={(event) => onSearchChange(event.target.value)}
             placeholder="Search leads..."
-            className="ui-input h-10 py-0 pl-9 pr-8 sm:h-9 [&::-webkit-search-cancel-button]:appearance-none"
+            className="ui-input h-10 py-0 pl-9 pr-8 sm:h-8 [&::-webkit-search-cancel-button]:appearance-none"
             aria-label="Search leads"
           />
           {search && (
@@ -203,13 +203,13 @@ const LeadFilters: React.FC<LeadFiltersProps> = ({
             {chips.map((chip) => (
               <span
                 key={chip.key}
-                className="inline-flex max-w-full items-center gap-1 rounded-md border border-emerald-200 bg-brand-soft py-1 pl-2.5 pr-1 text-sm text-emerald-900"
+                className="inline-flex max-w-full items-center gap-1 rounded-control border border-line bg-white py-0.5 pl-2 pr-1 text-sm text-ink"
               >
                 <span className="truncate">{chip.text}</span>
                 <button
                   type="button"
                   onClick={chip.onRemove}
-                  className="shrink-0 cursor-pointer rounded p-1 hover:bg-accent-soft hover:text-emerald-900"
+                  className="shrink-0 cursor-pointer rounded p-1 text-ink-faint hover:bg-gray-100 hover:text-ink"
                   aria-label={`Remove filter ${chip.text}`}
                 >
                   <X size={12} />

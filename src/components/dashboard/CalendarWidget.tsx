@@ -32,8 +32,8 @@ const CalendarWidget: React.FC = () => {
 
     if (isLoading) {
         return (
-            <div className="ui-surface p-5 flex flex-col h-full">
-                <div className="flex justify-between items-center mb-5">
+            <div className="ui-surface p-4 flex flex-col h-full">
+                <div className="flex justify-between items-center mb-4">
                     <div className="flex items-center gap-3">
                         <div className="w-8 h-8 rounded-full bg-gray-100 animate-pulse"></div>
                         <div>
@@ -65,9 +65,9 @@ const CalendarWidget: React.FC = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.2 }}
-            className="ui-surface ui-lift p-5 flex flex-col h-full"
+            className="ui-surface p-4 flex flex-col h-full"
         >
-            <div className="mb-5">
+            <div className="mb-4">
                 <h3 className="ui-section-title">Schedule</h3>
                 <p className="ui-hint mt-0.5">Today, {scheduleDateLabel || 'No date'}</p>
             </div>

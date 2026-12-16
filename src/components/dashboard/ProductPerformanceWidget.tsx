@@ -22,6 +22,7 @@ import {
 } from '../../services/dashboard.api';
 import useDashboardStore from '../../store/useDashboardStore';
 import { formatCurrency } from '../../utils/currency';
+import StageChip from '../common/StageChip';
 import LeadViewDrawer from '../../pages/leads/components/LeadViewDrawer';
 
 export default function ProductPerformanceWidget() {
@@ -66,7 +67,7 @@ export default function ProductPerformanceWidget() {
 
   if (loading && !data) {
     return (
-      <div className="ui-surface p-5 animate-pulse space-y-6">
+      <div className="ui-surface p-4 animate-pulse space-y-6">
         <div className="flex items-center gap-3">
           <div className="h-10 w-10 rounded-surface bg-gray-100" />
           <div className="space-y-2">
@@ -126,7 +127,7 @@ export default function ProductPerformanceWidget() {
   const maxRevenue = Math.max(...products.map((p) => p.totalRevenue), 1);
 
   return (
-    <div className="ui-surface space-y-5 p-5">
+    <div className="ui-surface space-y-5 p-4">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -181,7 +182,7 @@ export default function ProductPerformanceWidget() {
                 <div
                   key={prod.id}
                   onClick={() => setSelectedProduct(prod)}
-                  className="group -mx-2 cursor-pointer rounded-control px-2 py-4 transition-colors hover:bg-canvas"
+                  className="group -mx-2 cursor-pointer rounded-control px-2 py-3 transition-colors hover:bg-canvas"
                 >
                   <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-2">
                     <div className="min-w-0 flex-1">
@@ -190,7 +191,7 @@ export default function ProductPerformanceWidget() {
                           {prod.name}
                         </span>
                         {prod.code && (
-                          <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-gray-100 text-ink-soft">
+                          <span className="text-xs font-medium px-1.5 py-0.5 rounded-[4px] bg-gray-100 text-ink-soft">
                             {prod.code}
                           </span>
                         )}
@@ -249,7 +250,7 @@ export default function ProductPerformanceWidget() {
             {/* Header */}
             <div className="sticky top-0 z-10 bg-white border-b border-line p-6 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-surface bg-accent-soft text-emerald-700 flex items-center justify-center font-semibold text-lg">
+                <div className="h-9 w-9 rounded-control bg-gray-100 text-gray-700 flex items-center justify-center font-semibold text-base">
                   {selectedProduct.name.charAt(0).toUpperCase()}
                 </div>
                 <div>
@@ -262,7 +263,7 @@ export default function ProductPerformanceWidget() {
               </div>
               <button
                 onClick={() => setSelectedProduct(null)}
-                className="rounded-full p-2 text-ink-faint hover:bg-accent-faint hover:text-gray-700 transition-colors"
+                className="ui-icon-btn"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -276,8 +277,8 @@ export default function ProductPerformanceWidget() {
                   <span className="text-xs font-medium text-ink-faint">Total Revenue</span>
                   <p className="mt-1 text-xl font-semibold text-ink">{formatCurrency(selectedProduct.totalRevenue)}</p>
                 </div>
-                <div className="rounded-surface bg-accent-faint p-4 border border-emerald-100">
-                  <span className="text-xs font-medium text-emerald-700">Closed Revenue</span>
+                <div className="rounded-surface bg-gray-50 p-4 border border-line">
+                  <span className="text-xs font-medium text-ink-faint">Closed Revenue</span>
                   <p className="mt-1 text-xl font-semibold text-emerald-900">{formatCurrency(selectedProduct.closedRevenue)}</p>
                 </div>
                 <div className="rounded-surface bg-gray-50 p-4 border border-line">
@@ -338,7 +339,7 @@ export default function ProductPerformanceWidget() {
                     {selectedProduct.topAssignedUsers.map((usr) => (
                       <div key={usr.id} className="rounded-control border border-line bg-gray-50/50 p-3 flex items-center justify-between text-xs">
                         <div className="flex items-center gap-2.5">
-                          <div className="h-7 w-7 rounded-full bg-accent-soft text-emerald-700 flex items-center justify-center font-medium text-xs">
+                          <div className="ui-avatar h-7 w-7 text-xs">
                             <User className="h-4 w-4" />
                           </div>
                           <div>
@@ -369,7 +370,7 @@ export default function ProductPerformanceWidget() {
                       <div
                         key={ld.id}
                         onClick={() => setActiveLead({ id: ld.id, name: ld.name })}
-                        className="rounded-control border border-line bg-white p-3 hover:border-emerald-300 hover:bg-canvas cursor-pointer transition-colors flex items-center justify-between text-xs group"
+                        className="rounded-control border border-line bg-white p-3 hover:border-gray-400 cursor-pointer transition-colors flex items-center justify-between text-xs group"
                       >
                         <div>
                           <p className="font-medium text-ink  flex items-center gap-1.5">
@@ -382,12 +383,7 @@ export default function ProductPerformanceWidget() {
                         </div>
 
                         <div className="text-right">
-                          <span
-                            className="inline-block px-2 py-0.5 rounded-full text-xs font-medium text-white mb-1"
-                            style={{ backgroundColor: ld.stageColor }}
-                          >
-                            {ld.stageName}
-                          </span>
+                          <StageChip name={ld.stageName} color={ld.stageColor} className="mb-1" />
                           <p className="font-semibold text-ink">{formatCurrency(ld.amount)}</p>
                         </div>
                       </div>

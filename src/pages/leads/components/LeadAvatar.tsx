@@ -84,7 +84,7 @@ const LeadAvatar: React.FC<LeadAvatarProps> = ({
   const src = localPreviewUrl || (!failed ? objectUrl : null);
 
   return (
-    <div className={`${className} ${src ? 'bg-white' : 'bg-accent-soft'} flex shrink-0 items-center justify-center overflow-hidden rounded-full`}>
+    <div className={`ui-avatar ${className} ${src ? 'bg-white' : ''}`}>
       {src ? (
         <img
           src={src}
@@ -96,7 +96,7 @@ const LeadAvatar: React.FC<LeadAvatarProps> = ({
           }}
         />
       ) : (
-        <span className={`${textClassName} font-semibold uppercase text-emerald-900`}>{initial}</span>
+        <span className={`${textClassName} uppercase`}>{initial}</span>
       )}
     </div>
   );

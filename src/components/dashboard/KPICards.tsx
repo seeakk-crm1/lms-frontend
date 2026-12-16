@@ -6,12 +6,7 @@ import type { DashboardPreferenceItem } from '../../types/dashboardPreferences.t
 
 const iconMap: Record<string, LucideIcon> = { Target, Users, CheckCircle2, TrendingUp, IndianRupee };
 
-const getValueFontSize = (val: string | number) => {
-    const str = String(val ?? '');
-    if (str.length >= 15) return 'text-base sm:text-lg xl:text-xl';
-    if (str.length >= 11) return 'text-lg sm:text-xl xl:text-2xl';
-    return 'text-xl sm:text-2xl';
-};
+const getValueFontSize = (val: string | number) => (String(val ?? '').length >= 11 ? 'text-lg sm:text-xl' : 'text-xl');
 
 const getKpiRoute = (title: string): string | null => {
     const normalized = title.trim().toLowerCase();
@@ -92,7 +87,7 @@ const KPICards: React.FC<KPICardsProps> = ({ cardPreferences }) => {
             <div className="ui-stats grid-cols-2 lg:grid-cols-4">
                 {[1, 2, 3, 4].map((i) => (
                     <div key={i} className="ui-stat animate-pulse">
-                        <div className="h-11 w-11 shrink-0 rounded-full bg-gray-100" />
+                        <div className="hidden" />
                         <div>
                             <div className="h-6 w-16 rounded bg-gray-100" />
                             <div className="mt-2 h-3 w-24 rounded bg-gray-100" />
@@ -138,22 +133,22 @@ const KPICards: React.FC<KPICardsProps> = ({ cardPreferences }) => {
                         tabIndex={isClickable ? 0 : undefined}
                         className={`ui-stat outline-none ${
                             isClickable
-                                ? 'ui-lift cursor-pointer focus-visible:ring-2 focus-visible:ring-emerald-500'
+                                ? 'cursor-pointer transition-colors hover:bg-gray-50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-500'
                                 : ''
                         }`}
                     >
                         <span className="ui-kpi-icon">
                             <KpiIcon size={20} aria-hidden="true" />
                         </span>
-                        <div className="w-full min-w-0 sm:flex-1">
+                        <div className="flex w-full min-w-0 flex-col-reverse gap-0.5 sm:flex-1">
                             <div className="flex flex-wrap items-baseline justify-between gap-x-2">
-                                <h3 className={`font-bold tracking-tight text-ink tabular-nums ${getValueFontSize(kpi.value)}`}>
+                                <h3 className={`font-semibold tracking-tight text-ink tabular-nums ${getValueFontSize(kpi.value)}`}>
                                     {kpi.value}
                                 </h3>
                                 <span
                                     className={`inline-flex items-center gap-1 text-xs font-medium tabular-nums ${isUp ? 'text-emerald-700' : 'text-red-700'}`}
                                 >
-                                    <TrendIcon size={16} aria-hidden="true" />
+                                    <TrendIcon size={14} aria-hidden="true" />
                                     {kpi.growth}
                                 </span>
                             </div>

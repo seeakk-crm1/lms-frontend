@@ -27,7 +27,7 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({
     };
 
     return (
-        <header className="h-14 sm:h-16 bg-white border-b border-line flex items-center justify-between px-3 sm:px-5 shrink-0 relative z-30 w-full">
+        <header className="h-14 bg-white border-b border-line flex items-center justify-between px-3 sm:px-5 shrink-0 relative z-30 w-full">
             {/* Left Section: Mobile Menu */}
             <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
                 {/* Mobile Hamburger (hidden on large screens) */}
@@ -59,8 +59,9 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({
                     ) : (
                         <BrandLogo
                             alt={workspaceName}
-                            width={82}
-                            height={26}
+                            variant="wordmark"
+                            width={104}
+                            height={18}
                             className="pointer-events-none select-none"
                             imgClassName="object-left"
                         />

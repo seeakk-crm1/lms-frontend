@@ -25,7 +25,7 @@ const compactSize = 'sm:h-7 sm:w-7';
 const LeadRowActions: React.FC<LeadRowActionsProps> = ({ lead, contact, onEdit, onHistory, onDelete, compact = false }) => {
   if (lead.deletedAt) {
     return (
-      <span className="rounded-md bg-gray-100 px-2 py-0.5 text-xs font-medium text-ink-soft">
+      <span className="rounded-[4px] bg-gray-100 px-1.5 py-0.5 text-xs font-medium text-ink-soft">
         Archived
       </span>
     );

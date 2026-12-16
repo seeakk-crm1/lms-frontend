@@ -14,23 +14,24 @@
     --color-emerald-800: #065f46;
     --color-emerald-900: #064e3b;
 
-    /* Corners: controls, surfaces (panels, tables, menus). Pills use rounded-full. */
-    --radius-control: 0.5rem;
-    --radius-surface: 0.75rem;
-    /* Light green of the SEEAKK logo (public/logo.2png). Never text on white: 2.4:1. */
-    --color-accent: #68bb41;
-    --color-accent-soft: color-mix(in srgb, var(--color-accent) 28%, white);
-    --color-accent-faint: color-mix(in srgb, var(--color-accent) 17%, white);
+    /* Corners: controls, surfaces (panels, tables, menus). */
+    --radius-control: 0.375rem;
+    --radius-surface: 0.5rem;
+    /* Leaf green of the SEEAKK logo. Small marks only, never text on white: 2.4:1. */
+    --color-accent: #6ebc43;
+    --color-accent-soft: #e4efe6;
+    --color-accent-faint: #f4f6f4;
+    /* Navigation: the logo's deep green, darkened. */
+    --color-rail: #12361f;
 
-    --shadow-card: 0 1px 2px rgb(20 60 30 / 0.05), 0 4px 14px -4px rgb(20 60 30 / 0.1);
-    --shadow-lift: 0 2px 4px rgb(20 60 30 / 0.06), 0 12px 24px -8px rgb(20 60 30 / 0.2);
-    /* Only for layers that float above the page. */
-    --shadow-float: 0 12px 32px -8px rgb(6 78 59 / 0.18), 0 2px 6px rgb(17 24 39 / 0.06);
+    /* Surfaces are drawn with a 1px line. Only layers above the page have a shadow. */
+    --shadow-card: 0 0 #0000;
+    --shadow-float: 0 8px 24px -6px rgb(17 24 39 / 0.16), 0 1px 3px rgb(17 24 39 / 0.08);
 }
 
-/* Design-system names for existing palette colours (docs/19 §17). */
+/* Design-system names for existing palette colours (docs/19 §18). */
 @theme inline {
-    --color-canvas: color-mix(in srgb, var(--color-accent) 8%, white);
+    --color-canvas: var(--color-gray-50);
     --color-line: var(--color-gray-200);
     --color-ink: var(--color-gray-900);
     --color-ink-soft: var(--color-gray-600);
@@ -38,16 +39,31 @@
     --color-brand: var(--color-emerald-700);
     --color-brand-strong: var(--color-emerald-800);
     --color-brand-soft: var(--color-accent-soft);
-    --color-rail: var(--color-emerald-900);
+}
+
+/* Inside the app the greens are built around the logo's deep green, #257638 (700).
+   The public and sign-in pages keep the palette above. */
+body:has(.app-shell) {
+    --color-emerald-50: #f3f8f4;
+    --color-emerald-100: #e4efe6;
+    --color-emerald-200: #c8dfcd;
+    --color-emerald-300: #9cc6a5;
+    --color-emerald-400: #62a372;
+    --color-emerald-500: #398b4d;
+    --color-emerald-600: #2c7d40;
+    --color-emerald-700: #257638;
+    --color-emerald-800: #1d5e2d;
+    --color-emerald-900: #164a23;
+    --color-emerald-950: #0c2a14;
 }
 
 @utility ui-surface {
-    @apply rounded-surface border border-accent/15 bg-white shadow-card;
+    @apply rounded-surface border border-line bg-white;
 }
 
-/* Cards that rise a little under the pointer. Not for a card that contains a fixed layer. */
+/* A surface that opens something: its line darkens under the pointer. */
 @utility ui-lift {
-    @apply transition-[translate,box-shadow,border-color] duration-200 hover:-translate-y-0.5 hover:border-accent/50 hover:shadow-lift motion-reduce:transition-none motion-reduce:hover:translate-y-0;
+    @apply transition-colors duration-150 hover:border-gray-400 motion-reduce:transition-none;
 }
 
 @utility ui-float {
@@ -60,11 +76,11 @@
 }
 
 @utility ui-page-title {
-    @apply text-xl font-semibold tracking-tight text-ink sm:text-2xl;
+    @apply text-xl font-semibold tracking-tight text-ink;
 }
 
 @utility ui-section-title {
-    @apply text-base font-semibold text-ink;
+    @apply text-sm font-semibold text-ink;
 }
 
 @utility ui-label {
@@ -76,7 +92,7 @@
 }
 
 @utility ui-btn {
-    @apply inline-flex h-10 min-h-10 cursor-pointer items-center justify-center gap-2 rounded-control border border-transparent px-3.5 text-sm font-medium whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 sm:h-9 sm:min-h-9;
+    @apply inline-flex h-10 min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-control border border-transparent px-3 text-sm font-medium whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 sm:h-8 sm:min-h-8;
 }
 
 @utility ui-btn-primary {
@@ -85,6 +101,11 @@
 
 @utility ui-btn-secondary {
     @apply border-gray-300 bg-white text-gray-700 hover:bg-gray-50 hover:text-ink;
+}
+
+/* A secondary button that is switched on. */
+@utility ui-btn-on {
+    @apply border-gray-400 bg-gray-100 text-ink;
 }
 
 @utility ui-btn-ghost {
@@ -96,17 +117,26 @@
 }
 
 @utility ui-icon-btn {
-    @apply inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-accent-soft text-emerald-800 transition-colors hover:bg-accent/45 hover:text-emerald-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400;
+    @apply inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-control text-ink-soft transition-colors hover:bg-gray-200/70 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:cursor-not-allowed disabled:text-gray-400 disabled:hover:bg-transparent;
 }
 
-/* A small card inside another card. */
+/* Two or three choices side by side. */
+@utility ui-segment {
+    @apply inline-flex shrink-0 items-center gap-0.5 rounded-control bg-gray-200/70 p-0.5;
+}
+
+@utility ui-segment-btn {
+    @apply inline-flex h-full cursor-pointer items-center gap-1.5 rounded-[4px] px-2.5 text-sm font-medium text-ink-soft transition-colors hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:cursor-wait aria-pressed:bg-white aria-pressed:text-ink;
+}
+
+/* A quieter block inside a surface. */
 @utility ui-tile {
-    @apply rounded-control bg-accent-faint px-4 py-3;
+    @apply rounded-control bg-gray-50 px-4 py-3;
 }
 
-/* The round icon in front of a KPI. */
+/* KPIs are read by label and number; the icon stays in the markup for older screens. */
 @utility ui-kpi-icon {
-    @apply flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent-soft text-emerald-800 sm:h-11 sm:w-11;
+    @apply hidden;
 }
 
 @utility ui-input {
@@ -114,36 +144,42 @@
 }
 
 @utility ui-chip {
-    @apply inline-flex max-w-full items-center gap-1.5 rounded-full align-middle border border-line bg-white px-2 py-0.5 text-xs font-medium text-gray-700;
+    @apply inline-flex max-w-full items-center gap-1.5 rounded-[4px] align-middle border border-line bg-white px-1.5 py-0.5 text-xs font-medium text-gray-700;
+}
+
+/* Initials or photo of a person. */
+@utility ui-avatar {
+    @apply flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-gray-200 font-medium text-gray-700;
 }
 
 @utility ui-th {
-    @apply px-4 py-2.5 text-xs font-medium text-ink-soft;
+    @apply border-b border-line px-3 py-2 text-xs font-medium text-ink-soft;
 }
 
-/* A table whose rows are white cards on the page tint. */
+/* Rows separated by one line. */
 @utility ui-table {
-    @apply w-full border-separate border-spacing-x-0 border-spacing-y-2 text-left;
+    @apply w-full border-separate border-spacing-0 text-left;
 }
 
 @utility ui-td {
-    @apply bg-white px-4 py-3 text-sm first:rounded-l-surface last:rounded-r-surface;
+    @apply border-b border-line bg-white px-3 py-2 text-sm;
 }
 
 @utility ui-page-btn {
-    @apply inline-flex h-8 min-w-8 cursor-pointer items-center justify-center rounded-control px-2 text-sm font-medium text-ink-soft transition-colors hover:bg-accent-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 aria-[current=page]:bg-accent-soft aria-[current=page]:text-emerald-900;
+    @apply inline-flex h-8 min-w-8 cursor-pointer items-center justify-center rounded-control px-2 text-sm font-medium text-ink-soft transition-colors hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 aria-[current=page]:bg-gray-200/70 aria-[current=page]:text-ink;
 }
 
+/* One strip of figures, divided by lines. An incomplete last row stays white. */
 @utility ui-stats {
-    @apply grid gap-3 sm:gap-4;
+    @apply grid gap-0 overflow-hidden rounded-surface border border-line bg-white;
 }
 
 @utility ui-stat {
-    @apply ui-surface flex min-w-0 flex-col items-start gap-2 p-3.5 sm:flex-row sm:items-center sm:gap-3 sm:p-4;
+    @apply flex min-w-0 flex-col items-start gap-1 px-4 py-3 shadow-[1px_0_0_var(--color-gray-200),0_1px_0_var(--color-gray-200)] sm:flex-row sm:items-center;
 }
 
 @utility ui-empty {
-    @apply flex items-center justify-center rounded-control bg-accent-faint px-4 py-10 text-center text-sm text-ink-soft;
+    @apply flex items-center justify-center rounded-control bg-gray-50 px-4 py-10 text-center text-sm text-ink-soft;
 }
 
 html {

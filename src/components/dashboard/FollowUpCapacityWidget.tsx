@@ -63,20 +63,20 @@ const FollowUpCapacityWidget: React.FC = () => {
   const isOverLimit = limitEnabled && count >= limit;
 
   let barColor = 'bg-emerald-700';
-  let badgeBg = 'bg-accent-faint text-emerald-800';
+  let badgeBg = 'text-ink';
   if (isOverLimit) {
     barColor = 'bg-red-500';
-    badgeBg = 'bg-red-50 text-red-700';
+    badgeBg = 'text-red-700';
   } else if (pct >= 80) {
     barColor = 'bg-amber-500';
-    badgeBg = 'bg-amber-50 text-amber-800';
+    badgeBg = 'text-amber-800';
   }
 
   return (
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="ui-surface flex w-full flex-col justify-between gap-3 px-5 py-3.5 md:flex-row md:items-center"
+      className="ui-surface flex w-full flex-col justify-between gap-3 px-4 py-3 md:flex-row md:items-center"
     >
       <div>
         <div>
@@ -110,7 +110,7 @@ const FollowUpCapacityWidget: React.FC = () => {
           </div>
         )}
 
-        <div className={`self-end sm:self-center flex items-center gap-1.5 rounded-control px-2.5 py-1.5 text-sm font-medium tabular-nums ${badgeBg}`}>
+        <div className={`self-end sm:self-center flex items-center gap-1.5 text-sm font-medium tabular-nums ${badgeBg}`}>
           {isOverLimit ? <AlertCircle size={16} /> : <CheckCircle2 size={16} />}
           Today's Follow-Ups: {count} {limitEnabled ? `/ ${limit}` : ''}
         </div>

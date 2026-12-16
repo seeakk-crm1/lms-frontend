@@ -46,16 +46,16 @@ const LeadInlineCell: React.FC<LeadInlineCellProps> = ({ fieldLabel, leadName, e
             title={isSaving ? 'Saving…' : `Change ${fieldLabel}`}
             className={`inline-flex shrink-0 items-center justify-center transition-colors ${
               triggerText
-                ? 'h-7 gap-1 rounded-full border border-accent/50 bg-white pr-1.5 pl-2.5 text-xs font-medium text-emerald-800 hover:border-accent hover:bg-accent-faint'
-                : 'h-6 w-6 rounded-full'
+                ? 'h-7 gap-0.5 rounded-control border border-gray-300 bg-white pr-1 pl-2 text-xs font-medium text-gray-700 hover:border-gray-400 hover:bg-gray-50 hover:text-ink'
+                : 'h-6 w-6 rounded-control'
             } focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
               isSaving
-                ? 'cursor-wait text-emerald-800'
+                ? 'cursor-wait text-ink-soft'
                 : triggerText
                   ? 'cursor-pointer'
                   : isOpen
-                    ? 'cursor-pointer bg-accent-soft text-emerald-800'
-                    : 'cursor-pointer text-ink-faint hover:bg-accent-soft hover:text-emerald-800'
+                    ? 'cursor-pointer bg-gray-200/70 text-ink'
+                    : 'cursor-pointer text-ink-faint hover:bg-gray-200/70 hover:text-ink'
             }`}
           >
             {triggerText}

@@ -34,8 +34,8 @@ const PipelineStages: React.FC = () => {
 
     if (isLoading) {
         return (
-            <div className="ui-surface p-5 flex flex-col h-[420px]">
-                <div className="mb-5">
+            <div className="ui-surface p-4 flex flex-col h-[420px]">
+                <div className="mb-4">
                     <div className="h-6 w-1/2 bg-gray-100 rounded-control animate-pulse mb-2"></div>
                     <div className="h-4 w-3/4 bg-gray-50 rounded-control animate-pulse"></div>
                 </div>
@@ -59,9 +59,9 @@ const PipelineStages: React.FC = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.2 }}
-            className="ui-surface ui-lift p-5 flex flex-col h-[420px]"
+            className="ui-surface p-4 flex flex-col h-[420px]"
         >
-            <div className="mb-5">
+            <div className="mb-4">
                 <h3 className="ui-section-title">Pipeline Stages</h3>
                 <p className="ui-hint mt-0.5">Lead stage distribution and funnels</p>
             </div>

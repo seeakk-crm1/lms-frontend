@@ -90,7 +90,7 @@ const ProfileMenu: React.FC = () => {
           aria-haspopup="menu"
           aria-expanded={isMenuOpen}
           className={`flex cursor-pointer items-center gap-2.5 rounded-control p-1 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-emerald-500 ${
-            isMenuOpen ? 'bg-gray-100' : 'hover:bg-accent-faint'
+            isMenuOpen ? 'bg-gray-100' : 'hover:bg-gray-100'
           }`}
         >
           <div className="hidden min-w-0 sm:flex flex-col items-end">
@@ -99,7 +99,7 @@ const ProfileMenu: React.FC = () => {
           </div>
           <div className="relative">
             <div
-              className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-accent-soft text-sm font-semibold text-emerald-900"
+              className="ui-avatar h-8 w-8 text-sm"
             >
               {avatarUrl && !imgError ? (
                 <img
@@ -130,7 +130,7 @@ const ProfileMenu: React.FC = () => {
               <div className="border-b border-line p-4">
                 <div className="flex items-center gap-3">
                   <div>
-                    <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full bg-accent-soft text-base font-semibold text-emerald-900">
+                    <div className="ui-avatar h-10 w-10 text-base">
                       {avatarUrl && !imgError ? (
                         <img
                           src={avatarUrl}
@@ -155,7 +155,7 @@ const ProfileMenu: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => openProfileModal('profile')}
-                  className="flex w-full items-center gap-3 cursor-pointer rounded-control px-2.5 py-2 text-left outline-none transition-colors hover:bg-accent-faint focus-visible:ring-2 focus-visible:ring-emerald-500"
+                  className="flex w-full items-center gap-3 cursor-pointer rounded-control px-2.5 py-2 text-left outline-none transition-colors hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-emerald-500"
                 >
                   <Settings2 size={18} className="shrink-0 text-ink-faint" aria-hidden="true" />
                   <div className="min-w-0 flex-1">
@@ -167,7 +167,7 @@ const ProfileMenu: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => openProfileModal('security')}
-                  className="flex w-full items-center gap-3 cursor-pointer rounded-control px-2.5 py-2 text-left outline-none transition-colors hover:bg-accent-faint focus-visible:ring-2 focus-visible:ring-emerald-500"
+                  className="flex w-full items-center gap-3 cursor-pointer rounded-control px-2.5 py-2 text-left outline-none transition-colors hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-emerald-500"
                 >
                   <ShieldCheck size={18} className="shrink-0 text-ink-faint" aria-hidden="true" />
                   <div className="min-w-0 flex-1">

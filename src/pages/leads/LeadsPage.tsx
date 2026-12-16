@@ -68,12 +68,7 @@ const VIEW_OPTIONS = [
   { value: 'pipeline', label: 'Pipeline', icon: Columns3 },
 ] as const;
 
-const getValueFontSize = (val: string | number) => {
-  const str = String(val ?? '');
-  if (str.length >= 15) return 'text-base sm:text-lg xl:text-xl';
-  if (str.length >= 11) return 'text-lg sm:text-xl xl:text-2xl';
-  return 'text-xl sm:text-2xl';
-};
+const getValueFontSize = (val: string | number) => (String(val ?? '').length >= 11 ? 'text-lg sm:text-xl' : 'text-xl');
 
 const LeadFormDrawer = lazyWithChunkRecovery(() => import('./components/LeadFormDrawer'));
 const LeadViewDrawer = lazyWithChunkRecovery(() => import('./components/LeadViewDrawer'));
@@ -651,16 +646,14 @@ const LeadsPage: React.FC = () => {
 
             {/* Action Toolbar */}
             <div className="flex flex-wrap items-center gap-2">
-              <div role="group" aria-label="View" className="inline-flex h-10 items-center gap-0.5 rounded-control border border-accent/25 bg-white p-0.5 sm:h-9">
+              <div role="group" aria-label="View" className="ui-segment h-10 sm:h-8">
                 {VIEW_OPTIONS.map(({ value, label, icon: Icon }) => (
                   <button
                     key={value}
                     type="button"
                     onClick={() => handleViewChange(value)}
                     aria-pressed={view === value}
-                    className={`inline-flex h-full cursor-pointer items-center gap-1.5 rounded-md px-3 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
-                      view === value ? 'bg-accent-soft text-emerald-900' : 'text-ink-soft hover:text-ink'
-                    }`}
+                    className="ui-segment-btn"
                   >
                     <Icon className="h-4 w-4" aria-hidden="true" />
                     <span>{label}</span>
@@ -672,7 +665,7 @@ const LeadsPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleToggleSelectionMode}
-                  className={`ui-btn ${isSelectionMode ? 'border-emerald-700 bg-brand-soft text-emerald-900' : 'ui-btn-secondary'}`}
+                  className={`ui-btn ${isSelectionMode ? 'ui-btn-on' : 'ui-btn-secondary'}`}
                 >
                   <span>{isSelectionMode ? 'Cancel Selection' : 'Select'}</span>
                 </button>
@@ -728,7 +721,7 @@ const LeadsPage: React.FC = () => {
                           setExportModalState({ isOpen: true, format: 'xlsx' });
                         }}
                         disabled={exportMutation.isPending || exportXlsxMutation.isPending}
-                        className="flex w-full items-center gap-2 rounded-control px-2.5 py-2 text-left text-sm text-gray-700 outline-none hover:bg-accent-faint hover:text-ink focus-visible:ring-2 focus-visible:ring-emerald-500 transition-colors cursor-pointer"
+                        className="flex w-full items-center gap-2 rounded-control px-2.5 py-2 text-left text-sm text-gray-700 outline-none hover:bg-gray-100 hover:text-ink focus-visible:ring-2 focus-visible:ring-emerald-500 transition-colors cursor-pointer"
                       >
                         <span>Excel Workbook (.xlsx)</span>
                       </button>
@@ -739,7 +732,7 @@ const LeadsPage: React.FC = () => {
                           setExportModalState({ isOpen: true, format: 'csv' });
                         }}
                         disabled={exportMutation.isPending || exportXlsxMutation.isPending}
-                        className="flex w-full items-center gap-2 rounded-control px-2.5 py-2 text-left text-sm text-gray-700 outline-none hover:bg-accent-faint hover:text-ink focus-visible:ring-2 focus-visible:ring-emerald-500 transition-colors cursor-pointer"
+                        className="flex w-full items-center gap-2 rounded-control px-2.5 py-2 text-left text-sm text-gray-700 outline-none hover:bg-gray-100 hover:text-ink focus-visible:ring-2 focus-visible:ring-emerald-500 transition-colors cursor-pointer"
                       >
                         <span>CSV (.csv)</span>
                       </button>
@@ -764,12 +757,12 @@ const LeadsPage: React.FC = () => {
                 onClick={() => setShowFilters((value) => !value)}
                 aria-expanded={showFilters}
                 aria-controls={showFilters ? filterPanelId : undefined}
-                className={`ui-btn ${showFilters ? 'border-emerald-700 bg-brand-soft text-emerald-900' : 'ui-btn-secondary'}`}
+                className={`ui-btn ${showFilters ? 'ui-btn-on' : 'ui-btn-secondary'}`}
               >
                 <Filter className="h-4 w-4" aria-hidden="true" />
                 <span>Filters</span>
                 {panelFilterCount > 0 && (
-                  <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1.5 text-xs font-bold text-white">
+                  <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-[4px] bg-brand px-1.5 text-xs font-medium text-white tabular-nums">
                     {panelFilterCount}
                     <span className="sr-only"> active</span>
                   </span>
@@ -790,14 +783,14 @@ const LeadsPage: React.FC = () => {
           {/* Statistics */}
           <dl className="ui-stats grid-cols-2 xl:grid-cols-4">
             {stats.map(({ label, value, icon: Icon }) => (
-              <div key={label} className="ui-stat ui-lift">
+              <div key={label} className="ui-stat">
                 <span className="ui-kpi-icon">
                   <Icon className="h-5 w-5" aria-hidden="true" />
                 </span>
-                <div className="flex w-full min-w-0 flex-col-reverse">
+                <div className="w-full min-w-0">
                   <dt className="truncate text-xs text-ink-soft" title={label}>{label}</dt>
                   <dd
-                    className={`truncate font-bold tracking-tight text-ink tabular-nums ${getValueFontSize(value)}`}
+                    className={`mt-0.5 truncate font-semibold tracking-tight text-ink tabular-nums ${getValueFontSize(value)}`}
                     title={String(value)}
                   >
                     {value}

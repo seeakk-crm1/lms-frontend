@@ -18,8 +18,8 @@ const LeadGrowthChart: React.FC = () => {
 
     if (isLoading) {
         return (
-            <div className="ui-surface p-5 flex min-w-0 flex-col col-span-1 lg:col-span-2 relative h-[420px]">
-                <div className="flex flex-col sm:flex-row justify-between mb-5 gap-4">
+            <div className="ui-surface p-4 flex min-w-0 flex-col col-span-1 lg:col-span-2 relative h-[420px]">
+                <div className="flex flex-col sm:flex-row justify-between mb-4 gap-4">
                     <div className="w-1/3">
                         <div className="h-6 w-3/4 bg-gray-100 rounded-control animate-pulse mb-2"></div>
                         <div className="h-4 w-1/2 bg-gray-50 rounded-control animate-pulse"></div>
@@ -39,14 +39,14 @@ const LeadGrowthChart: React.FC = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.2 }}
-            className="ui-surface ui-lift p-5 flex min-w-0 flex-col col-span-1 lg:col-span-2 relative overflow-hidden h-[420px]"
+            className="ui-surface p-4 flex min-w-0 flex-col col-span-1 lg:col-span-2 relative overflow-hidden h-[420px]"
         >
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-5 z-10 gap-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-4 z-10 gap-4">
                     <div>
                         <h3 className="ui-section-title">Growth Velocity — Lead Acquisition</h3>
                         <p className="ui-hint mt-0.5">Daily new lead generation volume</p>
                     </div>
-                    <div className="flex items-center gap-1 rounded-control border border-accent/25 bg-white p-0.5 shrink-0">
+                    <div className="ui-segment h-8 self-start">
                     {filters.map(({ label, value }) => (
                         <button
                             key={value}
@@ -54,8 +54,7 @@ const LeadGrowthChart: React.FC = () => {
                             aria-pressed={selectedRange === value}
                             onClick={() => void fetchDashboardData({ range: value })}
                             disabled={isRefreshing}
-                            className={`cursor-pointer rounded-md px-3 py-1.5 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:cursor-wait ${selectedRange === value ? 'bg-accent-soft text-emerald-900' : 'text-ink-soft hover:text-ink'
-                                }`}
+                            className="ui-segment-btn"
                         >
                             {label}
                         </button>
@@ -73,8 +72,8 @@ const LeadGrowthChart: React.FC = () => {
                         <CartesianGrid vertical={false} stroke="#e5e7eb" />
                         <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#6a7282', fontSize: 12 }} dy={10} />
                         <YAxis axisLine={false} tickLine={false} tick={{ fill: '#6a7282', fontSize: 12 }} />
-                        <Tooltip contentStyle={{ borderRadius: '8px', border: '1px solid #e5e7eb', boxShadow: 'none', padding: '8px 12px', fontSize: 14 }} itemStyle={{ color: '#047857' }} cursor={{ stroke: '#9ca3af', strokeWidth: 1 }} />
-                        <Area type="monotone" dataKey="leads" stroke="#047857" strokeWidth={2} fillOpacity={0.08} fill="#047857" animationDuration={400} animationEasing="ease-in-out" />
+                        <Tooltip contentStyle={{ borderRadius: '6px', border: '1px solid #e5e7eb', boxShadow: 'none', padding: '8px 12px', fontSize: 14 }} itemStyle={{ color: 'var(--color-emerald-700)' }} cursor={{ stroke: '#9ca3af', strokeWidth: 1 }} />
+                        <Area type="monotone" dataKey="leads" stroke="var(--color-emerald-700)" strokeWidth={2} fillOpacity={0.08} fill="var(--color-emerald-700)" animationDuration={400} animationEasing="ease-in-out" />
                     </AreaChart>
                 </ResponsiveContainer>
                 )}

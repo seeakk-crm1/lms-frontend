@@ -120,7 +120,7 @@ const WorkspaceBrandMenu: React.FC<WorkspaceBrandMenuProps> = ({ isCollapsed, is
     workspaceInitials
   );
   const markClass =
-    'flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-control bg-white text-sm font-semibold text-emerald-900';
+    'flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-control bg-white text-xs font-semibold text-emerald-900';
 
   return (
     <>
@@ -138,18 +138,18 @@ const WorkspaceBrandMenu: React.FC<WorkspaceBrandMenuProps> = ({ isCollapsed, is
           aria-label="Open company workspace menu"
           aria-haspopup="menu"
           aria-expanded={isMenuOpen}
-          className="flex h-10 w-full cursor-pointer items-center rounded-control text-left transition-colors outline-none hover:bg-accent/20 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-inset"
+          className="flex h-10 w-full cursor-pointer items-center rounded-control text-left transition-colors outline-none hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-inset"
         >
           <span className="flex w-10 shrink-0 justify-center">
             <span className={markClass}>{workspaceMark}</span>
           </span>
           {!isCollapsed ? (
             <>
-              <span className="min-w-0 flex-1 truncate pl-2 text-sm font-semibold text-white">{workspaceName}</span>
+              <span className="min-w-0 flex-1 truncate pl-2 text-sm font-medium text-white">{workspaceName}</span>
               <ChevronRight
                 size={16}
                 aria-hidden="true"
-                className={`mx-1 shrink-0 text-emerald-100 transition-transform duration-200 ${isMenuOpen ? 'rotate-90' : ''}`}
+                className={`mx-1 shrink-0 text-emerald-200 transition-transform duration-200 ${isMenuOpen ? 'rotate-90' : ''}`}
               />
             </>
           ) : null}
@@ -192,7 +192,7 @@ const WorkspaceBrandMenu: React.FC<WorkspaceBrandMenuProps> = ({ isCollapsed, is
                         setIsModalOpen(true);
                       }}
                       disabled={!canEditWorkspace}
-                      className="flex w-full cursor-pointer items-center gap-2.5 rounded-control p-2 text-left transition-colors outline-none hover:bg-accent-faint focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:cursor-not-allowed disabled:opacity-60"
+                      className="flex w-full cursor-pointer items-center gap-2.5 rounded-control p-2 text-left transition-colors outline-none hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       <PencilLine size={16} className="shrink-0 text-ink-faint" aria-hidden="true" />
                       <span className="min-w-0 flex-1">

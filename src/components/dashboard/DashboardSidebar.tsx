@@ -8,6 +8,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import useAuthStore from '../../store/useAuthStore';
 import useWorkspaceStore from '../../store/useWorkspaceStore';
 import { hasAnyPermission, canAccessPendingApproval } from '../../utils/permission.util';
+import BrandLogo from '../BrandLogo';
 import WorkspaceBrandMenu from './WorkspaceBrandMenu';
 
 interface SubMenuItem {
@@ -144,7 +145,10 @@ const findActiveGroup = (pathname: string): string | undefined =>
         .find((item) => item.subItems?.some((sub) => isSubItemActive(sub.path, pathname)))?.label;
 
 // The icon keeps its place in the rail and in the open panel; only the text next to it appears.
-const iconCellClass = 'flex h-10 w-10 shrink-0 items-center justify-center';
+const iconCellClass = 'flex h-10 w-10 lg:h-9 shrink-0 items-center justify-center';
+// The only use of the leaf green in the menu: a short bar in front of the current page.
+const activeMarkClass =
+    'before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:bg-accent';
 const focusClass = 'outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white';
 
 interface MenuItemProps {
@@ -186,10 +190,10 @@ const MenuItem: React.FC<MenuItemProps> = ({ item, isOpen, isActive, isExpanded,
                 aria-label={item.label}
                 aria-expanded={hasSubItems ? isOpen && isExpanded : undefined}
                 aria-current={isActive && !hasSubItems ? 'page' : undefined}
-                className={`flex w-full cursor-pointer items-center rounded-control text-left text-sm font-medium transition-colors ${focusClass} ${
+                className={`relative flex w-full cursor-pointer items-center rounded-control text-left text-sm font-medium transition-colors ${focusClass} ${
                     isHighlighted
-                        ? 'bg-accent text-emerald-950'
-                        : `${isActive ? 'text-white' : 'text-emerald-100'} hover:bg-accent/20 hover:text-white`
+                        ? `bg-white/10 text-white ${activeMarkClass}`
+                        : `${isActive ? 'text-white' : 'text-emerald-200'} hover:bg-white/5 hover:text-white`
                 }`}
             >
                 <span className={iconCellClass}>
@@ -220,7 +224,7 @@ const MenuItem: React.FC<MenuItemProps> = ({ item, isOpen, isActive, isExpanded,
                         transition={{ duration: 0.18, ease: 'easeInOut' }}
                         className="overflow-hidden"
                     >
-                        <div className="ml-5 space-y-0.5 border-l border-accent/50 py-1 pl-3">
+                        <div className="ml-5 space-y-px border-l border-white/15 py-0.5 pl-3">
                             {item.subItems?.map((sub) => {
                                 const isSubActive = isSubItemActive(sub.path, pathname);
                                 return (
@@ -232,10 +236,10 @@ const MenuItem: React.FC<MenuItemProps> = ({ item, isOpen, isActive, isExpanded,
                                             onNavigate?.();
                                         }}
                                         aria-current={isSubActive ? 'page' : undefined}
-                                        className={`block w-full cursor-pointer truncate rounded-control px-3 py-2 text-left text-sm transition-colors ${focusClass} ${
+                                        className={`block w-full cursor-pointer truncate relative rounded-control px-3 py-2 text-left text-sm transition-colors lg:py-1.5 ${focusClass} ${
                                             isSubActive
-                                                ? 'bg-accent font-medium text-emerald-950'
-                                                : 'text-emerald-100 hover:bg-accent/20 hover:text-white'
+                                                ? `bg-white/10 font-medium text-white ${activeMarkClass}`
+                                                : 'text-emerald-200 hover:bg-white/5 hover:text-white'
                                         }`}
                                     >
                                         {sub.label}
@@ -330,15 +334,28 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
         }))
         .filter((section) => section.items.length > 0);
 
-    const headerButtonClass = `flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-control text-emerald-100 transition-colors hover:bg-accent/20 hover:text-white ${focusClass}`;
+    const headerButtonClass = `flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-control text-emerald-200 transition-colors hover:bg-white/10 hover:text-white ${focusClass}`;
 
     return (
         <div
             id={isMobile ? 'mobile-dashboard-sidebar' : undefined}
             className={`flex h-full flex-col overflow-hidden bg-rail select-none ${isMobile ? 'w-[85vw] max-w-[300px]' : 'w-full'}`}
         >
-            <div className="flex h-14 shrink-0 items-center gap-1 px-3 sm:h-16">
+            <div className="flex shrink-0 items-center border-b border-white/10 px-3 pb-3">
                 <WorkspaceBrandMenu isCollapsed={!isOpen} isMobile={isMobile} />
+            </div>
+
+            {/* Shown first, but after the workspace menu in the keyboard order: the pin button only exists once
+                that menu has focus and the panel is open, so Tab must still be able to reach it. */}
+            <div className="order-first flex h-14 shrink-0 items-center gap-1 pr-3 pl-5">
+                {/* The S keeps its place when the panel opens. */}
+                <BrandLogo
+                    variant={isOpen ? 'wordmark' : 'symbol'}
+                    tone="white"
+                    width={isOpen ? 126 : 25}
+                    height={22}
+                    className="pointer-events-none mr-auto"
+                />
                 {isOpen && !isMobile && (
                     <button
                         type="button"
@@ -360,7 +377,7 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
 
             <nav
                 aria-label="Main menu"
-                className="flex-1 overflow-x-hidden overflow-y-auto px-3 pb-3 [scrollbar-width:none]"
+                className="flex-1 overflow-x-hidden overflow-y-auto px-3 py-3 [scrollbar-width:none]"
             >
                 {visibleSections.map((section, sectionIndex) => (
                     <div key={section.title} className={sectionIndex > 0 ? 'mt-2' : ''}>
@@ -368,9 +385,9 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
                         {sectionIndex > 0 && (
                             <div className="flex h-7 items-center">
                                 {isOpen ? (
-                                    <h3 className="truncate px-2.5 text-xs text-emerald-200">{section.title}</h3>
+                                    <h3 className="truncate px-2.5 text-xs text-emerald-300">{section.title}</h3>
                                 ) : (
-                                    <div className="mx-2.5 h-px flex-1 bg-white/15" />
+                                    <div className="mx-2.5 h-px flex-1 bg-white/10" />
                                 )}
                             </div>
                         )}
@@ -396,11 +413,11 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
             </nav>
 
             <div
-                className="flex h-16 shrink-0 items-center border-t border-white/15 px-3"
+                className="flex h-14 shrink-0 items-center border-t border-white/10 px-3"
                 onClick={isOpen ? undefined : openPanel}
             >
                 <span className={iconCellClass}>
-                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-accent text-sm font-semibold text-emerald-950">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-sm font-medium text-white">
                         {user?.name?.[0]?.toUpperCase() || 'U'}
                     </span>
                 </span>
@@ -408,7 +425,7 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
                     <>
                         <div className="min-w-0 flex-1 pr-1 pl-1">
                             <p className="truncate text-sm font-medium text-white">{user?.name || 'User'}</p>
-                            <p className="truncate text-xs text-emerald-200 capitalize">
+                            <p className="truncate text-xs text-emerald-300 capitalize">
                                 {typeof user?.role === 'string' ? user.role : user?.role?.name || 'Member'}
                             </p>
                         </div>

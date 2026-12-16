@@ -9,8 +9,8 @@ const RecentActivityWidget: React.FC = () => {
 
     if (isLoading) {
         return (
-            <div className="ui-surface p-5 flex flex-col h-full">
-                <div className="flex justify-between items-center mb-5">
+            <div className="ui-surface p-4 flex flex-col h-full">
+                <div className="flex justify-between items-center mb-4">
                     <div className="flex items-center gap-3">
                         <div className="w-8 h-8 rounded-full bg-gray-100 animate-pulse"></div>
                         <div>
@@ -39,9 +39,9 @@ const RecentActivityWidget: React.FC = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.2 }}
-            className="ui-surface ui-lift p-5 flex flex-col h-full"
+            className="ui-surface p-4 flex flex-col h-full"
         >
-            <div className="mb-5">
+            <div className="mb-4">
                 <h3 className="ui-section-title">Live Activity</h3>
                 <p className="ui-hint mt-0.5">Team updates</p>
             </div>
@@ -51,10 +51,10 @@ const RecentActivityWidget: React.FC = () => {
                     No recent activity in this workspace yet.
                 </div>
             ) : (
-            <div className="flex flex-col gap-4 flex-1">
+            <div className="flex flex-col gap-3 flex-1">
                 {activities.map((act) => (
                     <div key={act.id} className="flex gap-3 items-start">
-                        <div className="shrink-0 w-9 h-9 rounded-full bg-accent-soft flex items-center justify-center text-sm font-semibold text-emerald-900 overflow-hidden">
+                        <div className="ui-avatar h-7 w-7 text-xs">
                             {act.avatar ? (
                                 <img src={act.avatar} alt={act.user} className="w-full h-full object-cover" />
                             ) : (
@@ -67,7 +67,7 @@ const RecentActivityWidget: React.FC = () => {
                                 <span className="font-medium text-ink">{act.target}</span>
                             </p>
                             <p className="mt-0.5 flex items-center gap-1.5 text-xs text-ink-faint">
-                                {act.status === 'closed' && <CheckCircle2 size={16} className="text-emerald-700" aria-hidden="true" />}
+                                {act.status === 'closed' && <CheckCircle2 size={14} className="text-emerald-700" aria-hidden="true" />}
                                 {act.status === 'pending' && <span className="h-2 w-2 rounded-full bg-amber-500" />}
                                 {act.status === 'assigned' && <span className="h-2 w-2 rounded-full bg-blue-500" />}
                                 <span>{act.time}</span>

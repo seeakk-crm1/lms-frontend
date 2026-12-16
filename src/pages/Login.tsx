@@ -238,7 +238,7 @@ const Login = () => {
                 <div className="relative z-10 pt-16">
                     <div className="flex justify-end pr-10">
                         <div className="inline-flex items-center justify-center rounded-2xl bg-white/20 px-4 py-2 backdrop-blur-sm">
-                            <BrandLogo alt="Seeakk" imgClassName="object-center opacity-80" />
+                            <BrandLogo tone="white" alt="Seeakk" imgClassName="object-center" />
                         </div>
                     </div>
                 </div>

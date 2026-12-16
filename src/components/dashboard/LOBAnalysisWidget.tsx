@@ -10,8 +10,8 @@ const LOBAnalysisWidget: React.FC = () => {
 
     if (isLoading) {
         return (
-            <div className="ui-surface p-5 flex flex-col h-full">
-                <div className="flex justify-between items-center mb-5">
+            <div className="ui-surface p-4 flex flex-col h-full">
+                <div className="flex justify-between items-center mb-4">
                     <div className="flex items-center gap-3">
                         <div className="w-8 h-8 rounded-full bg-gray-100 animate-pulse"></div>
                         <div>
@@ -30,9 +30,9 @@ const LOBAnalysisWidget: React.FC = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.2 }}
-            className="ui-surface ui-lift p-5 flex flex-col h-full"
+            className="ui-surface p-4 flex flex-col h-full"
         >
-            <div className="mb-5">
+            <div className="mb-4">
                 <h3 className="ui-section-title">LOB Analysis</h3>
                 <p className="ui-hint mt-0.5">Lost Leads by Stage</p>
             </div>
@@ -60,13 +60,13 @@ const LOBAnalysisWidget: React.FC = () => {
                         />
                         <Tooltip
                             cursor={{ fill: '#f9fafb' }}
-                            contentStyle={{ borderRadius: '8px', border: '1px solid #e5e7eb', boxShadow: 'none', padding: '8px 12px', fontSize: 14 }}
-                            itemStyle={{ color: '#047857' }}
+                            contentStyle={{ borderRadius: '6px', border: '1px solid #e5e7eb', boxShadow: 'none', padding: '8px 12px', fontSize: 14 }}
+                            itemStyle={{ color: 'var(--color-emerald-700)' }}
                         />
                         <Bar
                             dataKey="lost"
-                            fill="#047857"
-                            radius={[4, 4, 0, 0]}
+                            fill="var(--color-emerald-700)"
+                            radius={[2, 2, 0, 0]}
                             animationDuration={400}
                         />
                     </BarChart>
