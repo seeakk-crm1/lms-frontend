@@ -1628,7 +1628,7 @@ const SheetsPage: React.FC = () => {
               </div>
             ) : (
               <table
-                className={`border-collapse text-xs w-max min-w-full ${
+                className={`sheet-grid border-collapse text-xs w-max min-w-full ${
                   isLight ? 'bg-white text-slate-800' : 'bg-slate-900 text-slate-100'
                 }`}
               >

@@ -36,7 +36,7 @@ const RecentActivityWidget: React.FC = () => {
     return (
         <div
             style={{ '--i': 6 } as React.CSSProperties}
-            className="ui-rise ui-surface p-4 flex flex-col h-full"
+            className="ui-rise ui-surface ui-lift p-4 flex flex-col h-full"
         >
             <div className="mb-4">
                 <div className="flex items-center gap-3">

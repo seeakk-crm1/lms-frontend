@@ -73,7 +73,7 @@ const FollowUpCapacityWidget: React.FC = () => {
 
   return (
     <div
-      className="ui-rise ui-surface flex w-full flex-col justify-between gap-3 px-4 py-3 md:flex-row md:items-center"
+      className="ui-rise ui-surface ui-lift flex w-full flex-col justify-between gap-3 px-4 py-3 md:flex-row md:items-center"
     >
       <div className="flex items-center gap-3">
         <span className="ui-icon-tile-soft"><CalendarClock size={18} aria-hidden="true" /></span>

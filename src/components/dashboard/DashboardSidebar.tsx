@@ -148,7 +148,7 @@ const findActiveGroup = (pathname: string): string | undefined =>
 const iconCellClass = 'flex h-10 w-10 shrink-0 items-center justify-center lg:h-9';
 // A glass bubble; on the current page it carries the leaf green of the logo.
 const iconBubbleClass =
-    'flex h-8 w-8 items-center justify-center rounded-[10px] transition-[background-color,box-shadow,color] duration-200';
+    'ui-pop flex h-8 w-8 items-center justify-center rounded-[10px] transition-[background-color,box-shadow,color] duration-200';
 // A short bar in front of the current page inside an open group.
 const activeMarkClass =
     'before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:bg-accent';

@@ -38,7 +38,7 @@ const LeadGrowthChart: React.FC = () => {
     return (
         <div
             style={{ '--i': 2 } as React.CSSProperties}
-            className="ui-rise ui-surface p-4 flex min-w-0 flex-col col-span-1 lg:col-span-2 relative overflow-hidden h-[420px]"
+            className="ui-rise ui-surface ui-lift p-4 flex min-w-0 flex-col col-span-1 lg:col-span-2 relative h-[420px]"
         >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-4 z-10 gap-4">
                     <div>

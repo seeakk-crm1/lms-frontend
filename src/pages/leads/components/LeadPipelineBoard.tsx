@@ -88,7 +88,7 @@ const LeadPipelineBoard: React.FC<LeadPipelineBoardProps> = ({ stageFilter, stag
     );
   } else {
     content = (
-      <div {...boardProps} className={boardClass} role="region" aria-label="Lead pipeline" tabIndex={0}>
+      <div {...boardProps} data-dragging={draggedLeadId ? '' : undefined} className={boardClass} role="region" aria-label="Lead pipeline" tabIndex={0}>
         {columns.map((column) => {
           const isLoadingMore = loadingColumns.has(column.id);
           const hasMore = (data.loaded[column.id] ?? cardsPerPage) < column.count;
@@ -106,7 +106,7 @@ const LeadPipelineBoard: React.FC<LeadPipelineBoardProps> = ({ stageFilter, stag
               }`}
             >
               <span className="h-1 shrink-0 opacity-80" style={{ backgroundColor: tone }} aria-hidden="true" />
-              <header className="shrink-0 px-3 pt-2.5 pb-2">
+              <header className="shrink-0 px-3 pt-2.5 pb-1.5">
                 <div className="flex items-center gap-2">
                   <span
                     className="h-2.5 w-2.5 shrink-0 rounded-full"
@@ -130,7 +130,7 @@ const LeadPipelineBoard: React.FC<LeadPipelineBoardProps> = ({ stageFilter, stag
                 </p>
               </header>
 
-              <div className="min-h-0 flex-1 space-y-2 overflow-y-auto px-2 pt-0.5 pb-2">
+              <div className="min-h-0 flex-1 space-y-2 overflow-y-auto px-2 pt-1 pb-2">
                 {column.leads.length === 0 && !hasMore && (
                   <p className="px-2 py-6 text-center text-sm text-ink-soft">No leads</p>
                 )}

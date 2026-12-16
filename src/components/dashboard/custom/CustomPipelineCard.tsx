@@ -59,7 +59,7 @@ export const CustomPipelineCard: React.FC<CustomPipelineCardProps> = ({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -8 }}
       onClick={handleCardClick}
-      className="group relative cursor-pointer overflow-hidden rounded-surface border border-line bg-white p-5 transition-colors hover:border-emerald-600"
+      className="group ui-lift relative cursor-pointer rounded-surface border border-line bg-white p-5 hover:border-emerald-600"
     >
       {/* Top Bar: Title & Action Menu */}
       <div className="flex items-start justify-between gap-3">

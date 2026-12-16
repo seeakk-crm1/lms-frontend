@@ -24,10 +24,13 @@
     /* Navigation: the logo's deep green, darkened. */
     --color-rail: #12361f;
 
-    /* Soft, layered and slightly green; "glow" is for the main button and lifted cards. */
+    /* Soft, layered and slightly green; "lift" is for a card under the mouse. */
     --shadow-card: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 1px 2px rgb(18 54 31 / 0.05), 0 10px 28px -14px rgb(18 54 31 / 0.18);
-    --shadow-glow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 2px 6px rgb(18 54 31 / 0.06), 0 18px 36px -16px rgb(37 118 56 / 0.38);
+    --shadow-lift: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 4px 10px rgb(18 54 31 / 0.07), 0 26px 44px -18px rgb(37 118 56 / 0.45);
     --shadow-float: 0 24px 56px -16px rgb(12 42 20 / 0.32), 0 4px 14px rgb(12 42 20 / 0.1);
+
+    /* Hover: out with a small overshoot, back without one. */
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
     --animate-rise: ui-rise 0.3s ease-out backwards;
     --animate-grow: ui-grow 0.3s ease-out backwards;
@@ -223,9 +226,9 @@ body:has(.app-shell, .glass-page) {
     --surface-fill: rgb(255 255 255 / 0.94);
 }
 
-/* A surface that opens something: it rises and glows under the pointer. */
+/* A card that rises under the mouse: see "Soft Glass motion" below. */
 @utility ui-lift {
-    @apply transition-[box-shadow,border-color,translate] duration-200 ease-out hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-glow;
+    @apply transition-[border-color] duration-200 hover:border-emerald-300;
 }
 
 @utility ui-float {
@@ -269,9 +272,6 @@ body:has(.app-shell, .glass-page) {
     @apply bg-brand text-white;
     background-image: linear-gradient(160deg, var(--color-emerald-600), var(--color-emerald-800));
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25), 0 6px 16px -8px rgb(37 118 56 / 0.6);
-    &:hover:not(:disabled) {
-        box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 0 0 4px rgb(110 188 67 / 0.22), 0 10px 24px -8px rgb(37 118 56 / 0.7);
-    }
 }
 
 @utility ui-btn-secondary {
@@ -370,18 +370,17 @@ body:has(.app-shell, .glass-page) {
 }
 
 @utility ui-stat {
-    @apply ui-surface relative flex min-w-0 flex-col items-start gap-2.5 isolate overflow-hidden p-3.5 transition-[box-shadow,border-color,translate] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-glow sm:flex-row sm:items-center sm:gap-3.5 sm:p-4;
+    @apply ui-surface relative flex min-w-0 flex-col items-start gap-2.5 isolate p-3.5 sm:flex-row sm:items-center sm:gap-3.5 sm:p-4;
     &::before {
         content: '';
         position: absolute;
         z-index: -1;
-        top: -2.25rem;
-        right: -2.25rem;
-        width: 6.5rem;
-        height: 6.5rem;
-        border-radius: 999px;
+        inset: 0;
+        border-radius: inherit;
         pointer-events: none;
-        background: radial-gradient(circle at 35% 65%, rgb(110 188 67 / 0.26), rgb(110 188 67 / 0.05) 70%);
+        /* Cut to a circle by the mask: the tile itself must not clip, or its hover strip would be lost. */
+        background: radial-gradient(circle at 35% 65%, rgb(110 188 67 / 0.26), rgb(110 188 67 / 0.05) 70%) right -2.25rem top -2.25rem / 6.5rem 6.5rem no-repeat;
+        mask-image: radial-gradient(circle 3.25rem at calc(100% - 1rem) 1rem, #000 98%, transparent);
     }
 }
 
@@ -406,6 +405,127 @@ body:has(.app-shell, .glass-page) {
 @keyframes ui-grow {
     from {
         transform: scaleX(0);
+    }
+}
+
+/* ---- Soft Glass motion (docs/19 §18.8) ----
+   Hover movement for the whole app, in one place. Only with a real mouse and only if the person has not asked for
+   less motion. Nothing here changes the layout: only translate, scale and box-shadow.
+   "--lift" is how far a thing rises. */
+.ui-stat {
+    --lift: 5px;
+}
+
+.ui-lift {
+    --lift: 4px;
+}
+
+.ui-lift[draggable] {
+    --lift: 3px;
+}
+
+.ui-btn {
+    --lift: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    /* The way back: quick, no bounce. */
+    :is(.ui-stat, .ui-lift) {
+        transition: translate 200ms ease-out, box-shadow 200ms ease-out, border-color 200ms ease-out;
+    }
+
+    .ui-btn {
+        transition: translate 200ms ease-out, box-shadow 200ms ease-out, color 200ms ease-out, background-color 200ms ease-out, border-color 200ms ease-out;
+    }
+
+    .ui-pop,
+    :is(.ui-stat, .ui-lift) :is(.ui-kpi-icon, .ui-icon-tile, .ui-icon-tile-soft) {
+        transition: scale 200ms ease-out, background-color 200ms ease-out, box-shadow 200ms ease-out, color 200ms ease-out;
+    }
+
+    /* The way out: a spring. */
+    :is(.ui-stat, .ui-lift):hover,
+    .ui-btn:hover:not(:disabled, [aria-disabled='true']) {
+        translate: 0 calc(var(--lift) * -1);
+        transition-duration: 300ms, 250ms, 200ms, 200ms, 200ms;
+        transition-timing-function: var(--ease-spring), ease-out, ease-out, ease-out, ease-out;
+    }
+
+    :is(.ui-stat, .ui-lift):hover {
+        box-shadow: var(--shadow-lift);
+    }
+
+    :is(.ui-stat, .ui-lift):hover :is(.ui-kpi-icon, .ui-icon-tile, .ui-icon-tile-soft),
+    :is(a, button):hover > * > .ui-pop {
+        scale: 1.08;
+        transition-duration: 300ms, 200ms, 200ms, 200ms;
+        transition-timing-function: var(--ease-spring), ease-out, ease-out, ease-out;
+    }
+
+    :is(a, button):hover > * > .ui-pop {
+        scale: 1.1;
+    }
+
+    /* The place the element has just left still counts as the element. Without this strip it would fall back and
+       jump again while the mouse rests on its edge, and a press on the edge would miss. */
+    :is(.ui-stat, .ui-lift):hover::after,
+    .ui-btn:hover:not(:disabled, [aria-disabled='true'])::after {
+        content: '';
+        position: absolute;
+        z-index: -1;
+        inset: calc(var(--lift) * -1 - 1px) 0;
+    }
+
+    .ui-btn-primary:hover:not(:disabled, [aria-disabled='true']) {
+        box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 0 0 4px rgb(110 188 67 / 0.22), 0 12px 24px -8px rgb(37 118 56 / 0.7);
+    }
+
+    :is(.ui-btn-secondary, .ui-btn-on):hover:not(:disabled, [aria-disabled='true']) {
+        box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 0 0 3px rgb(110 188 67 / 0.14), 0 8px 18px -8px rgb(37 118 56 / 0.35);
+    }
+
+    .ui-btn-danger:hover:not(:disabled, [aria-disabled='true']) {
+        box-shadow: 0 8px 18px -8px rgb(185 28 28 / 0.6);
+    }
+
+    /* Pressed: down again at once. */
+    .ui-btn:active:not(:disabled, [aria-disabled='true']) {
+        translate: 0 0;
+        transition-duration: 80ms;
+        transition-timing-function: ease-out;
+    }
+
+    /* Nothing moves while a pipeline card is dragged. */
+    [data-dragging] .ui-lift {
+        translate: 0 0;
+        transition: none;
+        box-shadow: var(--shadow-card);
+    }
+
+    /* A translated card would trap a fixed dialog or menu inside it, so a card with one open stays flat. */
+    .ui-lift:has(.fixed) {
+        translate: none;
+        transition: none;
+    }
+
+    .ui-lift:has(.fixed)::after {
+        content: none;
+    }
+}
+
+/* Table rows never move: the row under the mouse gets a soft tint over whatever colour its cells have.
+   Not on loading rows or "nothing found" rows, and not in Sheets, which has its own. */
+@property --row-tint {
+    syntax: '<percentage>';
+    inherits: false;
+    initial-value: 0%;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    table:not(.sheet-grid) > tbody > tr:not(.animate-pulse):hover > td:not([colspan]) {
+        --row-tint: 7%;
+        background-image: linear-gradient(0deg, color-mix(in srgb, var(--color-accent) var(--row-tint), transparent) 0 100%);
+        transition: --row-tint 150ms ease-out, background-color 150ms ease-out, color 150ms ease-out;
     }
 }
 

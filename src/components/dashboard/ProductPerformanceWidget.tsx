@@ -128,7 +128,7 @@ export default function ProductPerformanceWidget() {
   const maxRevenue = Math.max(...products.map((p) => p.totalRevenue), 1);
 
   return (
-    <div className="ui-surface space-y-5 p-4">
+    <div className="ui-surface ui-lift space-y-5 p-4">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
