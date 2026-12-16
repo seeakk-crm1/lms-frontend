@@ -121,14 +121,14 @@ const LocationMap: React.FC<LocationMapProps> = ({
 
         {/* Route Polyline */}
         {polylinePositions.length > 0 && (
-          <Polyline positions={polylinePositions} color="#10b981" weight={4} opacity={0.7} />
+          <Polyline positions={polylinePositions} color="#2c7d40" weight={4} opacity={0.7} />
         )}
 
         {/* Stops */}
         {stops.map((stop, i) => (
           <Marker key={i} position={[stop.latitude, stop.longitude]} icon={stopIcon}>
             <Popup>
-              <div className="text-xs font-bold text-gray-700">
+              <div className="text-xs font-semibold text-gray-700">
                 <p>Stop duration: {Math.round(stop.durationSeconds / 60)} min</p>
                 <p>Started: {new Date(stop.startedAt).toLocaleTimeString()}</p>
               </div>
@@ -141,14 +141,14 @@ const LocationMap: React.FC<LocationMapProps> = ({
           <>
             <Marker position={[latitude!, longitude!]} icon={liveIcon}>
                <Popup>
-                  <p className="text-xs font-bold">Current Location</p>
+                  <p className="text-xs font-semibold">Current Location</p>
                </Popup>
             </Marker>
             {accuracy && (
               <Circle
                 center={[latitude!, longitude!]}
                 radius={accuracy}
-                pathOptions={{ color: '#10b981', fillColor: '#10b981', fillOpacity: 0.2, weight: 1 }}
+                pathOptions={{ color: '#2c7d40', fillColor: '#2c7d40', fillOpacity: 0.2, weight: 1 }}
               />
             )}
           </>
@@ -158,7 +158,7 @@ const LocationMap: React.FC<LocationMapProps> = ({
         {showReplayMarker && (
           <Marker position={[activeReplayPoint!.latitude, activeReplayPoint!.longitude]} icon={liveIcon}>
               <Popup>
-                 <p className="text-xs font-bold">Replay Location</p>
+                 <p className="text-xs font-semibold">Replay Location</p>
               </Popup>
           </Marker>
         )}
@@ -184,8 +184,8 @@ const LocationMap: React.FC<LocationMapProps> = ({
             <Marker key={u.userId} position={[u.latitude, u.longitude]} icon={icon}>
               <Popup>
                 <div className="p-1">
-                  <p className="font-bold text-gray-900">{u.user.name}</p>
-                  <p className="text-xs text-gray-500">{u.status}</p>
+                  <p className="font-semibold text-ink">{u.user.name}</p>
+                  <p className="text-xs text-ink-faint">{u.status}</p>
                 </div>
               </Popup>
             </Marker>
@@ -194,7 +194,7 @@ const LocationMap: React.FC<LocationMapProps> = ({
       </MapContainer>
       
       {!latitude && !longitude && routePoints.length === 0 && (
-        <div className="absolute inset-0 z-20 flex items-center justify-center bg-white/60 text-sm font-black text-gray-500 backdrop-blur-sm">
+        <div className="absolute inset-0 z-20 flex items-center justify-center bg-white/60 text-sm font-medium text-ink-faint">
           No location data available.
         </div>
       )}

@@ -230,25 +230,25 @@ const LocationTrackingClient = () => {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[9999] flex items-center justify-center bg-gray-900/40 backdrop-blur-sm p-4"
+          className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-emerald-950/45 lg:backdrop-blur-[3px]"
         >
           <motion.div
             initial={{ scale: 0.95, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.95, opacity: 0 }}
-            className="w-full max-w-sm rounded-3xl bg-white p-6 shadow-2xl"
+            className="border border-white/80 bg-white/97 shadow-float rounded-surface w-full max-w-sm p-6"
           >
-            <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
+            <div className="ui-icon-tile-soft mb-4 h-14 w-14">
               <MapPin size={28} />
             </div>
-            <h3 className="mb-2 text-xl font-bold text-gray-900">Enable Location Tracking</h3>
-            <p className="mb-6 text-sm leading-relaxed text-gray-500">
+            <h3 className="mb-2 text-xl font-semibold text-ink">Enable Location Tracking</h3>
+            <p className="mb-6 text-sm leading-relaxed text-ink-faint">
               Seeakk requires location access to monitor field activity and automatically generate your travel routes while you work.
             </p>
             <div className="flex gap-3">
               <button
                 onClick={() => setShowPermissionDialog(false)}
-                className="flex-1 rounded-xl bg-gray-100 px-4 py-2.5 text-sm font-semibold text-gray-600 transition hover:bg-gray-200"
+                className="ui-btn ui-btn-secondary flex-1"
               >
                 Block
               </button>
@@ -258,7 +258,7 @@ const LocationTrackingClient = () => {
                   // Trigger browser prompt
                   navigator.geolocation.getCurrentPosition(() => {}, () => {});
                 }}
-                className="flex-1 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700"
+                className="ui-btn ui-btn-primary flex-1"
               >
                 Allow
               </button>

@@ -20,6 +20,7 @@ import LeadFormDrawer from '../../pages/leads/components/LeadFormDrawer';
 import type { LeadListItem } from '../../types/lead.types';
 import DialogFrame from '../common/DialogFrame';
 import { OVERLAY_Z_INDEX } from '../../constants/overlayZIndex';
+import { stageTone } from '../../utils/stageTone';
 
 interface CallOutcomeModalProps {
   isOpen: boolean;
@@ -436,7 +437,7 @@ export const CallOutcomeModal: React.FC<CallOutcomeModalProps> = ({
                         <div className="flex items-center gap-2 flex-wrap">
                           <span
                             className="w-3 h-3 rounded-full shrink-0"
-                            style={{ backgroundColor: stageGroup.color || '#10b981' }}
+                            style={{ backgroundColor: stageTone(stageGroup.color) }}
                           />
                           <span className="font-semibold text-xs text-ink">
                             {stageGroup.name}

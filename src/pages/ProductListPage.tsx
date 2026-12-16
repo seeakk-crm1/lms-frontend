@@ -493,7 +493,7 @@ const ProductListPage: React.FC = () => {
                                     }
                                   >
                                     <span>{opt.name}</span>
-                                    <span className="text-xs opacity-75">· {formatCurrency(opt.unitPrice)}</span>
+                                    <span className="text-xs opacity-90">· {formatCurrency(opt.unitPrice)}</span>
                                     {Array.isArray(opt.categories) && opt.categories.length > 0 && (
                                       <span className="ui-chip">
                                         {opt.categories.length} {opt.categories.length === 1 ? 'cat' : 'cats'}

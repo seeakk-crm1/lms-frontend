@@ -12,6 +12,7 @@ import { getStageRules } from '../../../services/stageRule.api';
 import type { StageRule } from '../../../types/stageRule.types';
 import DialogFrame from '../../common/DialogFrame';
 import { sentenceCase } from '../../../utils/sentenceCase';
+import { stageTone } from '../../../utils/stageTone';
 
 const normalizeShortForm = (value: string) =>
   value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
@@ -412,8 +413,8 @@ const LeadStageFormModal: React.FC<LeadStageFormModalProps> = ({
                             aria-label="Stage color hex code"
                           />
                           <span
-                            className="h-4 w-4 rounded-full border border-line"
-                            style={{ backgroundColor: field.value || DEFAULT_STAGE_COLOR }}
+                            className="h-4 w-4 rounded-full"
+                            style={{ backgroundColor: stageTone(field.value || DEFAULT_STAGE_COLOR) }}
                           />
                         </div>
                       )}

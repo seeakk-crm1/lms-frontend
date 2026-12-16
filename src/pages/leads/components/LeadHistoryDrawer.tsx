@@ -158,7 +158,7 @@ const LeadHistoryDrawer: React.FC<LeadHistoryDrawerProps> = ({ isOpen, leadId, o
 
   return createPortal(
     <>
-      <div style={{ zIndex: OVERLAY_Z_INDEX.VIEW_DRAWER }} className="fixed inset-0 bg-gray-900/50" onClick={onClose} />
+      <div style={{ zIndex: OVERLAY_Z_INDEX.VIEW_DRAWER }} className="fixed inset-0 bg-emerald-950/50" onClick={onClose} />
       <div
         role="dialog"
         aria-modal="true"

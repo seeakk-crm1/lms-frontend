@@ -26,19 +26,19 @@ const UserTargetCycleField: React.FC<Props> = ({ value, onChange }) => {
   });
 
   return (
-    <div className="rounded-2xl border border-gray-100 bg-gray-50/50 p-5 space-y-3">
+    <div className="rounded-surface border border-line bg-gray-50/50 p-5 space-y-3">
       <div className="flex items-center gap-2">
-        <Target className="h-4 w-4 text-emerald-500" />
-        <h4 className="text-sm font-black text-gray-900">Assigned Target Cycle</h4>
+        <Target className="h-4 w-4 text-emerald-700" />
+        <h4 className="text-sm font-semibold text-ink">Assigned Target Cycle</h4>
       </div>
-      <p className="text-xs text-gray-500">
+      <p className="text-xs text-ink-faint">
         Select a reusable target cycle from Master Configuration. Performance tracking and account locking run automatically.
       </p>
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
         disabled={isLoading}
-        className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm font-semibold text-gray-800 focus:outline-emerald-500"
+        className="ui-input"
       >
         <option value="">No target cycle (optional)</option>
         {cycles.map((cycle: { id: string; name: string; targetMetric?: string; targetType?: string }) => (

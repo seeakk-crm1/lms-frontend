@@ -105,31 +105,27 @@ const LOBAnalysisPage: React.FC = () => {
     <DashboardLayout>
       {!canView ? (
         <div className="flex flex-1 items-center justify-center p-6">
-          <div className="max-w-md rounded-xl border border-rose-100 bg-white p-6 text-center shadow-2xs">
-            <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-rose-50 text-rose-500 border border-rose-100">
+          <div className="ui-surface max-w-md border-rose-100 p-6 text-center">
+            <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-control bg-rose-50 text-rose-700 border border-rose-100">
               <AlertTriangle className="h-5 w-5" />
             </div>
-            <h1 className="mt-3.5 text-base sm:text-lg font-bold text-gray-900">LOB Analysis Access Needed</h1>
-            <p className="mt-1.5 text-xs font-normal leading-relaxed text-gray-500">
+            <h1 className="ui-page-title mt-3.5">LOB Analysis Access Needed</h1>
+            <p className="mt-1.5 text-xs font-normal leading-relaxed text-ink-faint">
               Your current role does not have permission to view LOB analytics. Contact an administrator to grant reporting access.
             </p>
           </div>
         </div>
       ) : (
-        <div className="relative flex-1 overflow-x-hidden overflow-y-auto custom-scrollbar bg-gray-50 p-3.5 sm:p-5 lg:p-6">
+        <div className="relative flex-1 overflow-x-hidden overflow-y-auto custom-scrollbar p-3.5 sm:p-5 lg:p-6">
           <div className="mx-auto max-w-[1560px] space-y-3.5 sm:space-y-4">
             {/* Header Toolbar */}
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <div className="mb-1 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-700 border border-emerald-100/80">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                  <span>Analytics & Risk Control</span>
-                </div>
-                <h1 className="flex items-center gap-2 text-xl sm:text-2xl font-bold tracking-tight text-gray-900">
-                  <FileBarChart2 size={22} className="text-emerald-600" />
+                <h1 className="ui-page-title flex items-center gap-2">
+                  <FileBarChart2 size={22} className="text-emerald-700" />
                   <span>Loss Of Business Insights</span>
                 </h1>
-                <p className="mt-0.5 text-xs text-gray-500">
+                <p className="mt-0.5 text-xs text-ink-faint">
                   Track where leads fall into LOB, understand the top reasons behind those exits, and review the full audit trail behind every movement.
                 </p>
               </div>
@@ -138,15 +134,15 @@ const LOBAnalysisPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => lobAnalysis.refetchAll()}
-                  className="inline-flex items-center justify-center gap-1.5 h-8.5 px-3 rounded-lg border border-gray-200 bg-white text-xs font-semibold text-gray-700 shadow-2xs hover:bg-gray-50 hover:text-gray-900 transition-colors cursor-pointer"
+                  className="ui-btn ui-btn-secondary h-8 min-h-8 px-3 gap-1.5"
                   title="Refresh LOB data"
                 >
                   <RefreshCcw
                     size={14}
                     className={
                       lobAnalysis.isLoading || lobAnalysis.isFetching
-                        ? 'animate-spin text-emerald-600'
-                        : 'text-gray-500'
+                        ? 'animate-spin text-emerald-700'
+                        : 'text-ink-faint'
                     }
                   />
                   <span>Refresh</span>

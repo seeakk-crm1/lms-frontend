@@ -128,8 +128,8 @@ const UsersTable: React.FC = () => {
     if (user.isLocked) {
       return (
         <span
-          className={`inline-flex items-center gap-1 rounded-full bg-red-50 text-red-600 font-bold uppercase tracking-tight w-fit ${
-            compact ? 'px-2 py-0.5 text-[9px]' : 'px-2 py-0.5 text-[10px]'
+          className={`inline-flex items-center gap-1 rounded-full bg-red-50 text-red-700 font-semibold tracking-tight w-fit ${
+            compact ? 'px-2 py-0.5 text-xs' : 'px-2 py-0.5 text-xs'
           }`}
         >
           <Lock className={compact ? 'w-2.5 h-2.5' : 'w-2.5 h-2.5'} />
@@ -141,15 +141,15 @@ const UsersTable: React.FC = () => {
     const status = getUserActivationStatus(user);
     const toneClass =
       status.tone === 'pending'
-        ? 'bg-amber-50 text-amber-600'
+        ? 'bg-amber-50 text-amber-700'
         : status.tone === 'active'
-          ? 'bg-emerald-50 text-emerald-600'
-          : 'bg-gray-100 text-gray-500';
+          ? 'bg-emerald-50 text-emerald-700'
+          : 'bg-gray-100 text-ink-faint';
 
     return (
       <span
-        className={`inline-flex items-center gap-1 rounded-full font-bold uppercase tracking-tight w-fit ${toneClass} ${
-          compact ? 'px-2 py-0.5 text-[9px]' : 'px-2 py-0.5 text-[10px]'
+        className={`inline-flex items-center gap-1 rounded-full font-semibold tracking-tight w-fit ${toneClass} ${
+          compact ? 'px-2 py-0.5 text-xs' : 'px-2 py-0.5 text-xs'
         }`}
       >
         {status.tone === 'inactive' ? (
@@ -243,7 +243,7 @@ const UsersTable: React.FC = () => {
           handleInviteAction(user, inviteAction);
         }}
         disabled={busy}
-        className={`${sizeClass} shrink-0 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-600 shadow-sm transition-colors hover:bg-emerald-100 disabled:cursor-wait disabled:opacity-70`}
+        className={`${sizeClass} shrink-0 rounded-control border border-emerald-200 bg-emerald-50 text-emerald-700 transition-colors hover:bg-emerald-100 disabled:cursor-wait disabled:opacity-70`}
         title={inviteAction.title}
         aria-label={inviteAction.label}
       >
@@ -259,17 +259,17 @@ const UsersTable: React.FC = () => {
   };
 
   return (
-    <div className="bg-white rounded-xl shadow-xs border border-gray-200/90 overflow-hidden flex flex-col">
+    <div className="ui-surface ui-solid overflow-hidden flex flex-col">
       {/* Search and Filters Header */}
-      <div className="p-3 sm:p-3.5 border-b border-gray-100 flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
+      <div className="p-3 sm:p-3.5 border-b border-line flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
         <div className="relative group flex-1 max-w-full sm:max-w-md">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400 group-focus-within:text-emerald-500 transition-colors" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-ink-faint group-focus-within:text-emerald-700 transition-colors" />
           <input
             type="text"
             placeholder="Search users..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full h-9 pl-8 pr-3 bg-gray-50/70 border border-gray-200/90 rounded-lg focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none transition-all text-xs font-medium"
+            className="ui-input py-1.5 pl-8 h-9"
           />
         </div>
 
@@ -284,16 +284,16 @@ const UsersTable: React.FC = () => {
             </div>
           ) : null}
 
-          <div className="flex h-9 bg-gray-50/90 p-0.5 rounded-lg border border-gray-200/70 flex-1 sm:flex-none">
+          <div className="ui-segment h-9 flex-1 sm:flex-none">
             <button
               onClick={() => setFilters({ ...filters, isActive: undefined })}
-              className={`flex-1 sm:flex-none px-3 py-1 text-xs font-bold rounded-md transition-all ${filters.isActive === undefined ? 'bg-white shadow-2xs text-emerald-700' : 'text-gray-500 hover:text-gray-700'}`}
+              className={`flex-1 sm:flex-none ui-segment-btn justify-center ${filters.isActive === undefined ? 'bg-white text-emerald-800 shadow-sm' : ''}`}
             >
               All
             </button>
             <button
               onClick={() => setFilters({ ...filters, isActive: false })}
-              className={`flex-1 sm:flex-none px-3 py-1 text-xs font-bold rounded-md transition-all ${filters.isActive === false ? 'bg-white shadow-2xs text-amber-700' : 'text-gray-500 hover:text-gray-700'}`}
+              className={`flex-1 sm:flex-none ui-segment-btn justify-center ${filters.isActive === false ? 'bg-white text-amber-800 shadow-sm' : ''}`}
             >
               Inactive
             </button>
@@ -302,11 +302,11 @@ const UsersTable: React.FC = () => {
           {canCreate && (
             <button
               onClick={() => openCreateModal()}
-              className="flex items-center justify-center gap-1.5 h-9 px-3.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg transition-all shadow-xs active:scale-95 shrink-0 cursor-pointer"
+              className="ui-btn ui-btn-primary gap-1.5 shrink-0"
               title="Add New User"
             >
               <UserPlus className="w-3.5 h-3.5" />
-              <span className="text-xs font-bold">Add User</span>
+              <span className="text-xs font-semibold">Add User</span>
             </button>
           )}
         </div>
@@ -316,31 +316,31 @@ const UsersTable: React.FC = () => {
       <div className="hidden md:block overflow-x-auto">
         <table className="w-full text-left border-collapse min-w-[850px]">
           <thead>
-            <tr className="bg-gray-50/80 border-b border-gray-200/80">
-              <th className="px-3.5 py-2.5 text-[10px] font-bold text-gray-500 uppercase tracking-wider">User</th>
-              <th className="px-3.5 py-2.5 text-[10px] font-bold text-gray-500 uppercase tracking-wider">Role / Dept</th>
-              <th className="px-3.5 py-2.5 text-[10px] font-bold text-gray-500 uppercase tracking-wider">Status</th>
-              <th className="min-w-[240px] px-3.5 py-2.5 text-[10px] font-bold text-gray-500 uppercase tracking-wider text-right">Actions</th>
+            <tr className="bg-gray-50/80 border-b border-line">
+              <th className="ui-th">User</th>
+              <th className="ui-th">Role / Dept</th>
+              <th className="ui-th">Status</th>
+              <th className="ui-th min-w-[240px] text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100">
+          <tbody className="divide-y divide-line">
             {isLoading ? (
               [...Array(5)].map((_, i) => (
                 <tr key={i} className="animate-pulse">
-                  <td className="px-3.5 py-2.5"><div className="h-8 w-36 bg-gray-100 rounded-lg"></div></td>
-                  <td className="px-3.5 py-2.5"><div className="h-8 w-28 bg-gray-100 rounded-lg"></div></td>
-                  <td className="px-3.5 py-2.5"><div className="h-5 w-16 bg-gray-100 rounded-full"></div></td>
-                  <td className="px-3.5 py-2.5"><div className="h-7 w-7 ml-auto bg-gray-100 rounded-lg"></div></td>
+                  <td className="px-3 py-2.5"><div className="h-8 w-36 bg-gray-100 rounded-control"></div></td>
+                  <td className="px-3 py-2.5"><div className="h-8 w-28 bg-gray-100 rounded-control"></div></td>
+                  <td className="px-3 py-2.5"><div className="h-5 w-16 bg-gray-100 rounded-full"></div></td>
+                  <td className="px-3 py-2.5"><div className="h-7 w-7 ml-auto bg-gray-100 rounded-control"></div></td>
                 </tr>
               ))
             ) : users.length === 0 ? (
               <tr>
-                <td colSpan={4} className="px-4 py-16 text-center">
+                <td colSpan={4} className="px-3 py-16 text-center">
                   <div className="flex flex-col items-center gap-2">
                     <div className="w-12 h-12 bg-gray-50 rounded-full flex items-center justify-center">
                       <Search className="w-6 h-6 text-gray-300" />
                     </div>
-                    <p className="text-xs text-gray-500 font-medium">No users found match your criteria</p>
+                    <p className="text-xs text-ink-faint font-medium">No users found match your criteria</p>
                   </div>
                 </td>
               </tr>
@@ -360,11 +360,11 @@ const UsersTable: React.FC = () => {
                   }}
                   className={`hover:bg-emerald-50/20 transition-colors group ${canEdit ? 'cursor-pointer' : ''}`}
                 >
-                  <td className="px-3.5 py-2.5 sm:py-3">
+                  <td className="px-3 py-2.5 sm:py-3">
                     <div className="flex items-center gap-2.5">
                       <div 
                         onClick={(e) => e.stopPropagation()}
-                        className="w-8 h-8 rounded-lg bg-emerald-100 flex items-center justify-center text-emerald-700 font-bold text-xs shrink-0 overflow-hidden border border-emerald-200/60"
+                        className="ui-icon-tile-soft w-8 h-8 shrink-0"
                       >
                         {user.profileImageUrl ? (
                           <img src={getImageUrl(user.profileImageUrl)} alt={user.name || 'User'} className="w-full h-full object-cover" />
@@ -375,12 +375,12 @@ const UsersTable: React.FC = () => {
                       <div className="min-w-0">
                         <div 
                           onClick={(e) => e.stopPropagation()}
-                          className="text-xs sm:text-sm font-semibold text-gray-900 truncate flex items-center gap-1.5 flex-wrap"
+                          className="text-xs sm:text-sm font-semibold text-ink truncate flex items-center gap-1.5 flex-wrap"
                         >
                           <span>{user.name || 'Invited User'}</span>
                           {(!user.monthlySalary || user.monthlySalary <= 0) && (
                             <span 
-                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 text-amber-600 text-[10px] font-bold tracking-tight border border-amber-200/80" 
+                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 text-xs font-semibold tracking-tight border border-amber-200/80" 
                               title="Monthly salary not configured. Employee will be skipped during salary generation."
                             >
                               <AlertCircle className="w-3 h-3 shrink-0" />
@@ -389,33 +389,33 @@ const UsersTable: React.FC = () => {
                           )}
                         </div>
                         <div className="flex flex-col">
-                            <span className="text-[10px] text-gray-400 font-medium truncate">{user.email}</span>
-                            {user.username && <span className="text-[9px] text-emerald-500 font-bold">@{user.username}</span>}
+                            <span className="text-xs text-ink-faint font-medium truncate">{user.email}</span>
+                            {user.username && <span className="text-xs text-emerald-700 font-semibold">@{user.username}</span>}
                         </div>
                       </div>
                     </div>
                   </td>
-                  <td className="px-6 py-4">
+                  <td className="px-3 py-3">
                     <div className="flex flex-col gap-1">
-                      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-purple-50 text-purple-600 text-[10px] font-bold uppercase tracking-tight w-fit">
+                      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-control bg-purple-50 text-purple-600 text-xs font-semibold tracking-tight w-fit">
                         <ShieldCheck className="w-3 h-3" />
                         {getRoleLabel(user)}
                       </span>
-                      <span className="text-xs text-gray-500 truncate max-w-[150px]">{getDepartmentLabel(user)}</span>
+                      <span className="text-xs text-ink-faint truncate max-w-[150px]">{getDepartmentLabel(user)}</span>
                     </div>
                   </td>
-                  <td className="px-6 py-4">
+                  <td className="px-3 py-3">
                     <div className="flex flex-col gap-1.5">
                       {renderActivationStatusBadge(user)}
                     </div>
                   </td>
-                  <td className="min-w-[280px] px-4 py-4 text-right">
+                  <td className="min-w-[280px] px-3 py-3 text-right">
                     <motion.div className="flex items-center justify-end gap-1.5 whitespace-nowrap">
                       {user.isLocked && (
                         <button
                           type="button"
                           onClick={(e) => { e.stopPropagation(); handleUnlock(user.id); }}
-                          className="shrink-0 p-1.5 text-amber-500 hover:bg-amber-50 rounded-lg transition-colors"
+                          className="ui-icon-btn shrink-0"
                           title="Unlock Account"
                         >
                           <Unlock className="w-4 h-4" />
@@ -438,7 +438,7 @@ const UsersTable: React.FC = () => {
                           <button
                             type="button"
                             onClick={(e) => { e.stopPropagation(); handleResetPassword(user.id, user.email); }}
-                            className="shrink-0 p-1.5 text-amber-500 hover:bg-amber-50 rounded-lg transition-colors"
+                            className="ui-icon-btn shrink-0"
                             title="Send Reset Password Link"
                           >
                             <Key className="w-4 h-4" />
@@ -446,7 +446,7 @@ const UsersTable: React.FC = () => {
                           <button
                             type="button"
                             onClick={(e) => { e.stopPropagation(); openCreateModal(user.id); }}
-                            className="shrink-0 p-1.5 text-blue-500 hover:bg-blue-50 rounded-lg transition-colors"
+                            className="ui-icon-btn shrink-0"
                             title="Edit User"
                           >
                             <Pencil className="w-4 h-4" />
@@ -457,7 +457,7 @@ const UsersTable: React.FC = () => {
                         <button
                           type="button"
                           onClick={(e) => { e.stopPropagation(); handleDelete(user.id, user.name || user.email); }}
-                          className="shrink-0 p-1.5 text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                          className="ui-icon-btn text-red-700 hover:bg-red-50 hover:text-red-700 shrink-0"
                           title="Delete User"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -467,7 +467,7 @@ const UsersTable: React.FC = () => {
                         <button
                           type="button"
                           onClick={(e) => { e.stopPropagation(); handleStatusToggle(user.id, !!user.isActive); }}
-                          className={`shrink-0 p-1.5 rounded-lg transition-colors ${user.isActive ? 'text-orange-500 hover:bg-orange-50' : 'text-emerald-500 hover:bg-emerald-50'}`}
+                          className={`shrink-0 p-1.5 rounded-control transition-colors ${user.isActive ? 'text-orange-700 hover:bg-orange-50' : 'text-emerald-700 hover:bg-emerald-50'}`}
                           title={user.isActive ? 'Deactivate' : 'Activate'}
                         >
                           {user.isActive ? <UserX className="w-4 h-4" /> : <UserCheck className="w-4 h-4" />}
@@ -484,18 +484,18 @@ const UsersTable: React.FC = () => {
       </div>
 
       {/* Mobile Card View */}
-      <div className="md:hidden divide-y divide-gray-50 bg-white">
+      <div className="md:hidden divide-y divide-line bg-white">
         {isLoading ? (
           [...Array(3)].map((_, i) => (
             <div key={i} className="p-5 animate-pulse space-y-4">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 bg-gray-100 rounded-2xl" />
+                <div className="w-12 h-12 bg-gray-100 rounded-surface" />
                 <div className="space-y-2 flex-1">
-                  <div className="h-4 w-3/4 bg-gray-100 rounded-lg" />
-                  <div className="h-3 w-1/2 bg-gray-100 rounded-lg" />
+                  <div className="h-4 w-3/4 bg-gray-100 rounded-control" />
+                  <div className="h-3 w-1/2 bg-gray-100 rounded-control" />
                 </div>
               </div>
-              <div className="h-10 w-full bg-gray-50 rounded-xl" />
+              <div className="h-10 w-full bg-gray-50 rounded-control" />
             </div>
           ))
         ) : users.length === 0 ? (
@@ -503,8 +503,8 @@ const UsersTable: React.FC = () => {
              <div className="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-4">
                 <Search className="w-8 h-8 text-gray-300" />
              </div>
-             <p className="text-gray-500 text-sm font-bold">No results found</p>
-             <p className="text-gray-400 text-xs mt-1">Try adjusting your filters</p>
+             <p className="text-ink-faint text-sm">No results found</p>
+             <p className="text-ink-faint text-xs mt-1">Try adjusting your filters</p>
           </div>
         ) : (
           users.map((user: User) => (
@@ -520,14 +520,14 @@ const UsersTable: React.FC = () => {
             >
               <div className="flex items-start justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-50 to-emerald-100/50 flex items-center justify-center text-emerald-600 font-black text-lg shrink-0 border border-emerald-100/50">
+                  <div className="ui-avatar h-11 w-11 text-lg">
                     {user.name?.charAt(0) || user.email.charAt(0).toUpperCase()}
                   </div>
                   <div className="min-w-0">
-                    <div className="text-sm font-black text-gray-900 truncate">
+                    <div className="text-sm font-semibold text-ink truncate">
                       {user.name || 'Invited User'}
                     </div>
-                    <div className="text-[11px] text-gray-400 font-medium truncate mb-1">{user.email}</div>
+                    <div className="text-xs text-ink-faint font-medium truncate mb-1">{user.email}</div>
                     <div className="flex items-center gap-1.5">
                         {renderActivationStatusBadge(user, true)}
                     </div>
@@ -536,14 +536,14 @@ const UsersTable: React.FC = () => {
                 <div className="flex gap-1">
                   <button 
                     onClick={(e) => { e.stopPropagation(); openCreateModal(user.id); }}
-                    className="p-2.5 bg-blue-50 text-blue-600 rounded-xl active:scale-95 transition-all"
+                    className="ui-icon-btn"
                     title="Edit User"
                   >
                     <Pencil className="w-4 h-4" />
                   </button>
                   <button 
                     onClick={() => handleDelete(user.id, user.name || user.email)}
-                    className="p-2.5 bg-red-50 text-red-600 rounded-xl active:scale-95 transition-all"
+                    className="ui-icon-btn text-red-700 hover:bg-red-50 hover:text-red-700"
                     title="Delete User"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -551,13 +551,13 @@ const UsersTable: React.FC = () => {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between p-3 bg-gray-50 rounded-2xl border border-gray-100">
+              <div className="flex items-center justify-between p-3 bg-gray-50 rounded-surface border border-line">
                   <div className="flex flex-col gap-0.5">
-                      <span className="text-[10px] text-gray-400 font-bold uppercase tracking-widest leading-none mb-1">Role / Dept</span>
+                      <span className="text-xs text-ink-faint font-medium leading-none mb-1">Role / Dept</span>
                       <div className="flex items-center gap-2">
-                          <span className="text-xs font-black text-purple-600">{getRoleLabel(user)}</span>
+                          <span className="text-xs font-semibold text-purple-600">{getRoleLabel(user)}</span>
                           <span className="text-gray-300">|</span>
-                          <span className="text-xs text-gray-600 font-bold">{getDepartmentLabel(user)}</span>
+                          <span className="text-xs text-gray-600 font-medium">{getDepartmentLabel(user)}</span>
                       </div>
                   </div>
                   <div className="flex items-center gap-2">
@@ -575,14 +575,14 @@ const UsersTable: React.FC = () => {
                       {renderAccessLinkButton(user, { size: 'sm', stopRowClick: true })}
                       <button
                         onClick={(e) => { e.stopPropagation(); handleResetPassword(user.id, user.email); }}
-                        className="p-2 text-amber-500 bg-white border border-gray-100 rounded-lg shadow-sm"
+                        className="ui-icon-btn"
                         title="Send Reset Password Link"
                       >
                         <Key className="w-4 h-4" />
                       </button>
                       <button
                         onClick={() => handleStatusToggle(user.id, !!user.isActive)}
-                        className={`p-2 rounded-lg border shadow-sm ${user.isActive ? 'bg-orange-50 text-orange-600 border-orange-100' : 'bg-emerald-50 text-emerald-600 border-emerald-100'}`}
+                        className={`p-2 rounded-control border ${user.isActive ? 'bg-orange-50 text-orange-700 border-orange-100' : 'bg-emerald-50 text-emerald-700 border-emerald-100'}`}
                       >
                         {user.isActive ? <UserX className="w-4 h-4" /> : <UserCheck className="w-4 h-4" />}
                       </button>
@@ -594,15 +594,15 @@ const UsersTable: React.FC = () => {
       </div>
 
       {/* Pagination Footer */}
-      <div className="p-4 bg-gray-50/30 border-t border-gray-50 flex items-center justify-between">
-        <span className="text-xs text-gray-500">
-          Showing <span className="font-bold">{totalUsers === 0 ? 0 : (page - 1) * 10 + 1}</span> to <span className="font-bold">{Math.min(page * 10, totalUsers)}</span> of <span className="font-bold">{totalUsers}</span> users
+      <div className="p-4 bg-gray-50/30 border-t border-line flex items-center justify-between">
+        <span className="text-xs text-ink-faint">
+          Showing <span className="font-semibold">{totalUsers === 0 ? 0 : (page - 1) * 10 + 1}</span> to <span className="font-semibold">{Math.min(page * 10, totalUsers)}</span> of <span className="font-semibold">{totalUsers}</span> users
         </span>
         <div className="flex items-center gap-2">
           <button
             disabled={page === 1}
             onClick={() => setPage(page - 1)}
-            className="p-2 bg-white border border-gray-100 rounded-lg disabled:opacity-50 text-gray-600 hover:border-emerald-500/30 transition-all shadow-sm"
+            className="ui-icon-btn"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
@@ -611,7 +611,7 @@ const UsersTable: React.FC = () => {
               <button
                 key={i}
                 onClick={() => setPage(i + 1)}
-                className={`w-8 h-8 rounded-lg text-xs font-bold transition-all ${page === i + 1 ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/20' : 'bg-white border border-gray-100 text-gray-500 hover:bg-gray-50'}`}
+                className={`w-8 h-8 rounded-control text-xs font-semibold transition-all ${page === i + 1 ? 'bg-emerald-700 text-white shadow-card' : 'bg-white border border-line text-ink-faint hover:bg-gray-50'}`}
               >
                 {i + 1}
               </button>
@@ -620,7 +620,7 @@ const UsersTable: React.FC = () => {
           <button
             disabled={page === totalPages}
             onClick={() => setPage(page + 1)}
-            className="p-2 bg-white border border-gray-100 rounded-lg disabled:opacity-50 text-gray-600 hover:border-emerald-500/30 transition-all shadow-sm"
+            className="ui-icon-btn"
           >
             <ChevronRight className="w-4 h-4" />
           </button>

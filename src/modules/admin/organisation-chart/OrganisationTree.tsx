@@ -121,9 +121,9 @@ const OrganisationTree: React.FC<OrganisationTreeProps> = ({
 
   if (roots.length === 0) {
     return (
-      <div className="rounded-3xl border border-gray-200 bg-white p-10 text-center shadow-sm">
-        <p className="text-base font-bold text-gray-900">No organisation data available</p>
-        <p className="text-sm text-gray-500 mt-1">Create users and set reporting managers to build the chart.</p>
+      <div className="ui-surface p-10 text-center">
+        <p className="text-base font-semibold text-ink">No organisation data available</p>
+        <p className="text-sm text-ink-faint mt-1">Create users and set reporting managers to build the chart.</p>
       </div>
     );
   }

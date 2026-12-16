@@ -123,7 +123,7 @@ export const CustomDashboardSection: React.FC<CustomDashboardSectionProps> = ({
                             setShowSectionMenu(false);
                             onDeleteSection(section);
                           }}
-                          className="flex w-full items-center gap-2.5 rounded-control px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-50 transition-colors"
+                          className="flex w-full items-center gap-2.5 rounded-control px-3 py-2 text-xs font-medium text-red-700 hover:bg-red-50 transition-colors"
                         >
                           <Trash2 className="h-4 w-4" />
                           Delete Section

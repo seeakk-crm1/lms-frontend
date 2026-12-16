@@ -25,3 +25,15 @@ export const stageTone = (color?: string | null): string => {
   const shownLightness = Math.round((0.36 + lightness * 0.2) * 100);
   return `hsl(${shownHue} ${shownSaturation}% ${shownLightness}%)`;
 };
+
+/** Stage pill of the Sheets grid, for its light and dark theme. The name is never in the stage colour, so it stays readable. */
+export const stagePill = (color: string | null | undefined, isLight: boolean) => {
+  const tone = stageTone(color || NO_STAGE_COLOR);
+  return {
+    backgroundColor: `color-mix(in srgb, ${tone} ${isLight ? '12%, white' : '28%, var(--color-slate-900)'})`,
+    borderColor: `color-mix(in srgb, ${tone} ${isLight ? '35%, white' : '60%, var(--color-slate-900)'})`,
+    color: isLight ? 'var(--color-slate-800)' : 'white',
+  };
+};
+
+export const NO_STAGE_COLOR = '#475569';

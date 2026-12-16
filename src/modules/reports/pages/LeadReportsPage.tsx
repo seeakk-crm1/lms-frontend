@@ -37,7 +37,7 @@ const LeadReportsPage: React.FC = () => {
     <ReportPageShell
       title="Lead Reports"
       description="Every lead created, updated, and stage movement with full lead-level detail."
-      icon={<Briefcase className="text-emerald-600" size={20} />}
+      icon={<Briefcase className="text-emerald-700" size={20} />}
       filters={<ReportFiltersBar filters={filters} setFilters={setFilters} />}
       onExportCsv={handleExport}
     >

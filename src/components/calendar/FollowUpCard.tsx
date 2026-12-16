@@ -56,7 +56,7 @@ const FollowUpCard: React.FC<Props> = ({ followUp, compact = false, onComplete, 
             followUp.status === 'COMPLETED' ? 'bg-accent-soft text-emerald-800' : 'bg-amber-50 text-amber-700'
           }`}
         >
-          {followUp.status}
+          <span className="ui-code">{followUp.status?.replace(/_/g, ' ')}</span>
         </span>
       </div>
 

@@ -154,7 +154,7 @@ const ReopenLeadModal: React.FC<ReopenLeadModalProps> = ({ lead, stages, initial
     <>
       <div
         style={{ zIndex: OVERLAY_Z_INDEX.CHILD_MODAL_OVERLAY }}
-        className="fixed inset-0 flex items-end justify-center bg-gray-900/50 sm:items-center sm:p-4"
+        className="fixed inset-0 flex items-end justify-center bg-emerald-950/50 sm:items-center sm:p-4"
       >
         <motion.form
           initial={{ opacity: 0, scale: 0.96, y: 16 }}

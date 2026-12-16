@@ -28,6 +28,7 @@ import {
   X,
 } from 'lucide-react';
 import DashboardLayout from '../../components/dashboard/DashboardLayout';
+import KpiTile from '../../components/common/KpiTile';
 import { SearchableCombobox, ComboboxItem } from '../../components/common/SearchableCombobox';
 import { salaryApi } from '../../services/salary.api';
 import * as usersApi from '../../services/users.api';
@@ -330,15 +331,15 @@ const SalaryCalculationPage: React.FC = () => {
   const getStatusBadge = (st: SalaryRecordStatus) => {
     switch (st) {
       case 'APPROVED':
-        return <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-600 text-xs font-bold"><CheckCircle2 className="w-3.5 h-3.5" /> Finalized</span>;
+        return <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold"><CheckCircle2 className="w-3.5 h-3.5" /> Finalized</span>;
       case 'PENDING_APPROVAL':
-        return <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 text-amber-600 text-xs font-bold"><Clock className="w-3.5 h-3.5" /> Pending Approval</span>;
+        return <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 text-xs font-semibold"><Clock className="w-3.5 h-3.5" /> Pending Approval</span>;
       case 'REJECTED':
-        return <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-50 text-rose-600 text-xs font-bold"><XCircle className="w-3.5 h-3.5" /> Rejected</span>;
+        return <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 text-xs font-semibold"><XCircle className="w-3.5 h-3.5" /> Rejected</span>;
       case 'RETURNED':
-        return <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-purple-50 text-purple-600 text-xs font-bold"><RotateCcw className="w-3.5 h-3.5" /> Returned for Correction</span>;
+        return <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-purple-50 text-purple-600 text-xs font-semibold"><RotateCcw className="w-3.5 h-3.5" /> Returned for Correction</span>;
       default:
-        return <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-gray-100 text-gray-600 text-xs font-bold"><Layers className="w-3.5 h-3.5" /> Draft</span>;
+        return <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-gray-100 text-gray-600 text-xs font-medium"><Layers className="w-3.5 h-3.5" /> Draft</span>;
     }
   };
 
@@ -349,11 +350,8 @@ const SalaryCalculationPage: React.FC = () => {
           {/* Header */}
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
-              <div className="flex items-center gap-2 mb-1">
-                <span className="px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-700 text-xs font-bold uppercase tracking-wider">Payroll & HRMS</span>
-              </div>
-              <h1 className="text-2xl md:text-3xl font-black text-gray-900 tracking-tight">Salary Calculation</h1>
-              <p className="text-xs md:text-sm text-gray-500 font-medium">Generate, review, and adjust monthly employee salaries using attendance records.</p>
+              <h1 className="ui-page-title">Salary Calculation</h1>
+              <p className="text-xs md:text-sm text-ink-faint font-medium">Generate, review, and adjust monthly employee salaries using attendance records.</p>
             </div>
 
             <div className="flex items-center gap-3">
@@ -361,7 +359,7 @@ const SalaryCalculationPage: React.FC = () => {
                 <>
                   <button
                     onClick={() => setShowGenerateModal(true)}
-                    className="flex items-center gap-2 px-4 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl font-bold text-xs md:text-sm shadow-lg shadow-emerald-500/20 active:scale-95 transition-all"
+                    className="ui-btn ui-btn-primary gap-2"
                   >
                     <Plus className="w-4 h-4" />
                     <span>Generate Salary</span>
@@ -370,7 +368,7 @@ const SalaryCalculationPage: React.FC = () => {
                   <button
                     onClick={handleBulkSubmit}
                     disabled={isSubmittingApproval}
-                    className="flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold text-xs md:text-sm shadow-lg shadow-blue-600/20 active:scale-95 transition-all disabled:opacity-50"
+                    className="ui-btn ui-btn-primary gap-2"
                   >
                     <Send className="w-4 h-4" />
                     <span>Submit for Approval</span>
@@ -381,75 +379,36 @@ const SalaryCalculationPage: React.FC = () => {
           </div>
 
           {/* Stats Bar */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-            <div className="bg-white rounded-2xl border border-gray-100 p-4 flex items-center gap-4 shadow-sm">
-              <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
-                {getWorkspaceCurrencySymbol()}
-              </div>
-              <div>
-                <p className="text-xs font-bold text-gray-400 uppercase tracking-wider">Net Payable</p>
-                <h3 className="text-xl font-black text-gray-900">{formatCurrency(totalNet)}</h3>
-              </div>
-            </div>
+          <dl className="ui-stats sm:grid-cols-2 xl:grid-cols-5">
+            <KpiTile countUp={false} icon={getWorkspaceCurrencySymbol()} label="Net Payable" value={formatCurrency(totalNet)} />
+            <KpiTile countUp={false} icon={<Users size={20} />} label="Calculated Staff" value={`${meta.total} Employees`} />
+            <KpiTile
+              countUp={false}
+              icon={<AlertCircle size={20} />}
+              label="Missing Salary Config"
+              value={`${activeUsers.filter((u: any) => !u.monthlySalary || u.monthlySalary <= 0).length} Users`}
+              valueClassName="text-amber-800"
+            />
+            <KpiTile countUp={false} icon={getWorkspaceCurrencySymbol()} label="Gross Base Salary" value={formatCurrency(totalBase)} />
+            <KpiTile countUp={false} icon={<AlertCircle size={20} />} label="Total LOP Days" value={`${totalLop} Days`} />
+          </dl>
 
-            <div className="bg-white rounded-2xl border border-gray-100 p-4 flex items-center gap-4 shadow-sm">
-              <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold">
-                <Users className="w-5 h-5" />
-              </div>
-              <div>
-                <p className="text-xs font-bold text-gray-400 uppercase tracking-wider">Calculated Staff</p>
-                <h3 className="text-xl font-black text-gray-900">{meta.total} Employees</h3>
-              </div>
-            </div>
-
-            <div className="bg-white rounded-2xl border border-amber-100 bg-amber-50/30 p-4 flex items-center gap-4 shadow-sm">
-              <div className="w-12 h-12 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold">
-                <AlertCircle className="w-5 h-5" />
-              </div>
-              <div>
-                <p className="text-xs font-bold text-amber-700 uppercase tracking-wider">Missing Salary Config</p>
-                <h3 className="text-xl font-black text-amber-900">
-                  {activeUsers.filter((u: any) => !u.monthlySalary || u.monthlySalary <= 0).length} Users
-                </h3>
-              </div>
-            </div>
-
-            <div className="bg-white rounded-2xl border border-gray-100 p-4 flex items-center gap-4 shadow-sm">
-              <div className="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center font-bold">
-                {getWorkspaceCurrencySymbol()}
-              </div>
-              <div>
-                <p className="text-xs font-bold text-gray-400 uppercase tracking-wider">Gross Base Salary</p>
-                <h3 className="text-xl font-black text-gray-900">{formatCurrency(totalBase)}</h3>
-              </div>
-            </div>
-
-            <div className="bg-white rounded-2xl border border-gray-100 p-4 flex items-center gap-4 shadow-sm">
-              <div className="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center font-bold">
-                <AlertCircle className="w-5 h-5" />
-              </div>
-              <div>
-                <p className="text-xs font-bold text-gray-400 uppercase tracking-wider">Total LOP Days</p>
-                <h3 className="text-xl font-black text-gray-900">{totalLop} Days</h3>
-              </div>
-            </div>
-          </div>
 
           {/* Filters Bar */}
-          <div className="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm space-y-3">
+          <div className="ui-surface p-4 space-y-3">
             <div className="flex flex-col lg:flex-row gap-4 justify-between items-stretch lg:items-center">
               <form onSubmit={handleSearchSubmit} className="flex-1 flex gap-2">
                 <div className="relative flex-1">
-                  <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <Search className="w-4 h-4 text-ink-faint absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     placeholder="Search employee name, email..."
-                    className="w-full pl-9 pr-4 py-2 bg-gray-50 border border-gray-100 rounded-xl text-xs sm:text-sm font-semibold text-gray-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                    className="ui-input pl-9"
                   />
                 </div>
-                <button type="submit" className="px-4 py-2 bg-gray-900 text-white rounded-xl text-xs font-bold hover:bg-gray-800">
+                <button type="submit" className="ui-btn ui-btn-primary">
                   Search
                 </button>
               </form>
@@ -458,7 +417,7 @@ const SalaryCalculationPage: React.FC = () => {
                 <select
                   value={month}
                   onChange={(e) => setMonth(Number(e.target.value))}
-                  className="px-3 py-2 bg-gray-50 border border-gray-100 rounded-xl text-xs font-bold text-gray-700"
+                  className="ui-input w-auto"
                 >
                   {MONTHS.map((m) => (
                     <option key={m.value} value={m.value}>{m.label}</option>
@@ -468,7 +427,7 @@ const SalaryCalculationPage: React.FC = () => {
                 <select
                   value={year}
                   onChange={(e) => setYear(Number(e.target.value))}
-                  className="px-3 py-2 bg-gray-50 border border-gray-100 rounded-xl text-xs font-bold text-gray-700"
+                  className="ui-input w-auto"
                 >
                   {YEARS.map((y) => (
                     <option key={y} value={y}>{y}</option>
@@ -478,7 +437,7 @@ const SalaryCalculationPage: React.FC = () => {
                 <select
                   value={departmentId}
                   onChange={(e) => setDepartmentId(e.target.value)}
-                  className="px-3 py-2 bg-gray-50 border border-gray-100 rounded-xl text-xs font-bold text-gray-700"
+                  className="ui-input w-auto"
                 >
                   <option value="">All Departments</option>
                   {deptList.map((d: any) => (
@@ -489,7 +448,7 @@ const SalaryCalculationPage: React.FC = () => {
                 <select
                   value={officeId}
                   onChange={(e) => setOfficeId(e.target.value)}
-                  className="px-3 py-2 bg-gray-50 border border-gray-100 rounded-xl text-xs font-bold text-gray-700"
+                  className="ui-input w-auto"
                 >
                   <option value="">All Offices</option>
                   {officeList.map((o: any) => (
@@ -500,7 +459,7 @@ const SalaryCalculationPage: React.FC = () => {
                 <select
                   value={status}
                   onChange={(e) => setStatus(e.target.value as any)}
-                  className="px-3 py-2 bg-gray-50 border border-gray-100 rounded-xl text-xs font-bold text-gray-700"
+                  className="ui-input w-auto"
                 >
                   <option value="">All Statuses</option>
                   <option value="DRAFT">Draft</option>
@@ -513,22 +472,22 @@ const SalaryCalculationPage: React.FC = () => {
             </div>
 
             {/* Active Filter Visibility Bar */}
-            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-gray-50 text-xs">
-              <span className="font-bold text-gray-400 uppercase tracking-wider text-[10px]">Active Listing Filters:</span>
-              <span className="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-bold border border-emerald-100">
+            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-line text-xs">
+              <span className="font-medium text-ink-faint text-xs">Active Listing Filters:</span>
+              <span className="px-2.5 py-1 rounded-control bg-emerald-50 text-emerald-700 font-semibold border border-emerald-100">
                 Month: {MONTHS.find(m => m.value === month)?.label} {year}
               </span>
-              <span className="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 font-bold border border-blue-100">
+              <span className="px-2.5 py-1 rounded-control bg-blue-50 text-blue-700 font-semibold border border-blue-100">
                 Status: {status === 'DRAFT' ? 'Draft' : status === 'PENDING_APPROVAL' ? 'Pending Approval' : status === 'APPROVED' ? 'Finalized' : status === 'REJECTED' ? 'Rejected' : status === 'RETURNED' ? 'Returned' : 'All Statuses'}
               </span>
-              <span className="px-2.5 py-1 rounded-lg bg-gray-100 text-gray-700 font-medium">
+              <span className="px-2.5 py-1 rounded-control bg-gray-100 text-gray-700 font-medium">
                 Dept: {deptList.find((d: any) => d.id === departmentId)?.name || 'All Departments'}
               </span>
-              <span className="px-2.5 py-1 rounded-lg bg-gray-100 text-gray-700 font-medium">
+              <span className="px-2.5 py-1 rounded-control bg-gray-100 text-gray-700 font-medium">
                 Office: {officeList.find((o: any) => o.id === officeId)?.name || 'All Offices'}
               </span>
               {search && (
-                <span className="px-2.5 py-1 rounded-lg bg-purple-50 text-purple-700 font-bold border border-purple-100">
+                <span className="px-2.5 py-1 rounded-control bg-purple-50 text-purple-700 font-semibold border border-purple-100">
                   Search: "{search}"
                 </span>
               )}
@@ -536,41 +495,41 @@ const SalaryCalculationPage: React.FC = () => {
           </div>
 
           {/* Table */}
-          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+          <div className="ui-surface ui-solid overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse min-w-[1000px]">
                 <thead>
                   <tr className="bg-gray-50/50">
-                    <th className="px-4 py-3.5 text-xs font-bold text-gray-400 uppercase tracking-wider w-10">
+                    <th className="ui-th w-10">
                       <input
                         type="checkbox"
                         checked={selectedIds.length > 0 && selectedIds.length === records.length}
                         onChange={(e) => setSelectedIds(e.target.checked ? records.map(r => r.id) : [])}
-                        className="rounded border-gray-300 text-emerald-600"
+                        className="h-4 w-4 cursor-pointer accent-emerald-700"
                       />
                     </th>
-                    <th className="px-4 py-3.5 text-xs font-bold text-gray-400 uppercase tracking-wider">Employee</th>
-                    <th className="px-4 py-3.5 text-xs font-bold text-gray-400 uppercase tracking-wider">Month / Year</th>
-                    <th className="px-4 py-3.5 text-xs font-bold text-gray-400 uppercase tracking-wider">Monthly Base</th>
-                    <th className="px-4 py-3.5 text-xs font-bold text-gray-400 uppercase tracking-wider">Attendance</th>
-                    <th className="px-4 py-3.5 text-xs font-bold text-gray-400 uppercase tracking-wider">Bonus / Deduction</th>
-                    <th className="px-4 py-3.5 text-xs font-bold text-gray-400 uppercase tracking-wider">Final Salary</th>
-                    <th className="px-4 py-3.5 text-xs font-bold text-gray-400 uppercase tracking-wider">Status</th>
-                    <th className="px-4 py-3.5 text-xs font-bold text-gray-400 uppercase tracking-wider text-right">Actions</th>
+                    <th className="ui-th">Employee</th>
+                    <th className="ui-th">Month / Year</th>
+                    <th className="ui-th">Monthly Base</th>
+                    <th className="ui-th">Attendance</th>
+                    <th className="ui-th">Bonus / Deduction</th>
+                    <th className="ui-th">Final Salary</th>
+                    <th className="ui-th">Status</th>
+                    <th className="ui-th text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-50">
+                <tbody className="divide-y divide-line">
                   {isLoading ? (
                     [...Array(5)].map((_, i) => (
                       <tr key={i} className="animate-pulse">
-                        <td colSpan={9} className="px-6 py-4"><div className="h-8 bg-gray-100 rounded-lg"></div></td>
+                        <td colSpan={9} className="px-3 py-3"><div className="h-8 bg-gray-100 rounded-control"></div></td>
                       </tr>
                     ))
                   ) : records.length === 0 ? (
                     <tr>
-                      <td colSpan={9} className="px-6 py-16 text-center text-gray-400">
+                      <td colSpan={9} className="px-3 py-16 text-center text-ink-faint">
                         <Calculator className="w-12 h-12 mx-auto mb-2 text-gray-300" />
-                        <p className="font-bold text-base text-gray-800">
+                        <p className="font-semibold text-base text-gray-800">
                           {status === 'DRAFT'
                             ? `No Draft salary records found for ${MONTHS.find(m => m.value === month)?.label} ${year}`
                             : status === 'APPROVED'
@@ -579,7 +538,7 @@ const SalaryCalculationPage: React.FC = () => {
                             ? `No Pending Approval salary records found for ${MONTHS.find(m => m.value === month)?.label} ${year}`
                             : `No salary records found for ${MONTHS.find(m => m.value === month)?.label} ${year}`}
                         </p>
-                        <p className="text-xs text-gray-500 max-w-md mx-auto mt-1 font-medium">
+                        <p className="text-xs text-ink-faint max-w-md mx-auto mt-1 font-medium">
                           {status === 'DRAFT'
                             ? 'If Approved or Pending records exist for this month, change the Status filter to "All Statuses" or "Finalized".'
                             : status === 'APPROVED'
@@ -593,7 +552,7 @@ const SalaryCalculationPage: React.FC = () => {
                   ) : (
                     records.map((rec) => (
                       <tr key={rec.id} className="hover:bg-gray-50/50 transition-colors">
-                        <td className="px-4 py-4">
+                        <td className="px-3 py-3">
                           <input
                             type="checkbox"
                             checked={selectedIds.includes(rec.id)}
@@ -601,12 +560,12 @@ const SalaryCalculationPage: React.FC = () => {
                               if (e.target.checked) setSelectedIds([...selectedIds, rec.id]);
                               else setSelectedIds(selectedIds.filter(id => id !== rec.id));
                             }}
-                            className="rounded border-gray-300 text-emerald-600"
+                            className="h-4 w-4 cursor-pointer accent-emerald-700"
                           />
                         </td>
-                        <td className="px-4 py-4">
+                        <td className="px-3 py-3">
                           <div className="flex items-center gap-3">
-                            <div className="w-9 h-9 rounded-xl bg-emerald-100 flex items-center justify-center text-emerald-700 font-bold shrink-0 overflow-hidden text-xs">
+                            <div className="ui-icon-tile-soft w-9 h-9 shrink-0">
                               {rec.user?.profileImageUrl ? (
                                 <img src={getImageUrl(rec.user.profileImageUrl)} alt={rec.user.name || ''} className="w-full h-full object-cover" />
                               ) : (
@@ -614,42 +573,42 @@ const SalaryCalculationPage: React.FC = () => {
                               )}
                             </div>
                             <div>
-                              <p className="text-sm font-bold text-gray-900">{rec.user?.name || 'Employee'}</p>
-                              <p className="text-[11px] text-gray-400 font-medium">{rec.user?.department?.name || 'General'} • {rec.user?.office?.name || 'Main'}</p>
+                              <p className="text-sm font-semibold text-ink">{rec.user?.name || 'Employee'}</p>
+                              <p className="text-xs text-ink-faint font-medium">{rec.user?.department?.name || 'General'} • {rec.user?.office?.name || 'Main'}</p>
                             </div>
                           </div>
                         </td>
-                        <td className="px-4 py-4 text-xs font-bold text-gray-700">
+                        <td className="px-3 py-3 text-xs font-semibold text-gray-700">
                           {MONTHS.find(m => m.value === rec.month)?.label} {rec.year}
                         </td>
-                        <td className="px-4 py-4 text-sm font-bold text-gray-900">
+                        <td className="px-3 py-3 text-sm font-semibold text-ink">
                           {formatCurrency(rec.monthlySalary)}
                         </td>
-                        <td className="px-4 py-4">
+                        <td className="px-3 py-3">
                           <div className="text-xs font-semibold text-gray-700 space-y-0.5">
-                            <p><span className="text-emerald-600 font-bold">{rec.attendanceDays}</span> Present / {rec.workingDays} Days</p>
-                            {rec.lopDays > 0 && <p className="text-rose-600 text-[11px] font-bold">{rec.lopDays} LOP Days</p>}
+                            <p><span className="text-emerald-700 font-semibold">{rec.attendanceDays}</span> Present / {rec.workingDays} Days</p>
+                            {rec.lopDays > 0 && <p className="text-rose-700 text-xs font-semibold">{rec.lopDays} LOP Days</p>}
                           </div>
                         </td>
-                        <td className="px-4 py-4">
+                        <td className="px-3 py-3">
                           <div className="text-xs font-semibold text-gray-700 space-y-0.5">
-                            {rec.bonus > 0 && <p className="text-emerald-600">+{formatCurrency(rec.bonus)} Bonus</p>}
-                            {rec.deduction > 0 && <p className="text-rose-600">-{formatCurrency(rec.deduction)} Deduct</p>}
-                            {rec.advanceAmount > 0 && <p className="text-amber-600">-{formatCurrency(rec.advanceAmount)} Advance</p>}
-                            {rec.bonus === 0 && rec.deduction === 0 && rec.advanceAmount === 0 && <p className="text-gray-400">None</p>}
+                            {rec.bonus > 0 && <p className="text-emerald-700">+{formatCurrency(rec.bonus)} Bonus</p>}
+                            {rec.deduction > 0 && <p className="text-rose-700">-{formatCurrency(rec.deduction)} Deduct</p>}
+                            {rec.advanceAmount > 0 && <p className="text-amber-700">-{formatCurrency(rec.advanceAmount)} Advance</p>}
+                            {rec.bonus === 0 && rec.deduction === 0 && rec.advanceAmount === 0 && <p className="text-ink-faint">None</p>}
                           </div>
                         </td>
-                        <td className="px-4 py-4 text-base font-black text-emerald-600">
+                        <td className="px-3 py-3 text-base font-semibold text-emerald-700">
                           {formatCurrency(rec.finalSalary)}
                         </td>
-                        <td className="px-4 py-4">
+                        <td className="px-3 py-3">
                           {getStatusBadge(rec.status)}
                         </td>
-                        <td className="px-4 py-4 text-right">
+                        <td className="px-3 py-3 text-right">
                           <div className="flex items-center justify-end gap-1.5">
                             <button
                               onClick={() => handleViewHistory(rec.id)}
-                              className="p-1.5 text-gray-500 hover:bg-gray-100 rounded-lg"
+                              className="ui-icon-btn"
                               title="Audit History"
                             >
                               <History className="w-4 h-4" />
@@ -657,7 +616,7 @@ const SalaryCalculationPage: React.FC = () => {
                             {canEdit && (rec.status === 'DRAFT' || rec.status === 'RETURNED') && (
                               <button
                                 onClick={() => handleOpenEdit(rec)}
-                                className="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg"
+                                className="ui-icon-btn"
                                 title="Edit Adjustments"
                               >
                                 <Pencil className="w-4 h-4" />
@@ -666,7 +625,7 @@ const SalaryCalculationPage: React.FC = () => {
                             {canDelete && rec.status !== 'APPROVED' && (
                               <button
                                 onClick={() => handleDelete(rec.id)}
-                                className="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg"
+                                className="ui-icon-btn text-red-700 hover:bg-red-50 hover:text-red-700"
                                 title="Delete Record"
                               >
                                 <Trash2 className="w-4 h-4" />
@@ -687,26 +646,26 @@ const SalaryCalculationPage: React.FC = () => {
       {/* Generate Modal */}
       <AnimatePresence>
         {showGenerateModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-emerald-950/45 lg:backdrop-blur-[3px]">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl border border-gray-100"
+              className="border border-white/80 bg-white/97 shadow-float rounded-surface p-6 max-w-md w-full"
             >
-              <h3 className="text-xl font-black text-gray-900 mb-1">Generate Salary Records</h3>
-              <p className="text-xs text-gray-500 font-medium mb-4">Select target scope, month, and year to process attendance payroll.</p>
+              <h3 className="text-xl font-semibold text-ink mb-1">Generate Salary Records</h3>
+              <p className="text-xs text-ink-faint font-medium mb-4">Select target scope, month, and year to process attendance payroll.</p>
 
               <form onSubmit={handleGenerate} className="space-y-4">
                 <div>
-                  <label className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1 block">Scope</label>
+                  <label className="ui-label mb-1 block">Scope</label>
                   <select
                     value={genScope}
                     onChange={(e) => {
                       setGenScope(e.target.value as any);
                       setGenTargetId('');
                     }}
-                    className="w-full px-3 py-2 bg-gray-50 border border-gray-100 rounded-xl text-sm font-semibold text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                    className="ui-input"
                   >
                     <option value="COMPANY">Entire Company</option>
                     <option value="DEPARTMENT">Entire Department</option>
@@ -717,7 +676,7 @@ const SalaryCalculationPage: React.FC = () => {
 
                 {genScope === 'DEPARTMENT' && (
                   <div>
-                    <label className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1 block">Department</label>
+                    <label className="ui-label mb-1 block">Department</label>
                     <SearchableCombobox
                       items={deptComboboxItems}
                       value={genTargetId}
@@ -725,14 +684,14 @@ const SalaryCalculationPage: React.FC = () => {
                       placeholder="Select Department..."
                       searchPlaceholder="Search department name..."
                       emptyText="No active departments found"
-                      icon={<Briefcase className="w-4 h-4 text-emerald-600" />}
+                      icon={<Briefcase className="w-4 h-4 text-emerald-700" />}
                     />
                   </div>
                 )}
 
                 {genScope === 'OFFICE' && (
                   <div>
-                    <label className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1 block">Office Location</label>
+                    <label className="ui-label mb-1 block">Office Location</label>
                     <SearchableCombobox
                       items={officeComboboxItems}
                       value={genTargetId}
@@ -740,14 +699,14 @@ const SalaryCalculationPage: React.FC = () => {
                       placeholder="Select Office..."
                       searchPlaceholder="Search office location..."
                       emptyText="No active offices found"
-                      icon={<Building2 className="w-4 h-4 text-emerald-600" />}
+                      icon={<Building2 className="w-4 h-4 text-emerald-700" />}
                     />
                   </div>
                 )}
 
                 {genScope === 'SINGLE' && (
                   <div>
-                    <label className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1 block">Employee</label>
+                    <label className="ui-label mb-1 block">Employee</label>
                     <SearchableCombobox
                       items={userComboboxItems}
                       value={genTargetId}
@@ -755,18 +714,18 @@ const SalaryCalculationPage: React.FC = () => {
                       placeholder="Select Employee..."
                       searchPlaceholder="Search by name, employee code, email..."
                       emptyText="No active employees found"
-                      icon={<User className="w-4 h-4 text-emerald-600" />}
+                      icon={<User className="w-4 h-4 text-emerald-700" />}
                     />
                   </div>
                 )}
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1 block">Month</label>
+                    <label className="ui-label mb-1 block">Month</label>
                     <select
                       value={genMonth}
                       onChange={(e) => setGenMonth(Number(e.target.value))}
-                      className="w-full px-3 py-2 bg-gray-50 border border-gray-100 rounded-xl text-sm font-semibold text-gray-900"
+                      className="ui-input"
                     >
                       {MONTHS.map(m => (
                         <option key={m.value} value={m.value}>{m.label}</option>
@@ -775,11 +734,11 @@ const SalaryCalculationPage: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1 block">Year</label>
+                    <label className="ui-label mb-1 block">Year</label>
                     <select
                       value={genYear}
                       onChange={(e) => setGenYear(Number(e.target.value))}
-                      className="w-full px-3 py-2 bg-gray-50 border border-gray-100 rounded-xl text-sm font-semibold text-gray-900"
+                      className="ui-input"
                     >
                       {YEARS.map(y => (
                         <option key={y} value={y}>{y}</option>
@@ -789,13 +748,13 @@ const SalaryCalculationPage: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1 block">Working Days Override (Optional)</label>
+                  <label className="ui-label mb-1 block">Working Days Override (Optional)</label>
                   <input
                     type="number"
                     value={genWorkingDays}
                     onChange={(e) => setGenWorkingDays(e.target.value)}
                     placeholder="Auto-calculated default (e.g. 26)"
-                    className="w-full px-3 py-2 bg-gray-50 border border-gray-100 rounded-xl text-sm font-semibold text-gray-900"
+                    className="ui-input"
                   />
                 </div>
 
@@ -803,14 +762,14 @@ const SalaryCalculationPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setShowGenerateModal(false)}
-                    className="px-4 py-2 text-xs font-bold text-gray-600 hover:bg-gray-100 rounded-xl"
+                    className="px-4 py-2 text-xs font-semibold text-gray-600 hover:bg-gray-100 rounded-control"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={isGenerating}
-                    className="px-5 py-2 bg-emerald-500 text-white font-bold text-xs rounded-xl hover:bg-emerald-600 shadow-md shadow-emerald-500/20"
+                    className="ui-btn ui-btn-primary"
                   >
                     {isGenerating ? 'Generating...' : 'Calculate Salaries'}
                   </button>
@@ -824,61 +783,61 @@ const SalaryCalculationPage: React.FC = () => {
       {/* Edit Calculation Modal */}
       <AnimatePresence>
         {editRecord && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-emerald-950/45 lg:backdrop-blur-[3px]">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl border border-gray-100"
+              className="border border-white/80 bg-white/97 shadow-float rounded-surface p-6 max-w-md w-full"
             >
-              <h3 className="text-xl font-black text-gray-900 mb-1">Adjust Salary Calculation</h3>
-              <p className="text-xs text-gray-500 font-medium mb-4">Edit bonus, deduction, or advance payment for {editRecord.user?.name}.</p>
+              <h3 className="text-xl font-semibold text-ink mb-1">Adjust Salary Calculation</h3>
+              <p className="text-xs text-ink-faint font-medium mb-4">Edit bonus, deduction, or advance payment for {editRecord.user?.name}.</p>
 
               <form onSubmit={handleSaveEdit} className="space-y-4">
                 <div>
-                  <label className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1 block">Bonus Amount ({getWorkspaceCurrencySymbol()})</label>
+                  <label className="ui-label mb-1 block">Bonus Amount ({getWorkspaceCurrencySymbol()})</label>
                   <input
                     type="number"
                     step="0.01"
                     min="0"
                     value={editBonus}
                     onChange={(e) => setEditBonus(e.target.value)}
-                    className="w-full px-3 py-2 bg-gray-50 border border-gray-100 rounded-xl text-sm font-semibold text-gray-900"
+                    className="ui-input"
                   />
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1 block">Other Deductions ({getWorkspaceCurrencySymbol()})</label>
+                  <label className="ui-label mb-1 block">Other Deductions ({getWorkspaceCurrencySymbol()})</label>
                   <input
                     type="number"
                     step="0.01"
                     min="0"
                     value={editDeduction}
                     onChange={(e) => setEditDeduction(e.target.value)}
-                    className="w-full px-3 py-2 bg-gray-50 border border-gray-100 rounded-xl text-sm font-semibold text-gray-900"
+                    className="ui-input"
                   />
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1 block">Advance Payment Deduction ({getWorkspaceCurrencySymbol()})</label>
+                  <label className="ui-label mb-1 block">Advance Payment Deduction ({getWorkspaceCurrencySymbol()})</label>
                   <input
                     type="number"
                     step="0.01"
                     min="0"
                     value={editAdvance}
                     onChange={(e) => setEditAdvance(e.target.value)}
-                    className="w-full px-3 py-2 bg-gray-50 border border-gray-100 rounded-xl text-sm font-semibold text-gray-900"
+                    className="ui-input"
                   />
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1 block">Remarks / Notes</label>
+                  <label className="ui-label mb-1 block">Remarks / Notes</label>
                   <textarea
                     value={editRemarks}
                     onChange={(e) => setEditRemarks(e.target.value)}
                     placeholder="Reason for adjustment..."
                     rows={2}
-                    className="w-full px-3 py-2 bg-gray-50 border border-gray-100 rounded-xl text-sm font-semibold text-gray-900"
+                    className="ui-input"
                   />
                 </div>
 
@@ -886,14 +845,14 @@ const SalaryCalculationPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setEditRecord(null)}
-                    className="px-4 py-2 text-xs font-bold text-gray-600 hover:bg-gray-100 rounded-xl"
+                    className="px-4 py-2 text-xs font-semibold text-gray-600 hover:bg-gray-100 rounded-control"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={isSavingEdit}
-                    className="px-5 py-2 bg-blue-600 text-white font-bold text-xs rounded-xl hover:bg-blue-700 shadow-md shadow-blue-600/20"
+                    className="ui-btn ui-btn-primary"
                   >
                     {isSavingEdit ? 'Saving...' : 'Save Adjustments'}
                   </button>
@@ -907,21 +866,21 @@ const SalaryCalculationPage: React.FC = () => {
       {/* History Audit Modal */}
       <AnimatePresence>
         {historyRecordId && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-emerald-950/45 lg:backdrop-blur-[3px]">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-white rounded-3xl p-6 max-w-lg w-full shadow-2xl border border-gray-100 max-h-[85vh] flex flex-col"
+              className="border border-white/80 bg-white/97 shadow-float rounded-surface p-6 max-w-lg w-full max-h-[85vh] flex flex-col"
             >
               <div className="flex items-center justify-between mb-4">
                 <div>
-                  <h3 className="text-xl font-black text-gray-900">Audit & Approval History</h3>
-                  <p className="text-xs text-gray-500 font-medium">Complete lifecycle audit trail for this salary record.</p>
+                  <h3 className="text-xl font-semibold text-ink">Audit & Approval History</h3>
+                  <p className="text-xs text-ink-faint font-medium">Complete lifecycle audit trail for this salary record.</p>
                 </div>
                 <button
                   onClick={() => setHistoryRecordId(null)}
-                  className="p-2 text-gray-400 hover:bg-gray-100 rounded-full"
+                  className="p-2 text-ink-faint hover:bg-gray-100 rounded-full"
                 >
                   ✕
                 </button>
@@ -929,19 +888,19 @@ const SalaryCalculationPage: React.FC = () => {
 
               <div className="flex-1 overflow-y-auto custom-scrollbar space-y-4 pr-1">
                 {isLoadingHistory ? (
-                  <p className="text-center text-sm font-semibold text-gray-400 py-8">Loading history timeline...</p>
+                  <p className="text-center text-sm text-ink-faint py-8">Loading history timeline...</p>
                 ) : historyData ? (
                   <>
-                    <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider">Audit Timeline</h4>
+                    <h4 className="text-xs font-semibold text-ink-faint">Audit Timeline</h4>
                     <div className="space-y-3">
                       {historyData.histories?.map((h: any) => (
-                        <div key={h.id} className="p-3 bg-gray-50 border border-gray-100 rounded-2xl text-xs space-y-1">
+                        <div key={h.id} className="p-3 bg-gray-50 border border-line rounded-surface text-xs space-y-1">
                           <div className="flex justify-between items-center">
-                            <span className="font-bold text-gray-900">{h.action}</span>
-                            <span className="text-[10px] text-gray-400 font-medium">{new Date(h.createdAt).toLocaleString()}</span>
+                            <span className="font-semibold text-ink">{h.action}</span>
+                            <span className="text-xs text-ink-faint font-medium">{new Date(h.createdAt).toLocaleString()}</span>
                           </div>
-                          <p className="text-gray-600">By <span className="font-bold">{h.editedBy?.name || 'System'}</span></p>
-                          {h.reason && <p className="text-gray-500 italic">"{h.reason}"</p>}
+                          <p className="text-gray-600">By <span className="font-semibold">{h.editedBy?.name || 'System'}</span></p>
+                          {h.reason && <p className="text-ink-faint italic">"{h.reason}"</p>}
                         </div>
                       ))}
                     </div>
@@ -964,26 +923,26 @@ const SalaryCalculationPage: React.FC = () => {
           );
 
           return (
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-emerald-950/45 lg:backdrop-blur-[3px]">
               <motion.div
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.95 }}
-                className="bg-white rounded-3xl p-6 w-full max-w-lg shadow-xl border border-gray-100 flex flex-col max-h-[85vh]"
+                className="border border-white/80 bg-white/97 shadow-float rounded-surface p-6 w-full max-w-lg flex flex-col max-h-[85vh]"
               >
-                <div className="flex items-center justify-between pb-4 border-b border-gray-100">
+                <div className="flex items-center justify-between pb-4 border-b border-line">
                   <div className="flex items-center gap-3">
-                    <div className="p-2.5 bg-amber-50 text-amber-600 rounded-xl border border-amber-100">
+                    <div className="p-2.5 bg-amber-50 text-amber-700 rounded-control border border-amber-100">
                       <AlertCircle className="w-5 h-5" />
                     </div>
                     <div>
-                      <h3 className="text-base font-black text-gray-900">Salary Generation Skip Diagnostics</h3>
-                      <p className="text-xs text-gray-500">{skippedRecords.length} employee(s) skipped during salary generation</p>
+                      <h3 className="text-base font-semibold text-ink">Salary Generation Skip Diagnostics</h3>
+                      <p className="text-xs text-ink-faint">{skippedRecords.length} employee(s) skipped during salary generation</p>
                     </div>
                   </div>
                   <button
                     onClick={() => setShowSkippedModal(false)}
-                    className="p-2 text-gray-400 hover:bg-gray-100 rounded-full transition-colors"
+                    className="ui-icon-btn"
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -993,17 +952,17 @@ const SalaryCalculationPage: React.FC = () => {
                   {missingSalaryList.length > 0 && (
                     <div className="space-y-2">
                       <div className="flex items-center justify-between">
-                        <h4 className="text-xs font-bold text-amber-700 uppercase tracking-wider flex items-center gap-1.5">
+                        <h4 className="text-xs font-semibold text-amber-700 flex items-center gap-1.5">
                           <AlertCircle className="w-3.5 h-3.5" />
                           Missing Monthly Salary ({missingSalaryList.length})
                         </h4>
-                        <span className="text-[10px] text-amber-600 font-semibold">Action: Configure in User Management</span>
+                        <span className="text-xs text-amber-700 font-semibold">Action: Configure in User Management</span>
                       </div>
                       <div className="space-y-1.5">
                         {missingSalaryList.map((item, idx) => (
-                          <div key={idx} className="p-2.5 bg-amber-50/80 border border-amber-200/80 rounded-xl text-xs flex justify-between items-center">
-                            <span className="font-bold text-gray-900">{item.name || 'Employee'}</span>
-                            <span className="text-[10px] text-amber-800 font-medium">Unconfigured Salary</span>
+                          <div key={idx} className="p-2.5 bg-amber-50/80 border border-amber-200/80 rounded-control text-xs flex justify-between items-center">
+                            <span className="font-semibold text-ink">{item.name || 'Employee'}</span>
+                            <span className="text-xs text-amber-800 font-medium">Unconfigured Salary</span>
                           </div>
                         ))}
                       </div>
@@ -1013,17 +972,17 @@ const SalaryCalculationPage: React.FC = () => {
                   {alreadyApprovedList.length > 0 && (
                     <div className="space-y-2">
                       <div className="flex items-center justify-between">
-                        <h4 className="text-xs font-bold text-blue-700 uppercase tracking-wider flex items-center gap-1.5">
+                        <h4 className="text-xs font-semibold text-blue-700 flex items-center gap-1.5">
                           <CheckCircle2 className="w-3.5 h-3.5" />
                           Already Approved or Pending Approval ({alreadyApprovedList.length})
                         </h4>
-                        <span className="text-[10px] text-blue-600 font-semibold">Protected Payroll Records</span>
+                        <span className="text-xs text-blue-600 font-semibold">Protected Payroll Records</span>
                       </div>
                       <div className="space-y-1.5">
                         {alreadyApprovedList.map((item, idx) => (
-                          <div key={idx} className="p-2.5 bg-blue-50/80 border border-blue-200/80 rounded-xl text-xs flex justify-between items-center">
-                            <span className="font-bold text-gray-900">{item.name || 'Employee'}</span>
-                            <span className="text-[10px] text-blue-800 font-medium">Locked / Approved</span>
+                          <div key={idx} className="p-2.5 bg-blue-50/80 border border-blue-200/80 rounded-control text-xs flex justify-between items-center">
+                            <span className="font-semibold text-ink">{item.name || 'Employee'}</span>
+                            <span className="text-xs text-blue-800 font-medium">Locked / Approved</span>
                           </div>
                         ))}
                       </div>
@@ -1032,12 +991,12 @@ const SalaryCalculationPage: React.FC = () => {
 
                   {otherList.length > 0 && (
                     <div className="space-y-2">
-                      <h4 className="text-xs font-bold text-gray-600 uppercase tracking-wider">Other Reasons ({otherList.length})</h4>
+                      <h4 className="text-xs font-semibold text-gray-600">Other Reasons ({otherList.length})</h4>
                       <div className="space-y-1.5">
                         {otherList.map((item, idx) => (
-                          <div key={idx} className="p-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs space-y-0.5">
-                            <p className="font-bold text-gray-900">{item.name || 'Employee'}</p>
-                            <p className="text-gray-600 text-[11px]">{item.reason}</p>
+                          <div key={idx} className="p-2.5 bg-gray-50 border border-line rounded-control text-xs space-y-0.5">
+                            <p className="font-semibold text-ink">{item.name || 'Employee'}</p>
+                            <p className="text-gray-600 text-xs">{item.reason}</p>
                           </div>
                         ))}
                       </div>
@@ -1045,10 +1004,10 @@ const SalaryCalculationPage: React.FC = () => {
                   )}
                 </div>
 
-                <div className="pt-3 border-t border-gray-100 flex justify-end">
+                <div className="pt-3 border-t border-line flex justify-end">
                   <button
                     onClick={() => setShowSkippedModal(false)}
-                    className="px-5 py-2.5 rounded-xl bg-slate-900 text-white font-bold text-xs hover:bg-slate-800 transition-colors"
+                    className="ui-btn ui-btn-primary"
                   >
                     Close & Review
                   </button>

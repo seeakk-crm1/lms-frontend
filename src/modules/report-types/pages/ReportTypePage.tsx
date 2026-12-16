@@ -595,7 +595,7 @@ const ReportTypePage: React.FC = () => {
                       {generateMutation.isPending ? 'Generating...' : 'Generate Report'}
                     </button>
                     {selectedSummary.status !== 'ACTIVE' ? (
-                      <p className="text-xs font-bold text-amber-600">Only active report types can be executed.</p>
+                      <p className="text-xs font-bold text-amber-700">Only active report types can be executed.</p>
                     ) : null}
                   </div>
                 ) : (
@@ -619,7 +619,7 @@ const ReportTypePage: React.FC = () => {
                 </div>
 
                 {generateMutation.isError ? (
-                  <div className="mb-4 rounded-2xl border border-rose-100 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-600">
+                  <div className="mb-4 rounded-2xl border border-rose-100 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">
                     {String((generateMutation.error as any)?.response?.data?.message || generateMutation.error?.message || 'Failed to generate report')}
                   </div>
                 ) : null}

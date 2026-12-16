@@ -345,7 +345,7 @@ const RevenueAnalytics: React.FC<RevenueAnalyticsProps> = ({ dashboardFilters })
       </motion.div>
 
       {error && (
-        <div className="rounded-2xl border border-red-100 bg-red-50 px-4 py-3 text-sm font-medium text-red-600">
+        <div className="rounded-2xl border border-red-100 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
           {error}
         </div>
       )}
@@ -399,13 +399,13 @@ const RevenueAnalytics: React.FC<RevenueAnalyticsProps> = ({ dashboardFilters })
           <div className="absolute right-0 top-0 -z-10 h-36 w-36 translate-x-4 -translate-y-4 rounded-full bg-rose-50/50 blur-2xl" />
           <div className="flex items-center justify-between">
             <div className="text-[11px] font-black uppercase tracking-[0.24em] text-gray-400">Monthly Yield</div>
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-50 text-rose-600">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-50 text-rose-700">
               <Calendar className="h-5 w-5" />
             </div>
           </div>
           <div className="mt-4">
             <div className="text-3xl font-black tracking-tight text-gray-900">{formatCurrency(kpis.thisMonthRevenue)}</div>
-            <p className="text-[10px] font-semibold text-rose-600 mt-1">Month-to-date trajectory</p>
+            <p className="text-[10px] font-semibold text-rose-700 mt-1">Month-to-date trajectory</p>
           </div>
         </motion.div>
 
@@ -418,13 +418,13 @@ const RevenueAnalytics: React.FC<RevenueAnalyticsProps> = ({ dashboardFilters })
           <div className="absolute right-0 top-0 -z-10 h-36 w-36 translate-x-4 -translate-y-4 rounded-full bg-amber-50/50 blur-2xl" />
           <div className="flex items-center justify-between">
             <div className="text-[11px] font-black uppercase tracking-[0.24em] text-gray-400">Yearly Target Tracking</div>
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
               <Award className="h-5 w-5" />
             </div>
           </div>
           <div className="mt-4">
             <div className="text-3xl font-black tracking-tight text-gray-900">{formatCurrency(kpis.thisYearRevenue)}</div>
-            <p className="text-[10px] font-semibold text-amber-600 mt-1">Year-to-date cumulative</p>
+            <p className="text-[10px] font-semibold text-amber-700 mt-1">Year-to-date cumulative</p>
           </div>
         </motion.div>
       </div>
@@ -548,7 +548,7 @@ const RevenueAnalytics: React.FC<RevenueAnalyticsProps> = ({ dashboardFilters })
                     </div>
                     <div className="flex items-center gap-3">
                       <span className="text-xs font-black text-emerald-600">{formatCurrency(user.amount)}</span>
-                      <span className="text-[10px] font-black bg-amber-50 text-amber-600 px-2 py-0.5 rounded-md">
+                      <span className="text-[10px] font-black bg-amber-50 text-amber-700 px-2 py-0.5 rounded-md">
                         #{index + 1}
                       </span>
                     </div>

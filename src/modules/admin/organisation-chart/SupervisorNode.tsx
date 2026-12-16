@@ -162,7 +162,7 @@ const SupervisorNode: React.FC<SupervisorNodeProps> = ({
 
           {node.isOrphan && (
             <div className="flex items-center gap-1 text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200 mt-1">
-              <AlertTriangle className="w-3 h-3 text-amber-600" />
+              <AlertTriangle className="w-3 h-3 text-amber-700" />
               <span>Root Supervisor</span>
             </div>
           )}

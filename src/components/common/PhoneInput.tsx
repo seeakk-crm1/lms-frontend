@@ -148,7 +148,7 @@ export default function PhoneInput({ value = '', onChange, error = false, disabl
           disabled={disabled}
         >
           <span className="text-base leading-5 select-none">{selectedCountry.flag}</span>
-          <ChevronDown className="h-4 w-4 text-gray-400" />
+          <ChevronDown className="h-4 w-4 text-ink-faint" />
         </button>
 
         {/* Dial Code Prefix Display */}
@@ -172,17 +172,17 @@ export default function PhoneInput({ value = '', onChange, error = false, disabl
 
       {/* Country List Popover */}
       {isOpen && (
-        <div className="absolute left-0 mt-2 w-72 max-h-80 bg-white border border-gray-150 rounded-2xl shadow-xl z-50 flex flex-col overflow-hidden animate-in fade-in slide-in-from-top-1 duration-150">
+        <div className="ui-float absolute left-0 mt-2 w-72 max-h-80 z-50 flex flex-col overflow-hidden animate-in fade-in slide-in-from-top-1 duration-150">
           {/* Search Area */}
-          <div className="relative p-2.5 border-b border-gray-100 shrink-0">
-            <Search className="absolute left-5.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+          <div className="relative p-2.5 border-b border-line shrink-0">
+            <Search className="absolute left-5.5 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-faint" />
             <input
               ref={searchInputRef}
               type="text"
               placeholder="Search country name or code..."
               value={search}
               onChange={e => setSearch(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 bg-gray-50 border border-gray-100 rounded-xl text-xs font-semibold text-gray-900 placeholder:text-gray-400 outline-none focus:border-emerald-500 focus:bg-white transition-colors"
+              className="ui-input pl-9"
             />
           </div>
 
@@ -194,7 +194,7 @@ export default function PhoneInput({ value = '', onChange, error = false, disabl
                   key={`${c.isoCode}-${c.dialCode}`}
                   type="button"
                   onClick={() => handleCountrySelect(c)}
-                  className={`flex items-center justify-between w-full px-3 py-2 rounded-xl text-xs font-semibold text-left transition-colors ${
+                  className={`flex items-center justify-between w-full px-3 py-2 rounded-lg text-sm text-left transition-colors ${
                     selectedCountry.isoCode === c.isoCode
                       ? 'bg-accent-faint text-emerald-900'
                       : 'hover:bg-canvas text-gray-700'
@@ -204,11 +204,11 @@ export default function PhoneInput({ value = '', onChange, error = false, disabl
                     <span className="text-lg leading-none select-none shrink-0">{c.flag}</span>
                     <span className="truncate">{c.name}</span>
                   </div>
-                  <span className="text-gray-400 shrink-0 font-bold ml-2">{c.dialCode}</span>
+                  <span className="text-ink-faint shrink-0 ml-2">{c.dialCode}</span>
                 </button>
               ))
             ) : (
-              <div className="px-3 py-4 text-center text-xs font-bold text-gray-400">
+              <div className="px-3 py-4 text-center text-xs text-ink-faint">
                 No countries found
               </div>
             )}

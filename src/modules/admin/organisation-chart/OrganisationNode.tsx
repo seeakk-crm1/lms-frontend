@@ -27,20 +27,20 @@ const nodeTheme = (nodeType: OrganisationChartNode['nodeType']) => {
     return {
       card: 'bg-purple-50 border-purple-200',
       badge: 'bg-purple-100 text-purple-700',
-      avatar: 'from-purple-500 to-indigo-500',
+      avatar: 'bg-purple-700',
     };
   }
   if (nodeType === 'DEPARTMENT') {
     return {
       card: 'bg-indigo-50 border-indigo-200',
       badge: 'bg-indigo-100 text-indigo-700',
-      avatar: 'from-indigo-500 to-blue-500',
+      avatar: 'bg-indigo-700',
     };
   }
   return {
     card: 'bg-emerald-50 border-emerald-200',
     badge: 'bg-emerald-100 text-emerald-700',
-    avatar: 'from-emerald-500 to-teal-500',
+    avatar: 'bg-emerald-700',
   };
 };
 
@@ -58,7 +58,7 @@ const highlightText = (text: string, query: string): React.ReactNode => {
   return (
     <>
       {before}
-      <mark className="bg-yellow-200 rounded px-0.5">{match}</mark>
+      <mark className="bg-amber-200 rounded px-0.5">{match}</mark>
       {after}
     </>
   );
@@ -183,9 +183,9 @@ const OrganisationNode: React.FC<OrganisationNodeProps> = ({
           animate={{ opacity: 1, y: 0 }}
           whileHover={{ scale: 1.02 }}
           transition={{ duration: 0.2 }}
-          className={`w-[260px] rounded-2xl border p-4 shadow-sm transition-all cursor-pointer relative ${
+          className={`w-[260px] rounded-surface border p-4 transition-all cursor-pointer relative ${
             theme.card
-          } ${isSelected ? 'ring-2 ring-emerald-400 shadow-lg' : 'hover:shadow-md'} ${
+          } ${isSelected ? 'ring-2 ring-emerald-400 shadow-card' : 'hover:shadow-md'} ${
             isOnPath ? 'ring-1 ring-emerald-300/80' : ''
           } ${isDragOver ? 'border-emerald-500 bg-emerald-100/50 scale-102 ring-2 ring-emerald-500' : ''} ${
             isEditMode && node.nodeType === 'USER' ? 'border-dashed border-gray-400' : ''
@@ -209,21 +209,21 @@ const OrganisationNode: React.FC<OrganisationNodeProps> = ({
       >
         <div className="flex items-start gap-3">
           <div
-            className={`h-10 w-10 shrink-0 rounded-xl bg-gradient-to-br ${theme.avatar} text-white font-black flex items-center justify-center shadow`}
+            className={`h-10 w-10 shrink-0 rounded-full ${theme.avatar} text-white font-medium flex items-center justify-center`}
           >
             {node.name.charAt(0).toUpperCase()}
           </div>
 
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-black text-gray-900 truncate">
+            <p className="text-sm font-semibold text-ink truncate">
               {highlightText(node.name, searchQuery)}
             </p>
             <div className="mt-1 flex flex-wrap gap-1.5">
-              <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide ${theme.badge}`}>
-                {node.nodeType}
+              <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${theme.badge}`}>
+                <span className="ui-code">{node.nodeType}</span>
               </span>
               {node.nodeType === 'USER' && !node.isActive && (
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide bg-gray-200 text-gray-600">
+                <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-gray-200 text-gray-600">
                   Inactive
                 </span>
               )}
@@ -239,7 +239,7 @@ const OrganisationNode: React.FC<OrganisationNodeProps> = ({
                   event.stopPropagation();
                   setIsMenuOpen(!isMenuOpen);
                 }}
-                className="p-1.5 rounded-lg hover:bg-black/5 text-gray-500 hover:text-gray-900"
+                className="ui-icon-btn"
                 aria-label="Node options"
               >
                 <MoreVertical className="w-4 h-4" />
@@ -254,7 +254,7 @@ const OrganisationNode: React.FC<OrganisationNodeProps> = ({
                       setIsMenuOpen(false);
                     }}
                   />
-                  <div className="absolute right-0 mt-1 w-48 rounded-xl bg-white border border-gray-150 shadow-lg py-1 z-40 text-left">
+                  <div className="ui-float absolute right-0 mt-1 w-48 py-1 z-40 text-left">
                     <button
                       type="button"
                       onClick={(event) => {
@@ -262,7 +262,7 @@ const OrganisationNode: React.FC<OrganisationNodeProps> = ({
                         setIsMenuOpen(false);
                         onSelect(node.id);
                       }}
-                      className="w-full px-4 py-2 text-xs font-bold text-gray-700 hover:bg-gray-50 flex items-center gap-2"
+                      className="w-full px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50 flex items-center gap-2"
                     >
                       View User
                     </button>
@@ -273,7 +273,7 @@ const OrganisationNode: React.FC<OrganisationNodeProps> = ({
                         setIsMenuOpen(false);
                         setIsAddUserOpen(true);
                       }}
-                      className="w-full px-4 py-2 text-xs font-bold text-gray-700 hover:bg-gray-50 flex items-center gap-2"
+                      className="w-full px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50 flex items-center gap-2"
                     >
                       Add User Under
                     </button>
@@ -286,7 +286,7 @@ const OrganisationNode: React.FC<OrganisationNodeProps> = ({
                             setIsMenuOpen(false);
                             setIsChangeParentOpen(true);
                           }}
-                          className="w-full px-4 py-2 text-xs font-bold text-gray-700 hover:bg-gray-50 flex items-center gap-2"
+                          className="w-full px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50 flex items-center gap-2"
                         >
                           Change Parent
                         </button>
@@ -299,7 +299,7 @@ const OrganisationNode: React.FC<OrganisationNodeProps> = ({
                                 setIsMenuOpen(false);
                                 await onMoveNode(node.id, null);
                               }}
-                              className="w-full px-4 py-2 text-xs font-bold text-amber-700 hover:bg-amber-50 flex items-center gap-2"
+                              className="w-full px-4 py-2 text-xs font-semibold text-amber-700 hover:bg-amber-50 flex items-center gap-2"
                             >
                               Move to Root
                             </button>
@@ -310,7 +310,7 @@ const OrganisationNode: React.FC<OrganisationNodeProps> = ({
                                 setIsMenuOpen(false);
                                 await onMoveNode(node.id, null);
                               }}
-                              className="w-full px-4 py-2 text-xs font-bold text-red-600 hover:bg-red-50 flex items-center gap-2"
+                              className="w-full px-4 py-2 text-xs font-semibold text-red-700 hover:bg-red-50 flex items-center gap-2"
                             >
                               Remove from Hierarchy
                             </button>
@@ -331,7 +331,7 @@ const OrganisationNode: React.FC<OrganisationNodeProps> = ({
                 event.stopPropagation();
                 onToggle(node.id);
               }}
-              className="p-1.5 rounded-lg bg-white/70 hover:bg-white text-gray-600 print:hidden"
+              className="p-1.5 rounded-control bg-white/70 hover:bg-white text-gray-600 print:hidden"
               aria-label={`${isExpanded ? 'Collapse' : 'Expand'} ${node.name}`}
             >
               {isExpanded ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
@@ -343,29 +343,29 @@ const OrganisationNode: React.FC<OrganisationNodeProps> = ({
           {node.nodeType === 'USER' && (
             <>
               <p className="text-xs font-semibold text-gray-700 flex items-center gap-1.5">
-                <Shield className="w-3.5 h-3.5 text-gray-500 shrink-0" />
+                <Shield className="w-3.5 h-3.5 text-ink-faint shrink-0" />
                 <span className="truncate">{highlightText(node.role || 'No Role', searchQuery)}</span>
               </p>
               <p className="text-xs font-semibold text-gray-700 flex items-center gap-1.5">
-                <Building2 className="w-3.5 h-3.5 text-gray-500 shrink-0" />
+                <Building2 className="w-3.5 h-3.5 text-ink-faint shrink-0" />
                 <span className="truncate">{highlightText(node.department || 'No Department', searchQuery)}</span>
               </p>
-              <p className="text-xs font-semibold text-gray-600 flex items-center gap-1.5">
-                <Mail className="w-3.5 h-3.5 text-gray-500 shrink-0" />
+              <p className="text-xs text-gray-600 flex items-center gap-1.5">
+                <Mail className="w-3.5 h-3.5 text-ink-faint shrink-0" />
                 <span className="truncate">{node.email}</span>
               </p>
             </>
           )}
           
           {(node.memberCount ?? 0) > 0 && (
-            <div className="pt-1 mt-1 border-t border-black/5 flex items-center justify-between text-[11px] font-bold text-gray-600">
+            <div className="pt-1 mt-1 border-t border-black/5 flex items-center justify-between text-xs font-medium text-gray-600">
               <span>Team: {node.memberCount}</span>
-              <span className="text-emerald-600">Active: {node.activeCount}</span>
+              <span className="text-emerald-700">Active: {node.activeCount}</span>
             </div>
           )}
 
           {isMatched && (
-            <p className="text-[10px] font-bold text-emerald-700 uppercase tracking-widest mt-1">Search Match</p>
+            <p className="text-xs font-semibold text-emerald-700 mt-1">Search Match</p>
           )}
         </div>
       </motion.div>

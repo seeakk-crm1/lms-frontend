@@ -162,7 +162,7 @@ export const PipelineWidgetRenderer: React.FC<PipelineWidgetRendererProps> = ({
     return (
       <div className={`py-1 ${className}`}>
         <div className="flex items-baseline gap-2">
-          <span className="text-3xl sm:text-4xl font-semibold text-amber-600">{secondaryVal || count}</span>
+          <span className="text-3xl sm:text-4xl font-semibold text-amber-700">{secondaryVal || count}</span>
           <span className="text-xs font-medium text-ink-faint">
             {metricType === 'OVERDUE_FOLLOWUP_COUNT' ? 'Overdue Follow-Ups' : 'Attention Required'}
           </span>

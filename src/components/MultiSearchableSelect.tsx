@@ -138,7 +138,7 @@ const MultiSearchableSelect: React.FC<MultiSearchableSelectProps> = ({
                 <Search size={14} className="text-ink-faint" />
                 <input
                   type="text"
-                  className="w-full border-none bg-transparent text-sm font-medium text-gray-700 outline-none"
+                  className="w-full border-none bg-transparent text-sm font-medium text-gray-700 outline-none placeholder:text-ink-faint"
                   placeholder="Search..."
                   value={searchTerm}
                   onChange={(e: ChangeEvent<HTMLInputElement>) => setSearchTerm(e.target.value)}

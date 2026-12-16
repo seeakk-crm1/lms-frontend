@@ -204,7 +204,7 @@ const FollowUpActionModal: React.FC<Props> = ({
               <div>
                 <p className="flex items-center gap-1.5 text-xs text-ink-faint"><AlertCircle className="h-3.5 w-3.5" /> Status</p>
                 <span className={`mt-1 inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium border ${getStatusColor(followUp.status)}`}>
-                  {followUp.status}
+                  <span className="ui-code">{followUp.status?.replace(/_/g, ' ')}</span>
                 </span>
               </div>
 

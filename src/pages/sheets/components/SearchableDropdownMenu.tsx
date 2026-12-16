@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Check, Search, X } from 'lucide-react';
+import { stageTone } from '../../../utils/stageTone';
 
 export interface DropdownOption {
   id: string;
@@ -69,19 +70,19 @@ export const SearchableDropdownMenu: React.FC<SearchableDropdownMenuProps> = ({
     <div
       ref={containerRef}
       onKeyDown={handleKeyDown}
-      className={`absolute left-0 top-full mt-1 z-50 rounded-xl shadow-2xl border p-2 w-56 text-xs animate-in fade-in duration-150 ${
+      className={`absolute left-0 top-full mt-1 z-50 rounded-2xl shadow-float border p-2 w-56 text-xs animate-in fade-in duration-150 ${
         isLight ? 'bg-white border-slate-200 text-slate-800' : 'bg-slate-900 border-slate-700 text-slate-100'
       }`}
     >
-      <div className="flex items-center justify-between pb-1.5 border-b border-slate-200 dark:border-slate-800">
-        <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">{title}</span>
-        <button onClick={onClose} className="p-0.5 text-slate-400 hover:text-slate-200">
+      <div className={`flex items-center justify-between pb-1.5 border-b ${isLight ? 'border-slate-200' : 'border-slate-800'}`}>
+        <span className={`text-xs font-semibold ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>{title}</span>
+        <button onClick={onClose} className={`p-0.5 ${isLight ? 'text-slate-600 hover:text-slate-900' : 'text-slate-400 hover:text-slate-200'}`}>
           <X className="w-3.5 h-3.5" />
         </button>
       </div>
 
       <div className="relative my-2">
-        <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
+        <Search className={`absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 ${isLight ? 'text-slate-600' : 'text-slate-400'}`} />
         <input
           ref={searchInputRef}
           type="text"
@@ -93,15 +94,15 @@ export const SearchableDropdownMenu: React.FC<SearchableDropdownMenuProps> = ({
           placeholder="Search options..."
           className={`w-full pl-8 pr-2 py-1.5 rounded-lg border text-xs outline-none transition-colors ${
             isLight
-              ? 'bg-slate-50 border-slate-300 focus:border-emerald-500 text-slate-900 placeholder-slate-400'
-              : 'bg-slate-950 border-slate-800 focus:border-emerald-500 text-slate-100 placeholder-slate-500'
+              ? 'bg-slate-50 border-slate-300 focus:border-emerald-500 text-slate-900 placeholder-slate-600'
+              : 'bg-slate-950 border-slate-800 focus:border-emerald-500 text-slate-100 placeholder-slate-400'
           }`}
         />
       </div>
 
       <div className="max-h-48 overflow-y-auto space-y-0.5 scrollbar-thin">
         {filteredOptions.length === 0 ? (
-          <div className="py-3 text-center text-slate-400 text-[11px]">No options found</div>
+          <div className={`py-3 text-center text-xs ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>No options found</div>
         ) : (
           filteredOptions.map((option, idx) => {
             const isSelected = selectedValue?.toLowerCase() === option.label.toLowerCase() || selectedValue === option.id;
@@ -113,17 +114,17 @@ export const SearchableDropdownMenu: React.FC<SearchableDropdownMenuProps> = ({
                 onClick={() => onSelect(option)}
                 className={`w-full text-left px-2.5 py-1.5 rounded-lg font-medium flex items-center justify-between transition-colors ${
                   isFocused
-                    ? isLight ? 'bg-slate-100 text-emerald-600' : 'bg-slate-800 text-emerald-400'
+                    ? isLight ? 'bg-slate-100 text-emerald-700' : 'bg-slate-800 text-emerald-300'
                     : isLight ? 'hover:bg-slate-50 text-slate-700' : 'hover:bg-slate-800/60 text-slate-200'
                 }`}
               >
                 <div className="flex items-center space-x-2 truncate">
                   {option.color && (
-                    <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: option.color }} />
+                    <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: stageTone(option.color) }} />
                   )}
                   <span className="truncate">{option.label}</span>
                 </div>
-                {isSelected && <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0 ml-1" />}
+                {isSelected && <Check className={`w-3.5 h-3.5 shrink-0 ml-1 ${isLight ? 'text-emerald-700' : 'text-emerald-300'}`} />}
               </button>
             );
           })

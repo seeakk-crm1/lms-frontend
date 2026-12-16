@@ -29,7 +29,7 @@ const LockedScreen: React.FC<LockedScreenProps> = ({ targetLock, isTargetLocked 
   if (isTargetLocked && targetLock) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] px-4 py-12">
-        <div className="bg-white rounded-3xl p-2 max-w-md w-full border border-red-50 border-t-4 border-t-red-500 shadow-[0_20px_50px_rgba(239,68,68,0.1)]">
+        <div className="border border-white/80 bg-white/97 shadow-float rounded-surface p-2 max-w-md w-full border-t-4 border-t-red-500">
           <TargetLockDetails 
             lock={targetLock} 
             onSelfUnlock={handleSelfUnlock} 
@@ -42,8 +42,8 @@ const LockedScreen: React.FC<LockedScreenProps> = ({ targetLock, isTargetLocked 
 
   return (
     <div className="flex flex-col items-center justify-center min-h-[60vh] px-4 py-12">
-      <div className="bg-white rounded-3xl p-8 max-w-md w-full text-center border border-red-50 border-t-4 border-t-red-500 shadow-[0_20px_50px_rgba(239,68,68,0.1)]">
-        <div className="mx-auto flex items-center justify-center h-20 w-20 rounded-full bg-red-50 text-red-500 mb-6 animate-bounce">
+      <div className="border border-white/80 bg-white/97 shadow-float rounded-surface p-8 max-w-md w-full text-center border-t-4 border-t-red-500">
+        <div className="mx-auto flex items-center justify-center h-20 w-20 rounded-full bg-red-50 text-red-700 mb-6">
           <svg className="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path
               strokeLinecap="round"
@@ -53,11 +53,11 @@ const LockedScreen: React.FC<LockedScreenProps> = ({ targetLock, isTargetLocked 
             />
           </svg>
         </div>
-        <h3 className="text-2xl font-extrabold text-gray-900 mb-3">Account Locked</h3>
-        <p className="text-gray-500 text-sm leading-relaxed mb-6">
+        <h3 className="text-2xl font-semibold text-ink mb-3">Account Locked</h3>
+        <p className="text-ink-faint text-sm leading-relaxed mb-6">
           Your account is temporarily locked due to incomplete targets.
         </p>
-        <div className="p-4 bg-gray-50 rounded-2xl border border-gray-100 text-xs text-gray-500 font-medium leading-relaxed">
+        <div className="p-4 bg-gray-50 rounded-surface border border-line text-xs text-ink-faint font-medium leading-relaxed">
           Please complete your designated targets or contact your supervisor/admin with unlock privileges to restore
           access.
         </div>

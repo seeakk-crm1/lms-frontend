@@ -174,7 +174,7 @@ const CalendarDetailsModal: React.FC<CalendarDetailsModalProps> = ({
                           </div>
                           <div>
                             <dt className="text-ink-faint">Follow-Up Status</dt>
-                            <dd className="font-semibold text-ink">{item.status}</dd>
+                            <dd className="font-semibold text-ink"><span className="ui-code">{item.status?.replace(/_/g, ' ')}</span></dd>
                           </div>
                           <div>
                             <dt className="text-ink-faint">Status</dt>

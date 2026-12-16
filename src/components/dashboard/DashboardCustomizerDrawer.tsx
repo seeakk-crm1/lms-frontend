@@ -158,7 +158,7 @@ export const DashboardCustomizerDrawer: React.FC<DashboardCustomizerDrawerProps>
 
   const drawerNode = (
     <AnimatePresence>
-      <div style={{ zIndex: OVERLAY_Z_INDEX.PAGE_DRAWER }} className="fixed inset-0 flex justify-end bg-gray-900/50">
+      <div style={{ zIndex: OVERLAY_Z_INDEX.PAGE_DRAWER }} className="fixed inset-0 flex justify-end bg-emerald-950/50">
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}

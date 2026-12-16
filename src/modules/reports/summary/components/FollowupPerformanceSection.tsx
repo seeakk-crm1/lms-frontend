@@ -49,15 +49,15 @@ const FollowupPerformanceSection: React.FC<FollowupPerformanceSectionProps> = ({
                 <p className="text-xs font-black text-emerald-700 leading-tight mt-0.5">{item.completedFollowups}</p>
               </div>
               <div className="rounded-md bg-amber-50/60 p-1.5 border border-amber-100/80">
-                <p className="text-[9px] font-bold text-amber-600 uppercase">Extended</p>
+                <p className="text-[9px] font-bold text-amber-700 uppercase">Extended</p>
                 <p className="text-xs font-black text-amber-700 leading-tight mt-0.5">{item.extendedFollowups}</p>
               </div>
               <div className="rounded-md bg-rose-50/60 p-1.5 border border-rose-100/80">
-                <p className="text-[9px] font-bold text-rose-600 uppercase">Missed</p>
+                <p className="text-[9px] font-bold text-rose-700 uppercase">Missed</p>
                 <p className="text-xs font-black text-rose-700 leading-tight mt-0.5">{item.missedFollowups}</p>
               </div>
               <div className="rounded-md bg-red-50/60 p-1.5 border border-red-100/80 col-span-3 sm:col-span-1">
-                <p className="text-[9px] font-bold text-red-600 uppercase">Overdue</p>
+                <p className="text-[9px] font-bold text-red-700 uppercase">Overdue</p>
                 <p className="text-xs font-black text-red-700 leading-tight mt-0.5">{item.overdueFollowups}</p>
               </div>
             </div>

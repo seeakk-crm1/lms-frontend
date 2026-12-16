@@ -224,7 +224,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({ open, onClose, init
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.18, ease: 'easeOut' }}
-          className="fixed inset-0 z-[90] flex items-center justify-center bg-slate-950/35 p-4 backdrop-blur-md"
+          className="fixed inset-0 z-[90] flex items-center justify-center p-4 bg-emerald-950/45 lg:backdrop-blur-[3px]"
           onClick={handleClose}
         >
           <motion.div
@@ -232,20 +232,20 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({ open, onClose, init
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 20 }}
             transition={{ type: 'spring', stiffness: 320, damping: 30, mass: 0.9 }}
-            className="relative flex h-[min(88vh,760px)] w-full max-w-3xl flex-col overflow-hidden rounded-[28px] border border-white/80 bg-white shadow-[0_40px_120px_-40px_rgba(15,23,42,0.35)]"
+            className="ui-surface ui-solid relative flex h-[min(88vh,760px)] w-full max-w-3xl flex-col overflow-hidden"
             onClick={(event) => event.stopPropagation()}
           >
             <button
               type="button"
               onClick={handleClose}
-              className="absolute right-4 top-4 z-20 rounded-full border border-white/70 bg-white/90 p-2 text-gray-400 shadow-sm backdrop-blur-sm transition-all duration-200 hover:text-gray-700 sm:right-5 sm:top-5"
+              className="ui-icon-btn absolute right-4 top-4 z-20 sm:right-5 sm:top-5"
               aria-label="Close modal"
             >
               <X className="h-4 w-4" />
             </button>
 
             <form onSubmit={submitHandler} className="flex min-h-0 flex-1 flex-col">
-              <div className="shrink-0 border-b border-gray-100 bg-[radial-gradient(circle_at_top,_rgba(16,185,129,0.10),_transparent_40%)] px-5 py-5 sm:px-7 sm:py-6">
+              <div className="shrink-0 border-b border-line px-5 py-5 sm:px-7 sm:py-6">
                 <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
                   <div className="flex items-center gap-4 pr-8">
                     <div className="relative shrink-0 group">
@@ -256,7 +256,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({ open, onClose, init
                         className="hidden"
                         onChange={handleImageUpload}
                       />
-                      <div className="flex h-16 w-16 items-center justify-center rounded-[22px] bg-gradient-to-br from-emerald-500 to-emerald-600 text-xl font-black text-white shadow-md overflow-hidden relative border-2 border-white">
+                      <div className="flex h-16 w-16 items-center justify-center ui-avatar text-xl font-semibold  shadow-card overflow-hidden relative border-2 border-white">
                         {avatarUrl && !imgError ? (
                           <img
                             src={avatarUrl}
@@ -268,7 +268,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({ open, onClose, init
                           initials
                         )}
                         {isUploadingImage && (
-                          <div className="absolute inset-0 bg-black/50 flex items-center justify-center text-white">
+                          <div className="absolute inset-0 flex items-center justify-center text-white bg-emerald-950/45 lg:backdrop-blur-[3px]">
                             <Loader2 className="h-5 w-5 animate-spin" />
                           </div>
                         )}
@@ -277,21 +277,21 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({ open, onClose, init
                         type="button"
                         onClick={() => imageInputRef.current?.click()}
                         disabled={isUploadingImage}
-                        className="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-emerald-500 text-white shadow-md hover:bg-emerald-600 transition-colors"
+                        className="ui-btn ui-btn-primary w-9 px-0 absolute -bottom-1 -right-1"
                         title="Upload new profile photo"
                       >
                         <Camera size={13} />
                       </button>
                     </div>
                     <div className="min-w-0">
-                      <p className="text-[11px] font-black uppercase tracking-[0.24em] text-emerald-500">
+                      <p className="text-xs font-semibold text-emerald-700">
                         Account settings
                       </p>
-                      <h2 className="mt-1 truncate text-2xl font-black tracking-tight text-gray-900">
+                      <h2 className="mt-1 truncate text-2xl font-semibold tracking-tight text-ink">
                         {user?.name || 'User Profile'}
                       </h2>
-                      <p className="mt-1 truncate text-sm font-medium text-gray-500">{user?.email}</p>
-                      <div className="mt-3 inline-flex items-center gap-2 rounded-full border border-emerald-100 bg-emerald-50 px-3 py-1 text-[11px] font-black uppercase tracking-[0.2em] text-emerald-700">
+                      <p className="mt-1 truncate text-sm font-medium text-ink-faint">{user?.email}</p>
+                      <div className="mt-3 inline-flex items-center gap-2 rounded-full border border-emerald-100 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
                         <Shield size={12} />
                         {roleLabel}
                       </div>
@@ -300,20 +300,20 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({ open, onClose, init
 
                   <div className="space-y-3 lg:min-w-[260px] lg:max-w-[320px]">
                     <div>
-                      <h3 className="text-xl font-black tracking-tight text-gray-900">{activeTabMeta.title}</h3>
-                      <p className="mt-2 text-sm font-medium leading-6 text-gray-500">
+                      <h3 className="text-xl font-semibold tracking-tight text-ink">{activeTabMeta.title}</h3>
+                      <p className="mt-2 text-sm font-medium leading-6 text-ink-faint">
                         {activeTabMeta.description}
                       </p>
                     </div>
 
-                    <div className="inline-flex rounded-2xl border border-gray-200 bg-gray-50 p-1.5">
+                    <div className="inline-flex rounded-surface border border-line bg-gray-50 p-1.5">
                       <button
                         type="button"
                         onClick={() => setActiveTab('profile')}
-                        className={`relative inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-black transition-all ${
+                        className={`relative inline-flex items-center gap-2 rounded-control px-4 py-2.5 text-sm font-semibold transition-all ${
                           activeTab === 'profile'
-                            ? 'bg-white text-gray-900 shadow-sm'
-                            : 'text-gray-500 hover:text-gray-900'
+                            ? 'bg-white text-ink'
+                            : 'text-ink-faint hover:text-ink'
                         }`}
                       >
                         <UserIcon className="h-4 w-4" />
@@ -321,17 +321,17 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({ open, onClose, init
                         {activeTab === 'profile' ? (
                           <motion.div
                             layoutId="activeAccountTab"
-                            className="absolute inset-0 -z-10 rounded-xl border border-gray-200 bg-white"
+                            className="ui-surface absolute inset-0 -z-10"
                           />
                         ) : null}
                       </button>
                       <button
                         type="button"
                         onClick={() => setActiveTab('security')}
-                        className={`relative inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-black transition-all ${
+                        className={`relative inline-flex items-center gap-2 rounded-control px-4 py-2.5 text-sm font-semibold transition-all ${
                           activeTab === 'security'
-                            ? 'bg-white text-gray-900 shadow-sm'
-                            : 'text-gray-500 hover:text-gray-900'
+                            ? 'bg-white text-ink'
+                            : 'text-ink-faint hover:text-ink'
                         }`}
                       >
                         <Shield className="h-4 w-4" />
@@ -339,7 +339,7 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({ open, onClose, init
                         {activeTab === 'security' ? (
                           <motion.div
                             layoutId="activeAccountTab"
-                            className="absolute inset-0 -z-10 rounded-xl border border-gray-200 bg-white"
+                            className="ui-surface absolute inset-0 -z-10"
                           />
                         ) : null}
                       </button>
@@ -361,53 +361,53 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({ open, onClose, init
                     {activeTab === 'profile' ? (
                       <>
                         <div className="space-y-5">
-                          <section className="rounded-[24px] border border-gray-200 bg-white p-5 shadow-[0_20px_60px_-42px_rgba(15,23,42,0.16)]">
-                            <p className="text-[11px] font-black uppercase tracking-[0.24em] text-emerald-500">
+                          <section className="ui-surface p-5">
+                            <p className="text-xs font-semibold text-emerald-700">
                               Personal details
                             </p>
                             <div className="mt-5 grid gap-4 md:grid-cols-2">
                               <div className="space-y-2 md:col-span-2">
-                                <label className="text-[11px] font-black uppercase tracking-[0.22em] text-gray-400">
+                                <label className="ui-label">
                                   Full name
                                 </label>
-                                <div className="group flex items-center gap-3 rounded-2xl border border-gray-200 bg-gray-50/70 px-4 py-3 transition-all focus-within:border-emerald-300 focus-within:bg-white focus-within:shadow-[0_0_0_4px_rgba(16,185,129,0.08)]">
-                                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white text-gray-400 ring-1 ring-gray-200">
+                                <div className="group flex items-center gap-3 rounded-surface border border-line bg-gray-50/70 px-4 py-3 transition-all focus-within:border-emerald-300 focus-within:bg-white">
+                                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-surface bg-white text-ink-faint ring-1 ring-gray-200">
                                     <UserIcon className="h-4 w-4" />
                                   </div>
                                   <input
                                     {...register('name')}
                                     type="text"
                                     placeholder="John Doe"
-                                    className="w-full border-0 bg-transparent p-0 text-sm font-semibold text-gray-900 outline-none placeholder:text-gray-400"
+                                    className="w-full border-0 bg-transparent p-0 text-sm font-semibold text-ink outline-none placeholder:text-ink-faint"
                                   />
                                 </div>
                                 {errors.name ? (
-                                  <p className="text-[11px] font-semibold text-rose-500">{errors.name.message}</p>
+                                  <p className="text-xs font-semibold text-rose-700">{errors.name.message}</p>
                                 ) : null}
                               </div>
 
                               <div className="space-y-2">
-                                <label className="text-[11px] font-black uppercase tracking-[0.22em] text-gray-400">
+                                <label className="ui-label">
                                   Username
                                 </label>
-                                <div className="group flex items-center gap-3 rounded-2xl border border-gray-200 bg-gray-50/70 px-4 py-3 transition-all focus-within:border-emerald-300 focus-within:bg-white focus-within:shadow-[0_0_0_4px_rgba(16,185,129,0.08)]">
-                                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white text-gray-400 ring-1 ring-gray-200">
-                                    <span className="text-sm font-black">@</span>
+                                <div className="group flex items-center gap-3 rounded-surface border border-line bg-gray-50/70 px-4 py-3 transition-all focus-within:border-emerald-300 focus-within:bg-white">
+                                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-surface bg-white text-ink-faint ring-1 ring-gray-200">
+                                    <span className="text-sm font-semibold">@</span>
                                   </div>
                                   <input
                                     {...register('username')}
                                     type="text"
                                     placeholder="johndoe"
-                                    className="w-full border-0 bg-transparent p-0 text-sm font-semibold text-gray-900 outline-none placeholder:text-gray-400"
+                                    className="w-full border-0 bg-transparent p-0 text-sm font-semibold text-ink outline-none placeholder:text-ink-faint"
                                   />
                                 </div>
                                 {errors.username ? (
-                                  <p className="text-[11px] font-semibold text-rose-500">{errors.username.message}</p>
+                                  <p className="text-xs font-semibold text-rose-700">{errors.username.message}</p>
                                 ) : null}
                               </div>
 
                               <div className="space-y-2">
-                                <label className="text-[11px] font-black uppercase tracking-[0.22em] text-gray-400">
+                                <label className="ui-label">
                                   Phone number
                                 </label>
                                 <Controller
@@ -422,78 +422,78 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({ open, onClose, init
                                   )}
                                 />
                                 {errors.phone ? (
-                                  <p className="text-[11px] font-semibold text-rose-500">{errors.phone.message}</p>
+                                  <p className="text-xs font-semibold text-rose-700">{errors.phone.message}</p>
                                 ) : null}
                               </div>
                             </div>
                           </section>
 
-                          <section className="rounded-[24px] border border-gray-200 bg-white p-5 shadow-[0_20px_60px_-42px_rgba(15,23,42,0.16)]">
-                            <p className="text-[11px] font-black uppercase tracking-[0.24em] text-gray-400">
+                          <section className="ui-surface p-5">
+                            <p className="text-xs text-ink-faint">
                               Locked workspace identity
                             </p>
                             <div className="mt-4 space-y-2">
-                              <label className="text-[11px] font-black uppercase tracking-[0.22em] text-gray-400">
+                              <label className="ui-label">
                                 Email address
                               </label>
-                              <div className="flex items-center gap-3 rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3">
-                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white text-gray-400 ring-1 ring-gray-200">
+                              <div className="flex items-center gap-3 rounded-surface border border-line bg-gray-50 px-4 py-3">
+                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-surface bg-white text-ink-faint ring-1 ring-gray-200">
                                   <Mail className="h-4 w-4" />
                                 </div>
                                 <input
                                   type="email"
                                   value={user?.email || ''}
                                   disabled
-                                  className="w-full cursor-not-allowed border-0 bg-transparent p-0 text-sm font-semibold text-gray-400 outline-none"
+                                  className="w-full cursor-not-allowed border-0 bg-transparent p-0 text-sm font-semibold text-ink-faint outline-none"
                                 />
-                                <div className="inline-flex items-center gap-1 rounded-full bg-gray-200 px-2.5 py-1 text-[10px] font-black uppercase tracking-wide text-gray-600">
+                                <div className="inline-flex items-center gap-1 rounded-full bg-gray-200 px-2.5 py-1 text-xs font-medium text-gray-600">
                                   <Lock className="h-3 w-3" />
                                   Locked
                                 </div>
                               </div>
                             </div>
-                            <p className="mt-3 text-sm font-medium leading-6 text-gray-500">
+                            <p className="mt-3 text-sm font-medium leading-6 text-ink-faint">
                               Your email is managed by the workspace administrator to keep login identity consistent.
                             </p>
                           </section>
                         </div>
 
                         <div className="space-y-5">
-                          <section className="rounded-[24px] border border-emerald-100 bg-emerald-50/70 p-5">
-                            <p className="text-[11px] font-black uppercase tracking-[0.24em] text-emerald-600">
+                          <section className="rounded-surface border border-emerald-100 bg-emerald-50/70 p-5">
+                            <p className="text-xs font-semibold text-emerald-700">
                               Account summary
                             </p>
                             <div className="mt-4 space-y-4">
                               <div>
-                                <p className="text-xs font-bold uppercase tracking-wide text-emerald-700/70">Display name</p>
-                                <p className="mt-1 text-sm font-black text-emerald-950">{user?.name || 'Not set'}</p>
+                                <p className="text-xs font-semibold text-ink-soft">Display name</p>
+                                <p className="mt-1 text-sm font-semibold text-emerald-950">{user?.name || 'Not set'}</p>
                               </div>
                               <div>
-                                <p className="text-xs font-bold uppercase tracking-wide text-emerald-700/70">Role</p>
-                                <p className="mt-1 text-sm font-black text-emerald-950">{roleLabel}</p>
+                                <p className="text-xs font-semibold text-ink-soft">Role</p>
+                                <p className="mt-1 text-sm font-semibold text-emerald-950">{roleLabel}</p>
                               </div>
                               <div>
-                                <p className="text-xs font-bold uppercase tracking-wide text-emerald-700/70">Account email</p>
+                                <p className="text-xs font-semibold text-ink-soft">Account email</p>
                                 <p className="mt-1 break-all text-sm font-semibold text-emerald-950">{user?.email || 'Unavailable'}</p>
                               </div>
                             </div>
                           </section>
 
-                          <section className="rounded-[24px] border border-gray-200 bg-gray-50/80 p-5">
-                            <p className="text-[11px] font-black uppercase tracking-[0.24em] text-gray-400">
+                          <section className="rounded-surface border border-line bg-gray-50/80 p-5">
+                            <p className="text-xs text-ink-faint">
                               Best practice
                             </p>
                             <ul className="mt-4 space-y-3 text-sm font-medium leading-6 text-gray-600">
                               <li className="flex gap-2">
-                                <Check className="mt-1 h-4 w-4 shrink-0 text-emerald-500" />
+                                <Check className="mt-1 h-4 w-4 shrink-0 text-emerald-700" />
                                 Keep your name aligned with your official workspace record.
                               </li>
                               <li className="flex gap-2">
-                                <Check className="mt-1 h-4 w-4 shrink-0 text-emerald-500" />
+                                <Check className="mt-1 h-4 w-4 shrink-0 text-emerald-700" />
                                 Add a valid phone number for faster internal coordination.
                               </li>
                               <li className="flex gap-2">
-                                <Check className="mt-1 h-4 w-4 shrink-0 text-emerald-500" />
+                                <Check className="mt-1 h-4 w-4 shrink-0 text-emerald-700" />
                                 Use a clear username that teammates can recognize quickly.
                               </li>
                             </ul>
@@ -503,79 +503,79 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({ open, onClose, init
                     ) : (
                       <>
                         <div className="space-y-5">
-                          <section className="rounded-[24px] border border-gray-200 bg-white p-5 shadow-[0_20px_60px_-42px_rgba(15,23,42,0.16)]">
-                            <p className="text-[11px] font-black uppercase tracking-[0.24em] text-violet-500">
+                          <section className="ui-surface p-5">
+                            <p className="text-xs font-semibold text-violet-600">
                               Password update
                             </p>
                             <div className="mt-5 space-y-4">
                               <div className="space-y-2">
-                                <label className="text-[11px] font-black uppercase tracking-[0.22em] text-gray-400">
+                                <label className="ui-label">
                                   New password
                                 </label>
-                                <div className="group flex items-center gap-3 rounded-2xl border border-gray-200 bg-gray-50/70 px-4 py-3 transition-all focus-within:border-violet-300 focus-within:bg-white focus-within:shadow-[0_0_0_4px_rgba(139,92,246,0.08)]">
-                                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white text-gray-400 ring-1 ring-gray-200">
+                                <div className="group flex items-center gap-3 rounded-surface border border-line bg-gray-50/70 px-4 py-3 transition-all focus-within:border-violet-300 focus-within:bg-white">
+                                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-surface bg-white text-ink-faint ring-1 ring-gray-200">
                                     <KeyRound className="h-4 w-4" />
                                   </div>
                                   <input
                                     {...register('password')}
                                     type={showPassword ? 'text' : 'password'}
                                     placeholder="••••••••"
-                                    className="w-full border-0 bg-transparent p-0 text-sm font-semibold text-gray-900 outline-none placeholder:text-gray-400"
+                                    className="w-full border-0 bg-transparent p-0 text-sm font-semibold text-ink outline-none placeholder:text-ink-faint"
                                   />
                                   <button
                                     type="button"
                                     onClick={() => setShowPassword(!showPassword)}
-                                    className="rounded-full p-2 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600"
+                                    className="rounded-full p-2 text-ink-faint transition-colors hover:bg-gray-100 hover:text-gray-600"
                                   >
                                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                                   </button>
                                 </div>
                                 {errors.password ? (
-                                  <p className="text-[11px] font-semibold text-rose-500">{errors.password.message}</p>
+                                  <p className="text-xs font-semibold text-rose-700">{errors.password.message}</p>
                                 ) : null}
                               </div>
 
                               <div className="space-y-2">
-                                <label className="text-[11px] font-black uppercase tracking-[0.22em] text-gray-400">
+                                <label className="ui-label">
                                   Confirm password
                                 </label>
-                                <div className="group flex items-center gap-3 rounded-2xl border border-gray-200 bg-gray-50/70 px-4 py-3 transition-all focus-within:border-violet-300 focus-within:bg-white focus-within:shadow-[0_0_0_4px_rgba(139,92,246,0.08)]">
-                                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white text-gray-400 ring-1 ring-gray-200">
+                                <div className="group flex items-center gap-3 rounded-surface border border-line bg-gray-50/70 px-4 py-3 transition-all focus-within:border-violet-300 focus-within:bg-white">
+                                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-surface bg-white text-ink-faint ring-1 ring-gray-200">
                                     <Lock className="h-4 w-4" />
                                   </div>
                                   <input
                                     {...register('confirmPassword')}
                                     type={showConfirmPassword ? 'text' : 'password'}
                                     placeholder="••••••••"
-                                    className="w-full border-0 bg-transparent p-0 text-sm font-semibold text-gray-900 outline-none placeholder:text-gray-400"
+                                    className="w-full border-0 bg-transparent p-0 text-sm font-semibold text-ink outline-none placeholder:text-ink-faint"
                                   />
                                   <button
                                     type="button"
                                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                                    className="rounded-full p-2 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600"
+                                    className="rounded-full p-2 text-ink-faint transition-colors hover:bg-gray-100 hover:text-gray-600"
                                   >
                                     {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                                   </button>
                                 </div>
                                 {errors.confirmPassword ? (
-                                  <p className="text-[11px] font-semibold text-rose-500">{errors.confirmPassword.message}</p>
+                                  <p className="text-xs font-semibold text-rose-700">{errors.confirmPassword.message}</p>
                                 ) : null}
                               </div>
                             </div>
                           </section>
 
-                          <section className="rounded-[24px] border border-violet-100 bg-violet-50/60 p-5">
+                          <section className="rounded-surface border border-violet-100 bg-violet-50/60 p-5">
                             <div className="flex items-center justify-between gap-4">
-                              <p className="text-[11px] font-black uppercase tracking-[0.24em] text-violet-600">
+                              <p className="text-xs font-semibold text-violet-600">
                                 Password strength
                               </p>
                               <span
-                                className={`text-xs font-black uppercase tracking-wide ${
+                                className={`text-xs font-semibold ${
                                   passwordStrength.score > 2
-                                    ? 'text-emerald-600'
+                                    ? 'text-emerald-700'
                                     : passwordStrength.score > 1
-                                      ? 'text-amber-500'
-                                      : 'text-rose-500'
+                                      ? 'text-amber-700'
+                                      : 'text-rose-700'
                                 }`}
                               >
                                 {passwordVal ? passwordStrength.label : 'Add a password'}
@@ -591,21 +591,21 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({ open, onClose, init
                               />
                             </div>
 
-                            <ul className="mt-5 grid gap-2 text-sm font-medium text-violet-950/80 sm:grid-cols-2">
+                            <ul className="mt-5 grid gap-2 text-sm font-medium text-violet-900 sm:grid-cols-2">
                               <li className="flex items-center gap-2">
-                                <Check className={`h-4 w-4 ${passwordVal.length >= 8 ? 'text-emerald-500' : 'text-gray-300'}`} />
+                                <Check className={`h-4 w-4 ${passwordVal.length >= 8 ? 'text-emerald-700' : 'text-gray-300'}`} />
                                 Minimum 8 characters
                               </li>
                               <li className="flex items-center gap-2">
-                                <Check className={`h-4 w-4 ${/[0-9]/.test(passwordVal) ? 'text-emerald-500' : 'text-gray-300'}`} />
+                                <Check className={`h-4 w-4 ${/[0-9]/.test(passwordVal) ? 'text-emerald-700' : 'text-gray-300'}`} />
                                 Includes a number
                               </li>
                               <li className="flex items-center gap-2">
-                                <Check className={`h-4 w-4 ${/[A-Z]/.test(passwordVal) && /[a-z]/.test(passwordVal) ? 'text-emerald-500' : 'text-gray-300'}`} />
+                                <Check className={`h-4 w-4 ${/[A-Z]/.test(passwordVal) && /[a-z]/.test(passwordVal) ? 'text-emerald-700' : 'text-gray-300'}`} />
                                 Upper and lowercase
                               </li>
                               <li className="flex items-center gap-2">
-                                <Check className={`h-4 w-4 ${/[^A-Za-z0-9]/.test(passwordVal) ? 'text-emerald-500' : 'text-gray-300'}`} />
+                                <Check className={`h-4 w-4 ${/[^A-Za-z0-9]/.test(passwordVal) ? 'text-emerald-700' : 'text-gray-300'}`} />
                                 Special character
                               </li>
                             </ul>
@@ -613,33 +613,33 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({ open, onClose, init
                         </div>
 
                         <div className="space-y-5">
-                          <section className="rounded-[24px] border border-gray-200 bg-gray-50/80 p-5">
-                            <p className="text-[11px] font-black uppercase tracking-[0.24em] text-gray-400">
+                          <section className="rounded-surface border border-line bg-gray-50/80 p-5">
+                            <p className="text-xs text-ink-faint">
                               Security checklist
                             </p>
                             <ul className="mt-4 space-y-3 text-sm font-medium leading-6 text-gray-600">
                               <li className="flex gap-2">
-                                <Shield className="mt-1 h-4 w-4 shrink-0 text-violet-500" />
+                                <Shield className="mt-1 h-4 w-4 shrink-0 text-violet-600" />
                                 Avoid reusing passwords from personal apps or other work accounts.
                               </li>
                               <li className="flex gap-2">
-                                <Shield className="mt-1 h-4 w-4 shrink-0 text-violet-500" />
+                                <Shield className="mt-1 h-4 w-4 shrink-0 text-violet-600" />
                                 Update your password immediately if you suspect account sharing or exposure.
                               </li>
                               <li className="flex gap-2">
-                                <Shield className="mt-1 h-4 w-4 shrink-0 text-violet-500" />
+                                <Shield className="mt-1 h-4 w-4 shrink-0 text-violet-600" />
                                 Strong passwords reduce the risk of unauthorized workspace access.
                               </li>
                             </ul>
                           </section>
 
-                          <section className="rounded-[24px] border border-violet-100 bg-violet-50/60 p-5">
+                          <section className="rounded-surface border border-violet-100 bg-violet-50/60 p-5">
                             <div className="flex items-start gap-3">
-                              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white text-violet-600 ring-1 ring-violet-100">
+                              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-surface bg-white text-violet-600 ring-1 ring-violet-100">
                                 <KeyRound className="h-5 w-5" />
                               </div>
                               <div>
-                                <p className="text-sm font-black text-gray-900">Secure your access</p>
+                                <p className="text-sm font-semibold text-ink">Secure your access</p>
                                 <p className="mt-2 text-sm font-medium leading-6 text-gray-600">
                                   A strong password is the simplest way to protect revenue, approvals, and lead activity tied to your account.
                                 </p>
@@ -653,19 +653,19 @@ const UserProfileModal: React.FC<UserProfileModalProps> = ({ open, onClose, init
                 </AnimatePresence>
               </div>
 
-              <div className="shrink-0 border-t border-gray-100 bg-white px-5 py-4 sm:px-7">
+              <div className="shrink-0 border-t border-line bg-white px-5 py-4 sm:px-7">
                 <div className="flex flex-col-reverse gap-2.5 sm:flex-row sm:items-center sm:justify-end">
                   <button
                     type="button"
                     onClick={handleClose}
-                    className="rounded-2xl border border-gray-200 bg-white px-5 py-3 text-sm font-bold text-gray-600 transition-all hover:bg-gray-50"
+                    className="ui-btn ui-btn-secondary"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="rounded-2xl bg-emerald-500 px-5 py-3 text-sm font-black text-white shadow-[0_12px_30px_-12px_rgba(16,185,129,0.65)] transition-all hover:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="ui-btn ui-btn-primary"
                   >
                     {isSubmitting ? 'Saving changes...' : activeTab === 'security' ? 'Update security' : 'Save profile'}
                   </button>

@@ -1,4 +1,5 @@
 import React, { lazy, Suspense } from 'react';
+import { Ban, Lock } from 'lucide-react';
 import useWorkspaceStore from '../store/useWorkspaceStore';
 import SeeakkProductLoader from './common/SeeakkProductLoader';
 
@@ -20,13 +21,13 @@ const BillingAccessGate: React.FC<BillingAccessGateProps> = ({ children }) => {
 
   if (billingStatus === 'LOCKED' || billingStatus === 'COMPANY_LOCKED') {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 p-4">
-        <div className="bg-white p-8 rounded-2xl shadow-xl max-w-md w-full text-center border border-slate-200">
-          <div className="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-4 text-amber-600 font-bold text-2xl">
-            🔒
+      <div className="glass-page ui-backdrop min-h-screen flex items-center justify-center p-4">
+        <div className="border border-white/80 bg-white/97 shadow-float rounded-3xl p-8 max-w-md w-full text-center">
+          <div className="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-4 text-amber-800">
+            <Lock size={28} aria-hidden="true" />
           </div>
-          <h2 className="text-xl font-bold text-slate-900 mb-2">Workspace Locked</h2>
-          <p className="text-slate-600 text-sm mb-6">
+          <h2 className="text-xl font-semibold text-ink mb-2">Workspace Locked</h2>
+          <p className="text-gray-600 text-sm mb-6">
             This workspace is currently locked by administration. Please contact SEEAKK support for assistance.
           </p>
         </div>
@@ -36,13 +37,13 @@ const BillingAccessGate: React.FC<BillingAccessGateProps> = ({ children }) => {
 
   if (billingStatus === 'SUSPENDED' || billingStatus === 'COMPANY_SUSPENDED') {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 p-4">
-        <div className="bg-white p-8 rounded-2xl shadow-xl max-w-md w-full text-center border border-slate-200">
-          <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4 text-red-600 font-bold text-2xl">
-            🚫
+      <div className="glass-page ui-backdrop min-h-screen flex items-center justify-center p-4">
+        <div className="border border-white/80 bg-white/97 shadow-float rounded-3xl p-8 max-w-md w-full text-center">
+          <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4 text-red-700">
+            <Ban size={28} aria-hidden="true" />
           </div>
-          <h2 className="text-xl font-bold text-slate-900 mb-2">Workspace Suspended</h2>
-          <p className="text-slate-600 text-sm mb-6">
+          <h2 className="text-xl font-semibold text-ink mb-2">Workspace Suspended</h2>
+          <p className="text-gray-600 text-sm mb-6">
             This workspace has been suspended by platform administration. Please contact SEEAKK support.
           </p>
         </div>

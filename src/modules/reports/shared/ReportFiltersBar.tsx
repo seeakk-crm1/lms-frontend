@@ -149,11 +149,11 @@ const ReportFiltersBar: React.FC<ReportFiltersBarProps> = ({ filters, setFilters
   };
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-gray-200/80 bg-white p-3.5 sm:p-4 shadow-2xs print:hidden">
+    <div className="ui-surface flex flex-col gap-3 p-3.5 sm:p-4 print:hidden">
       {/* Header bar with Reset */}
-      <div className="flex items-center justify-between border-b border-gray-100 pb-2.5">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-700">
-          <Filter size={14} className="text-emerald-600" />
+      <div className="flex items-center justify-between border-b border-line pb-2.5">
+        <div className="flex items-center gap-2 text-xs font-semibold text-gray-700">
+          <Filter size={14} className="text-emerald-700" />
           <span>Report Filters</span>
         </div>
 
@@ -161,7 +161,7 @@ const ReportFiltersBar: React.FC<ReportFiltersBarProps> = ({ filters, setFilters
           <button
             type="button"
             onClick={handleResetFilters}
-            className="inline-flex items-center gap-1 text-[11px] font-semibold text-gray-500 hover:text-rose-600 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-ink-faint hover:text-rose-700 transition-colors cursor-pointer"
             title="Reset all filters to default"
           >
             <RotateCcw size={12} />
@@ -172,13 +172,13 @@ const ReportFiltersBar: React.FC<ReportFiltersBarProps> = ({ filters, setFilters
 
       {/* Row 1: Date Filter Row (Presets + Range) */}
       <div className="flex flex-wrap items-center gap-2">
-        <div className="inline-flex items-center rounded-lg border border-gray-200/90 bg-gray-50/70 p-0.5">
+        <div className="ui-segment flex-wrap rounded-2xl">
           <button
             type="button"
             onClick={() => handleDatePreset('today')}
-            className={`h-7 px-2.5 text-xs font-semibold rounded-md transition-colors cursor-pointer ${isTodayActive
-              ? 'bg-white text-emerald-700 shadow-2xs font-bold'
-              : 'text-gray-600 hover:text-gray-900'
+            className={`h-7 px-3 text-xs font-medium rounded-full transition-colors cursor-pointer ${isTodayActive
+              ? 'bg-white text-emerald-800 shadow-sm'
+              : 'text-ink-soft hover:text-ink'
               }`}
           >
             Today
@@ -186,9 +186,9 @@ const ReportFiltersBar: React.FC<ReportFiltersBarProps> = ({ filters, setFilters
           <button
             type="button"
             onClick={() => handleDatePreset('yesterday')}
-            className={`h-7 px-2.5 text-xs font-semibold rounded-md transition-colors cursor-pointer ${isYesterdayActive
-              ? 'bg-white text-emerald-700 shadow-2xs font-bold'
-              : 'text-gray-600 hover:text-gray-900'
+            className={`h-7 px-3 text-xs font-medium rounded-full transition-colors cursor-pointer ${isYesterdayActive
+              ? 'bg-white text-emerald-800 shadow-sm'
+              : 'text-ink-soft hover:text-ink'
               }`}
           >
             Yesterday
@@ -196,9 +196,9 @@ const ReportFiltersBar: React.FC<ReportFiltersBarProps> = ({ filters, setFilters
           <button
             type="button"
             onClick={() => handleDatePreset('this-week')}
-            className={`h-7 px-2.5 text-xs font-semibold rounded-md transition-colors cursor-pointer ${isThisWeekActive
-              ? 'bg-white text-emerald-700 shadow-2xs font-bold'
-              : 'text-gray-600 hover:text-gray-900'
+            className={`h-7 px-3 text-xs font-medium rounded-full transition-colors cursor-pointer ${isThisWeekActive
+              ? 'bg-white text-emerald-800 shadow-sm'
+              : 'text-ink-soft hover:text-ink'
               }`}
           >
             This Week
@@ -206,33 +206,33 @@ const ReportFiltersBar: React.FC<ReportFiltersBarProps> = ({ filters, setFilters
           <button
             type="button"
             onClick={() => handleDatePreset('this-month')}
-            className={`h-7 px-2.5 text-xs font-semibold rounded-md transition-colors cursor-pointer ${isThisMonthActive
-              ? 'bg-white text-emerald-700 shadow-2xs font-bold'
-              : 'text-gray-600 hover:text-gray-900'
+            className={`h-7 px-3 text-xs font-medium rounded-full transition-colors cursor-pointer ${isThisMonthActive
+              ? 'bg-white text-emerald-800 shadow-sm'
+              : 'text-ink-soft hover:text-ink'
               }`}
           >
             This Month
           </button>
         </div>
 
-        <div className="flex items-center gap-1.5 ml-auto sm:ml-0">
-          <div className="relative">
-            <Calendar size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+        <div className="flex w-full items-center gap-1.5 sm:w-auto">
+          <div className="relative min-w-0 flex-1 sm:flex-none">
+            <Calendar size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-faint pointer-events-none" />
             <input
               type="date"
               aria-label="Filter start date"
-              className="h-8 rounded-lg border border-gray-200 bg-white py-1 pl-8 pr-2 text-xs font-medium text-gray-800 shadow-2xs focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 cursor-pointer"
+              className="ui-input w-full py-1 pl-8 h-9 sm:w-auto cursor-pointer"
               value={toDateStr(filters.startDate)}
               onChange={(e) => setFilters((prev) => ({ ...prev, startDate: e.target.value || undefined, page: 1 }))}
             />
           </div>
-          <span className="text-xs font-medium text-gray-400">to</span>
-          <div className="relative">
-            <Calendar size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+          <span className="text-xs font-medium text-ink-faint">to</span>
+          <div className="relative min-w-0 flex-1 sm:flex-none">
+            <Calendar size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-faint pointer-events-none" />
             <input
               type="date"
               aria-label="Filter end date"
-              className="h-8 rounded-lg border border-gray-200 bg-white py-1 pl-8 pr-2 text-xs font-medium text-gray-800 shadow-2xs focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 cursor-pointer"
+              className="ui-input w-full py-1 pl-8 h-9 sm:w-auto cursor-pointer"
               value={toDateStr(filters.endDate)}
               onChange={(e) => setFilters((prev) => ({ ...prev, endDate: e.target.value || undefined, page: 1 }))}
             />
@@ -248,9 +248,9 @@ const ReportFiltersBar: React.FC<ReportFiltersBarProps> = ({ filters, setFilters
             <div className="space-y-1.5">
               <div className="flex items-center gap-1.5">
                 <div className="relative flex-1">
-                  <User size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+                  <User size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-faint pointer-events-none" />
                   <select
-                    className="h-8 w-full appearance-none rounded-lg border border-gray-200 bg-white py-1 pl-8 pr-7 text-xs font-semibold text-gray-800 shadow-2xs focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 cursor-pointer"
+                    className="ui-input py-1 pl-8 pr-7 h-9 appearance-none cursor-pointer"
                     value={filters.userMode}
                     onChange={(e) => {
                       const mode = e.target.value as ReportFilterState['userMode'];
@@ -276,9 +276,9 @@ const ReportFiltersBar: React.FC<ReportFiltersBarProps> = ({ filters, setFilters
           ) : filters.userMode === 'single' ? (
             <div className="grid grid-cols-2 gap-1.5">
               <div className="relative">
-                <User size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+                <User size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-faint pointer-events-none" />
                 <select
-                  className="h-8 w-full appearance-none rounded-lg border border-gray-200 bg-white py-1 pl-8 pr-6 text-xs font-semibold text-gray-800 shadow-2xs focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 cursor-pointer"
+                  className="ui-input py-1 pl-8 pr-6 h-9 appearance-none cursor-pointer"
                   value={filters.userMode}
                   onChange={(e) => {
                     const mode = e.target.value as ReportFilterState['userMode'];
@@ -293,7 +293,7 @@ const ReportFiltersBar: React.FC<ReportFiltersBarProps> = ({ filters, setFilters
                 </select>
               </div>
               <select
-                className="h-8 rounded-lg border border-gray-200 bg-white px-2.5 py-1 text-xs font-semibold text-gray-800 shadow-2xs focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 cursor-pointer"
+                className="ui-input w-auto py-1 h-9 cursor-pointer"
                 value={typeof filters.userId === 'string' ? filters.userId : ''}
                 onChange={(e) => setFilters((prev) => ({ ...prev, userId: e.target.value, page: 1 }))}
               >
@@ -304,9 +304,9 @@ const ReportFiltersBar: React.FC<ReportFiltersBarProps> = ({ filters, setFilters
             </div>
           ) : (
             <div className="relative">
-              <User size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+              <User size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-faint pointer-events-none" />
               <select
-                className="h-8 w-full appearance-none rounded-lg border border-gray-200 bg-white py-1 pl-8 pr-7 text-xs font-semibold text-gray-800 shadow-2xs focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 cursor-pointer"
+                className="ui-input py-1 pl-8 pr-7 h-9 appearance-none cursor-pointer"
                 value={filters.userMode || 'all'}
                 onChange={(e) => {
                   const mode = e.target.value as ReportFilterState['userMode'];
@@ -325,7 +325,7 @@ const ReportFiltersBar: React.FC<ReportFiltersBarProps> = ({ filters, setFilters
 
         {/* Roles */}
         <select
-          className="h-8 rounded-lg border border-gray-200 bg-white px-2.5 py-1 text-xs font-medium text-gray-700 shadow-2xs focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 cursor-pointer"
+          className="ui-input w-auto py-1 h-9 cursor-pointer"
           value={filters.role || ''}
           onChange={(e) => setFilters((prev) => ({ ...prev, role: e.target.value || undefined, page: 1 }))}
         >
@@ -335,7 +335,7 @@ const ReportFiltersBar: React.FC<ReportFiltersBarProps> = ({ filters, setFilters
 
         {/* Supervisors */}
         <select
-          className="h-8 rounded-lg border border-gray-200 bg-white px-2.5 py-1 text-xs font-medium text-gray-700 shadow-2xs focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 cursor-pointer"
+          className="ui-input w-auto py-1 h-9 cursor-pointer"
           value={filters.supervisorId || ''}
           onChange={(e) => setFilters((prev) => ({ ...prev, supervisorId: e.target.value || undefined, page: 1 }))}
         >
@@ -351,7 +351,7 @@ const ReportFiltersBar: React.FC<ReportFiltersBarProps> = ({ filters, setFilters
           />
         ) : (
           <select
-            className="h-8 rounded-lg border border-gray-200 bg-white px-2.5 py-1 text-xs font-medium text-gray-700 shadow-2xs focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 cursor-pointer"
+            className="ui-input w-auto py-1 h-9 cursor-pointer"
             value={filters.branchId || ''}
             onChange={(e) => setFilters((prev) => ({ ...prev, branchId: e.target.value || undefined, page: 1 }))}
           >
@@ -362,7 +362,7 @@ const ReportFiltersBar: React.FC<ReportFiltersBarProps> = ({ filters, setFilters
 
         {/* Departments */}
         <select
-          className="h-8 rounded-lg border border-gray-200 bg-white px-2.5 py-1 text-xs font-medium text-gray-700 shadow-2xs focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 cursor-pointer"
+          className="ui-input w-auto py-1 h-9 cursor-pointer"
           value={filters.departmentId || ''}
           onChange={(e) => setFilters((prev) => ({ ...prev, departmentId: e.target.value || undefined, page: 1 }))}
         >
@@ -372,7 +372,7 @@ const ReportFiltersBar: React.FC<ReportFiltersBarProps> = ({ filters, setFilters
 
         {/* Lead Sources */}
         <select
-          className="h-8 rounded-lg border border-gray-200 bg-white px-2.5 py-1 text-xs font-medium text-gray-700 shadow-2xs focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 cursor-pointer"
+          className="ui-input w-auto py-1 h-9 cursor-pointer"
           value={filters.leadSource || ''}
           onChange={(e) => setFilters((prev) => ({ ...prev, leadSource: e.target.value || undefined, page: 1 }))}
         >
@@ -382,7 +382,7 @@ const ReportFiltersBar: React.FC<ReportFiltersBarProps> = ({ filters, setFilters
 
         {/* Lead Stages */}
         <select
-          className="h-8 rounded-lg border border-gray-200 bg-white px-2.5 py-1 text-xs font-medium text-gray-700 shadow-2xs focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 cursor-pointer"
+          className="ui-input w-auto py-1 h-9 cursor-pointer"
           value={filters.leadStage || ''}
           onChange={(e) => setFilters((prev) => ({ ...prev, leadStage: e.target.value || undefined, page: 1 }))}
         >

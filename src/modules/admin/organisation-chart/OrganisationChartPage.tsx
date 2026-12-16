@@ -1,9 +1,10 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { ChevronDownSquare, ChevronUpSquare, GitBranch, Search, Users } from 'lucide-react';
+import { ChevronDownSquare, ChevronUpSquare, GitBranch, Network, Search, Unlink, Users } from 'lucide-react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import DashboardLayout from '../../../components/dashboard/DashboardLayout';
+import KpiTile from '../../../components/common/KpiTile';
 import OrganisationTree from './OrganisationTree';
 import { useOrganisationChartQuery } from './useOrganisationChartQuery';
 import { useOrganisationChartStore } from './organisationChart.store';
@@ -25,14 +26,14 @@ const collectNodeIds = (roots: OrganisationChartNode[]): string[] => {
 };
 
 const TreeSkeleton: React.FC = () => (
-  <div className="rounded-3xl border border-gray-200 bg-white p-6 md:p-8 shadow-sm">
+  <div className="ui-surface p-6 md:p-8">
     <div className="animate-pulse space-y-6">
       <div className="h-6 w-64 rounded bg-gray-200" />
       <div className="flex flex-col md:flex-row gap-5">
         {Array.from({ length: 3 }).map((_, index) => (
-          <div key={index} className="rounded-2xl border border-gray-100 p-4 w-[240px] bg-gray-50">
+          <div key={index} className="rounded-surface border border-line p-4 w-[240px] bg-gray-50">
             <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-xl bg-gray-200" />
+              <div className="h-10 w-10 rounded-control bg-gray-200" />
               <div className="space-y-2 flex-1">
                 <div className="h-3 rounded bg-gray-200 w-4/5" />
                 <div className="h-2.5 rounded bg-gray-200 w-3/5" />
@@ -64,6 +65,7 @@ const OrganisationChartPage: React.FC = () => {
 
   const roots = data?.data || [];
   const meta = data?.meta;
+  const statsKey = data && !isFetching ? String(includeInactive) : null;
   const allNodeIds = useMemo(() => collectNodeIds(roots), [roots]);
 
   const handleExpandAll = useCallback(() => {
@@ -96,73 +98,60 @@ const OrganisationChartPage: React.FC = () => {
   return (
     <DashboardLayout>
       <div className="flex-1 overflow-x-hidden overflow-y-auto custom-scrollbar relative p-4 md:p-8">
-        <div className="absolute top-0 right-0 w-[840px] h-[520px] bg-gradient-to-bl from-emerald-50/90 via-transparent to-transparent pointer-events-none -z-10" />
 
         <div className="max-w-[1500px] mx-auto space-y-6 md:space-y-8">
           <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
             <motion.div initial={{ opacity: 0, x: -18 }} animate={{ opacity: 1, x: 0 }}>
-              <div className="flex items-center gap-2 mb-2">
-                <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-600 text-[10px] font-bold uppercase tracking-wider">
-                  Admin
-                </span>
-              </div>
-              <h1 className="text-2xl md:text-3xl font-black tracking-tight">Organisation Chart</h1>
-              <p className="text-sm text-gray-500 mt-1">Visual hierarchy of users, roles, and departments.</p>
+              <h1 className="ui-page-title">Organisation Chart</h1>
+              <p className="text-sm text-ink-faint mt-1">Visual hierarchy of users, roles, and departments.</p>
             </motion.div>
 
             <div className="flex flex-col sm:flex-row gap-2 sm:items-center">
               <label className="relative">
-                <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-4 h-4 text-ink-faint absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   value={searchQuery}
                   onChange={(event) => setSearch(event.target.value)}
                   placeholder="Search name, role, department"
-                  className="w-full sm:w-72 pl-9 pr-3 py-2.5 rounded-xl border border-gray-200 bg-white text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
+                  className="ui-input pl-9 sm:w-72"
                   aria-label="Search organisation chart"
                 />
               </label>
 
               <button
                 onClick={handleExpandAll}
-                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-gray-200 text-sm font-bold hover:bg-gray-50"
+                className="ui-btn ui-btn-secondary gap-2"
                 aria-label="Expand all nodes"
               >
-                <ChevronDownSquare className="w-4 h-4 text-emerald-600" />
+                <ChevronDownSquare className="w-4 h-4 text-emerald-700" />
                 Expand All
               </button>
               <button
                 onClick={handleCollapseAll}
-                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-gray-200 text-sm font-bold hover:bg-gray-50"
+                className="ui-btn ui-btn-secondary gap-2"
                 aria-label="Collapse all nodes"
               >
-                <ChevronUpSquare className="w-4 h-4 text-emerald-600" />
+                <ChevronUpSquare className="w-4 h-4 text-emerald-700" />
                 Collapse All
               </button>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
-              <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">Total Users</p>
-              <p className="text-2xl font-black mt-1">{meta?.totalUsers ?? 0}</p>
-            </div>
-            <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
-              <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">Root Nodes</p>
-              <p className="text-2xl font-black mt-1">{meta?.rootCount ?? 0}</p>
-            </div>
-            <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
-              <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">Orphans</p>
-              <p className="text-2xl font-black mt-1">{meta?.orphanCount ?? 0}</p>
-            </div>
-            <label className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm flex items-center justify-between gap-3 cursor-pointer">
+          <div className="grid gap-3 sm:gap-4 lg:grid-cols-4">
+            <dl className="ui-stats sm:grid-cols-3 lg:col-span-3">
+              <KpiTile icon={<Users size={20} />} label="Total Users" value={meta?.totalUsers ?? 0} runKey={statsKey} />
+              <KpiTile icon={<Network size={20} />} label="Root Nodes" value={meta?.rootCount ?? 0} runKey={statsKey} />
+              <KpiTile icon={<Unlink size={20} />} label="Orphans" value={meta?.orphanCount ?? 0} runKey={statsKey} />
+            </dl>
+            <label className="ui-surface p-4 flex items-center justify-between gap-3 cursor-pointer">
               <div>
-                <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">Include Inactive</p>
-                <p className="text-sm font-bold mt-1 text-gray-700">{includeInactive ? 'Enabled' : 'Disabled'}</p>
+                <p className="text-xs text-ink-faint">Include Inactive</p>
+                <p className="text-sm font-semibold mt-1 text-gray-700">{includeInactive ? 'Enabled' : 'Disabled'}</p>
               </div>
               <button
                 type="button"
                 onClick={() => setIncludeInactive((value) => !value)}
-                className={`w-12 h-7 rounded-full p-1 transition ${includeInactive ? 'bg-emerald-500' : 'bg-gray-300'}`}
+                className={`w-12 h-7 rounded-full p-1 transition ${includeInactive ? 'bg-emerald-600' : 'bg-gray-300'}`}
                 aria-label="Toggle inactive users"
               >
                 <span className={`block h-5 w-5 rounded-full bg-white transition ${includeInactive ? 'translate-x-5' : 'translate-x-0'}`} />
@@ -174,7 +163,7 @@ const OrganisationChartPage: React.FC = () => {
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-bold shadow-sm hover:bg-gray-50"
+              className="ui-btn ui-btn-secondary gap-2"
             >
               Print / PDF
             </button>
@@ -182,11 +171,7 @@ const OrganisationChartPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsEditMode(!isEditMode)}
-                className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-bold shadow-sm transition-all ${
-                  isEditMode
-                    ? 'bg-emerald-600 border-emerald-600 text-white hover:bg-emerald-700 shadow-emerald-100'
-                    : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50'
-                }`}
+                className={`ui-btn gap-2 ${isEditMode ? 'ui-btn-primary' : 'ui-btn-secondary'}`}
               >
                 {isEditMode ? 'Finish Editing' : 'Manage Hierarchy'}
               </button>
@@ -196,24 +181,24 @@ const OrganisationChartPage: React.FC = () => {
           {isLoading || isFetching ? (
             <TreeSkeleton />
           ) : isError ? (
-            <div className="rounded-3xl border border-red-200 bg-red-50 p-8 shadow-sm">
-              <p className="text-lg font-black text-red-700">Failed to load organisation chart</p>
-              <p className="text-sm text-red-600 mt-1">{(error as Error)?.message || 'Unknown error'}</p>
+            <div className="rounded-surface border border-red-200 bg-red-50 p-8">
+              <p className="text-lg font-semibold text-red-700">Failed to load organisation chart</p>
+              <p className="text-sm text-red-700 mt-1">{(error as Error)?.message || 'Unknown error'}</p>
               <button
                 onClick={() => refetch()}
-                className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-red-600 text-white text-sm font-bold hover:bg-red-700"
+                className="ui-btn ui-btn-danger mt-4 gap-2"
               >
                 Retry
               </button>
             </div>
           ) : (
-            <div className="rounded-3xl border border-gray-200 bg-white p-4 md:p-6 shadow-sm">
+            <div className="ui-surface p-4 md:p-6">
               <div className="flex items-center justify-between mb-4">
-                <p className="text-xs font-black uppercase tracking-widest text-gray-400">Hierarchy Tree</p>
-                <span className="text-xs font-bold text-gray-500 inline-flex items-center gap-1">
+                <p className="text-xs text-ink-faint">Hierarchy Tree</p>
+                <span className="text-xs font-medium text-ink-faint inline-flex items-center gap-1">
                   <GitBranch className="w-3.5 h-3.5" />
                   {isEditMode ? (
-                    <span className="text-emerald-600 font-extrabold animate-pulse">
+                    <span className="text-emerald-700 font-semibold animate-pulse">
                       Editing hierarchy (Drag users to change reporting structure)
                     </span>
                   ) : (
@@ -231,10 +216,10 @@ const OrganisationChartPage: React.FC = () => {
           )}
 
           {!isLoading && !isFetching && roots.length === 0 && (
-            <div className="rounded-2xl border border-gray-200 bg-white p-8 text-center">
-              <Users className="mx-auto w-8 h-8 text-gray-400" />
-              <p className="mt-2 text-base font-black">No organisation data available</p>
-              <p className="text-sm text-gray-500">Add users and reporting managers to render the hierarchy.</p>
+            <div className="ui-surface p-8 text-center">
+              <Users className="mx-auto w-8 h-8 text-ink-faint" />
+              <p className="mt-2 text-base font-semibold">No organisation data available</p>
+              <p className="text-sm text-ink-faint">Add users and reporting managers to render the hierarchy.</p>
             </div>
           )}
         </div>

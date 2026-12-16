@@ -32,15 +32,15 @@ export default class ChunkLoadBoundary extends Component<Props, State> {
     const isChunkError = isChunkLoadError(this.state.error);
 
     return (
-      <div className="min-h-screen bg-slate-950 px-4 text-white">
+      <div className="glass-page ui-backdrop min-h-screen px-4 text-ink">
         <div className="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center text-center">
-          <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-300">
+          <div className="ui-icon-tile mb-5 h-14 w-14">
             <RefreshCw className="h-6 w-6" />
           </div>
-          <h1 className="text-2xl font-black tracking-tight">
+          <h1 className="ui-page-title">
             {isChunkError ? 'Updating app' : 'Something went wrong'}
           </h1>
-          <p className="mt-3 text-sm font-semibold leading-6 text-slate-300">
+          <p className="mt-3 text-sm leading-6 text-ink-soft">
             {isChunkError
               ? 'A newer version is available. Refresh once to load the latest files.'
               : 'Refresh the page and try again.'}
@@ -48,7 +48,7 @@ export default class ChunkLoadBoundary extends Component<Props, State> {
           <button
             type="button"
             onClick={() => window.location.reload()}
-            className="mt-6 inline-flex items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-5 py-3 text-sm font-black text-white shadow-lg shadow-emerald-500/20 transition-colors hover:bg-emerald-600"
+            className="ui-btn ui-btn-primary mt-6 gap-2"
           >
             <RefreshCw className="h-4 w-4" />
             Refresh

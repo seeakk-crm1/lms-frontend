@@ -61,10 +61,10 @@ const DashboardRouter: React.FC = () => {
       <DashboardLayout>
         <div className="flex-1 overflow-y-auto">
           <div className="mx-auto max-w-5xl p-6 md:p-8">
-            <div className="rounded-[28px] border border-amber-100 bg-white p-8 shadow-[0_20px_60px_-30px_rgba(15,23,42,0.18)]">
-              <p className="text-xs font-black uppercase tracking-[0.25em] text-amber-500">Limited Access</p>
-              <h1 className="mt-4 text-3xl font-black tracking-tight text-slate-900">Your account is active, but no dashboard modules are assigned yet.</h1>
-              <p className="mt-4 max-w-2xl text-sm font-medium leading-7 text-slate-500">
+            <div className="ui-surface border-amber-100 p-8">
+              <p className="text-xs font-semibold text-amber-700">Limited Access</p>
+              <h1 className="ui-page-title mt-4">Your account is active, but no dashboard modules are assigned yet.</h1>
+              <p className="mt-4 max-w-2xl text-sm font-medium leading-7 text-ink-faint">
                 We kept onboarding and login intact. This fallback simply prevents empty or unauthorized widgets from rendering until an admin assigns the
                 right permissions to {user?.name || 'this account'}.
               </p>

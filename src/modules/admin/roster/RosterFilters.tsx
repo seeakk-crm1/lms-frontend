@@ -36,24 +36,24 @@ const RosterFilters: React.FC<Props> = ({
   onSupervisorChange,
   onStatusChange,
 }) => (
-  <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
+  <div className="ui-surface p-4">
     <div className="flex flex-col sm:flex-row gap-3 sm:items-center">
       <label className="relative flex-1">
-        <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+        <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-ink-faint" />
         <input
           value={search}
           onChange={(event) => onSearchChange(event.target.value)}
           placeholder="Search user, email..."
-          className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
+          className="ui-input pl-9"
           aria-label="Search roster users"
         />
       </label>
       <button
         onClick={onToggleFilters}
-        className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-gray-200 text-sm font-bold hover:bg-gray-50 transition"
+        className="ui-btn ui-btn-secondary gap-2"
         aria-label="Toggle roster filters"
       >
-        <Filter className="w-4 h-4 text-emerald-600" />
+        <Filter className="w-4 h-4 text-emerald-700" />
         Filters
       </button>
     </div>
@@ -71,7 +71,7 @@ const RosterFilters: React.FC<Props> = ({
             <select
               value={departmentId || ''}
               onChange={(event) => onDepartmentChange(event.target.value || undefined)}
-              className="px-3 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+              className="ui-input w-auto"
               aria-label="Filter by department"
             >
               <option value="">All departments</option>
@@ -85,7 +85,7 @@ const RosterFilters: React.FC<Props> = ({
             <select
               value={supervisorId || ''}
               onChange={(event) => onSupervisorChange(event.target.value || undefined)}
-              className="px-3 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+              className="ui-input w-auto"
               aria-label="Filter by supervisor"
             >
               <option value="">All supervisors</option>
@@ -99,7 +99,7 @@ const RosterFilters: React.FC<Props> = ({
             <select
               value={status || ''}
               onChange={(event) => onStatusChange((event.target.value as 'ACTIVE' | 'INACTIVE') || undefined)}
-              className="px-3 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+              className="ui-input w-auto"
               aria-label="Filter by status"
             >
               <option value="">All statuses</option>

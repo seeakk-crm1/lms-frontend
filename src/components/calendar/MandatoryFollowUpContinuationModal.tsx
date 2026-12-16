@@ -79,7 +79,7 @@ const MandatoryFollowUpContinuationModal: React.FC<Props> = ({
   return (
     <div
       style={{ zIndex: OVERLAY_Z_INDEX.MANDATORY_GATE + 2 }}
-      className="fixed inset-0 overflow-y-auto flex items-start justify-center p-4 md:p-6 bg-gray-900/60"
+      className="fixed inset-0 overflow-y-auto flex items-start justify-center p-4 md:p-6 bg-emerald-950/50"
       role="dialog"
       aria-modal="true"
       aria-labelledby="mandatory-followup-title"

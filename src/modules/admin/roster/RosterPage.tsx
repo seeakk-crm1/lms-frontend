@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { CalendarClock, CalendarDays, Users } from 'lucide-react';
 import DashboardLayout from '../../../components/dashboard/DashboardLayout';
+import KpiTile from '../../../components/common/KpiTile';
 import { useDepartmentsQuery, useSupervisorsQuery } from '../../../hooks/useUsersQuery';
 import RosterFilters from './RosterFilters';
 import RosterModal from './RosterModal';
@@ -90,12 +91,14 @@ const RosterPage: React.FC = () => {
 
   const stats = useMemo(
     () => [
-      { label: 'Total Users', value: totalUsers, icon: Users, color: 'emerald' },
-      { label: 'Filtered Users', value: users.length, icon: CalendarDays, color: 'blue' },
-      { label: 'Selected User Entries', value: entries.length, icon: CalendarClock, color: 'amber' },
+      { label: 'Total Users', value: totalUsers, icon: Users },
+      { label: 'Filtered Users', value: users.length, icon: CalendarDays },
+      { label: 'Selected User Entries', value: entries.length, icon: CalendarClock },
     ],
     [entries.length, totalUsers, users.length],
   );
+
+  const statsKey = usersResp && !isUsersFetching ? JSON.stringify([search, filters]) : null;
 
   const handleOpenRoster = useCallback(
     (user: RosterUser) => {
@@ -131,48 +134,20 @@ const RosterPage: React.FC = () => {
   return (
     <DashboardLayout>
         <div className="flex-1 overflow-x-hidden overflow-y-auto custom-scrollbar relative p-4 md:p-8">
-          <div className="absolute top-0 right-0 w-[850px] h-[520px] bg-gradient-to-bl from-emerald-50/80 via-transparent to-transparent pointer-events-none -z-10" />
 
           <div className="max-w-[1450px] mx-auto space-y-6">
             <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
               <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }}>
-                <div className="flex items-center gap-2 mb-2">
-                  <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-600 text-[10px] font-bold uppercase tracking-wider">
-                    Admin
-                  </span>
-                </div>
-                <h1 className="text-2xl md:text-3xl font-black tracking-tight">Roster Sheet</h1>
-                <p className="text-sm text-gray-500 mt-1">Manage user roster and scheduling.</p>
+                <h1 className="ui-page-title">Roster Sheet</h1>
+                <p className="text-sm text-ink-faint mt-1">Manage user roster and scheduling.</p>
               </motion.div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {stats.map((item, index) => (
-                <motion.div
-                  key={item.label}
-                  initial={{ opacity: 0, y: 16 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.08 }}
-                  className="rounded-2xl border border-gray-100 bg-white shadow-sm p-5 flex items-center justify-between"
-                >
-                  <div>
-                    <p className="text-[10px] text-gray-400 uppercase tracking-widest font-bold">{item.label}</p>
-                    <h3 className="text-3xl font-black text-gray-900 mt-1">{item.value}</h3>
-                  </div>
-                  <div
-                    className={`w-12 h-12 rounded-2xl flex items-center justify-center ${
-                      item.color === 'emerald'
-                        ? 'bg-emerald-50 text-emerald-600'
-                        : item.color === 'blue'
-                          ? 'bg-blue-50 text-blue-600'
-                          : 'bg-amber-50 text-amber-600'
-                    }`}
-                  >
-                    <item.icon className="w-6 h-6" />
-                  </div>
-                </motion.div>
+            <dl className="ui-stats sm:grid-cols-3">
+              {stats.map((item) => (
+                <KpiTile key={item.label} icon={<item.icon size={20} />} label={item.label} value={item.value} runKey={statsKey} />
               ))}
-            </div>
+            </dl>
 
             <RosterFilters
               search={searchDraft}
@@ -190,12 +165,12 @@ const RosterPage: React.FC = () => {
             />
 
             {isUsersError ? (
-              <div className="rounded-2xl border border-red-200 bg-red-50 p-6">
-                <p className="text-sm font-black text-red-700">Failed to load roster users</p>
-                <p className="text-xs text-red-600 mt-1">{(usersError as Error)?.message || 'Unknown error'}</p>
+              <div className="rounded-surface border border-red-200 bg-red-50 p-6">
+                <p className="text-sm font-semibold text-red-700">Failed to load roster users</p>
+                <p className="text-xs text-red-700 mt-1">{(usersError as Error)?.message || 'Unknown error'}</p>
                 <button
                   onClick={() => refetchUsers()}
-                  className="mt-3 px-3 py-2 rounded-xl bg-red-600 text-white text-xs font-black hover:bg-red-700"
+                  className="ui-btn ui-btn-danger mt-3"
                 >
                   Retry
                 </button>

@@ -24,6 +24,7 @@ interface SheetsContextMenuProps {
   onToggleFreezeHeader: () => void;
   isHeaderFrozen: boolean;
   canEdit: boolean;
+  isLight?: boolean;
 }
 
 export const SheetsContextMenu: React.FC<SheetsContextMenuProps> = ({
@@ -41,6 +42,7 @@ export const SheetsContextMenu: React.FC<SheetsContextMenuProps> = ({
   onToggleFreezeHeader,
   isHeaderFrozen,
   canEdit,
+  isLight = false,
 }) => {
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -58,20 +60,20 @@ export const SheetsContextMenu: React.FC<SheetsContextMenuProps> = ({
     <div
       ref={menuRef}
       style={{ top: y, left: x }}
-      className="fixed z-50 bg-slate-900 border border-slate-700/80 rounded-lg shadow-2xl py-1.5 w-52 text-xs text-slate-200"
+      className={`fixed z-50 border rounded-2xl shadow-float p-1.5 w-56 text-xs ${isLight ? 'bg-white/97 border-white/80 text-slate-800' : 'bg-slate-900 border-slate-700 text-slate-200'}`}
     >
       <button
         onClick={() => {
           onCopy();
           onClose();
         }}
-        className="w-full text-left px-3 py-1.5 hover:bg-slate-800 flex items-center justify-between transition-colors"
+        className={`w-full text-left px-2.5 py-2 rounded-lg flex items-center justify-between transition-colors ${isLight ? 'hover:bg-emerald-50' : 'hover:bg-slate-800'}`}
       >
         <div className="flex items-center space-x-2">
-          <Copy className="w-3.5 h-3.5 text-slate-400" />
+          <Copy className={`w-3.5 h-3.5 ${isLight ? 'text-slate-600' : 'text-slate-400'}`} />
           <span>Copy</span>
         </div>
-        <span className="text-[10px] text-slate-500 font-mono">Ctrl+C</span>
+        <span className={`text-xs font-mono ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>Ctrl+C</span>
       </button>
 
       <button
@@ -80,13 +82,13 @@ export const SheetsContextMenu: React.FC<SheetsContextMenuProps> = ({
           onClose();
         }}
         disabled={!canEdit}
-        className="w-full text-left px-3 py-1.5 hover:bg-slate-800 disabled:opacity-40 flex items-center justify-between transition-colors"
+        className={`w-full text-left px-2.5 py-2 rounded-lg disabled:opacity-40 flex items-center justify-between transition-colors ${isLight ? 'hover:bg-emerald-50' : 'hover:bg-slate-800'}`}
       >
         <div className="flex items-center space-x-2">
-          <Scissors className="w-3.5 h-3.5 text-slate-400" />
+          <Scissors className={`w-3.5 h-3.5 ${isLight ? 'text-slate-600' : 'text-slate-400'}`} />
           <span>Cut</span>
         </div>
-        <span className="text-[10px] text-slate-500 font-mono">Ctrl+X</span>
+        <span className={`text-xs font-mono ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>Ctrl+X</span>
       </button>
 
       <button
@@ -95,16 +97,16 @@ export const SheetsContextMenu: React.FC<SheetsContextMenuProps> = ({
           onClose();
         }}
         disabled={!canEdit}
-        className="w-full text-left px-3 py-1.5 hover:bg-slate-800 disabled:opacity-40 flex items-center justify-between transition-colors"
+        className={`w-full text-left px-2.5 py-2 rounded-lg disabled:opacity-40 flex items-center justify-between transition-colors ${isLight ? 'hover:bg-emerald-50' : 'hover:bg-slate-800'}`}
       >
         <div className="flex items-center space-x-2">
-          <ClipboardIcon className="w-3.5 h-3.5 text-slate-400" />
+          <ClipboardIcon className={`w-3.5 h-3.5 ${isLight ? 'text-slate-600' : 'text-slate-400'}`} />
           <span>Paste</span>
         </div>
-        <span className="text-[10px] text-slate-500 font-mono">Ctrl+V</span>
+        <span className={`text-xs font-mono ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>Ctrl+V</span>
       </button>
 
-      <div className="my-1 border-t border-slate-800" />
+      <div className={`my-1 border-t ${isLight ? 'border-slate-200' : 'border-slate-800'}`} />
 
       <button
         onClick={() => {
@@ -112,9 +114,9 @@ export const SheetsContextMenu: React.FC<SheetsContextMenuProps> = ({
           onClose();
         }}
         disabled={!canEdit}
-        className="w-full text-left px-3 py-1.5 hover:bg-slate-800 disabled:opacity-40 flex items-center space-x-2 transition-colors"
+        className={`w-full text-left px-2.5 py-2 rounded-lg disabled:opacity-40 flex items-center space-x-2 transition-colors ${isLight ? 'hover:bg-emerald-50' : 'hover:bg-slate-800'}`}
       >
-        <Plus className="w-3.5 h-3.5 text-emerald-400" />
+        <Plus className={`w-3.5 h-3.5 ${isLight ? 'text-emerald-700' : 'text-emerald-300'}`} />
         <span>Insert Row Above</span>
       </button>
 
@@ -124,9 +126,9 @@ export const SheetsContextMenu: React.FC<SheetsContextMenuProps> = ({
           onClose();
         }}
         disabled={!canEdit}
-        className="w-full text-left px-3 py-1.5 hover:bg-slate-800 disabled:opacity-40 flex items-center space-x-2 transition-colors"
+        className={`w-full text-left px-2.5 py-2 rounded-lg disabled:opacity-40 flex items-center space-x-2 transition-colors ${isLight ? 'hover:bg-emerald-50' : 'hover:bg-slate-800'}`}
       >
-        <Plus className="w-3.5 h-3.5 text-emerald-400" />
+        <Plus className={`w-3.5 h-3.5 ${isLight ? 'text-emerald-700' : 'text-emerald-300'}`} />
         <span>Insert Row Below</span>
       </button>
 
@@ -136,13 +138,13 @@ export const SheetsContextMenu: React.FC<SheetsContextMenuProps> = ({
           onClose();
         }}
         disabled={!canEdit}
-        className="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-rose-400 disabled:opacity-40 flex items-center space-x-2 transition-colors"
+        className={`w-full text-left px-2.5 py-2 rounded-lg disabled:opacity-40 flex items-center space-x-2 transition-colors ${isLight ? 'hover:bg-emerald-50 text-rose-700' : 'hover:bg-slate-800 text-rose-300'}`}
       >
-        <Trash2 className="w-3.5 h-3.5 text-rose-400" />
+        <Trash2 className={`w-3.5 h-3.5 ${isLight ? 'text-rose-700' : 'text-rose-300'}`} />
         <span>Delete Row</span>
       </button>
 
-      <div className="my-1 border-t border-slate-800" />
+      <div className={`my-1 border-t ${isLight ? 'border-slate-200' : 'border-slate-800'}`} />
 
       <button
         onClick={() => {
@@ -150,9 +152,9 @@ export const SheetsContextMenu: React.FC<SheetsContextMenuProps> = ({
           onClose();
         }}
         disabled={!canEdit}
-        className="w-full text-left px-3 py-1.5 hover:bg-slate-800 disabled:opacity-40 flex items-center space-x-2 transition-colors"
+        className={`w-full text-left px-2.5 py-2 rounded-lg disabled:opacity-40 flex items-center space-x-2 transition-colors ${isLight ? 'hover:bg-emerald-50' : 'hover:bg-slate-800'}`}
       >
-        <Eraser className="w-3.5 h-3.5 text-amber-400" />
+        <Eraser className={`w-3.5 h-3.5 ${isLight ? 'text-amber-700' : 'text-amber-300'}`} />
         <span>Clear Cell Contents</span>
       </button>
 
@@ -161,9 +163,9 @@ export const SheetsContextMenu: React.FC<SheetsContextMenuProps> = ({
           onHideColumn();
           onClose();
         }}
-        className="w-full text-left px-3 py-1.5 hover:bg-slate-800 flex items-center space-x-2 transition-colors"
+        className={`w-full text-left px-2.5 py-2 rounded-lg flex items-center space-x-2 transition-colors ${isLight ? 'hover:bg-emerald-50' : 'hover:bg-slate-800'}`}
       >
-        <EyeOff className="w-3.5 h-3.5 text-slate-400" />
+        <EyeOff className={`w-3.5 h-3.5 ${isLight ? 'text-slate-600' : 'text-slate-400'}`} />
         <span>Hide Column</span>
       </button>
 
@@ -172,9 +174,9 @@ export const SheetsContextMenu: React.FC<SheetsContextMenuProps> = ({
           onToggleFreezeHeader();
           onClose();
         }}
-        className="w-full text-left px-3 py-1.5 hover:bg-slate-800 flex items-center space-x-2 transition-colors"
+        className={`w-full text-left px-2.5 py-2 rounded-lg flex items-center space-x-2 transition-colors ${isLight ? 'hover:bg-emerald-50' : 'hover:bg-slate-800'}`}
       >
-        <Lock className="w-3.5 h-3.5 text-sky-400" />
+        <Lock className={`w-3.5 h-3.5 ${isLight ? 'text-sky-700' : 'text-sky-300'}`} />
         <span>{isHeaderFrozen ? 'Unfreeze Header' : 'Freeze Header'}</span>
       </button>
     </div>

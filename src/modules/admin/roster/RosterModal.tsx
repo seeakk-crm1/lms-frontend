@@ -129,7 +129,7 @@ const RosterModal: React.FC<Props> = ({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="absolute inset-0 bg-gray-900/60 backdrop-blur-sm"
+            className="absolute inset-0 bg-emerald-950/50"
             aria-label="Close roster modal overlay"
           />
           <motion.div
@@ -137,18 +137,18 @@ const RosterModal: React.FC<Props> = ({
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.95 }}
             transition={{ duration: 0.2 }}
-            className="relative w-full max-w-6xl rounded-3xl bg-white shadow-2xl border border-gray-100 overflow-hidden max-h-[92vh] flex flex-col"
+            className="border border-white/80 bg-white/97 shadow-float rounded-surface relative w-full max-w-6xl overflow-hidden max-h-[92vh] flex flex-col"
           >
-            <div className="px-5 sm:px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+            <div className="px-5 sm:px-6 py-4 border-b border-line flex items-center justify-between">
               <div>
-                <h2 className="text-lg sm:text-xl font-black text-gray-900">Roster Depends upon Users</h2>
-                <p className="text-xs text-gray-500 font-semibold mt-1">
+                <h2 className="text-lg sm:text-xl font-semibold text-ink">Roster Depends upon Users</h2>
+                <p className="text-xs text-ink-faint mt-1">
                   {user.name} • {user.department || 'Unassigned'} • {user.supervisor || 'No supervisor'}
                 </p>
               </div>
               <button
                 onClick={onClose}
-                className="px-3 py-2 rounded-xl border border-gray-200 text-xs font-black text-gray-500 hover:bg-gray-50"
+                className="ui-btn ui-btn-secondary"
               >
                 Close
               </button>
@@ -156,37 +156,37 @@ const RosterModal: React.FC<Props> = ({
 
             <div className="p-5 sm:p-6 overflow-y-auto custom-scrollbar space-y-5">
               <div className="flex justify-between items-center">
-                <p className="text-xs font-black uppercase tracking-widest text-gray-400">Roster Entries</p>
+                <p className="text-xs text-ink-faint">Roster Entries</p>
                 <motion.button
                   whileHover={{ y: -1, scale: 1.02 }}
                   onClick={onOpenCreate}
-                  className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-emerald-500 text-white text-xs font-black hover:bg-emerald-600"
+                  className="ui-btn ui-btn-primary gap-2"
                 >
                   <Plus className="w-4 h-4" />
                   Create Roster Entry
                 </motion.button>
               </div>
 
-              <div className="overflow-x-auto rounded-2xl border border-gray-100">
+              <div className="overflow-x-auto rounded-surface border border-line">
                 <table className="w-full min-w-[1080px]">
                   <thead className="bg-gray-50/70">
                     <tr>
-                      <th className="px-4 py-3 text-left text-[11px] font-black uppercase tracking-wider text-gray-400">Roster Name</th>
-                      <th className="px-4 py-3 text-left text-[11px] font-black uppercase tracking-wider text-gray-400">Roster Type</th>
-                      <th className="px-4 py-3 text-left text-[11px] font-black uppercase tracking-wider text-gray-400">Date / Date Range</th>
-                      <th className="px-4 py-3 text-left text-[11px] font-black uppercase tracking-wider text-gray-400">Status</th>
-                      <th className="px-4 py-3 text-left text-[11px] font-black uppercase tracking-wider text-gray-400">Created Date</th>
-                      <th className="px-4 py-3 text-left text-[11px] font-black uppercase tracking-wider text-gray-400">Modified Date</th>
-                      <th className="px-4 py-3 text-left text-[11px] font-black uppercase tracking-wider text-gray-400">Created By</th>
-                      <th className="px-4 py-3 text-right text-[11px] font-black uppercase tracking-wider text-gray-400">Actions</th>
+                      <th className="ui-th text-left">Roster Name</th>
+                      <th className="ui-th text-left">Roster Type</th>
+                      <th className="ui-th text-left">Date / Date Range</th>
+                      <th className="ui-th text-left">Status</th>
+                      <th className="ui-th text-left">Created Date</th>
+                      <th className="ui-th text-left">Modified Date</th>
+                      <th className="ui-th text-left">Created By</th>
+                      <th className="ui-th text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-50">
+                  <tbody className="divide-y divide-line">
                     {isLoading ? (
                       Array.from({ length: 4 }).map((_, idx) => (
                         <tr key={idx} className="animate-pulse">
                           {Array.from({ length: 8 }).map((__, col) => (
-                            <td key={col} className="px-4 py-3">
+                            <td key={col} className="px-3 py-3">
                               <div className="h-4 w-20 rounded shimmer-bg" />
                             </td>
                           ))}
@@ -196,8 +196,8 @@ const RosterModal: React.FC<Props> = ({
                       <tr>
                         <td colSpan={8} className="py-14 text-center">
                           <CalendarDays className="w-7 h-7 text-gray-300 mx-auto mb-2" />
-                          <p className="text-sm font-black text-gray-700">No roster entries</p>
-                          <p className="text-xs text-gray-400">Create your first roster entry for this user</p>
+                          <p className="text-sm font-semibold text-gray-700">No roster entries</p>
+                          <p className="text-xs text-ink-faint">Create your first roster entry for this user</p>
                         </td>
                       </tr>
                     ) : (
@@ -209,42 +209,42 @@ const RosterModal: React.FC<Props> = ({
                           transition={{ duration: 0.2, delay: index * 0.02 }}
                           className="hover:bg-gray-50/60 transition-colors"
                         >
-                          <td className="px-4 py-3 text-sm font-black text-gray-900">{entry.name}</td>
-                          <td className="px-4 py-3 text-xs font-bold text-gray-700">{entry.rosterType}</td>
-                          <td className="px-4 py-3 text-xs font-bold text-gray-600">
+                          <td className="px-3 py-3 text-sm font-semibold text-ink">{entry.name}</td>
+                          <td className="px-3 py-3 text-xs font-semibold text-gray-700"><span className="ui-code">{entry.rosterType?.replace(/_/g, ' ')}</span></td>
+                          <td className="px-3 py-3 text-xs font-medium text-gray-600">
                             {format(new Date(entry.startDate), 'dd MMM yyyy')}
                             {entry.endDate ? ` - ${format(new Date(entry.endDate), 'dd MMM yyyy')}` : ''}
                             {entry.rosterType === 'SHIFT' && entry.shiftSession && entry.shiftStartTime && entry.shiftEndTime
                               ? ` • ${entry.shiftSession} (${entry.shiftStartTime}-${entry.shiftEndTime})`
                               : ''}
                           </td>
-                          <td className="px-4 py-3">
+                          <td className="px-3 py-3">
                             <span
-                              className={`px-2 py-1 rounded-full text-[10px] font-black uppercase ${
-                                entry.status === 'ACTIVE' ? 'bg-emerald-50 text-emerald-600' : 'bg-gray-100 text-gray-500'
+                              className={`px-2 py-1 rounded-full text-xs font-semibold ${
+                                entry.status === 'ACTIVE' ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-100 text-ink-faint'
                               }`}
                             >
-                              {entry.status}
+                              <span className="ui-code">{entry.status}</span>
                             </span>
                           </td>
-                          <td className="px-4 py-3 text-xs font-semibold text-gray-500">{format(new Date(entry.createdAt), 'dd MMM yyyy')}</td>
-                          <td className="px-4 py-3 text-xs font-semibold text-gray-500">{format(new Date(entry.updatedAt), 'dd MMM yyyy')}</td>
-                          <td className="px-4 py-3 text-xs font-semibold text-gray-500 inline-flex items-center gap-1">
+                          <td className="px-3 py-3 text-xs font-medium text-ink-faint">{format(new Date(entry.createdAt), 'dd MMM yyyy')}</td>
+                          <td className="px-3 py-3 text-xs font-medium text-ink-faint">{format(new Date(entry.updatedAt), 'dd MMM yyyy')}</td>
+                          <td className="px-3 py-3 text-xs font-medium text-ink-faint inline-flex items-center gap-1">
                             <User className="w-3 h-3" />
                             {entry.createdBy || 'System'}
                           </td>
-                          <td className="px-4 py-3 text-right">
+                          <td className="px-3 py-3 text-right">
                             <div className="inline-flex gap-2">
                               <button
                                 onClick={() => onEdit(entry)}
-                                className="p-2 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100"
+                                className="ui-icon-btn"
                                 title="Edit"
                               >
                                 <Pencil className="w-4 h-4" />
                               </button>
                               <button
                                 onClick={() => setConfirmDelete(entry)}
-                                className="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100"
+                                className="ui-icon-btn text-red-700 hover:bg-red-50 hover:text-red-700"
                                 title="Delete"
                               >
                                 <Trash2 className="w-4 h-4" />
@@ -264,7 +264,7 @@ const RosterModal: React.FC<Props> = ({
                     initial={{ opacity: 0, y: 12 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: 12 }}
-                    className="rounded-2xl border border-emerald-100 bg-emerald-50/20 p-4 sm:p-5"
+                    className="rounded-surface border border-emerald-100 bg-emerald-50/20 p-4 sm:p-5"
                   >
                     <RosterForm
                       user={user}
@@ -290,29 +290,29 @@ const RosterModal: React.FC<Props> = ({
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                   onClick={() => setConfirmDelete(null)}
-                  className="absolute inset-0 bg-gray-900/50"
+                  className="absolute inset-0 bg-emerald-950/50"
                 />
                 <motion.div
                   initial={{ opacity: 0, scale: 0.95 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.95 }}
-                  className="relative w-full max-w-md rounded-2xl bg-white border border-gray-100 shadow-xl p-5"
+                  className="border border-white/80 bg-white/97 shadow-float rounded-surface relative w-full max-w-md p-5"
                 >
-                  <h3 className="text-base font-black text-gray-900">Delete roster entry?</h3>
-                  <p className="text-sm text-gray-500 mt-1">
-                    This will soft-delete <span className="font-bold text-gray-700">{confirmDelete.name}</span>.
+                  <h3 className="text-base font-semibold text-ink">Delete roster entry?</h3>
+                  <p className="text-sm text-ink-faint mt-1">
+                    This will soft-delete <span className="font-semibold text-gray-700">{confirmDelete.name}</span>.
                   </p>
                   <div className="mt-5 flex gap-3">
                     <button
                       onClick={() => setConfirmDelete(null)}
-                      className="flex-1 py-2.5 rounded-xl border border-gray-200 text-sm font-black text-gray-500"
+                      className="ui-btn ui-btn-secondary flex-1"
                     >
                       Cancel
                     </button>
                     <button
                       onClick={handleDelete}
                       disabled={deleteRoster.isPending}
-                      className="flex-1 py-2.5 rounded-xl bg-red-500 text-white text-sm font-black hover:bg-red-600 inline-flex items-center justify-center gap-2 disabled:opacity-70"
+                      className="ui-btn ui-btn-danger flex-1 gap-2"
                     >
                       {deleteRoster.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
                       Delete

@@ -65,11 +65,11 @@ const RecordingPlayer: React.FC<RecordingPlayerProps> = ({ sessionId, duration, 
   };
 
   return (
-    <div className={`inline-flex items-center gap-2 ${compact ? 'py-0.5' : 'p-2 bg-slate-50 border border-slate-200 rounded-xl'}`}>
+    <div className={`inline-flex items-center gap-2 ${compact ? 'py-0.5' : 'p-2 bg-gray-50 border border-gray-200 rounded-control'}`}>
       <button
         onClick={handleTogglePlay}
         disabled={loading}
-        className="p-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition flex items-center justify-center"
+        className="ui-btn ui-btn-primary w-9 px-0"
         title={isPlaying ? 'Pause' : 'Play Recording'}
       >
         {loading ? (
@@ -82,14 +82,14 @@ const RecordingPlayer: React.FC<RecordingPlayerProps> = ({ sessionId, duration, 
       </button>
 
       <div className="flex flex-col">
-        <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-800">
-          <Volume2 size={14} className="text-slate-400" />
+        <div className="flex items-center gap-1.5 text-xs font-semibold text-gray-800">
+          <Volume2 size={14} className="text-ink-faint" />
           <span>{isPlaying ? 'Playing...' : 'Call Recording'}</span>
-          <span className="text-[10px] text-slate-400 font-mono">({formatSecs(duration)})</span>
+          <span className="text-xs text-ink-faint font-mono">({formatSecs(duration)})</span>
         </div>
 
         {error && (
-          <span className="text-[10px] text-rose-600 flex items-center gap-1">
+          <span className="text-xs text-rose-700 flex items-center gap-1">
             <AlertCircle size={10} /> {error}
           </span>
         )}

@@ -171,30 +171,30 @@ const WorkspaceSetup = () => {
     };
 
     return (
-        <div className="min-h-screen bg-[#f8fafc] flex flex-col items-center justify-center p-4 relative overflow-hidden font-sans">
+        <div className="glass-page ui-backdrop min-h-screen flex flex-col items-center justify-center p-4 relative overflow-hidden font-sans">
 
             {/* Top Left Navigation - Back to Landing Page */}
             <div className="absolute top-4 left-4 sm:top-6 sm:left-6 lg:top-8 lg:left-10 z-20">
                 <Link
                     to="/"
-                    className="inline-flex items-center gap-2 px-4 py-2 bg-white/90 hover:bg-white border border-gray-200/80 rounded-full text-xs font-bold text-gray-700 hover:text-emerald-600 shadow-sm hover:shadow-md backdrop-blur-sm transition-all duration-200 group active:scale-95"
+                    className="ui-btn ui-btn-secondary gap-2"
                 >
-                    <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform text-gray-500 group-hover:text-emerald-600" />
+                    <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform text-ink-faint group-hover:text-emerald-700" />
                     <span>Back to Landing</span>
                 </Link>
             </div>
 
             {/* Top Right User Badge */}
-            <div className="absolute top-6 right-6 lg:top-8 lg:right-10 bg-white rounded-full pl-2 pr-4 py-1.5 shadow-sm border border-gray-100 flex items-center gap-3 hidden sm:flex">
+            <div className="absolute top-6 right-6 lg:top-8 lg:right-10 bg-white rounded-full pl-2 pr-4 py-1.5 border border-line flex items-center gap-3 hidden sm:flex">
                 <div className="relative">
-                    <div className="w-8 h-8 rounded-full bg-emerald-100 border border-emerald-500 flex items-center justify-center text-emerald-600 font-bold overflow-hidden">
+                    <div className="ui-avatar w-8 h-8">
                         {user?.name ? user.name.charAt(0).toUpperCase() : 'U'}
                     </div>
                     <div className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-green-500 border-2 border-white rounded-full"></div>
                 </div>
                 <div className="flex flex-col">
-                    <span className="text-xs font-bold text-gray-900 leading-none mb-1">{user?.name || 'User Profile'}</span>
-                    <span className="text-[10px] text-gray-500 leading-none">{user?.email || 'admin@company.com'}</span>
+                    <span className="text-xs font-semibold text-ink leading-none mb-1">{user?.name || 'User Profile'}</span>
+                    <span className="text-xs text-ink-faint leading-none">{user?.email || 'admin@company.com'}</span>
                 </div>
             </div>
 
@@ -202,7 +202,7 @@ const WorkspaceSetup = () => {
                 initial={{ opacity: 0, y: 30 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, ease: "easeOut" }}
-                className="w-full max-w-[1000px] bg-white rounded-[24px] shadow-[0_20px_60px_-15px_rgba(0,0,0,0.05)] border border-gray-100 flex flex-col md:flex-row overflow-hidden relative z-10"
+                className="border border-white/80 bg-white/97 shadow-float rounded-surface w-full max-w-[1000px] max-sm:mt-12 flex flex-col md:flex-row overflow-hidden relative z-10"
             >
                 <WorkspaceSidebar user={user} />
                 <WorkspaceForm
@@ -216,7 +216,7 @@ const WorkspaceSetup = () => {
             </motion.div>
 
             {/* Footer Links */}
-            <div className="mt-8 text-xs font-bold font-mono text-gray-400 flex gap-4 uppercase tracking-wider relative z-10">
+            <div className="mt-8 text-xs font-medium font-mono text-ink-faint flex gap-4 relative z-10">
                 <a href="#" className="hover:text-gray-600 transition-colors">Terms of Service</a>
                 <a href="#" className="hover:text-gray-600 transition-colors">Privacy Policy</a>
                 <a href="#" className="hover:text-gray-600 transition-colors">Help Center</a>

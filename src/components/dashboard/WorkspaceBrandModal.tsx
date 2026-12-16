@@ -300,7 +300,7 @@ const WorkspaceBrandModal: React.FC<WorkspaceBrandModalProps> = ({ open, onClose
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.18, ease: 'easeOut' }}
-          className="fixed inset-0 z-[95] flex items-center justify-center bg-slate-950/40 p-4 backdrop-blur-md"
+          className="fixed inset-0 z-[95] flex items-center justify-center p-4 bg-emerald-950/45 lg:backdrop-blur-[3px]"
           onClick={onClose}
         >
           <motion.div
@@ -309,17 +309,17 @@ const WorkspaceBrandModal: React.FC<WorkspaceBrandModalProps> = ({ open, onClose
             exit={{ opacity: 0, scale: 0.96, y: 12 }}
             transition={{ type: 'spring', stiffness: 360, damping: 28 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-[32px] border border-gray-100 bg-white shadow-2xl"
+            className="border border-white/80 bg-white/97 shadow-float rounded-surface relative flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden"
           >
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-gray-100 bg-gradient-to-r from-emerald-50/60 via-white to-white px-6 py-5">
+            <div className="flex items-center justify-between border-b border-line px-6 py-5">
               <div className="flex items-center gap-3">
-                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
+                <div className="ui-icon-tile-soft h-11 w-11">
                   <Building2 size={22} />
                 </div>
                 <div>
-                  <h2 className="text-xl font-black text-gray-900">Workspace Settings</h2>
-                  <p className="text-xs font-semibold text-gray-500">
+                  <h2 className="text-xl font-semibold text-ink">Workspace Settings</h2>
+                  <p className="text-xs text-ink-faint">
                     Manage branding, regional preferences, and team configuration.
                   </p>
                 </div>
@@ -327,7 +327,7 @@ const WorkspaceBrandModal: React.FC<WorkspaceBrandModalProps> = ({ open, onClose
               <button
                 type="button"
                 onClick={onClose}
-                className="flex h-9 w-9 items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600"
+                className="ui-icon-btn"
               >
                 <X size={18} />
               </button>
@@ -335,8 +335,8 @@ const WorkspaceBrandModal: React.FC<WorkspaceBrandModalProps> = ({ open, onClose
 
             {/* Read-only permission alert */}
             {!canEditWorkspace && (
-              <div className="mx-6 mt-4 flex items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-semibold text-amber-800">
-                <ShieldAlert size={18} className="shrink-0 text-amber-600" />
+              <div className="mx-6 mt-4 flex items-center gap-3 rounded-surface border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-semibold text-amber-800">
+                <ShieldAlert size={18} className="shrink-0 text-amber-700" />
                 <span>You have view-only access. Only workspace administrators can edit settings.</span>
               </div>
             )}
@@ -344,16 +344,16 @@ const WorkspaceBrandModal: React.FC<WorkspaceBrandModalProps> = ({ open, onClose
             {/* Form Body */}
             <form onSubmit={handleSubmit} className="custom-scrollbar flex-1 overflow-y-auto p-6 space-y-6">
               {/* Section 1: Workspace Branding */}
-              <section className="space-y-4 rounded-2xl border border-gray-100 bg-slate-50/50 p-5">
-                <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-emerald-600">
+              <section className="space-y-4 rounded-surface border border-line bg-gray-50/50 p-5">
+                <div className="flex items-center gap-2 text-xs font-semibold text-emerald-700">
                   <Building2 size={15} />
                   <span>Workspace Branding</span>
                 </div>
 
                 <div className="grid gap-5 md:grid-cols-2">
                   <div>
-                    <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-gray-700">
-                      Company Name <span className="text-rose-500">*</span>
+                    <label className="ui-label mb-2 block">
+                      Company Name <span className="text-rose-700">*</span>
                     </label>
                     <input
                       type="text"
@@ -361,30 +361,30 @@ const WorkspaceBrandModal: React.FC<WorkspaceBrandModalProps> = ({ open, onClose
                       onChange={(e) => setFormData((prev) => ({ ...prev, companyName: e.target.value }))}
                       disabled={!canEditWorkspace || isSubmitting}
                       placeholder="e.g. Acme Corporation"
-                      className="w-full rounded-2xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-900 outline-none transition-all placeholder:text-gray-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 disabled:opacity-60"
+                      className="ui-input disabled:opacity-60"
                       required
                     />
                   </div>
 
                   <div>
-                    <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-gray-700">
+                    <label className="ui-label mb-2 block">
                       Company Logo
                     </label>
                     <div className="flex items-center gap-3">
                       {formData.logoUrl ? (
-                        <div className="relative flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl border border-gray-200 bg-white p-1 shadow-sm">
+                        <div className="ui-surface ui-solid relative flex h-14 w-14 items-center justify-center overflow-hidden p-1">
                           <img src={formData.logoUrl} alt="Logo preview" className="h-full w-full object-contain" />
                         </div>
                       ) : (
-                        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-600 text-base font-black text-white shadow-sm">
+                        <div className="flex h-14 w-14 items-center justify-center ui-avatar text-base font-semibold ">
                           {workspaceInitials}
                         </div>
                       )}
 
                       {canEditWorkspace && (
                         <div className="flex flex-wrap items-center gap-2">
-                          <label className="cursor-pointer inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-bold text-gray-700 shadow-sm transition hover:border-gray-300 hover:bg-gray-50">
-                            <ImagePlus size={14} className="text-emerald-600" />
+                          <label className="cursor-pointer inline-flex items-center gap-1.5 rounded-control border border-line bg-white px-3 py-2 text-xs font-semibold text-gray-700 transition hover:border-gray-300 hover:bg-gray-50">
+                            <ImagePlus size={14} className="text-emerald-700" />
                             <span>Upload</span>
                             <input
                               type="file"
@@ -399,7 +399,7 @@ const WorkspaceBrandModal: React.FC<WorkspaceBrandModalProps> = ({ open, onClose
                               type="button"
                               onClick={() => setFormData((prev) => ({ ...prev, logoUrl: null }))}
                               disabled={isSubmitting}
-                              className="inline-flex items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-2.5 py-2 text-xs font-bold text-rose-600 transition hover:bg-rose-100"
+                              className="ui-btn border-red-200 bg-red-50 text-red-700 hover:bg-red-100 gap-1"
                             >
                               Remove
                             </button>
@@ -412,16 +412,16 @@ const WorkspaceBrandModal: React.FC<WorkspaceBrandModalProps> = ({ open, onClose
               </section>
 
               {/* Section 2: Regional Settings */}
-              <section className="space-y-4 rounded-2xl border border-gray-100 bg-slate-50/50 p-5">
-                <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-emerald-600">
+              <section className="space-y-4 rounded-surface border border-line bg-gray-50/50 p-5">
+                <div className="flex items-center gap-2 text-xs font-semibold text-emerald-700">
                   <Globe2 size={15} />
                   <span>Regional Settings</span>
                 </div>
 
                 <div className="grid gap-4 md:grid-cols-3">
                   <div>
-                    <label className="mb-2 flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-gray-700">
-                      <Globe2 size={13} className="text-gray-400" />
+                    <label className="ui-label mb-2 flex items-center gap-1">
+                      <Globe2 size={13} className="text-ink-faint" />
                       Time Zone
                     </label>
                     {timeZoneOptions.length > 0 ? (
@@ -438,14 +438,14 @@ const WorkspaceBrandModal: React.FC<WorkspaceBrandModalProps> = ({ open, onClose
                         value={formData.timeZone}
                         onChange={(e) => setFormData((prev) => ({ ...prev, timeZone: e.target.value }))}
                         disabled={!canEditWorkspace || isSubmitting}
-                        className="w-full rounded-2xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-900 outline-none focus:border-emerald-500"
+                        className="ui-input"
                       />
                     )}
                   </div>
 
                   <div>
-                    <label className="mb-2 flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-gray-700">
-                      <Languages size={13} className="text-gray-400" />
+                    <label className="ui-label mb-2 flex items-center gap-1">
+                      <Languages size={13} className="text-ink-faint" />
                       Language
                     </label>
                     {languageOptions.length > 0 ? (
@@ -462,14 +462,14 @@ const WorkspaceBrandModal: React.FC<WorkspaceBrandModalProps> = ({ open, onClose
                         value={formData.language}
                         onChange={(e) => setFormData((prev) => ({ ...prev, language: e.target.value }))}
                         disabled={!canEditWorkspace || isSubmitting}
-                        className="w-full rounded-2xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-900 outline-none focus:border-emerald-500"
+                        className="ui-input"
                       />
                     )}
                   </div>
 
                   <div>
-                    <label className="mb-2 flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-gray-700">
-                      <Coins size={13} className="text-gray-400" />
+                    <label className="ui-label mb-2 flex items-center gap-1">
+                      <Coins size={13} className="text-ink-faint" />
                       Currency
                     </label>
                     {currencyOptions.length > 0 ? (
@@ -486,7 +486,7 @@ const WorkspaceBrandModal: React.FC<WorkspaceBrandModalProps> = ({ open, onClose
                         value={formData.currencyLocale}
                         onChange={(e) => setFormData((prev) => ({ ...prev, currencyLocale: e.target.value }))}
                         disabled={!canEditWorkspace || isSubmitting}
-                        className="w-full rounded-2xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-900 outline-none focus:border-emerald-500"
+                        className="ui-input"
                       />
                     )}
                   </div>
@@ -494,21 +494,21 @@ const WorkspaceBrandModal: React.FC<WorkspaceBrandModalProps> = ({ open, onClose
               </section>
 
               {/* Section 3: Organization */}
-              <section className="space-y-4 rounded-2xl border border-gray-100 bg-slate-50/50 p-5">
-                <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-emerald-600">
+              <section className="space-y-4 rounded-surface border border-line bg-gray-50/50 p-5">
+                <div className="flex items-center gap-2 text-xs font-semibold text-emerald-700">
                   <Users size={15} />
                   <span>Organization</span>
                 </div>
 
                 <div>
-                  <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-gray-700">
+                  <label className="ui-label mb-2 block">
                     Employee Count
                   </label>
                   <select
                     value={formData.employeeCount}
                     onChange={(e) => setFormData((prev) => ({ ...prev, employeeCount: e.target.value }))}
                     disabled={!canEditWorkspace || isSubmitting}
-                    className="w-full rounded-2xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-900 outline-none transition-all focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 disabled:opacity-60"
+                    className="ui-input disabled:opacity-60"
                   >
                     {EMPLOYEE_COUNT_OPTIONS.map((opt) => (
                       <option key={opt.value} value={opt.value}>
@@ -520,24 +520,24 @@ const WorkspaceBrandModal: React.FC<WorkspaceBrandModalProps> = ({ open, onClose
               </section>
 
               {/* Section 4: Workspace Options (Read-only) */}
-              <section className="space-y-3 rounded-2xl border border-gray-100 bg-slate-50/50 p-5">
+              <section className="space-y-3 rounded-surface border border-line bg-gray-50/50 p-5">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-emerald-600">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-emerald-700">
                     <Database size={15} />
                     <span>Workspace Options</span>
                   </div>
                   <span
-                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${
+                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
                       sampleDataLoaded
                         ? 'bg-emerald-100 text-emerald-800'
-                        : 'bg-slate-200 text-slate-700'
+                        : 'bg-gray-200 text-gray-700'
                     }`}
                   >
                     <CheckCircle2 size={13} />
                     {sampleDataLoaded ? 'Sample Data Loaded' : 'Sample Data Not Loaded'}
                   </span>
                 </div>
-                <p className="text-xs font-semibold text-gray-500">
+                <p className="text-xs text-ink-faint">
                   Sample data initialization is specified during workspace setup and is read-only.
                 </p>
               </section>
@@ -548,7 +548,7 @@ const WorkspaceBrandModal: React.FC<WorkspaceBrandModalProps> = ({ open, onClose
                   type="button"
                   onClick={onClose}
                   disabled={isSubmitting}
-                  className="rounded-2xl border border-gray-200 bg-white px-5 py-2.5 text-sm font-bold text-gray-700 shadow-sm transition hover:bg-gray-50 active:scale-95 disabled:opacity-50"
+                  className="ui-btn ui-btn-secondary"
                 >
                   Cancel
                 </button>
@@ -557,7 +557,7 @@ const WorkspaceBrandModal: React.FC<WorkspaceBrandModalProps> = ({ open, onClose
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-600 px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-emerald-500/25 transition hover:brightness-105 active:scale-95 disabled:opacity-50"
+                    className="ui-btn ui-btn-primary gap-2"
                   >
                     {isSubmitting ? (
                       <>

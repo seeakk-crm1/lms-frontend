@@ -133,21 +133,13 @@ const CreateUserModal: React.FC = () => {
   const { reset, handleSubmit, setFocus, formState: { isSubmitting, errors } } = methods;
 
   const getFieldClassName = (hasError?: boolean) =>
-    `w-full px-4 py-2.5 rounded-xl outline-none transition-all text-sm ${
-      hasError
-        ? 'bg-rose-50 border border-rose-300 text-rose-900 placeholder:text-rose-300 focus:bg-white focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10'
-        : 'bg-gray-50 border border-gray-100 text-gray-900 focus:bg-white focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10'
-    }`;
+    `ui-input py-2.5 ${hasError ? 'border-rose-400 bg-rose-50 text-rose-900 placeholder:text-rose-700' : ''}`;
 
   const getSelectClassName = (hasError?: boolean) =>
-    `w-full px-4 py-2.5 rounded-xl text-sm outline-none transition-all ${
-      hasError
-        ? 'bg-rose-50 border border-rose-300 text-rose-900 focus:bg-white focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10'
-        : 'bg-gray-50 border border-gray-100 text-gray-900 focus:bg-white focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10'
-    }`;
+    `ui-input py-2.5 ${hasError ? 'border-rose-400 bg-rose-50 text-rose-900' : ''}`;
 
   const renderFieldError = (message?: string) =>
-    message ? <p className="text-[11px] text-rose-500 font-bold leading-relaxed">{message}</p> : null;
+    message ? <p className="text-xs text-rose-700 font-semibold leading-relaxed">{message}</p> : null;
 
   const detailsTabErrorCount = ['name', 'username', 'email', 'phone'].filter(
     (key) => Boolean(errors[key as keyof typeof errors]),
@@ -361,7 +353,7 @@ const CreateUserModal: React.FC = () => {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={closeCreateModal}
-            className="absolute inset-0 bg-gray-900/60 backdrop-blur-md"
+            className="absolute inset-0 bg-emerald-950/45 lg:backdrop-blur-[3px]"
         />
       </AnimatePresence>
 
@@ -369,23 +361,23 @@ const CreateUserModal: React.FC = () => {
         initial={{ opacity: 0, scale: 0.9, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.9, y: 20 }}
-        className="relative w-full max-w-2xl bg-white rounded-[28px] sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[94vh] sm:max-h-[90vh]"
+        className="border border-white/80 bg-white/97 shadow-float rounded-surface relative w-full max-w-2xl overflow-hidden flex flex-col max-h-[94vh] sm:max-h-[90vh]"
       >
         {/* Header */}
-        <div className="p-6 border-b border-gray-50 flex items-center justify-between bg-white sticky top-0 z-10">
+        <div className="p-6 border-b border-line flex items-center justify-between bg-white sticky top-0 z-10">
           <div>
-            <h2 className="text-xl font-bold text-gray-900">
+            <h2 className="text-xl font-semibold text-ink">
               {selectedUserId ? 'Modify User Profile' : 'Onboard New User'}
             </h2>
-            <p className="text-sm text-gray-500">Configure profile, access control, and targets</p>
+            <p className="text-sm text-ink-faint">Configure profile, access control, and targets</p>
           </div>
-          <button onClick={closeCreateModal} className="p-2 hover:bg-gray-100 rounded-xl transition-colors text-gray-400">
+          <button onClick={closeCreateModal} className="ui-icon-btn">
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Tabs */}
-        <div className="flex bg-gray-50/50 p-1 mx-4 sm:mx-6 mt-4 rounded-2xl border border-gray-100 shrink-0 overflow-x-auto">
+        <div className="ui-segment rounded-2xl sm:rounded-full p-1 mx-4 sm:mx-6 mt-4 overflow-x-auto overflow-y-hidden">
           {[
             { id: 'details', label: 'Details', fullLabel: 'Personal Details', icon: User },
             { id: 'access', label: 'Access', fullLabel: 'Access Control', icon: Shield },
@@ -395,18 +387,18 @@ const CreateUserModal: React.FC = () => {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id as any)}
-              className={`flex-1 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2 sm:py-2.5 text-[10px] sm:text-xs font-bold rounded-xl transition-all ${activeTab === tab.id ? 'bg-white shadow-sm text-blue-600' : 'text-gray-500 hover:text-gray-700'}`}
+              className={`flex-1 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2 sm:py-2.5 text-xs sm:text-xs font-semibold rounded-full cursor-pointer transition-all ${activeTab === tab.id ? 'bg-white text-emerald-800 shadow-sm' : 'text-ink-soft hover:text-ink'}`}
             >
               <tab.icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               <span className="hidden sm:inline">{tab.fullLabel}</span>
               <span className="sm:hidden">{tab.label}</span>
               {tab.id === 'details' && detailsTabErrorCount > 0 ? (
-                <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-rose-100 px-1.5 py-0.5 text-[10px] font-black text-rose-600">
+                <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-rose-100 px-1.5 py-0.5 text-xs font-semibold text-rose-700">
                   {detailsTabErrorCount}
                 </span>
               ) : null}
               {tab.id === 'access' && accessTabErrorCount > 0 ? (
-                <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-rose-100 px-1.5 py-0.5 text-[10px] font-black text-rose-600">
+                <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-rose-100 px-1.5 py-0.5 text-xs font-semibold text-rose-700">
                   {accessTabErrorCount}
                 </span>
               ) : null}
@@ -463,11 +455,11 @@ const CreateUserModal: React.FC = () => {
         </div>
 
         {/* Footer */}
-        <div className="p-4 sm:p-6 border-t border-gray-50 bg-gray-50/50 flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-3 z-20">
+        <div className="p-4 sm:p-6 border-t border-line bg-gray-50/50 flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-3 z-20">
           <button 
             type="button" 
             onClick={closeCreateModal} 
-            className="flex-1 sm:flex-none px-8 py-2.5 text-sm font-bold bg-[#7c3aed] hover:bg-[#6d28d9] text-white rounded-xl transition-all shadow-lg shadow-purple-500/20 active:scale-95"
+            className="ui-btn ui-btn-secondary flex-1 sm:flex-none sm:px-8"
           >
             Cancel
           </button>
@@ -475,7 +467,7 @@ const CreateUserModal: React.FC = () => {
             type="button"
             onClick={submitForm}
             disabled={isSubmitting || isMutationPending}
-            className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-10 py-2.5 bg-[#0085FF] hover:bg-[#0070d6] disabled:bg-blue-300 text-white rounded-xl text-sm font-bold transition-all shadow-lg shadow-blue-500/20 active:scale-95"
+            className="ui-btn ui-btn-primary flex-1 sm:flex-none gap-2 sm:px-10"
           >
             {isSubmitting || isMutationPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
             <span>{selectedUserId ? 'Save Profile' : 'Create User'}</span>

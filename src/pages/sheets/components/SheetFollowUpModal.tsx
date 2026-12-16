@@ -167,45 +167,45 @@ const SheetFollowUpModal: React.FC<SheetFollowUpModalProps> = ({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="absolute inset-0 bg-gray-900/55 backdrop-blur-sm"
+            className="absolute inset-0 bg-emerald-950/45 lg:backdrop-blur-[3px]"
             aria-label="Close follow-up modal"
           />
           <motion.div
             initial={{ opacity: 0, scale: 0.95, y: 8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 8 }}
-            className="relative w-full max-w-md rounded-t-3xl border border-gray-100 bg-white shadow-2xl sm:rounded-3xl flex flex-col max-h-[90vh] overflow-hidden"
+            className="border border-white/80 bg-white/97 shadow-float rounded-t-3xl sm:rounded-surface relative w-full max-w-md flex flex-col max-h-[90vh] overflow-hidden"
           >
-            <div className="flex items-center justify-between gap-3 border-b border-gray-100 px-5 py-4 shrink-0">
+            <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4 shrink-0">
               <div className="flex items-center gap-2">
-                <CalendarClock className="h-5 w-5 text-emerald-500" />
-                <h3 className="text-lg font-black text-gray-900">Schedule Follow-up</h3>
+                <CalendarClock className="h-5 w-5 text-emerald-700" />
+                <h3 className="text-lg font-semibold text-ink">Schedule Follow-up</h3>
               </div>
-              <button onClick={onClose} className="rounded-xl border border-gray-200 p-2 text-gray-400 hover:bg-gray-50">
+              <button onClick={onClose} className="ui-icon-btn">
                 <X className="h-4 w-4" />
               </button>
             </div>
 
             <div className="space-y-4 p-5 flex-1 overflow-y-auto min-h-0 scrollbar-thin">
               {leadName && (
-                <div className="rounded-2xl bg-emerald-50 border border-emerald-100 px-4 py-3">
-                  <p className="text-[11px] font-black uppercase tracking-widest text-emerald-500">Lead</p>
-                  <p className="mt-0.5 text-sm font-bold text-gray-800 truncate">{leadName}</p>
+                <div className="rounded-surface bg-emerald-50 border border-emerald-100 px-4 py-3">
+                  <p className="text-xs font-semibold text-emerald-700">Lead</p>
+                  <p className="mt-0.5 text-sm font-semibold text-gray-800 truncate">{leadName}</p>
                 </div>
               )}
 
               <div>
-                <label className="block text-[11px] font-black uppercase tracking-widest text-gray-400">
+                <label className="ui-label block">
                   Current Follow-up
                 </label>
-                <div className="mt-1 text-sm font-semibold text-gray-700 bg-gray-50 px-4 py-2.5 rounded-xl border border-gray-100">
+                <div className="mt-1 text-sm font-semibold text-gray-700 bg-gray-50 px-4 py-2.5 rounded-control border border-line">
                   {formatCurrentDisplay(currentFollowUpAt)}
                 </div>
               </div>
 
               <div>
-                <label className="block text-[11px] font-black uppercase tracking-widest text-gray-400">
-                  New Follow-up Date & Time <span className="text-rose-500">*</span>
+                <label className="ui-label block">
+                  New Follow-up Date & Time <span className="text-rose-600">*</span>
                 </label>
                 <input
                   type="datetime-local"
@@ -214,17 +214,17 @@ const SheetFollowUpModal: React.FC<SheetFollowUpModalProps> = ({
                   max={maxDateTime}
                   onChange={(e) => setValue(e.target.value)}
                   disabled={lifecycleBlocked}
-                  className="mt-1.5 w-full rounded-2xl border border-gray-200 bg-white px-4 py-3 text-sm font-semibold text-gray-800 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="ui-input mt-1.5 disabled:cursor-not-allowed disabled:opacity-60"
                 />
                 {lifecycleHint && (
-                  <p className={`mt-1.5 text-[11px] font-semibold leading-relaxed ${lifecycleBlocked ? 'text-rose-600' : 'text-amber-700'}`}>
+                  <p className={`mt-1.5 text-xs font-semibold leading-relaxed ${lifecycleBlocked ? 'text-rose-700' : 'text-amber-700'}`}>
                     {lifecycleHint}
                   </p>
                 )}
               </div>
 
               <div>
-                <label className="block text-[11px] font-black uppercase tracking-widest text-gray-400">
+                <label className="ui-label block">
                   Follow-up Note <span className="text-gray-300">(optional)</span>
                 </label>
                 <textarea
@@ -232,16 +232,16 @@ const SheetFollowUpModal: React.FC<SheetFollowUpModalProps> = ({
                   onChange={(e) => setDescription(e.target.value)}
                   rows={3}
                   placeholder="e.g. Customer requested callback tomorrow."
-                  className="mt-1.5 w-full rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm font-semibold text-gray-800 outline-none focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 resize-y"
+                  className="ui-input mt-1.5 resize-y"
                 />
               </div>
             </div>
 
-            <div className="flex gap-3 px-5 py-4 border-t border-gray-100 shrink-0">
+            <div className="flex gap-3 px-5 py-4 border-t border-line shrink-0">
               <button
                 type="button"
                 onClick={onClose}
-                className="flex-1 rounded-2xl border border-gray-200 py-3 text-sm font-black text-gray-500 hover:bg-gray-50"
+                className="ui-btn ui-btn-secondary flex-1"
               >
                 Cancel
               </button>
@@ -249,7 +249,7 @@ const SheetFollowUpModal: React.FC<SheetFollowUpModalProps> = ({
                 type="button"
                 onClick={handleSubmit}
                 disabled={mutation.isPending || !value || lifecycleBlocked}
-                className="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl bg-emerald-500 py-3 text-sm font-black text-white hover:bg-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="ui-btn ui-btn-primary flex-1 gap-2"
               >
                 {mutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
                 Save Follow-up

@@ -28,65 +28,65 @@ const CreateUserLocationTab: React.FC<{ userId: string }> = ({ userId }) => {
   const stats = routeData?.stats;
 
   if (liveLoading || routeLoading) {
-    return <div className="flex justify-center p-8 text-gray-500">Loading location data...</div>;
+    return <div className="flex justify-center p-8 text-ink-faint">Loading location data...</div>;
   }
 
-  const statusColor = liveUser?.status === 'Moving' ? 'text-emerald-500 bg-emerald-50' : liveUser?.status === 'Offline' ? 'text-gray-500 bg-gray-50' : 'text-amber-500 bg-amber-50';
+  const statusColor = liveUser?.status === 'Moving' ? 'text-emerald-700 bg-emerald-50' : liveUser?.status === 'Offline' ? 'text-ink-faint bg-gray-50' : 'text-amber-700 bg-amber-50';
 
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <div className="flex items-center justify-between rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
+      <div className="ui-surface flex items-center justify-between p-6">
         <div>
-          <h3 className="text-sm font-bold text-gray-900">Current Status</h3>
-          <p className="mt-1 text-xs text-gray-500">
+          <h3 className="text-sm font-semibold text-ink">Current Status</h3>
+          <p className="mt-1 text-xs text-ink-faint">
             {liveUser?.lastUpdatedAt ? `Updated ${format(new Date(liveUser.lastUpdatedAt), 'hh:mm a')}` : 'No recent updates'}
           </p>
         </div>
-        <div className={`rounded-full px-4 py-1.5 text-sm font-bold ${statusColor}`}>
+        <div className={`rounded-full px-4 py-1.5 text-sm font-semibold ${statusColor}`}>
           {liveUser?.status || 'Unknown'}
         </div>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
-        <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm flex items-center gap-4">
-          <div className="rounded-xl bg-blue-50 p-3 text-blue-500">
+        <div className="ui-surface p-5 flex items-center gap-4">
+          <div className="rounded-control bg-blue-50 p-3 text-blue-600">
             <MapPin size={24} />
           </div>
           <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-gray-400">Current Address</p>
-            <p className="mt-1 font-semibold text-gray-900 line-clamp-2 text-sm">
+            <p className="text-xs text-ink-faint">Current Address</p>
+            <p className="mt-1 font-semibold text-ink line-clamp-2 text-sm">
               {liveUser?.address || (liveUser?.latitude && liveUser?.longitude ? `${liveUser.latitude.toFixed(4)}, ${liveUser.longitude.toFixed(4)}` : 'Location not available')}
             </p>
           </div>
         </div>
 
-        <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm flex items-center gap-4">
-          <div className="rounded-xl bg-emerald-50 p-3 text-emerald-500">
+        <div className="ui-surface p-5 flex items-center gap-4">
+          <div className="rounded-control bg-emerald-50 p-3 text-emerald-700">
             <Navigation size={24} />
           </div>
           <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-gray-400">Today's Distance</p>
-            <p className="mt-1 text-xl font-black text-gray-900">{stats?.totalDistanceKm ?? 0} km</p>
+            <p className="text-xs text-ink-faint">Today's Distance</p>
+            <p className="mt-1 text-xl font-semibold text-ink">{stats?.totalDistanceKm ?? 0} km</p>
           </div>
         </div>
 
-        <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm flex items-center gap-4">
-          <div className="rounded-xl bg-amber-50 p-3 text-amber-500">
+        <div className="ui-surface p-5 flex items-center gap-4">
+          <div className="rounded-control bg-amber-50 p-3 text-amber-700">
             <Battery size={24} />
           </div>
           <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-gray-400">Battery Level</p>
-            <p className="mt-1 text-xl font-black text-gray-900">{liveUser?.batteryPercentage ?? '--'}%</p>
+            <p className="text-xs text-ink-faint">Battery Level</p>
+            <p className="mt-1 text-xl font-semibold text-ink">{liveUser?.batteryPercentage ?? '--'}%</p>
           </div>
         </div>
 
-        <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm flex items-center gap-4">
-          <div className="rounded-xl bg-purple-50 p-3 text-purple-500">
+        <div className="ui-surface p-5 flex items-center gap-4">
+          <div className="rounded-control bg-purple-50 p-3 text-purple-600">
             <Clock size={24} />
           </div>
           <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-gray-400">Moving Time</p>
-            <p className="mt-1 text-xl font-black text-gray-900">{formatDuration(stats?.movingSeconds)}</p>
+            <p className="text-xs text-ink-faint">Moving Time</p>
+            <p className="mt-1 text-xl font-semibold text-ink">{formatDuration(stats?.movingSeconds)}</p>
           </div>
         </div>
       </div>

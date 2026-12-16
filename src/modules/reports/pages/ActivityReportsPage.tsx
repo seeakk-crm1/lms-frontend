@@ -23,7 +23,7 @@ const ActivityReportsPage: React.FC = () => {
           {apiFilters.userId.map((userId) => {
             const user = users.find((item: any) => item.id === userId);
             return (
-              <div key={userId} className="rounded-xl border border-gray-200/80 bg-white p-3.5 sm:p-4 shadow-2xs print:border-none print:p-0 print:shadow-none">
+              <div key={userId} className="ui-surface p-3.5 sm:p-4 print:border-none print:p-0 print:shadow-none">
                 <UserReportView filters={{ ...apiFilters, userId }} userName={user?.name || 'Unknown User'} />
               </div>
             );
@@ -40,7 +40,7 @@ const ActivityReportsPage: React.FC = () => {
     <ReportPageShell
       title="Activity Reports"
       description="Complete chronological activity with leads, follow-ups, revenue, attendance, targets, approvals, and timeline."
-      icon={<Activity className="text-emerald-600" size={20} />}
+      icon={<Activity className="text-emerald-700" size={20} />}
       filters={<ReportFiltersBar filters={filters} setFilters={setFilters} />}
     >
       {content}

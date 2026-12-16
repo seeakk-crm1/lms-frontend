@@ -867,7 +867,7 @@ const HolidayPage: React.FC = () => {
                           return (
                             <div
                               key={key}
-                              className={`min-h-[120px] rounded-surface border p-3 ${isSameMonth(day, parseISO(`${currentMonth}-01`)) ? 'border-line bg-white' : 'border-transparent bg-canvas opacity-60'}`}
+                              className={`min-h-[120px] rounded-surface border p-3 ${isSameMonth(day, parseISO(`${currentMonth}-01`)) ? 'border-line bg-white' : 'border-transparent bg-canvas opacity-85'}`}
                             >
                               <div className={`mb-3 inline-flex h-9 w-9 items-center justify-center rounded-full text-sm font-medium ${isToday(day) ? 'bg-brand text-white' : 'text-gray-700'}`}>
                                 {format(day, 'd')}

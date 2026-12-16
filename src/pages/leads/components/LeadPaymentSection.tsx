@@ -162,7 +162,7 @@ export const LeadPaymentSection: React.FC<LeadPaymentSectionProps> = ({
               </div>
               <div>
                 <p className="text-xs font-bold uppercase tracking-wider text-gray-500">Balance Amount</p>
-                <p className={`text-lg font-black ${balance > 0 ? 'text-rose-600' : 'text-gray-900'}`}>
+                <p className={`text-lg font-black ${balance > 0 ? 'text-rose-700' : 'text-gray-900'}`}>
                   {formatCurrency(balance)}
                 </p>
               </div>
@@ -244,8 +244,8 @@ export const LeadPaymentSection: React.FC<LeadPaymentSectionProps> = ({
                   <div className="flex items-center gap-3">
                     <div className={`flex h-10 w-10 items-center justify-center rounded-full ${
                       adv.status === 'APPROVED' ? 'bg-emerald-100 text-emerald-600' :
-                      adv.status === 'REJECTED' ? 'bg-rose-100 text-rose-600' :
-                      'bg-amber-100 text-amber-600'
+                      adv.status === 'REJECTED' ? 'bg-rose-100 text-rose-700' :
+                      'bg-amber-100 text-amber-700'
                     }`}>
                       {adv.status === 'APPROVED' && <CheckCircle size={20} />}
                       {adv.status === 'REJECTED' && <XCircle size={20} />}
@@ -291,7 +291,7 @@ export const LeadPaymentSection: React.FC<LeadPaymentSectionProps> = ({
                           }
                         }}
                         disabled={rejectAdvanceMutation.isPending}
-                        className="rounded bg-rose-100 p-1 text-rose-600 hover:bg-rose-200"
+                        className="rounded bg-rose-100 p-1 text-rose-700 hover:bg-rose-200"
                         title="Reject"
                       >
                         <X size={18} />

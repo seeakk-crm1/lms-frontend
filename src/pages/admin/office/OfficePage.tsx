@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Building2, CheckCircle2, Loader2, Plus } from 'lucide-react';
 import DashboardLayout from '../../../components/dashboard/DashboardLayout';
+import KpiTile from '../../../components/common/KpiTile';
 import OfficeFormModal from '../../../components/admin/office/OfficeFormModal';
 import OfficeTable from '../../../components/admin/office/OfficeTable';
 import {
@@ -119,30 +120,25 @@ const OfficePage: React.FC = () => {
   const activeCount = useMemo(() => offices.filter((office) => office.isActive).length, [offices]);
   const stats = useMemo(
     () => [
-      { label: 'Total Offices', value: total, icon: Building2, color: 'emerald' },
-      { label: 'Active Offices', value: activeCount, icon: CheckCircle2, color: 'blue' },
-      { label: 'Inactive Offices', value: Math.max(0, total - activeCount), icon: Building2, color: 'amber' },
+      { label: 'Total Offices', value: total, icon: Building2 },
+      { label: 'Active Offices', value: activeCount, icon: CheckCircle2 },
+      { label: 'Inactive Offices', value: Math.max(0, total - activeCount), icon: Building2 },
     ],
     [activeCount, total],
   );
 
+  const statsKey = officesQuery.data && !officesQuery.isFetching ? JSON.stringify(filters) : null;
   const isSubmitting = createMutation.isPending || updateMutation.isPending;
 
   return (
     <DashboardLayout>
         <div className="flex-1 overflow-x-hidden overflow-y-auto custom-scrollbar relative p-4 md:p-8">
-          <div className="absolute top-0 right-0 w-[800px] h-[500px] bg-gradient-to-bl from-emerald-50/80 via-transparent to-transparent pointer-events-none -z-10" />
 
           <div className="max-w-[1400px] mx-auto space-y-6 md:space-y-8">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
               <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }}>
-                <div className="flex items-center gap-2 mb-2">
-                  <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-600 text-[10px] font-bold uppercase tracking-wider">
-                    Master Configuration
-                  </span>
-                </div>
-                <h1 className="text-2xl md:text-3xl font-black text-gray-900 tracking-tight">Office Locations</h1>
-                <p className="text-sm text-gray-500 max-w-lg mt-1">
+                <h1 className="ui-page-title">Office Locations</h1>
+                <p className="text-sm text-ink-faint max-w-lg mt-1">
                   Manage office branches for user mapping, lead assignment and reporting.
                 </p>
               </motion.div>
@@ -153,40 +149,17 @@ const OfficePage: React.FC = () => {
                 whileHover={{ y: -1, scale: 1.01 }}
                 whileTap={{ scale: 0.98 }}
                 onClick={openCreate}
-                className="w-full md:w-auto flex items-center justify-center gap-2 px-6 md:px-8 py-3 bg-emerald-500 text-white rounded-2xl text-sm font-black shadow-xl shadow-emerald-500/20 hover:bg-emerald-600 transition-all"
+                className="ui-btn ui-btn-primary w-full md:w-auto gap-2"
               >
-                <Plus className="w-4 h-4" />
                 + Add Office Location
               </motion.button>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
-              {stats.map((stat, index) => (
-                <motion.div
-                  key={stat.label}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.08 }}
-                  className="p-5 md:p-6 bg-white rounded-3xl border border-gray-100 shadow-sm flex items-center justify-between"
-                >
-                  <div>
-                    <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">{stat.label}</p>
-                    <h3 className="text-2xl md:text-3xl font-black text-gray-900">{stat.value}</h3>
-                  </div>
-                  <div
-                    className={`w-12 h-12 rounded-2xl flex items-center justify-center ${
-                      stat.color === 'emerald'
-                        ? 'bg-emerald-50 text-emerald-500'
-                        : stat.color === 'blue'
-                          ? 'bg-blue-50 text-blue-500'
-                          : 'bg-amber-50 text-amber-500'
-                    }`}
-                  >
-                    <stat.icon className="w-6 h-6" />
-                  </div>
-                </motion.div>
+            <dl className="ui-stats sm:grid-cols-3">
+              {stats.map((stat) => (
+                <KpiTile key={stat.label} icon={<stat.icon size={20} />} label={stat.label} value={stat.value} runKey={statsKey} />
               ))}
-            </div>
+            </dl>
 
             <OfficeTable
               offices={offices}
@@ -232,29 +205,29 @@ const OfficePage: React.FC = () => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setDeleteCandidate(null)}
-              className="absolute inset-0 bg-gray-900/50"
+              className="absolute inset-0 bg-emerald-950/50"
             />
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="relative w-full max-w-md rounded-2xl bg-white border border-gray-100 shadow-xl p-4 sm:p-5"
+              className="border border-white/80 bg-white/97 shadow-float rounded-surface relative w-full max-w-md p-4 sm:p-5"
             >
-              <h3 className="text-base font-black text-gray-900">Delete office location?</h3>
-              <p className="text-sm text-gray-500 mt-1">
-                This will deactivate/delete <span className="font-bold text-gray-700">{deleteCandidate.name}</span>.
+              <h3 className="text-base font-semibold text-ink">Delete office location?</h3>
+              <p className="text-sm text-ink-faint mt-1">
+                This will deactivate/delete <span className="font-semibold text-gray-700">{deleteCandidate.name}</span>.
               </p>
               <div className="mt-5 flex flex-col sm:flex-row gap-3">
                 <button
                   onClick={() => setDeleteCandidate(null)}
-                  className="flex-1 py-2.5 rounded-xl border border-gray-200 text-sm font-black text-gray-500"
+                  className="ui-btn ui-btn-secondary flex-1"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={handleDelete}
                   disabled={deleteMutation.isPending}
-                  className="flex-1 py-2.5 rounded-xl bg-red-500 text-white text-sm font-black hover:bg-red-600 inline-flex items-center justify-center gap-2 disabled:opacity-70"
+                  className="ui-btn ui-btn-danger flex-1 gap-2"
                 >
                   {deleteMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
                   Delete

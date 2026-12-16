@@ -24,40 +24,40 @@ const LOBAuditTable: React.FC<LOBAuditTableProps> = ({
   emptyDescription = 'Adjust the filters or wait for new LOB movements to appear.',
   onPageChange,
 }) => (
-  <section className="rounded-xl border border-gray-200/80 bg-white shadow-2xs overflow-hidden">
-    <div className="px-3.5 py-3 border-b border-gray-100 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+  <section className="ui-surface ui-solid overflow-hidden">
+    <div className="px-3.5 py-3 border-b border-line flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex items-center gap-2.5">
-        <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 border border-emerald-100/80">
+        <div className="flex h-7 w-7 items-center justify-center rounded-control bg-emerald-50 text-emerald-700 border border-emerald-100/80">
           <ClipboardList size={15} />
         </div>
         <div>
-          <h2 className="text-xs sm:text-sm font-bold text-gray-900">LOB Movement Log</h2>
-          <p className="text-[11px] text-gray-500">Comprehensive audit trail of stage transitions into LOB</p>
+          <h2 className="text-xs sm:text-sm font-semibold text-ink">LOB Movement Log</h2>
+          <p className="text-xs text-ink-faint">Comprehensive audit trail of stage transitions into LOB</p>
         </div>
       </div>
-      <div className="text-[11px] font-semibold text-gray-600 bg-gray-50 border border-gray-200/70 rounded-md px-2.5 py-1 self-start sm:self-auto">
-        <span className="font-bold text-gray-900">{total.toLocaleString()}</span> records
+      <div className="text-xs font-medium text-gray-600 bg-gray-50 border border-line rounded-control px-2.5 py-1 self-start sm:self-auto">
+        <span className="font-semibold text-ink">{total.toLocaleString()}</span> records
       </div>
     </div>
 
     <div className="overflow-x-auto">
       <table className="min-w-[880px] w-full border-collapse text-left">
-        <thead className="bg-gray-50/80 border-b border-gray-100">
+        <thead className="bg-gray-50/80 border-b border-line">
           <tr>
-            <th className="px-3.5 py-2.5 text-[10px] font-bold uppercase tracking-wider text-gray-500">Lead</th>
-            <th className="px-3.5 py-2.5 text-[10px] font-bold uppercase tracking-wider text-gray-500">Previous Stage</th>
-            <th className="px-3.5 py-2.5 text-[10px] font-bold uppercase tracking-wider text-gray-500">Reason</th>
-            <th className="px-3.5 py-2.5 text-[10px] font-bold uppercase tracking-wider text-gray-500">Changed By</th>
-            <th className="px-3.5 py-2.5 text-[10px] font-bold uppercase tracking-wider text-gray-500">Remarks / Comment</th>
-            <th className="px-3.5 py-2.5 text-[10px] font-bold uppercase tracking-wider text-gray-500">Date & Time</th>
+            <th className="ui-th">Lead</th>
+            <th className="ui-th">Previous Stage</th>
+            <th className="ui-th">Reason</th>
+            <th className="ui-th">Changed By</th>
+            <th className="ui-th">Remarks / Comment</th>
+            <th className="ui-th">Date & Time</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-gray-100 bg-white">
+        <tbody className="divide-y divide-line bg-white">
           {loading ? (
             Array.from({ length: 6 }).map((_, index) => (
               <tr key={index} className="animate-pulse">
                 {Array.from({ length: 6 }).map((__, cellIndex) => (
-                  <td key={cellIndex} className="px-3.5 py-3">
+                  <td key={cellIndex} className="px-3 py-3">
                     <div className="h-4 rounded bg-gray-100" />
                   </td>
                 ))}
@@ -66,36 +66,36 @@ const LOBAuditTable: React.FC<LOBAuditTableProps> = ({
           ) : data.length ? (
             data.map((row) => (
               <tr key={`${row.lead_id}-${row.created_at}`} className="transition-colors hover:bg-emerald-50/30">
-                <td className="px-3.5 py-2.5">
-                  <div className="text-xs font-bold text-gray-900">{row.lead_name}</div>
-                  <div className="text-[10px] font-mono text-gray-400 mt-0.5">{row.lead_id}</div>
+                <td className="px-3 py-2.5">
+                  <div className="text-xs font-semibold text-ink">{row.lead_name}</div>
+                  <div className="text-xs font-mono text-ink-faint mt-0.5">{row.lead_id}</div>
                 </td>
-                <td className="px-3.5 py-2.5">
-                  <span className="inline-flex items-center rounded-md bg-gray-100 px-2 py-0.5 text-[11px] font-semibold text-gray-700 border border-gray-200/60">
+                <td className="px-3 py-2.5">
+                  <span className="inline-flex items-center rounded-control bg-gray-100 px-2 py-0.5 text-xs font-semibold text-gray-700 border border-line">
                     {row.from_stage}
                   </span>
                 </td>
-                <td className="px-3.5 py-2.5">
+                <td className="px-3 py-2.5">
                   <span className="text-xs font-semibold text-gray-800">{row.reason}</span>
                 </td>
-                <td className="px-3.5 py-2.5">
+                <td className="px-3 py-2.5">
                   <span className="text-xs font-medium text-gray-700">{row.changed_by}</span>
                 </td>
-                <td className="px-3.5 py-2.5">
+                <td className="px-3 py-2.5">
                   <span
                     className={`text-xs ${
-                      row.comment ? 'text-gray-600' : 'italic text-gray-400'
+                      row.comment ? 'text-gray-600' : 'italic text-ink-faint'
                     } line-clamp-1`}
                     title={row.comment || undefined}
                   >
                     {row.comment || 'No remarks'}
                   </span>
                 </td>
-                <td className="px-3.5 py-2.5 whitespace-nowrap">
-                  <div className="text-xs font-semibold text-gray-900">
+                <td className="px-3 py-2.5 whitespace-nowrap">
+                  <div className="text-xs font-semibold text-ink">
                     {format(new Date(row.created_at), 'dd MMM yyyy')}
                   </div>
-                  <div className="text-[10px] text-gray-400 mt-0.5">
+                  <div className="text-xs text-ink-faint mt-0.5">
                     {format(new Date(row.created_at), 'hh:mm a')}
                   </div>
                 </td>
@@ -103,9 +103,9 @@ const LOBAuditTable: React.FC<LOBAuditTableProps> = ({
             ))
           ) : (
             <tr>
-              <td colSpan={6} className="px-4 py-12 text-center">
-                <p className="text-xs sm:text-sm font-bold text-gray-800">{emptyTitle}</p>
-                <p className="mt-1 text-xs text-gray-500">{emptyDescription}</p>
+              <td colSpan={6} className="px-3 py-12 text-center">
+                <p className="text-xs sm:text-sm font-semibold text-gray-800">{emptyTitle}</p>
+                <p className="mt-1 text-xs text-ink-faint">{emptyDescription}</p>
               </td>
             </tr>
           )}
@@ -113,8 +113,8 @@ const LOBAuditTable: React.FC<LOBAuditTableProps> = ({
       </table>
     </div>
 
-    <div className="px-3.5 py-2.5 border-t border-gray-100 bg-gray-50/50 flex items-center justify-between">
-      <span className="text-xs text-gray-500">
+    <div className="px-3.5 py-2.5 border-t border-line bg-gray-50/50 flex items-center justify-between">
+      <span className="text-xs text-ink-faint">
         Showing page <span className="font-semibold text-gray-800">{page}</span> of{' '}
         <span className="font-semibold text-gray-800">{Math.max(1, totalPages)}</span>
       </span>
@@ -123,7 +123,7 @@ const LOBAuditTable: React.FC<LOBAuditTableProps> = ({
           type="button"
           onClick={() => onPageChange(page - 1)}
           disabled={page <= 1}
-          className="inline-flex h-7.5 w-7.5 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-600 shadow-2xs transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+          className="inline-flex h-7.5 w-7.5 items-center justify-center rounded-control border border-line bg-white text-gray-600 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
           aria-label="Previous page"
         >
           <ChevronLeft className="h-3.5 w-3.5" />
@@ -132,7 +132,7 @@ const LOBAuditTable: React.FC<LOBAuditTableProps> = ({
           type="button"
           onClick={() => onPageChange(page + 1)}
           disabled={page >= totalPages}
-          className="inline-flex h-7.5 w-7.5 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-600 shadow-2xs transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+          className="inline-flex h-7.5 w-7.5 items-center justify-center rounded-control border border-line bg-white text-gray-600 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
           aria-label="Next page"
         >
           <ChevronRight className="h-3.5 w-3.5" />

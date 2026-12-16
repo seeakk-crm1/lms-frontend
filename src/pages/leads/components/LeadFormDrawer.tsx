@@ -1207,7 +1207,7 @@ const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, sel
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={handleDrawerClose}
-              className="absolute inset-0 bg-gray-900/50"
+              className="absolute inset-0 bg-emerald-950/50"
               aria-label="Close lead drawer overlay"
             />
 
@@ -1510,7 +1510,7 @@ const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, sel
                                             </span>
                                           </div>
                                           {remark.lobReturnStage ? (
-                                            <p className="mb-2 text-xs font-medium text-red-600">
+                                            <p className="mb-2 text-xs font-medium text-red-700">
                                               {remark.lobReturnStage.fromStageName || 'LOB'} to {remark.lobReturnStage.toStageName || 'Pipeline'}
                                             </p>
                                           ) : null}
@@ -1852,7 +1852,7 @@ const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, sel
                             value={formValues.totalAmount || ''}
                             onChange={(e) => handleFieldChange('totalAmount', e.target.value)}
                             className={`${inputClassName} ${mode === 'edit' && paymentData && Number(formValues.totalAmount) !== Number(paymentData.totalAmount)
-                              ? 'text-red-600 font-medium border-red-300 focus:border-red-500 focus:ring-red-500/10'
+                              ? 'text-red-700 font-medium border-red-300 focus:border-red-500 focus:ring-red-500/10'
                               : ''
                               }`}
                           />
@@ -1962,7 +1962,7 @@ const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, sel
                                           ? 'bg-red-50 text-red-700 border-red-200'
                                           : 'bg-amber-50 text-amber-700 border-amber-200'
                                         }`}>
-                                        {adv.status}
+                                        <span className="ui-code">{adv.status?.replace(/_/g, ' ')}</span>
                                       </span>
                                     </div>
                                     <p className="text-ink-faint font-semibold">
@@ -2107,7 +2107,7 @@ const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, sel
       {totalAmountReasonModalOpen &&
         typeof document !== 'undefined' &&
         createPortal(
-          <div className="fixed inset-0 z-[10500] flex items-center justify-center bg-black/50 p-4">
+          <div className="fixed inset-0 z-[10500] flex items-center justify-center bg-emerald-950/50 p-4">
             <div className="w-full max-w-md rounded-surface bg-white p-6 shadow-float">
               <h3 className="ui-section-title mb-2">Reason for Amount Modification</h3>
               <p className="text-xs text-ink-faint mb-4">

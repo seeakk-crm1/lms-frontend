@@ -195,50 +195,46 @@ const SalaryStagesPage: React.FC = () => {
           {/* Header */}
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
-              <div className="flex items-center gap-2 mb-1">
-                <span className="px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-700 text-xs font-bold uppercase tracking-wider">Salary Management</span>
-              </div>
-              <h1 className="text-2xl md:text-3xl font-black text-gray-900 tracking-tight">Approval Stages</h1>
-              <p className="text-xs md:text-sm text-gray-500 font-medium">Configure dynamic multi-level approval hierarchy for salary distribution.</p>
+              <h1 className="ui-page-title">Approval Stages</h1>
+              <p className="text-xs md:text-sm text-ink-faint font-medium">Configure dynamic multi-level approval hierarchy for salary distribution.</p>
             </div>
 
             {canCreate && (
               <button
                 onClick={handleOpenCreateModal}
-                className="flex items-center gap-2 px-5 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl font-bold text-xs md:text-sm shadow-lg shadow-emerald-500/20 active:scale-95 transition-all self-start md:self-auto"
+                className="ui-btn ui-btn-primary gap-2 self-start md:self-auto"
               >
-                <Plus className="w-4 h-4" />
                 <span>+ Add Approval Level</span>
               </button>
             )}
           </div>
 
           {/* Salary Release Date Setting Card */}
-          <div className="bg-gradient-to-r from-emerald-500 to-teal-600 rounded-3xl p-6 text-white shadow-xl flex flex-col md:flex-row items-center justify-between gap-4">
+          <div className="ui-surface p-5 flex flex-col md:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center text-white shrink-0">
+              <div className="ui-icon-tile h-12 w-12 shrink-0">
                 <Calendar className="w-6 h-6" />
               </div>
               <div>
-                <h3 className="text-lg font-black">Monthly Salary Release Date</h3>
-                <p className="text-xs text-emerald-100 font-medium">Select the target day of the month when employee payroll is processed and released.</p>
+                <h3 className="text-lg font-semibold">Monthly Salary Release Date</h3>
+                <p className="text-sm text-ink-faint">Select the target day of the month when employee payroll is processed and released.</p>
               </div>
             </div>
 
-            <div className="flex items-center gap-3 bg-white/10 backdrop-blur-md p-2 rounded-2xl border border-white/20 shrink-0">
-              <span className="text-xs font-bold px-2">Every Month</span>
+            <div className="ui-tile flex items-center gap-3 p-2 shrink-0">
+              <span className="text-xs font-semibold px-2">Every Month</span>
               <input
                 type="number"
                 min="1"
                 max="31"
                 value={salaryReleaseDay}
                 onChange={(e) => setSalaryReleaseDay(Number(e.target.value))}
-                className="w-16 px-3 py-1.5 bg-white text-gray-900 font-black rounded-xl text-center text-sm outline-none"
+                className="ui-input w-16 text-center font-semibold"
               />
               <button
                 onClick={handleSaveReleaseSetting}
                 disabled={isSavingReleaseDay}
-                className="px-4 py-1.5 bg-white text-emerald-700 hover:bg-emerald-50 font-bold rounded-xl text-xs shadow-md transition-all disabled:opacity-60"
+                className="ui-btn ui-btn-secondary h-8 min-h-8 px-3"
               >
                 {isSavingReleaseDay ? 'Saving...' : 'Save'}
               </button>
@@ -248,23 +244,23 @@ const SalaryStagesPage: React.FC = () => {
           {/* Approval Stages List */}
           <div className="space-y-4">
             <div className="flex items-center justify-between px-1">
-              <h3 className="text-base font-bold text-gray-900 flex items-center gap-2">
-                <Layers className="w-4 h-4 text-emerald-600" />
+              <h3 className="text-base font-semibold text-ink flex items-center gap-2">
+                <Layers className="w-4 h-4 text-emerald-700" />
                 Active Approval Workflow ({stages.length} Levels Configured)
               </h3>
             </div>
 
             {isLoading ? (
-              <div className="p-8 text-center text-gray-400 font-semibold">Loading approval stages...</div>
+              <div className="p-8 text-center text-ink-faint font-medium">Loading approval stages...</div>
             ) : stages.length === 0 ? (
-              <div className="bg-white rounded-3xl border border-gray-100 p-12 text-center text-gray-400 shadow-sm">
+              <div className="ui-surface p-12 text-center text-ink-faint">
                 <Sparkles className="w-12 h-12 mx-auto mb-2 text-emerald-300" />
-                <h4 className="text-base font-bold text-gray-800 mb-1">No Approval Levels Configured</h4>
-                <p className="text-xs text-gray-500 max-w-sm mx-auto mb-4">Click "+ Add Approval Level" to create your multi-level HR, Finance, or Executive approval flow.</p>
+                <h4 className="text-base font-semibold text-gray-800 mb-1">No Approval Levels Configured</h4>
+                <p className="text-xs text-ink-faint max-w-sm mx-auto mb-4">Click "+ Add Approval Level" to create your multi-level HR, Finance, or Executive approval flow.</p>
                 {canCreate && (
                   <button
                     onClick={handleOpenCreateModal}
-                    className="px-4 py-2 bg-emerald-500 text-white font-bold text-xs rounded-xl hover:bg-emerald-600"
+                    className="ui-btn ui-btn-primary"
                   >
                     + Add Approval Level
                   </button>
@@ -278,36 +274,36 @@ const SalaryStagesPage: React.FC = () => {
                     layout
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="bg-white rounded-2xl border border-gray-100 p-4 md:p-5 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4 hover:shadow-md transition-all"
+                    className="ui-surface p-4 md:p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 transition-all"
                   >
                     <div className="flex items-center gap-4">
-                      <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 font-black flex items-center justify-center shrink-0 border border-emerald-100">
+                      <div className="ui-icon-tile-soft w-10 h-10 shrink-0">
                         L{st.order}
                       </div>
 
                       <div>
                         <div className="flex items-center gap-2">
-                          <h4 className="text-base font-black text-gray-900">{st.name}</h4>
+                          <h4 className="text-base font-semibold text-ink">{st.name}</h4>
                           {st.isMandatory && (
-                            <span className="px-2 py-0.5 rounded bg-amber-50 text-amber-600 text-[10px] font-bold">Mandatory</span>
+                            <span className="px-2 py-0.5 rounded bg-amber-50 text-amber-700 text-xs font-semibold">Mandatory</span>
                           )}
                         </div>
-                        <p className="text-xs font-semibold text-gray-500 mt-0.5 flex items-center gap-1.5">
-                          <User className="w-3.5 h-3.5 text-gray-400" />
-                          <span className="text-gray-900 font-bold">{st.approverUser?.name || 'Unassigned'}</span>
-                          {st.designation && <span className="text-gray-400">({st.designation})</span>}
-                          <span className="text-gray-400">• {st.approverUser?.role?.name || 'Role'}</span>
+                        <p className="text-xs text-ink-faint mt-0.5 flex items-center gap-1.5">
+                          <User className="w-3.5 h-3.5 text-ink-faint" />
+                          <span className="text-ink font-semibold">{st.approverUser?.name || 'Unassigned'}</span>
+                          {st.designation && <span className="text-ink-faint">({st.designation})</span>}
+                          <span className="text-ink-faint">• {st.approverUser?.role?.name || 'Role'}</span>
                         </p>
                       </div>
                     </div>
 
                     <div className="flex items-center gap-2 self-end md:self-auto">
                       {canEdit && (
-                        <div className="flex items-center gap-1 bg-gray-50 p-1 rounded-xl border border-gray-100 mr-2">
+                        <div className="ui-segment mr-2">
                           <button
                             onClick={() => handleMoveOrder(idx, 'UP')}
                             disabled={idx === 0}
-                            className="p-1 text-gray-500 hover:bg-white rounded-lg disabled:opacity-30"
+                            className="ui-icon-btn"
                             title="Move Up"
                           >
                             <ArrowUp className="w-4 h-4" />
@@ -315,7 +311,7 @@ const SalaryStagesPage: React.FC = () => {
                           <button
                             onClick={() => handleMoveOrder(idx, 'DOWN')}
                             disabled={idx === stages.length - 1}
-                            className="p-1 text-gray-500 hover:bg-white rounded-lg disabled:opacity-30"
+                            className="ui-icon-btn"
                             title="Move Down"
                           >
                             <ArrowDown className="w-4 h-4" />
@@ -326,7 +322,7 @@ const SalaryStagesPage: React.FC = () => {
                       {canEdit && (
                         <button
                           onClick={() => handleOpenEditModal(st)}
-                          className="px-3 py-1.5 bg-blue-50 text-blue-600 hover:bg-blue-100 font-bold text-xs rounded-xl transition-all"
+                          className="ui-btn ui-btn-secondary h-9 min-h-9 px-4"
                         >
                           Edit
                         </button>
@@ -335,7 +331,7 @@ const SalaryStagesPage: React.FC = () => {
                       {canDelete && (
                         <button
                           onClick={() => handleDeleteStage(st.id)}
-                          className="p-2 text-rose-600 hover:bg-rose-50 rounded-xl transition-all"
+                          className="ui-icon-btn text-red-700 hover:bg-red-50 hover:text-red-700"
                           title="Delete Stage"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -353,46 +349,46 @@ const SalaryStagesPage: React.FC = () => {
       {/* Add / Edit Stage Modal */}
       <AnimatePresence>
         {showModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-emerald-950/45 lg:backdrop-blur-[3px]">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl border border-gray-100"
+              className="border border-white/80 bg-white/97 shadow-float rounded-surface p-6 max-w-md w-full"
             >
-              <h3 className="text-xl font-black text-gray-900 mb-1">
+              <h3 className="text-xl font-semibold text-ink mb-1">
                 {editStageId ? 'Edit Approval Stage' : 'Add New Approval Stage'}
               </h3>
-              <p className="text-xs text-gray-500 font-medium mb-4">Define approval stage name and select authorized approver user.</p>
+              <p className="text-xs text-ink-faint font-medium mb-4">Define approval stage name and select authorized approver user.</p>
 
               <form onSubmit={handleSaveStage} className="space-y-4">
                 <div>
-                  <label className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1 block">Stage Name</label>
+                  <label className="ui-label mb-1 block">Stage Name</label>
                   <input
                     type="text"
                     value={stageName}
                     onChange={(e) => setStageName(e.target.value)}
                     placeholder="e.g. HR Executive, Finance Manager, Managing Director"
                     required
-                    className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-100 rounded-xl text-sm font-semibold text-gray-900"
+                    className="ui-input"
                   />
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1 block">Sort Order (Optional)</label>
+                  <label className="ui-label mb-1 block">Sort Order (Optional)</label>
                   <input
                     type="number"
                     min="1"
                     value={sortOrderInput}
                     onChange={(e) => setSortOrderInput(e.target.value)}
                     placeholder="e.g. 1, 2, 3 (Auto-appended if blank)"
-                    className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-100 rounded-xl text-sm font-semibold text-gray-900"
+                    className="ui-input"
                   />
-                  <p className="text-[11px] font-medium text-gray-400 mt-1">If left blank, automatically placed after highest existing sort order.</p>
+                  <p className="text-xs font-medium text-ink-faint mt-1">If left blank, automatically placed after highest existing sort order.</p>
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1 block">Approver User</label>
+                  <label className="ui-label mb-1 block">Approver User</label>
                   <SearchableCombobox
                     items={userComboboxItems}
                     value={approverUserId}
@@ -400,18 +396,18 @@ const SalaryStagesPage: React.FC = () => {
                     placeholder="Select Approver User..."
                     searchPlaceholder="Search by name, username, email, employee code..."
                     emptyText="No active users found"
-                    icon={<User className="w-4 h-4 text-emerald-600" />}
+                    icon={<User className="w-4 h-4 text-emerald-700" />}
                   />
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1 block">Designation (Optional)</label>
+                  <label className="ui-label mb-1 block">Designation (Optional)</label>
                   <input
                     type="text"
                     value={designation}
                     onChange={(e) => setDesignation(e.target.value)}
                     placeholder="e.g. Senior HR Manager"
-                    className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-100 rounded-xl text-sm font-semibold text-gray-900"
+                    className="ui-input"
                   />
                 </div>
 
@@ -421,9 +417,9 @@ const SalaryStagesPage: React.FC = () => {
                     id="isMandatory"
                     checked={isMandatory}
                     onChange={(e) => setIsMandatory(e.target.checked)}
-                    className="rounded border-gray-300 text-emerald-600"
+                    className="h-4 w-4 cursor-pointer accent-emerald-700"
                   />
-                  <label htmlFor="isMandatory" className="text-xs font-bold text-gray-700 cursor-pointer">
+                  <label htmlFor="isMandatory" className="ui-label">
                     Is Mandatory Approval Stage
                   </label>
                 </div>
@@ -432,14 +428,14 @@ const SalaryStagesPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setShowModal(false)}
-                    className="px-4 py-2 text-xs font-bold text-gray-600 hover:bg-gray-100 rounded-xl"
+                    className="px-4 py-2 text-xs font-semibold text-gray-600 hover:bg-gray-100 rounded-control"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="px-5 py-2 bg-emerald-500 text-white font-bold text-xs rounded-xl hover:bg-emerald-600 shadow-md shadow-emerald-500/20"
+                    className="ui-btn ui-btn-primary"
                   >
                     {isSubmitting ? 'Saving...' : 'Save Stage'}
                   </button>

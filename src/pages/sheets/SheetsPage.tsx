@@ -44,6 +44,7 @@ import SheetProductModal from './components/SheetProductModal';
 import AdvancePaymentModal from '../leads/components/AdvancePaymentModal';
 
 import { SheetsCellBar } from './components/SheetsCellBar';
+import { NO_STAGE_COLOR, stagePill, stageTone } from '../../utils/stageTone';
 import { SheetsContextMenu } from './components/SheetsContextMenu';
 import { SheetsToolbar } from './components/SheetsToolbar';
 import { FindReplaceModal } from './components/FindReplaceModal';
@@ -1622,7 +1623,7 @@ const SheetsPage: React.FC = () => {
             onScroll={handleScroll}
           >
             {!draft || sheetQuery.isLoading ? (
-              <div className="grid h-full place-items-center text-sm font-bold text-slate-400">
+              <div className={`grid h-full place-items-center text-sm font-semibold ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
                 Loading sheet data...
               </div>
             ) : (
@@ -1638,8 +1639,8 @@ const SheetsPage: React.FC = () => {
                   >
                     <tr>
                       <th
-                        className={`sticky left-0 z-30 w-12 h-8 border-r border-b text-center font-mono text-[11px] select-none ${
-                          isLight ? 'bg-slate-100 border-slate-200 text-slate-500' : 'bg-slate-800 border-slate-700 text-slate-400'
+                        className={`sticky left-0 z-30 w-12 h-8 border-r border-b text-center font-mono text-xs select-none ${
+                          isLight ? 'bg-slate-100 border-slate-200 text-slate-600' : 'bg-slate-800 border-slate-700 text-slate-400'
                         }`}
                       >
                         #
@@ -1654,7 +1655,7 @@ const SheetsPage: React.FC = () => {
                         >
                           <div className="flex items-center justify-between">
                             <span className="truncate">
-                              <span className="text-emerald-500 font-bold mr-1.5">{columnLetter(colIdx)}</span>
+                              <span className={`font-semibold mr-1.5 ${isLight ? 'text-emerald-700' : 'text-emerald-300'}`}>{columnLetter(colIdx)}</span>
                               {column.label}
                             </span>
                             <button
@@ -1662,7 +1663,7 @@ const SheetsPage: React.FC = () => {
                                 columnId: column.id,
                                 direction: sortState?.columnId === column.id && sortState.direction === 'asc' ? 'desc' : 'asc',
                               })}
-                              className={`p-0.5 rounded transition-colors opacity-0 group-hover:opacity-100 ${
+                              className={`p-0.5 rounded-lg transition-colors opacity-0 group-hover:opacity-100 ${
                                 isLight ? 'hover:bg-slate-200 text-slate-600' : 'hover:bg-slate-700 text-slate-400'
                               }`}
                             >
@@ -1679,7 +1680,7 @@ const SheetsPage: React.FC = () => {
                         <td
                           colSpan={columns.length + 1}
                           className={`h-24 text-center text-sm font-medium select-none ${
-                            isLight ? 'text-slate-400 bg-white' : 'text-slate-500 bg-slate-900'
+                            isLight ? 'text-slate-600 bg-white' : 'text-slate-400 bg-slate-900'
                           }`}
                         >
                           {filterText ? 'No matching rows found for filter.' : 'No rows available in this sheet.'}
@@ -1704,8 +1705,8 @@ const SheetsPage: React.FC = () => {
                           }`}
                         >
                           <td
-                            className={`sticky left-0 z-10 w-12 h-9 border-r text-center font-mono text-[11px] font-medium select-none ${
-                              isLight ? 'bg-slate-100 border-slate-200 text-slate-500' : 'bg-slate-900 border-slate-800 text-slate-500'
+                            className={`sticky left-0 z-10 w-12 h-9 border-r text-center font-mono text-xs font-medium select-none ${
+                              isLight ? 'bg-slate-100 border-slate-200 text-slate-600' : 'bg-slate-900 border-slate-800 text-slate-400'
                             }`}
                           >
                             {actualRowIdx + 1}
@@ -1824,7 +1825,7 @@ const SheetsPage: React.FC = () => {
                                           setEditingCell(null);
                                         }
                                       }}
-                                      className={`w-full h-full font-mono px-1 border border-emerald-500 rounded focus:outline-none ${
+                                      className={`w-full h-full font-mono px-1 border border-emerald-500 rounded-lg focus:outline-none ${
                                         isLight ? 'bg-white text-slate-900' : 'bg-slate-950 text-white'
                                       }`}
                                     />
@@ -1833,9 +1834,10 @@ const SheetsPage: React.FC = () => {
                                     <button
                                       onClick={() => setActiveDropdownCell(activeDropdownCell?.rowId === row.id && activeDropdownCell?.columnId === column.id ? null : { rowId: row.id, columnId: column.id, type: 'stage' })}
                                       disabled={!editable}
-                                      className="px-2 py-0.5 rounded-full text-[11px] font-semibold text-white shadow-xs flex items-center space-x-1 hover:opacity-90 transition-opacity"
-                                      style={{ backgroundColor: matchedStage?.color || '#475569' }}
+                                      className="px-2 py-0.5 rounded-full border text-xs font-medium flex items-center space-x-1.5 cursor-pointer hover:brightness-95 transition"
+                                      style={stagePill(matchedStage?.color, isLight)}
                                     >
+                                      <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: stageTone(matchedStage?.color || NO_STAGE_COLOR) }} aria-hidden="true" />
                                       <span>{matchedStage?.name || valStr || 'Select Stage'}</span>
                                       <ChevronDown className="w-3 h-3 opacity-70" />
                                     </button>
@@ -1856,7 +1858,7 @@ const SheetsPage: React.FC = () => {
                                     <button
                                       onClick={() => setActiveDropdownCell(activeDropdownCell?.rowId === row.id && activeDropdownCell?.columnId === column.id ? null : { rowId: row.id, columnId: column.id, type: 'source' })}
                                       disabled={!editable}
-                                      className={`px-2 py-0.5 rounded-md text-[11px] font-medium border flex items-center justify-between w-full ${
+                                      className={`px-2 py-0.5 rounded-lg text-xs font-medium border flex items-center justify-between w-full ${
                                         isLight ? 'bg-slate-50 border-slate-300 text-slate-800' : 'bg-slate-800 border-slate-700 text-slate-200'
                                       }`}
                                     >
@@ -1880,7 +1882,7 @@ const SheetsPage: React.FC = () => {
                                     <button
                                       onClick={() => setActiveDropdownCell(activeDropdownCell?.rowId === row.id && activeDropdownCell?.columnId === column.id ? null : { rowId: row.id, columnId: column.id, type: 'user' })}
                                       disabled={!editable}
-                                      className={`px-2 py-0.5 rounded-md text-[11px] font-medium border flex items-center justify-between w-full ${
+                                      className={`px-2 py-0.5 rounded-lg text-xs font-medium border flex items-center justify-between w-full ${
                                         isLight ? 'bg-slate-50 border-slate-300 text-slate-800' : 'bg-slate-800 border-slate-700 text-slate-200'
                                       }`}
                                     >
@@ -1904,7 +1906,7 @@ const SheetsPage: React.FC = () => {
                                     <button
                                       onClick={() => setActiveDropdownCell(activeDropdownCell?.rowId === row.id && activeDropdownCell?.columnId === column.id ? null : { rowId: row.id, columnId: column.id, type: 'followupType' })}
                                       disabled={!editable}
-                                      className={`px-2 py-0.5 rounded-md text-[11px] font-medium border flex items-center justify-between w-full ${
+                                      className={`px-2 py-0.5 rounded-lg text-xs font-medium border flex items-center justify-between w-full ${
                                         isLight ? 'bg-slate-50 border-slate-300 text-slate-800' : 'bg-slate-800 border-slate-700 text-slate-200'
                                       }`}
                                     >
@@ -1936,7 +1938,7 @@ const SheetsPage: React.FC = () => {
                                           isNameCol ? valStr : row.metadata?.leadName,
                                         );
                                       }}
-                                      className="text-emerald-500 hover:text-emerald-400 font-semibold hover:underline truncate max-w-full text-left flex items-center space-x-1 group/link"
+                                      className={`font-semibold hover:underline truncate max-w-full text-left flex items-center space-x-1 group/link ${isLight ? 'text-emerald-700 hover:text-emerald-900' : 'text-emerald-300 hover:text-emerald-200'}`}
                                       title="Open Lead Form"
                                     >
                                       <span className="truncate">{valStr}</span>
@@ -1956,7 +1958,7 @@ const SheetsPage: React.FC = () => {
                                          valStr,
                                        );
                                      }}
-                                     className="w-full text-left truncate font-mono text-emerald-600 dark:text-emerald-400 font-semibold hover:underline cursor-pointer flex items-center justify-between"
+                                     className={`w-full text-left truncate font-mono font-semibold hover:underline cursor-pointer flex items-center justify-between ${isLight ? 'text-emerald-700' : 'text-emerald-300'}`}
                                      title="Click to select products"
                                    >
                                      <span className="truncate">{valStr || 'Select Products'}</span>
@@ -1975,7 +1977,7 @@ const SheetsPage: React.FC = () => {
                                          valStr,
                                        );
                                      }}
-                                     className="w-full text-left truncate font-mono text-emerald-600 dark:text-emerald-400 font-semibold hover:underline cursor-pointer"
+                                     className={`w-full text-left truncate font-mono font-semibold hover:underline cursor-pointer ${isLight ? 'text-emerald-700' : 'text-emerald-300'}`}
                                      title="Click to schedule follow-up in CRM"
                                    >
                                      {formatFollowupDisplay(valStr)}
@@ -1992,7 +1994,7 @@ const SheetsPage: React.FC = () => {
                                          row.metadata?.leadName || (row.cells?.name ? String(row.cells.name) : undefined),
                                        );
                                      }}
-                                     className="w-full text-left truncate font-mono text-emerald-600 dark:text-emerald-400 font-semibold hover:underline cursor-pointer flex items-center justify-between"
+                                     className={`w-full text-left truncate font-mono font-semibold hover:underline cursor-pointer flex items-center justify-between ${isLight ? 'text-emerald-700' : 'text-emerald-300'}`}
                                      title="Click to request advance payment approval"
                                    >
                                      <span className="truncate">{valStr || '0'}</span>
@@ -2034,9 +2036,9 @@ const SheetsPage: React.FC = () => {
                 isLight ? 'bg-white border-slate-200 text-slate-900' : 'bg-slate-900 border-slate-800 text-slate-100'
               }`}
             >
-              <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
-                <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400">Version History</h2>
-                <button onClick={() => setShowVersions(false)} className="text-slate-400 hover:text-slate-200">
+              <div className={`flex items-center justify-between pb-3 border-b ${isLight ? 'border-slate-200' : 'border-slate-800'}`}>
+                <h2 className={`text-xs font-semibold ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>Version History</h2>
+                <button onClick={() => setShowVersions(false)} className={`${isLight ? 'text-slate-600 hover:text-slate-900' : 'text-slate-400 hover:text-slate-200'}`}>
                   <X className="w-4 h-4" />
                 </button>
               </div>
@@ -2049,13 +2051,13 @@ const SheetsPage: React.FC = () => {
                     }`}
                   >
                     <div>
-                      <div className="text-xs font-bold">Version {version.version}</div>
-                      <div className="text-[11px] text-slate-400">{new Date(version.createdAt).toLocaleString()}</div>
+                      <div className="text-xs font-semibold">Version {version.version}</div>
+                      <div className={`text-xs ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>{new Date(version.createdAt).toLocaleString()}</div>
                     </div>
                     <button
                       onClick={() => restoreMutation.mutate(version.id)}
                       disabled={restoreMutation.isPending}
-                      className="px-2.5 py-1 bg-emerald-600/20 text-emerald-500 border border-emerald-500/30 hover:bg-emerald-600/40 rounded text-[11px] font-semibold transition-colors"
+                      className={`px-2.5 py-1 border border-emerald-500/30 rounded-lg text-xs font-semibold transition-colors ${isLight ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200' : 'bg-emerald-600/20 text-emerald-300 hover:bg-emerald-600/40'}`}
                     >
                       Restore
                     </button>
@@ -2081,6 +2083,7 @@ const SheetsPage: React.FC = () => {
             onClearContents={handleClearCell}
             onHideColumn={() => selectedCell && setHiddenColumns(new Set([...hiddenColumns, selectedCell.columnId]))}
             onToggleFreezeHeader={() => setIsHeaderFrozen(!isHeaderFrozen)}
+            isLight={isLight}
             isHeaderFrozen={isHeaderFrozen}
             canEdit={editable}
           />

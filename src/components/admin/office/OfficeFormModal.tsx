@@ -117,7 +117,7 @@ const OfficeFormModal: React.FC<Props> = ({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="absolute inset-0 bg-gray-900/60 backdrop-blur-sm"
+            className="absolute inset-0 bg-emerald-950/50"
             aria-label="Close modal overlay"
           />
 
@@ -125,18 +125,18 @@ const OfficeFormModal: React.FC<Props> = ({
             initial={{ opacity: 0, scale: 0.95, y: 10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 10 }}
-            className="relative w-full max-w-4xl rounded-t-3xl sm:rounded-3xl bg-white shadow-2xl border border-gray-100 overflow-hidden h-[95vh] sm:max-h-[92vh] sm:h-auto flex flex-col"
+            className="border border-white/80 bg-white/97 shadow-float rounded-t-3xl sm:rounded-surface relative w-full max-w-4xl overflow-hidden h-[95vh] sm:max-h-[92vh] sm:h-auto flex flex-col"
           >
-            <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-100 flex items-center justify-between gap-3">
+            <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-line flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                <div className="ui-icon-tile-soft w-11 h-11">
                   <Building2 className="w-5 h-5" />
                 </div>
                 <div>
-                  <h2 className="text-lg sm:text-xl font-black text-gray-900">
+                  <h2 className="text-lg sm:text-xl font-semibold text-ink">
                     {office ? 'Edit Office Location' : 'Add Office Location'}
                   </h2>
-                  <p className="text-xs text-gray-500 font-semibold mt-1">
+                  <p className="text-xs text-ink-faint mt-1">
                     Configure office hierarchy and status.
                   </p>
                 </div>
@@ -144,7 +144,7 @@ const OfficeFormModal: React.FC<Props> = ({
 
               <button
                 onClick={onClose}
-                className="px-3 py-2 rounded-xl border border-gray-200 text-xs font-black text-gray-500 hover:bg-gray-50 shrink-0"
+                className="ui-btn ui-btn-secondary shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -166,23 +166,23 @@ const OfficeFormModal: React.FC<Props> = ({
             >
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 <div>
-                  <label className="text-[10px] uppercase tracking-widest text-gray-400 font-black">Office Name</label>
+                  <label className="ui-label">Office Name</label>
                   <input
                     {...register('name')}
                     placeholder="Main Branch"
-                    className={`w-full mt-1 px-3 py-2.5 rounded-xl border bg-gray-50 text-base sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/20 ${
-                      errors.name ? 'border-red-200' : 'border-gray-200'
+                    className={`ui-input mt-1 ${
+                      errors.name ? 'border-red-200' : 'border-line'
                     }`}
                   />
-                  {errors.name ? <p className="text-[11px] text-red-600 font-bold mt-1">{errors.name.message}</p> : null}
+                  {errors.name ? <p className="text-xs text-red-700 font-semibold mt-1">{errors.name.message}</p> : null}
                 </div>
 
                 <div>
-                  <label className="text-[10px] uppercase tracking-widest text-gray-400 font-black">Address</label>
+                  <label className="ui-label">Address</label>
                   <input
                     {...register('address')}
                     placeholder="Street / Landmark"
-                    className="w-full mt-1 px-3 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-base sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                    className="ui-input mt-1"
                   />
                 </div>
               </div>
@@ -190,7 +190,7 @@ const OfficeFormModal: React.FC<Props> = ({
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
                 {/* Country */}
                 <div>
-                  <label className="text-[10px] uppercase tracking-widest text-gray-400 font-black">Country</label>
+                  <label className="ui-label">Country</label>
                   <Controller
                     control={control}
                     name="country"
@@ -200,8 +200,8 @@ const OfficeFormModal: React.FC<Props> = ({
                         onChange={(e) => handleCountryChange(e.target.value)}
                         initial={{ opacity: 0.9 }}
                         animate={{ opacity: 1 }}
-                        className={`w-full mt-1 px-3 py-2.5 rounded-xl border bg-gray-50 text-base sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/20 ${
-                          errors.country ? 'border-red-200' : 'border-gray-200'
+                        className={`ui-input mt-1 ${
+                          errors.country ? 'border-red-200' : 'border-line'
                         }`}
                       >
                         <option value="">Select country</option>
@@ -213,12 +213,12 @@ const OfficeFormModal: React.FC<Props> = ({
                       </motion.select>
                     )}
                   />
-                  {errors.country ? <p className="text-[11px] text-red-600 font-bold mt-1">{errors.country.message}</p> : null}
+                  {errors.country ? <p className="text-xs text-red-700 font-semibold mt-1">{errors.country.message}</p> : null}
                 </div>
 
                 {/* State */}
                 <div>
-                  <label className="text-[10px] uppercase tracking-widest text-gray-400 font-black">State</label>
+                  <label className="ui-label">State</label>
                   <Controller
                     control={control}
                     name="state"
@@ -229,8 +229,8 @@ const OfficeFormModal: React.FC<Props> = ({
                         initial={{ opacity: 0.9 }}
                         animate={{ opacity: 1 }}
                         disabled={!selectedCountryCode}
-                        className={`w-full mt-1 px-3 py-2.5 rounded-xl border bg-gray-50 text-base sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/20 disabled:opacity-60 ${
-                          errors.state ? 'border-red-200' : 'border-gray-200'
+                        className={`ui-input mt-1 disabled:opacity-60 ${
+                          errors.state ? 'border-red-200' : 'border-line'
                         }`}
                       >
                         <option value="">Select state</option>
@@ -242,12 +242,12 @@ const OfficeFormModal: React.FC<Props> = ({
                       </motion.select>
                     )}
                   />
-                  {errors.state ? <p className="text-[11px] text-red-600 font-bold mt-1">{errors.state.message}</p> : null}
+                  {errors.state ? <p className="text-xs text-red-700 font-semibold mt-1">{errors.state.message}</p> : null}
                 </div>
 
                 {/* City */}
                 <div>
-                  <label className="text-[10px] uppercase tracking-widest text-gray-400 font-black">City</label>
+                  <label className="ui-label">City</label>
                   <Controller
                     control={control}
                     name="city"
@@ -258,8 +258,8 @@ const OfficeFormModal: React.FC<Props> = ({
                         initial={{ opacity: 0.9 }}
                         animate={{ opacity: 1 }}
                         disabled={!selectedStateCode}
-                        className={`w-full mt-1 px-3 py-2.5 rounded-xl border bg-gray-50 text-base sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/20 disabled:opacity-60 ${
-                          errors.city ? 'border-red-200' : 'border-gray-200'
+                        className={`ui-input mt-1 disabled:opacity-60 ${
+                          errors.city ? 'border-red-200' : 'border-line'
                         }`}
                       >
                         <option value="">Select city</option>
@@ -271,14 +271,14 @@ const OfficeFormModal: React.FC<Props> = ({
                       </motion.select>
                     )}
                   />
-                  {errors.city ? <p className="text-[11px] text-red-600 font-bold mt-1">{errors.city.message}</p> : null}
+                  {errors.city ? <p className="text-xs text-red-700 font-semibold mt-1">{errors.city.message}</p> : null}
                 </div>
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 <div>
-                  <label className="text-[10px] uppercase tracking-widest text-gray-400 font-black">Status</label>
-                  <div className="mt-1 p-1 rounded-xl border border-gray-200 bg-gray-50 flex gap-1">
+                  <label className="ui-label">Status</label>
+                  <div className="mt-1 p-1 rounded-control border border-line bg-gray-50 flex gap-1">
                     <Controller
                       control={control}
                       name="isActive"
@@ -287,8 +287,8 @@ const OfficeFormModal: React.FC<Props> = ({
                           <button
                             type="button"
                             onClick={() => field.onChange(true)}
-                            className={`flex-1 py-2 rounded-lg text-xs font-black transition-all ${
-                              field.value ? 'bg-white text-emerald-600 shadow-sm' : 'text-gray-500'
+                            className={`flex-1 py-2 rounded-control text-xs font-semibold transition-all ${
+                              field.value ? 'bg-white text-emerald-700' : 'text-ink-faint'
                             }`}
                           >
                             Active
@@ -296,8 +296,8 @@ const OfficeFormModal: React.FC<Props> = ({
                           <button
                             type="button"
                             onClick={() => field.onChange(false)}
-                            className={`flex-1 py-2 rounded-lg text-xs font-black transition-all ${
-                              !field.value ? 'bg-white text-amber-600 shadow-sm' : 'text-gray-500'
+                            className={`flex-1 py-2 rounded-control text-xs font-semibold transition-all ${
+                              !field.value ? 'bg-white text-amber-700' : 'text-ink-faint'
                             }`}
                           >
                             Inactive
@@ -313,7 +313,7 @@ const OfficeFormModal: React.FC<Props> = ({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="w-full sm:flex-1 py-3 rounded-xl border border-gray-200 text-sm font-black text-gray-500 hover:bg-gray-50"
+                  className="ui-btn ui-btn-secondary w-full sm:flex-1"
                 >
                   Cancel
                 </button>
@@ -322,7 +322,7 @@ const OfficeFormModal: React.FC<Props> = ({
                   whileTap={{ scale: 0.99 }}
                   type="submit"
                   disabled={isSubmitting || !isValid}
-                  className="w-full sm:flex-1 py-3 rounded-xl bg-emerald-500 text-white text-sm font-black hover:bg-emerald-600 inline-flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="ui-btn ui-btn-primary w-full sm:flex-1 gap-2"
                 >
                   {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
                   {office ? 'Update Office' : 'Create Office'}

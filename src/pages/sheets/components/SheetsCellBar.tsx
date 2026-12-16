@@ -33,15 +33,15 @@ export const SheetsCellBar: React.FC<SheetsCellBarProps> = ({
       }`}
     >
       <div
-        className={`flex items-center space-x-1 font-mono font-bold px-2 py-0.5 border rounded min-w-[70px] justify-center select-none ${
-          isLight ? 'bg-white border-slate-300 text-emerald-600' : 'bg-slate-900 border-slate-800 text-emerald-400'
+        className={`flex items-center space-x-1 font-mono font-semibold px-2 py-0.5 border rounded-lg min-w-[70px] justify-center select-none ${
+          isLight ? 'bg-white border-slate-300 text-emerald-700' : 'bg-slate-900 border-slate-800 text-emerald-300'
         }`}
       >
         <span>{cellAddress || 'A1'}</span>
       </div>
 
-      <div className="flex items-center text-slate-400 font-mono select-none px-1">
-        <FunctionSquare className="w-4 h-4 text-emerald-500/80" />
+      <div className={`flex items-center font-mono select-none px-1 ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
+        <FunctionSquare className={`w-4 h-4 ${isLight ? 'text-emerald-700' : 'text-emerald-300'}`} />
       </div>
 
       <div className="flex-1">
@@ -53,10 +53,10 @@ export const SheetsCellBar: React.FC<SheetsCellBarProps> = ({
           onBlur={onCommit}
           disabled={disabled}
           placeholder={cellAddress ? 'Type cell value...' : 'Select a cell'}
-          className={`w-full border rounded px-2.5 py-1 font-mono text-xs focus:outline-none transition-colors ${
+          className={`w-full border rounded-lg px-2.5 py-1 font-mono text-xs focus:outline-none transition-colors ${
             isLight
-              ? 'bg-white border-slate-300 focus:border-emerald-500 text-slate-900 placeholder-slate-400'
-              : 'bg-slate-900 border-slate-800 focus:border-emerald-500 text-slate-100 placeholder-slate-600'
+              ? 'bg-white border-slate-300 focus:border-emerald-500 text-slate-900 placeholder-slate-600'
+              : 'bg-slate-900 border-slate-800 focus:border-emerald-500 text-slate-100 placeholder-slate-400'
           }`}
         />
       </div>

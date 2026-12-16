@@ -198,7 +198,7 @@ export default function ProgressTracker({
                     : 'bg-gray-100 text-gray-700'
             }`}
           >
-            {progress.status}
+            <span className="ui-code">{progress.status?.replace(/_/g, ' ')}</span>
           </span>
         </div>
 
@@ -355,7 +355,7 @@ export default function ProgressTracker({
                         </p>
                       </div>
                       <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-accent-soft text-emerald-800">
-                        {item.status}
+                        <span className="ui-code">{item.status?.replace(/_/g, ' ')}</span>
                       </span>
                     </div>
                   ))}

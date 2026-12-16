@@ -182,7 +182,7 @@ const AttendanceReportsPage: React.FC = () => {
     <ReportPageShell
       title="Attendance Reports"
       description="Attendance check-in/out records and status history for the selected users and period."
-      icon={<CalendarCheck className="text-emerald-600" size={20} />}
+      icon={<CalendarCheck className="text-emerald-700" size={20} />}
       filters={<ReportFiltersBar filters={filters} setFilters={setFilters} />}
       onExportCsv={() => void runExport('csv')}
       onPrintPdf={() => void runExport('pdf')}

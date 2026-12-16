@@ -75,41 +75,41 @@ export const FindReplaceModal: React.FC<FindReplaceModalProps> = ({
 
   return (
     <div
-      className={`fixed top-24 right-8 z-50 rounded-2xl shadow-2xl border p-4 w-96 text-xs animate-in fade-in slide-in-from-top-4 duration-200 transition-colors ${
+      className={`fixed top-24 right-3 sm:right-8 z-50 rounded-2xl shadow-float border p-4 w-96 max-w-[calc(100vw-1.5rem)] text-xs animate-in fade-in slide-in-from-top-4 duration-200 transition-colors ${
         isLight ? 'bg-white border-slate-300 text-slate-900' : 'bg-slate-900 border-slate-700 text-slate-100'
       }`}
     >
-      <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800">
+      <div className={`flex items-center justify-between pb-2 border-b ${isLight ? 'border-slate-200' : 'border-slate-800'}`}>
         <div className="flex items-center space-x-2">
           <button
             onClick={() => setActiveTab('find')}
-            className={`px-3 py-1 font-bold rounded-lg transition-colors ${
+            className={`px-3 py-1 font-semibold rounded-lg transition-colors ${
               activeTab === 'find'
-                ? 'bg-emerald-500/20 text-emerald-500'
-                : isLight ? 'text-slate-500 hover:text-slate-900' : 'text-slate-400 hover:text-slate-200'
+                ? isLight ? 'bg-emerald-100 text-emerald-800' : 'bg-emerald-500/30 text-emerald-200'
+                : isLight ? 'text-slate-600 hover:text-slate-900' : 'text-slate-400 hover:text-slate-200'
             }`}
           >
             Find
           </button>
           <button
             onClick={() => setActiveTab('replace')}
-            className={`px-3 py-1 font-bold rounded-lg transition-colors ${
+            className={`px-3 py-1 font-semibold rounded-lg transition-colors ${
               activeTab === 'replace'
-                ? 'bg-emerald-500/20 text-emerald-500'
-                : isLight ? 'text-slate-500 hover:text-slate-900' : 'text-slate-400 hover:text-slate-200'
+                ? isLight ? 'bg-emerald-100 text-emerald-800' : 'bg-emerald-500/30 text-emerald-200'
+                : isLight ? 'text-slate-600 hover:text-slate-900' : 'text-slate-400 hover:text-slate-200'
             }`}
           >
             Replace
           </button>
         </div>
-        <button onClick={onClose} className="p-1 text-slate-400 hover:text-slate-200 rounded-md">
+        <button onClick={onClose} className={`p-1 rounded-lg ${isLight ? 'text-slate-600 hover:text-slate-900' : 'text-slate-400 hover:text-slate-200'}`}>
           <X className="w-4 h-4" />
         </button>
       </div>
 
       <div className="mt-3 space-y-3">
         <div>
-          <label className="block text-[11px] font-bold text-slate-400 mb-1">Find</label>
+          <label className={`block text-xs font-semibold mb-1 ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>Find</label>
           <div className="relative flex items-center">
             <input
               ref={inputRef}
@@ -120,12 +120,12 @@ export const FindReplaceModal: React.FC<FindReplaceModalProps> = ({
               placeholder="Search in sheet..."
               className={`w-full rounded-lg px-3 py-1.5 font-mono text-xs border focus:outline-none transition-colors ${
                 isLight
-                  ? 'bg-slate-50 border-slate-300 focus:border-emerald-500 text-slate-900 placeholder-slate-400'
-                  : 'bg-slate-950 border-slate-800 focus:border-emerald-500 text-slate-100 placeholder-slate-600'
+                  ? 'bg-slate-50 border-slate-300 focus:border-emerald-500 text-slate-900 placeholder-slate-600'
+                  : 'bg-slate-950 border-slate-800 focus:border-emerald-500 text-slate-100 placeholder-slate-400'
               }`}
             />
             {query && (
-              <span className="absolute right-2 text-[10px] text-slate-400 font-mono">
+              <span className={`absolute right-2 text-xs font-mono ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
                 {matchCount > 0 ? `${currentMatchIndex + 1} of ${matchCount}` : 'No matches'}
               </span>
             )}
@@ -134,7 +134,7 @@ export const FindReplaceModal: React.FC<FindReplaceModalProps> = ({
 
         {activeTab === 'replace' && (
           <div>
-            <label className="block text-[11px] font-bold text-slate-400 mb-1">Replace with</label>
+            <label className={`block text-xs font-semibold mb-1 ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>Replace with</label>
             <input
               type="text"
               value={replacement}
@@ -143,41 +143,41 @@ export const FindReplaceModal: React.FC<FindReplaceModalProps> = ({
               placeholder="New value..."
               className={`w-full rounded-lg px-3 py-1.5 font-mono text-xs border focus:outline-none transition-colors ${
                 isLight
-                  ? 'bg-slate-50 border-slate-300 focus:border-emerald-500 text-slate-900 placeholder-slate-400'
-                  : 'bg-slate-950 border-slate-800 focus:border-emerald-500 text-slate-100 placeholder-slate-600'
+                  ? 'bg-slate-50 border-slate-300 focus:border-emerald-500 text-slate-900 placeholder-slate-600'
+                  : 'bg-slate-950 border-slate-800 focus:border-emerald-500 text-slate-100 placeholder-slate-400'
               }`}
             />
           </div>
         )}
 
         <div className="grid grid-cols-2 gap-2 pt-1">
-          <label className="flex items-center space-x-2 cursor-pointer text-slate-400 text-[11px]">
+          <label className={`flex items-center space-x-2 cursor-pointer text-xs ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
             <input
               type="checkbox"
               checked={matchCase}
               onChange={(e) => setMatchCase(e.target.checked)}
-              className="rounded accent-emerald-500"
+              className="rounded-lg accent-emerald-500"
             />
             <span>Match case</span>
           </label>
 
-          <label className="flex items-center space-x-2 cursor-pointer text-slate-400 text-[11px]">
+          <label className={`flex items-center space-x-2 cursor-pointer text-xs ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
             <input
               type="checkbox"
               checked={wholeCell}
               onChange={(e) => setWholeCell(e.target.checked)}
-              className="rounded accent-emerald-500"
+              className="rounded-lg accent-emerald-500"
             />
             <span>Whole cell</span>
           </label>
         </div>
 
         <div className="flex items-center space-x-2">
-          <span className="text-[11px] font-bold text-slate-400">Search in:</span>
+          <span className={`text-xs font-semibold ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>Search in:</span>
           <select
             value={scope}
             onChange={(e) => setScope(e.target.value as any)}
-            className={`px-2 py-1 rounded text-xs border outline-none font-medium ${
+            className={`px-2 py-1 rounded-lg text-xs border outline-none font-medium ${
               isLight ? 'bg-slate-50 border-slate-300 text-slate-800' : 'bg-slate-950 border-slate-800 text-slate-200'
             }`}
           >
@@ -187,12 +187,12 @@ export const FindReplaceModal: React.FC<FindReplaceModalProps> = ({
           </select>
         </div>
 
-        <div className="flex items-center justify-between pt-3 border-t border-slate-200 dark:border-slate-800">
+        <div className={`flex items-center justify-between pt-3 border-t ${isLight ? 'border-slate-200' : 'border-slate-800'}`}>
           <div className="flex items-center space-x-1">
             <button
               onClick={onFindPrev}
               disabled={!query || matchCount === 0}
-              className={`p-1.5 rounded border transition-colors ${
+              className={`p-1.5 rounded-lg border transition-colors ${
                 isLight
                   ? 'bg-slate-100 hover:bg-slate-200 border-slate-300 disabled:opacity-40'
                   : 'bg-slate-800 hover:bg-slate-700 border-slate-700 disabled:opacity-40'
@@ -204,7 +204,7 @@ export const FindReplaceModal: React.FC<FindReplaceModalProps> = ({
             <button
               onClick={onFindNext}
               disabled={!query || matchCount === 0}
-              className={`p-1.5 rounded border transition-colors ${
+              className={`p-1.5 rounded-lg border transition-colors ${
                 isLight
                   ? 'bg-slate-100 hover:bg-slate-200 border-slate-300 disabled:opacity-40'
                   : 'bg-slate-800 hover:bg-slate-700 border-slate-700 disabled:opacity-40'
@@ -221,7 +221,9 @@ export const FindReplaceModal: React.FC<FindReplaceModalProps> = ({
                 <button
                   onClick={() => onReplace(replacement)}
                   disabled={!query || matchCount === 0}
-                  className="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-200 rounded-lg border border-slate-700 font-medium transition-colors flex items-center space-x-1"
+                  className={`px-2.5 py-1.5 disabled:opacity-40 rounded-lg border font-medium transition-colors flex items-center space-x-1 ${
+                    isLight ? 'bg-white hover:bg-slate-50 border-slate-300 text-slate-700' : 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-200'
+                  }`}
                 >
                   <Replace className="w-3.5 h-3.5 text-amber-400" />
                   <span>Replace</span>
@@ -229,7 +231,7 @@ export const FindReplaceModal: React.FC<FindReplaceModalProps> = ({
                 <button
                   onClick={handleReplaceAllClick}
                   disabled={!query || matchCount === 0}
-                  className="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white rounded-lg font-medium shadow transition-colors flex items-center space-x-1"
+                  className="px-2.5 py-1.5 bg-emerald-700 hover:bg-emerald-600 disabled:opacity-40 text-white rounded-lg font-medium shadow transition-colors flex items-center space-x-1"
                 >
                   <ReplaceAll className="w-3.5 h-3.5" />
                   <span>Replace All</span>
@@ -239,7 +241,7 @@ export const FindReplaceModal: React.FC<FindReplaceModalProps> = ({
               <button
                 onClick={onFindNext}
                 disabled={!query || matchCount === 0}
-                className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white rounded-lg font-medium shadow transition-colors flex items-center space-x-1"
+                className="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-600 disabled:opacity-40 text-white rounded-lg font-medium shadow transition-colors flex items-center space-x-1"
               >
                 <Search className="w-3.5 h-3.5" />
                 <span>Find Next</span>

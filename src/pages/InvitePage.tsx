@@ -47,7 +47,7 @@ const InvitePage: React.FC = () => {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.4 }}
-      className="min-h-[100dvh] overflow-hidden bg-[radial-gradient(circle_at_top_left,_rgba(16,185,129,0.16),_transparent_32%),radial-gradient(circle_at_bottom_right,_rgba(20,184,166,0.14),_transparent_28%),linear-gradient(180deg,#f8fafc_0%,#ffffff_100%)] px-4 py-8 sm:px-6 lg:px-8"
+      className="glass-page ui-backdrop min-h-[100dvh] overflow-hidden  px-4 py-8 sm:px-6 lg:px-8"
     >
       <div className="mx-auto flex min-h-[calc(100dvh-4rem)] max-w-6xl items-center justify-center">
         <div className="grid w-full items-center gap-10 lg:grid-cols-[0.95fr_1.05fr]">
@@ -59,36 +59,33 @@ const InvitePage: React.FC = () => {
           >
             <Link
               to="/"
-              className="inline-flex items-center gap-2 rounded-full border border-white/70 bg-white/80 px-4 py-2 text-xs font-black uppercase tracking-[0.22em] text-gray-500 shadow-sm transition hover:text-emerald-600"
+              className="ui-btn ui-btn-secondary gap-2"
             >
               <ArrowRight className="rotate-180" size={14} />
               Back to home
             </Link>
 
             <div className="space-y-4">
-              <p className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-4 py-1.5 text-xs font-black uppercase tracking-[0.24em] text-emerald-600">
-                Secure Invite Flow
-              </p>
-              <h2 className="max-w-xl text-4xl font-black tracking-tight text-gray-950 sm:text-5xl">
+              <h2 className="max-w-xl text-3xl font-bold tracking-tight text-ink sm:text-4xl">
                 Welcome to your workspace onboarding.
               </h2>
-              <p className="max-w-xl text-base font-semibold leading-7 text-gray-500">
+              <p className="max-w-xl text-base leading-7 text-ink-faint">
                 This one-time invitation activates your account safely, sets your password, and sends you straight back into the normal login flow.
               </p>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
-              <div className="rounded-[28px] border border-white/70 bg-white/85 p-5 shadow-[0_24px_55px_-35px_rgba(15,23,42,0.35)]">
-                <Clock3 className="mb-3 text-emerald-500" size={22} />
-                <p className="text-xs font-black uppercase tracking-[0.22em] text-gray-400">Time-boxed</p>
-                <p className="mt-2 text-sm font-semibold leading-6 text-gray-600">
+              <div className="ui-surface p-5">
+                <Clock3 className="mb-3 text-emerald-700" size={22} />
+                <p className="text-xs text-ink-faint">Time-boxed</p>
+                <p className="mt-2 text-sm leading-6 text-ink-soft">
                   Invite links expire after 24 hours and stop working once used.
                 </p>
               </div>
-              <div className="rounded-[28px] border border-white/70 bg-white/85 p-5 shadow-[0_24px_55px_-35px_rgba(15,23,42,0.35)]">
-                <ShieldAlert className="mb-3 text-emerald-500" size={22} />
-                <p className="text-xs font-black uppercase tracking-[0.22em] text-gray-400">Protected</p>
-                <p className="mt-2 text-sm font-semibold leading-6 text-gray-600">
+              <div className="ui-surface p-5">
+                <ShieldAlert className="mb-3 text-emerald-700" size={22} />
+                <p className="text-xs text-ink-faint">Protected</p>
+                <p className="mt-2 text-sm leading-6 text-ink-soft">
                   The backend stores only a hashed version of your token and activates your account only after password setup.
                 </p>
               </div>
@@ -101,44 +98,44 @@ const InvitePage: React.FC = () => {
             transition={{ duration: 0.55, ease: 'easeOut' }}
           >
             {!token ? (
-              <div className="rounded-[32px] border border-rose-100 bg-white/95 p-8 shadow-[0_30px_80px_-35px_rgba(15,23,42,0.35)]">
-                <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-50 text-rose-500">
+              <div className="ui-glass rounded-[28px] border border-white/80 shadow-float p-6 sm:p-8">
+                <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-surface bg-rose-50 text-rose-700">
                   <Link2Off size={28} />
                 </div>
-                <h1 className="text-3xl font-black tracking-tight text-gray-950">Invite link is incomplete</h1>
-                <p className="mt-4 text-sm font-semibold leading-7 text-gray-500">{errorMessage}</p>
+                <h1 className="ui-page-title">Invite link is incomplete</h1>
+                <p className="mt-4 text-sm leading-6 text-ink-faint">{errorMessage}</p>
                 <Link
                   to="/login"
-                  className="mt-8 inline-flex items-center gap-2 rounded-2xl bg-gray-900 px-5 py-3 text-sm font-black text-white transition hover:bg-gray-800"
+                  className="ui-btn ui-btn-primary mt-8 gap-2"
                 >
                   Go to login
                 </Link>
               </div>
             ) : validationQuery.isLoading ? (
-              <div className="rounded-[32px] border border-white/70 bg-white/95 p-10 text-center shadow-[0_30px_80px_-35px_rgba(15,23,42,0.35)]">
-                <LoaderCircle className="mx-auto mb-5 animate-spin text-emerald-500" size={38} />
-                <h1 className="text-3xl font-black tracking-tight text-gray-950">Validating your invitation</h1>
-                <p className="mt-4 text-sm font-semibold text-gray-500">
+              <div className="ui-glass rounded-[28px] border border-white/80 shadow-float p-6 sm:p-10 text-center">
+                <LoaderCircle className="mx-auto mb-5 animate-spin text-emerald-700" size={38} />
+                <h1 className="ui-page-title">Validating your invitation</h1>
+                <p className="mt-4 text-sm text-ink-faint">
                   Give me a second while I check that link and prepare the account setup form.
                 </p>
               </div>
             ) : validationQuery.isError || !inviteDetails ? (
-              <div className="rounded-[32px] border border-amber-100 bg-white/95 p-8 shadow-[0_30px_80px_-35px_rgba(15,23,42,0.35)]">
-                <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-50 text-amber-500">
+              <div className="ui-glass rounded-[28px] border border-white/80 shadow-float p-6 sm:p-8">
+                <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-surface bg-amber-50 text-amber-700">
                   <ShieldAlert size={28} />
                 </div>
-                <h1 className="text-3xl font-black tracking-tight text-gray-950">This invitation can’t be used</h1>
-                <p className="mt-4 text-sm font-semibold leading-7 text-gray-500">{errorMessage}</p>
+                <h1 className="ui-page-title">This invitation can’t be used</h1>
+                <p className="mt-4 text-sm leading-6 text-ink-faint">{errorMessage}</p>
                 <div className="mt-8 flex flex-wrap gap-3">
                   <Link
                     to="/login"
-                    className="inline-flex items-center gap-2 rounded-2xl bg-gray-900 px-5 py-3 text-sm font-black text-white transition hover:bg-gray-800"
+                    className="ui-btn ui-btn-primary gap-2"
                   >
                     Go to login
                   </Link>
                   <Link
                     to="/"
-                    className="inline-flex items-center gap-2 rounded-2xl border border-gray-200 bg-white px-5 py-3 text-sm font-black text-gray-700 transition hover:border-gray-300 hover:text-gray-900"
+                    className="ui-btn ui-btn-secondary gap-2"
                   >
                     Return home
                   </Link>

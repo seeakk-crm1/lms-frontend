@@ -57,7 +57,7 @@ export default function ImportHistory({ history }: ImportHistoryProps) {
                 <span className="font-medium text-sm text-ink truncate">{item.file}</span>
               </div>
               <span className={`text-xs font-semibold px-3 py-1 rounded-full ${getStatusStyles(item.status)}`}>
-                {item.status === 'COMPLETED_WITH_ERRORS' ? 'COMPLETED' : item.status}
+                <span className="ui-code">{item.status === 'COMPLETED_WITH_ERRORS' ? 'COMPLETED' : item.status}</span>
               </span>
             </div>
             

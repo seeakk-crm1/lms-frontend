@@ -192,7 +192,7 @@ const ManagementSummaryPage: React.FC = () => {
     <ReportPageShell
       title="Summary Reports"
       description="Accurate, timezone-aligned employee working hours, follow-ups, lead updates, calls, and chronological activity timeline."
-      icon={<BarChart3 className="text-emerald-600" size={20} />}
+      icon={<BarChart3 className="text-emerald-700" size={20} />}
       filters={<ReportFiltersBar filters={filters} setFilters={setFilters} />}
       onPrintPdf={() => void runExport('pdf')}
       onExportInteractive={() => void runExport('html')}

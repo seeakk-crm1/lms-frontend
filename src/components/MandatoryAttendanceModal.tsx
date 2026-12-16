@@ -180,20 +180,17 @@ export const MandatoryAttendanceModal: React.FC<MandatoryAttendanceModalProps> =
 
   return (
     <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 select-none" role="dialog" aria-modal="true">
-      <div className="absolute inset-0 bg-slate-950/45 backdrop-blur-2xl backdrop-saturate-150" aria-hidden />
-      <div className="absolute inset-0 bg-gradient-to-br from-emerald-400/12 via-white/8 to-sky-400/10" aria-hidden />
-      <div className="pointer-events-none absolute left-[10%] top-[12%] h-48 w-48 rounded-full bg-white/12 blur-3xl" aria-hidden />
-      <div className="pointer-events-none absolute bottom-[10%] right-[12%] h-56 w-56 rounded-full bg-emerald-300/12 blur-3xl" aria-hidden />
+      <div className="absolute inset-0 bg-emerald-950/45 lg:backdrop-blur-[3px]" aria-hidden />
 
-      <div className="relative w-full max-w-xl overflow-hidden rounded-[28px] border border-white/45 bg-white/78 shadow-[0_24px_80px_rgba(15,23,42,0.28)] backdrop-blur-2xl">
-        <div className="relative bg-emerald-600 px-8 py-6 text-white">
+      <div className="border border-white/80 bg-white/97 shadow-float rounded-surface relative w-full max-w-xl overflow-hidden">
+        <div className="ui-rail relative px-5 py-5 text-white sm:px-8 sm:py-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="rounded-2xl bg-white/10 p-3">
+              <div className="rounded-control bg-white/15 p-3">
                 {mode === 'checkout' ? <ClipboardList size={24} /> : <CheckCircle2 size={24} />}
               </div>
               <div>
-                <h2 className="text-xl font-bold tracking-wide">
+                <h2 className="text-xl font-semibold">
                   {mode === 'checkout' ? 'Daily Check-out Required' : 'Daily Check-in Required'}
                 </h2>
                 <p className="mt-1 text-xs text-emerald-100">
@@ -208,7 +205,7 @@ export const MandatoryAttendanceModal: React.FC<MandatoryAttendanceModalProps> =
                 type="button"
                 onClick={onClose}
                 aria-label="Close"
-                className="rounded-full p-2 text-white/80 hover:bg-white/20 hover:text-white transition-colors cursor-pointer"
+                className="ui-icon-btn text-white hover:bg-white/15 hover:text-white"
               >
                 <X size={20} />
               </button>
@@ -221,21 +218,21 @@ export const MandatoryAttendanceModal: React.FC<MandatoryAttendanceModalProps> =
             <TargetLockDetails lock={status.targetLock} />
           ) : (
             <div className="flex flex-col items-center p-8 text-center">
-              <div className="mb-4 rounded-full bg-rose-50 p-5 text-rose-500">
+              <div className="mb-4 rounded-full bg-rose-50 p-5 text-rose-700">
                 <ShieldAlert size={48} />
               </div>
-              <h3 className="text-lg font-bold text-gray-900">Your Account is Locked</h3>
-              <p className="mt-2 max-w-md text-sm text-gray-500">Contact your supervisor to unlock your account before continuing.</p>
+              <h3 className="text-lg font-semibold text-ink">Your Account is Locked</h3>
+              <p className="mt-2 max-w-md text-sm text-ink-faint">Contact your supervisor to unlock your account before continuing.</p>
             </div>
           )
         ) : (
-          <form onSubmit={handleSubmit} className="space-y-6 p-8">
+          <form onSubmit={handleSubmit} className="space-y-6 p-5 sm:p-8">
             {mode === 'checkin' ? (
               <>
-                <div className={`flex items-start gap-3 rounded-2xl border p-4 ${isRestricted ? 'border-amber-100 bg-amber-50 text-amber-800' : 'border-emerald-100 bg-emerald-50 text-emerald-800'}`}>
-                  {isRestricted ? <AlertTriangle size={18} className="mt-0.5 text-amber-500" /> : <Globe size={18} className="mt-0.5 text-emerald-500" />}
+                <div className={`flex items-start gap-3 rounded-surface border p-4 ${isRestricted ? 'border-amber-100 bg-amber-50 text-amber-800' : 'border-emerald-100 bg-emerald-50 text-emerald-800'}`}>
+                  {isRestricted ? <AlertTriangle size={18} className="mt-0.5 text-amber-700" /> : <Globe size={18} className="mt-0.5 text-emerald-700" />}
                   <div className="text-xs">
-                    <p className="font-bold">Attendance Apply Type: {isRestricted ? 'From Office' : 'From Anywhere'}</p>
+                    <p className="font-semibold">Attendance Apply Type: {isRestricted ? 'From Office' : 'From Anywhere'}</p>
                     <p className="mt-1 opacity-90">
                       {isRestricted
                         ? 'You must be within your assigned office branch radius to submit attendance.'
@@ -245,34 +242,34 @@ export const MandatoryAttendanceModal: React.FC<MandatoryAttendanceModalProps> =
                 </div>
 
                 {setupBlocked && (
-                  <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900">
-                    <AlertTriangle size={18} className="mt-0.5 shrink-0 text-amber-600" />
+                  <div className="flex items-start gap-3 rounded-surface border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900">
+                    <AlertTriangle size={18} className="mt-0.5 shrink-0 text-amber-700" />
                     <div>
-                      <p className="font-bold">Office location setup required</p>
+                      <p className="font-semibold">Office location setup required</p>
                       <p className="mt-1 opacity-90">{setupMessage}</p>
                     </div>
                   </div>
                 )}
 
                 {needsGps && office && (
-                  <div className="space-y-3 rounded-2xl border border-gray-100 bg-gray-50 p-4 text-xs">
+                  <div className="space-y-3 rounded-surface border border-line bg-gray-50 p-4 text-xs">
                     <p className="font-semibold text-gray-800">{office.officeName}{office.branch ? ` � ${office.branch}` : ''}</p>
                     {locating ? (
-                      <p className="flex items-center gap-2 text-gray-500">
+                      <p className="flex items-center gap-2 text-ink-faint">
                         <Loader2 className="h-3 w-3 animate-spin" /> Detecting your location...
                       </p>
                     ) : liveLocation ? (
-                      <p className={`font-bold ${withinRadius ? 'text-emerald-700' : 'text-rose-600'}`}>
+                      <p className={`font-semibold ${withinRadius ? 'text-emerald-700' : 'text-rose-700'}`}>
                         Distance: {distanceMeters != null ? `${Math.round(distanceMeters)} m` : '--'}
                       </p>
                     ) : (
-                      <p className="text-rose-600">Location not detected. Enable GPS and try again.</p>
+                      <p className="text-rose-700">Location not detected. Enable GPS and try again.</p>
                     )}
                   </div>
                 )}
 
                 <div className="space-y-2">
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-400">Attendance Type</label>
+                  <label className="ui-label block">Attendance Type</label>
                   <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                     {[
                       { value: 'PRESENT', label: 'Present' },
@@ -284,10 +281,10 @@ export const MandatoryAttendanceModal: React.FC<MandatoryAttendanceModalProps> =
                         key={item.value}
                         type="button"
                         onClick={() => setAttendanceType(item.value)}
-                        className={`rounded-xl border px-2 py-3 text-sm font-semibold transition-all ${
+                        className={`rounded-control border px-2 py-3 text-sm font-semibold transition-all ${
                           attendanceType === item.value
                             ? 'border-emerald-500 bg-emerald-50 text-emerald-700'
-                            : 'border-gray-200 text-gray-600 hover:bg-gray-50'
+                            : 'border-line text-gray-600 hover:bg-gray-50'
                         }`}
                       >
                         {item.label}
@@ -297,52 +294,52 @@ export const MandatoryAttendanceModal: React.FC<MandatoryAttendanceModalProps> =
                 </div>
               </>
             ) : (
-              <div className="rounded-2xl border border-emerald-100 bg-emerald-50 p-4 text-sm text-emerald-800">
-                <p className="font-bold">Check-in recorded</p>
+              <div className="rounded-surface border border-emerald-100 bg-emerald-50 p-4 text-sm text-emerald-800">
+                <p className="font-semibold">Check-in recorded</p>
                 <p className="mt-1">{formatAttendanceDateTime(status.record?.checkInTime)}</p>
               </div>
             )}
 
             <div className="space-y-2">
-              <label className="block text-xs font-bold uppercase tracking-wider text-gray-400">Notes</label>
+              <label className="ui-label block">Notes</label>
               <textarea
                 rows={2}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder={mode === 'checkout' ? 'Optional closing notes...' : 'Work plan or reason...'}
-                className="w-full rounded-2xl border border-gray-200 px-4 py-3 text-sm focus:outline-emerald-500"
+                className="ui-input"
               />
             </div>
 
             {mode === 'checkout' && (
               <div className="space-y-2">
-                <label className="block text-xs font-bold uppercase tracking-wider text-gray-400">Daily Work Summary</label>
+                <label className="ui-label block">Daily Work Summary</label>
                 <textarea
                   rows={4}
                   value={dailySummary}
                   onChange={(e) => setDailySummary(e.target.value)}
                   placeholder="Created 10 leads, completed 4 followups, processed 6 registrations..."
-                  className="w-full rounded-2xl border border-gray-200 px-4 py-3 text-sm focus:outline-emerald-500"
+                  className="ui-input"
                   required
                 />
               </div>
             )}
 
             <div className="space-y-2">
-              <label className="block text-xs font-bold uppercase tracking-wider text-gray-400">Attachment (optional)</label>
+              <label className="ui-label block">Attachment (optional)</label>
               <input
                 type="url"
                 value={attachmentUrl}
                 onChange={(e) => setAttachmentUrl(e.target.value)}
                 placeholder="https://..."
-                className="w-full rounded-xl border border-gray-200 px-4 py-2 text-sm focus:outline-emerald-500"
+                className="ui-input"
               />
             </div>
 
             <button
               type="submit"
               disabled={submitting || locating || setupBlocked || (mode === 'checkin' && needsGps && !withinRadius) || (mode === 'checkout' && !dailySummary.trim())}
-              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-600 py-4 text-sm font-bold text-white shadow-md hover:bg-emerald-700 disabled:opacity-50"
+              className="ui-btn ui-btn-primary w-full gap-2"
             >
               {submitting || locating ? <Loader2 className="h-4 w-4 animate-spin" /> : <MapPin className="h-4 w-4" />}
               {mode === 'checkout' ? 'Check Out & Continue' : 'Check In & Continue'}

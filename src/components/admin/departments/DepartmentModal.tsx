@@ -81,33 +81,33 @@ const DepartmentModal: React.FC<DepartmentModalProps> = ({ isOpen, onClose, depa
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="absolute inset-0 bg-gray-900/60 backdrop-blur-sm"
+            className="absolute inset-0 bg-emerald-950/45 lg:backdrop-blur-[3px]"
           />
 
           <motion.div
             initial={{ opacity: 0, scale: 0.95, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
-            className="relative w-full max-w-lg bg-white rounded-3xl shadow-2xl overflow-hidden"
+            className="border border-white/80 bg-white/97 shadow-float rounded-surface relative w-full max-w-lg overflow-hidden"
           >
             {/* Header */}
-            <div className="p-6 border-b border-gray-50 flex items-center justify-between bg-white sticky top-0 z-10">
+            <div className="p-6 border-b border-line flex items-center justify-between bg-white sticky top-0 z-10">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shadow-sm">
+                <div className="ui-icon-tile-soft w-12 h-12">
                   <Building2 className="w-6 h-6" />
                 </div>
                 <div>
-                  <h2 className="text-xl font-black text-gray-900">
+                  <h2 className="text-xl font-semibold text-ink">
                     {department ? 'Edit Department' : 'New Department'}
                   </h2>
-                  <p className="text-xs text-gray-400 font-bold uppercase tracking-widest">
+                  <p className="text-xs text-ink-faint">
                     Organization Structure
                   </p>
                 </div>
               </div>
               <button 
                 onClick={onClose} 
-                className="p-2 hover:bg-gray-100 rounded-xl transition-colors text-gray-400"
+                className="ui-icon-btn"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -116,34 +116,34 @@ const DepartmentModal: React.FC<DepartmentModalProps> = ({ isOpen, onClose, depa
             {/* Form */}
             <form onSubmit={handleSubmit(onSubmit)} className="p-6 space-y-6">
               <div className="space-y-1.5">
-                <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">
+                <label className="ui-label ml-1">
                   Department Name
                 </label>
                 <input
                   {...register('name')}
                   placeholder="e.g., Marketing, Engineering"
-                  className={`w-full px-4 py-3 bg-gray-50 border rounded-2xl focus:bg-white outline-none transition-all font-bold text-gray-900 ${
-                    errors.name ? 'border-red-300 focus:border-red-500' : 'border-gray-50 focus:border-emerald-500'
+                  className={`ui-input ${
+                    errors.name ? 'border-red-300 focus:border-red-500' : 'border-line focus:border-emerald-500'
                   }`}
                 />
                 {errors.name && (
-                  <p className="text-[10px] text-red-500 font-bold ml-1">{errors.name.message}</p>
+                  <p className="text-xs text-red-700 font-semibold ml-1">{errors.name.message}</p>
                 )}
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">
+                <label className="ui-label ml-1">
                   Description
                 </label>
                 <textarea
                   {...register('description')}
                   rows={3}
                   placeholder="Briefly describe the purpose of this group..."
-                  className="w-full px-4 py-3 bg-gray-50 border border-gray-50 rounded-2xl focus:bg-white focus:border-emerald-500 outline-none transition-all text-sm font-medium"
+                  className="ui-input"
                 />
               </div>
 
-              <div className="flex items-center gap-4 p-4 bg-emerald-50/20 rounded-2xl border border-emerald-50/50">
+              <div className="flex items-center gap-4 p-4 bg-emerald-50/20 rounded-surface border border-emerald-50/50">
                 <Controller
                   name="status"
                   control={control}
@@ -152,19 +152,19 @@ const DepartmentModal: React.FC<DepartmentModalProps> = ({ isOpen, onClose, depa
                       type="button"
                       onClick={() => field.onChange(field.value === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE')}
                       className={`w-14 h-7 rounded-full transition-all relative flex items-center px-1 shrink-0 ${
-                        field.value === 'ACTIVE' ? 'bg-emerald-500 shadow-lg shadow-emerald-500/30' : 'bg-gray-300'
+                        field.value === 'ACTIVE' ? 'bg-emerald-600' : 'bg-gray-300'
                       }`}
                     >
                       <motion.div
                         animate={{ x: field.value === 'ACTIVE' ? 28 : 0 }}
-                        className="w-5 h-5 bg-white rounded-full shadow-md shrink-0"
+                        className="w-5 h-5 bg-white rounded-full shadow-card shrink-0"
                       />
                     </button>
                   )}
                 />
                 <div className="min-w-0">
-                  <p className="text-sm font-black text-gray-900 leading-none">Access Status</p>
-                  <p className="text-[10px] text-gray-400 font-bold mt-1">Determine if active in organization</p>
+                  <p className="text-sm font-semibold text-ink leading-none">Access Status</p>
+                  <p className="text-xs text-ink-faint mt-1">Determine if active in organization</p>
                 </div>
               </div>
 
@@ -173,7 +173,7 @@ const DepartmentModal: React.FC<DepartmentModalProps> = ({ isOpen, onClose, depa
                 <button
                   type="submit"
                   disabled={isMutating}
-                  className="w-full sm:flex-1 py-3.5 bg-emerald-500 text-white rounded-2xl font-black text-sm flex items-center justify-center gap-2 shadow-xl shadow-emerald-500/20 hover:bg-emerald-600 active:scale-95 disabled:opacity-50 transition-all"
+                  className="ui-btn ui-btn-primary w-full sm:flex-1 gap-2"
                 >
                   {isMutating ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -187,7 +187,7 @@ const DepartmentModal: React.FC<DepartmentModalProps> = ({ isOpen, onClose, depa
                     <button
                         type="button"
                         onClick={() => onDelete(department.id, department.name)}
-                        className="w-full sm:w-auto p-3.5 bg-red-50 text-red-500 rounded-2xl font-black text-sm flex items-center justify-center gap-2 hover:bg-red-100 active:scale-95 transition-all"
+                        className="ui-icon-btn text-red-700 hover:bg-red-50 hover:text-red-700 sm:w-auto gap-2"
                     >
                         <Trash2 className="w-4 h-4" />
                     </button>

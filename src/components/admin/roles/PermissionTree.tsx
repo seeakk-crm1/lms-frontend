@@ -206,15 +206,15 @@ const PermissionTree: React.FC<PermissionTreeProps> = ({ selectedPermissions, on
   return (
     <div className="flex flex-col h-full space-y-4">
       {/* Top Search & Controls Bar - Clean Professional Light Theme */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-50/80 p-3 rounded-2xl border border-slate-200/80 shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-gray-50/80 p-3 rounded-surface border border-gray-200/80">
         <div className="relative flex-1 min-w-[220px]">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-faint" />
           <input
             type="text"
             placeholder="Search permissions by name or keyword..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 placeholder-slate-400 outline-none focus:border-emerald-500 focus:ring-3 focus:ring-emerald-500/10 transition-all shadow-xs"
+            className="ui-input pl-10"
           />
         </div>
 
@@ -222,25 +222,25 @@ const PermissionTree: React.FC<PermissionTreeProps> = ({ selectedPermissions, on
           <button
             type="button"
             onClick={handleExpandAll}
-            className="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 active:scale-95"
+            className="ui-btn ui-btn-secondary h-8 min-h-8 px-3 gap-1.5"
             title="Expand all sections"
           >
-            <Maximize2 className="w-3.5 h-3.5 text-slate-500" />
+            <Maximize2 className="w-3.5 h-3.5 text-ink-faint" />
             Expand All
           </button>
           <button
             type="button"
             onClick={handleCollapseAll}
-            className="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 active:scale-95"
+            className="ui-btn ui-btn-secondary h-8 min-h-8 px-3 gap-1.5"
             title="Collapse all sections"
           >
-            <Minimize2 className="w-3.5 h-3.5 text-slate-500" />
+            <Minimize2 className="w-3.5 h-3.5 text-ink-faint" />
             Collapse All
           </button>
           <button
             type="button"
             onClick={() => onChange(permissions.map((p) => p.key))}
-            className="px-3 py-1.5 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-emerald-500/20 active:scale-95 flex items-center gap-1.5"
+            className="ui-btn ui-btn-primary h-8 min-h-8 px-3 gap-1.5"
           >
             <CheckSquare className="w-3.5 h-3.5" />
             Select All
@@ -248,7 +248,7 @@ const PermissionTree: React.FC<PermissionTreeProps> = ({ selectedPermissions, on
           <button
             type="button"
             onClick={() => onChange([])}
-            className="px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 rounded-xl text-xs font-bold transition-all active:scale-95 flex items-center gap-1.5"
+            className="ui-btn border-red-200 bg-red-50 text-red-700 hover:bg-red-100 h-8 min-h-8 px-3 gap-1.5"
           >
             <Square className="w-3.5 h-3.5" />
             Clear All
@@ -259,7 +259,7 @@ const PermissionTree: React.FC<PermissionTreeProps> = ({ selectedPermissions, on
       {/* Expandable Permission Group Sections */}
       <div className="flex-1 overflow-y-auto pr-1 space-y-4 max-h-[540px] scrollbar-thin">
         {filteredModules.length === 0 ? (
-          <div className="p-10 text-center text-xs font-semibold text-slate-400 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
+          <div className="p-10 text-center text-xs font-medium text-ink-faint bg-gray-50 rounded-surface border border-dashed border-gray-200">
             No permission modules matching "{searchTerm}".
           </div>
         ) : (
@@ -270,14 +270,14 @@ const PermissionTree: React.FC<PermissionTreeProps> = ({ selectedPermissions, on
             return (
               <div
                 key={mod.id}
-                className="border border-slate-200/90 rounded-2xl overflow-hidden bg-white shadow-xs"
+                className="ui-surface ui-solid overflow-hidden"
               >
                 {/* Level 1: Expandable Section Header */}
                 <div
                   className={`px-4 py-3 flex items-center justify-between cursor-pointer transition-colors border-b select-none ${
                     modStats.selected > 0
                       ? 'bg-emerald-50/70 border-emerald-100'
-                      : 'bg-slate-50/90 border-slate-100 hover:bg-slate-100/60'
+                      : 'bg-gray-50/90 border-gray-100 hover:bg-gray-100/60'
                   }`}
                   onClick={() =>
                     setExpandedModules((prev) => ({ ...prev, [mod.id]: !isModExpanded }))
@@ -289,25 +289,25 @@ const PermissionTree: React.FC<PermissionTreeProps> = ({ selectedPermissions, on
                         e.stopPropagation();
                         handleToggleModule(mod, !modStats.isAll);
                       }}
-                      className={`w-4 h-4 rounded-md border flex items-center justify-center transition-all ${
+                      className={`w-4 h-4 rounded-control border flex items-center justify-center transition-all ${
                         modStats.isAll
-                          ? 'bg-emerald-500 border-emerald-500 text-white shadow-xs'
+                          ? 'bg-emerald-700 border-emerald-700 text-white'
                           : modStats.isSome
-                            ? 'bg-emerald-100 border-emerald-500 text-emerald-600'
-                            : 'bg-white border-slate-300 hover:border-emerald-500'
+                            ? 'bg-emerald-100 border-emerald-500 text-emerald-700'
+                            : 'bg-white border-gray-300 hover:border-emerald-500'
                       }`}
                     >
                       {modStats.isAll && <Check className="w-3 h-3" strokeWidth={3} />}
                       {modStats.isSome && !modStats.isAll && <Minus className="w-3 h-3" strokeWidth={3} />}
                     </div>
-                    <span className="text-xs font-black text-slate-800 tracking-wide uppercase">
+                    <span className="text-xs font-semibold text-gray-800">
                       {mod.name}
                     </span>
                     <span
-                      className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                      className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
                         modStats.selected > 0
                           ? 'bg-emerald-100 text-emerald-700'
-                          : 'bg-slate-200/70 text-slate-600'
+                          : 'bg-gray-200/70 text-gray-600'
                       }`}
                     >
                       {modStats.selected} / {modStats.total}
@@ -316,9 +316,9 @@ const PermissionTree: React.FC<PermissionTreeProps> = ({ selectedPermissions, on
 
                   <div className="flex items-center gap-2">
                     {isModExpanded ? (
-                      <ChevronDown className="w-4 h-4 text-slate-500" />
+                      <ChevronDown className="w-4 h-4 text-ink-faint" />
                     ) : (
-                      <ChevronRight className="w-4 h-4 text-slate-500" />
+                      <ChevronRight className="w-4 h-4 text-ink-faint" />
                     )}
                   </div>
                 </div>
@@ -331,7 +331,7 @@ const PermissionTree: React.FC<PermissionTreeProps> = ({ selectedPermissions, on
                       animate={{ height: 'auto', opacity: 1 }}
                       exit={{ height: 0, opacity: 0 }}
                       transition={{ duration: 0.2 }}
-                      className="p-3.5 space-y-3 bg-slate-50/40"
+                      className="p-3.5 space-y-3 bg-gray-50/40"
                     >
                       {mod.submodules.map((sub) => {
                         const subStats = getSubmoduleStats(sub);
@@ -340,14 +340,14 @@ const PermissionTree: React.FC<PermissionTreeProps> = ({ selectedPermissions, on
                         return (
                           <div
                             key={sub.id}
-                            className="border border-slate-200/70 rounded-xl overflow-hidden bg-white shadow-2xs"
+                            className="ui-surface ui-solid overflow-hidden"
                           >
                             {/* Submodule Bar Header */}
                             <div
                               className={`px-3.5 py-2.5 flex items-center justify-between cursor-pointer transition-colors border-b select-none ${
                                 subStats.selected > 0
                                   ? 'bg-emerald-50/40 border-emerald-100/60'
-                                  : 'bg-slate-50/60 border-slate-100 hover:bg-slate-100/40'
+                                  : 'bg-gray-50/60 border-gray-100 hover:bg-gray-100/40'
                               }`}
                               onClick={() =>
                                 setExpandedSubmodules((prev) => ({
@@ -364,10 +364,10 @@ const PermissionTree: React.FC<PermissionTreeProps> = ({ selectedPermissions, on
                                   }}
                                   className={`w-3.5 h-3.5 rounded border flex items-center justify-center transition-all ${
                                     subStats.isAll
-                                      ? 'bg-emerald-500 border-emerald-500 text-white'
+                                      ? 'bg-emerald-700 border-emerald-700 text-white'
                                       : subStats.isSome
-                                        ? 'bg-emerald-100 border-emerald-500 text-emerald-600'
-                                        : 'bg-white border-slate-300 hover:border-emerald-500'
+                                        ? 'bg-emerald-100 border-emerald-500 text-emerald-700'
+                                        : 'bg-white border-gray-300 hover:border-emerald-500'
                                   }`}
                                 >
                                   {subStats.isAll && <Check className="w-2.5 h-2.5" strokeWidth={3} />}
@@ -375,18 +375,18 @@ const PermissionTree: React.FC<PermissionTreeProps> = ({ selectedPermissions, on
                                     <Minus className="w-2.5 h-2.5" strokeWidth={3} />
                                   )}
                                 </div>
-                                <span className="text-[11px] font-bold text-slate-800">
+                                <span className="text-xs font-semibold text-gray-800">
                                   {sub.name}
                                 </span>
-                                <span className="text-[10px] font-medium text-slate-400">
+                                <span className="text-xs font-medium text-ink-faint">
                                   ({subStats.selected} / {subStats.total})
                                 </span>
                               </div>
 
                               {isSubExpanded ? (
-                                <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+                                <ChevronDown className="w-3.5 h-3.5 text-ink-faint" />
                               ) : (
-                                <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
+                                <ChevronRight className="w-3.5 h-3.5 text-ink-faint" />
                               )}
                             </div>
 
@@ -397,7 +397,7 @@ const PermissionTree: React.FC<PermissionTreeProps> = ({ selectedPermissions, on
                                   initial={{ height: 0, opacity: 0 }}
                                   animate={{ height: 'auto', opacity: 1 }}
                                   exit={{ height: 0, opacity: 0 }}
-                                  className="p-3 border-t border-slate-100 bg-white"
+                                  className="p-3 border-t border-gray-100 bg-white"
                                 >
                                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
                                     {sub.actions.map((act) => {
@@ -407,31 +407,31 @@ const PermissionTree: React.FC<PermissionTreeProps> = ({ selectedPermissions, on
                                         <div
                                           key={act.key}
                                           onClick={() => handleToggleAction(act.key, sub.actions)}
-                                          className={`p-2.5 rounded-xl border flex items-start gap-2.5 cursor-pointer transition-all ${
+                                          className={`p-2.5 rounded-control border flex items-start gap-2.5 cursor-pointer transition-all ${
                                             isChecked
-                                              ? 'bg-emerald-50/80 border-emerald-200 text-emerald-950 shadow-2xs ring-1 ring-emerald-500/20'
-                                              : 'bg-white border-slate-200/80 hover:border-emerald-300 hover:bg-slate-50/60'
+                                              ? 'bg-emerald-50/80 border-emerald-200 text-emerald-950 ring-1 ring-emerald-500/30'
+                                              : 'bg-white border-gray-200/80 hover:border-emerald-300 hover:bg-gray-50/60'
                                           }`}
                                         >
                                           <div
-                                            className={`mt-0.5 w-4 h-4 rounded-md border flex items-center justify-center transition-all shrink-0 ${
+                                            className={`mt-0.5 w-4 h-4 rounded-control border flex items-center justify-center transition-all shrink-0 ${
                                               isChecked
-                                                ? 'bg-emerald-500 border-emerald-500 text-white shadow-2xs'
-                                                : 'bg-white border-slate-300'
+                                                ? 'bg-emerald-700 border-emerald-700 text-white'
+                                                : 'bg-white border-gray-300'
                                             }`}
                                           >
                                             {isChecked && <Check className="w-3 h-3" strokeWidth={3} />}
                                           </div>
                                           <div className="min-w-0 flex-1">
                                             <div
-                                              className={`text-xs font-bold leading-tight ${
-                                                isChecked ? 'text-emerald-800' : 'text-slate-800'
+                                              className={`text-xs font-semibold leading-tight ${
+                                                isChecked ? 'text-emerald-800' : 'text-gray-800'
                                               }`}
                                             >
                                               {act.actionName}
                                             </div>
                                             <div
-                                              className="text-[10px] text-slate-500 font-medium truncate mt-0.5"
+                                              className="text-xs text-ink-faint font-medium truncate mt-0.5"
                                               title={act.description}
                                             >
                                               {act.description}

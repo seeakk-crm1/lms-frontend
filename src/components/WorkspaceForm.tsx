@@ -12,8 +12,8 @@ interface InputWrapperProps {
 
 const InputWrapper: React.FC<InputWrapperProps> = ({ label, icon: Icon, children }) => (
     <div className="mb-5">
-        <label className="flex items-center gap-1.5 text-sm font-bold text-gray-700 mb-2">
-            {Icon && <Icon size={16} className="text-gray-400" />}
+        <label className="ui-label flex items-center gap-1.5 mb-2">
+            {Icon && <Icon size={16} className="text-ink-faint" />}
             {label}
         </label>
         {children}
@@ -70,8 +70,8 @@ const WorkspaceForm: React.FC<WorkspaceFormProps> = ({ formData, handleChange, s
                 <BrandLogo alt="Seeakk" className="flex-shrink-0" />
             </div>
 
-            <h1 className="text-2xl font-black text-gray-900 mb-2">Configure Your Workspace</h1>
-            <p className="text-gray-500 text-sm mb-8 font-medium">Tailor your Seeakk experience by providing a few details about your team.</p>
+            <h1 className="ui-page-title mb-2">Configure Your Workspace</h1>
+            <p className="text-ink-faint text-sm mb-8 font-medium">Tailor your Seeakk experience by providing a few details about your team.</p>
 
             <form onSubmit={handleSubmit} className="w-full max-w-[460px]">
                 <InputWrapper label="Company Name" icon={Building2}>
@@ -81,7 +81,7 @@ const WorkspaceForm: React.FC<WorkspaceFormProps> = ({ formData, handleChange, s
                         value={formData.companyName}
                         onChange={handleChange}
                         placeholder="e.g. Acme Corporation"
-                        className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 text-gray-900 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all placeholder:text-gray-400 font-medium"
+                        className="ui-input"
                         required
                     />
                 </InputWrapper>
@@ -92,13 +92,13 @@ const WorkspaceForm: React.FC<WorkspaceFormProps> = ({ formData, handleChange, s
                             type="file"
                             accept="image/*"
                             onChange={handleLogoSelect}
-                            className="block w-full text-xs font-medium text-gray-600 file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-3 file:py-2 file:font-bold file:text-emerald-700 hover:file:bg-emerald-100"
+                            className="block w-full text-xs font-medium text-gray-600 file:mr-3 file:rounded-control file:border-0 file:bg-emerald-50 file:px-3 file:py-2 file:font-semibold file:text-emerald-700 hover:file:bg-emerald-100"
                         />
                         {formData.logoUrl ? (
                             <button
                                 type="button"
                                 onClick={() => setFormData(prev => ({ ...prev, logoUrl: '' }))}
-                                className="h-8 w-8 rounded-lg border border-gray-200 text-gray-500 hover:bg-gray-50 inline-flex items-center justify-center"
+                                className="ui-icon-btn"
                                 title="Remove logo"
                             >
                                 <X size={14} />
@@ -106,11 +106,11 @@ const WorkspaceForm: React.FC<WorkspaceFormProps> = ({ formData, handleChange, s
                         ) : null}
                     </div>
                     {formData.logoUrl ? (
-                        <div className="mt-2 h-14 w-14 overflow-hidden rounded-xl border border-gray-200 bg-white">
+                        <div className="ui-surface ui-solid mt-2 h-14 w-14 overflow-hidden">
                             <img src={formData.logoUrl} alt="Company logo preview" className="h-full w-full object-contain" />
                         </div>
                     ) : (
-                        <p className="mt-1 text-[11px] font-semibold text-gray-400">Optional. PNG/JPG/WebP up to 1MB.</p>
+                        <p className="mt-1 text-xs text-ink-faint">Optional. PNG/JPG/WebP up to 1MB.</p>
                     )}
                 </InputWrapper>
 
@@ -119,7 +119,7 @@ const WorkspaceForm: React.FC<WorkspaceFormProps> = ({ formData, handleChange, s
                         name="employeeCount"
                         value={formData.employeeCount}
                         onChange={handleChange}
-                        className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 text-gray-900 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 outline-none transition-all appearance-none font-medium"
+                        className="ui-input appearance-none"
                         required
                     >
                         <option value="" disabled>How many people are in your team?</option>
@@ -176,7 +176,7 @@ const WorkspaceForm: React.FC<WorkspaceFormProps> = ({ formData, handleChange, s
                                 min="1"
                                 value={formData.requestedUsers}
                                 onChange={handleChange}
-                                className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 text-gray-900 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all font-medium"
+                                className="ui-input"
                                 required
                             />
                         </InputWrapper>
@@ -189,7 +189,7 @@ const WorkspaceForm: React.FC<WorkspaceFormProps> = ({ formData, handleChange, s
                                 min="1"
                                 value={formData.requestedMonths}
                                 onChange={handleChange}
-                                className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 text-gray-900 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all font-medium"
+                                className="ui-input"
                                 required
                             />
                         </InputWrapper>
@@ -197,15 +197,15 @@ const WorkspaceForm: React.FC<WorkspaceFormProps> = ({ formData, handleChange, s
                 </div>
 
                 {/* Live Price Calculation Summary */}
-                <div className="mb-4 bg-emerald-50 border border-emerald-100 rounded-xl p-4 flex items-start gap-3 shadow-sm">
-                    <Calculator className="text-emerald-500 mt-0.5 flex-shrink-0" size={18} />
+                <div className="mb-4 bg-emerald-50 border border-emerald-100 rounded-control p-4 flex items-start gap-3">
+                    <Calculator className="text-emerald-700 mt-0.5 flex-shrink-0" size={18} />
                     <div>
-                        <h4 className="text-sm font-bold text-gray-900 mb-1">Subscription Summary</h4>
+                        <h4 className="text-sm font-semibold text-ink mb-1">Subscription Summary</h4>
                         <div className="text-xs text-gray-600 font-medium space-y-1">
                             <p>
                                 {formData.requestedUsers} Users × {formData.requestedMonths} Months × {lists?.billing?.currency === 'INR' ? '₹' : (lists?.billing?.currency || '')}{lists?.billing?.pricePerUserPerMonth || 499}
                             </p>
-                            <p className="text-emerald-700 font-bold text-sm mt-1">
+                            <p className="text-emerald-700 font-semibold text-sm mt-1">
                                 Total: {lists?.billing?.currency === 'INR' ? '₹' : (lists?.billing?.currency || '')}{(formData.requestedUsers || 1) * (formData.requestedMonths || 1) * (lists?.billing?.pricePerUserPerMonth || 499)}
                             </p>
                         </div>
@@ -213,7 +213,7 @@ const WorkspaceForm: React.FC<WorkspaceFormProps> = ({ formData, handleChange, s
                 </div>
 
                 {/* Special Checkbox inside a bordered box */}
-                <div className="mt-8 border-2 border-emerald-100 rounded-xl p-1 relative flex items-center bg-white shadow-sm overflow-hidden">
+                <div className="ui-surface ui-solid mt-8 border-2 p-1 relative flex items-center overflow-hidden">
                     <label className="flex items-center gap-3 py-3 px-4 flex-1 cursor-pointer group">
                         <div className="relative flex items-center">
                             <input
@@ -221,23 +221,23 @@ const WorkspaceForm: React.FC<WorkspaceFormProps> = ({ formData, handleChange, s
                                 name="loadSampleData"
                                 checked={formData.loadSampleData}
                                 onChange={handleChange}
-                                className="w-5 h-5 appearance-none rounded border-2 border-emerald-500 checked:bg-emerald-500 checked:border-emerald-500 transition-colors cursor-pointer"
+                                className="h-4 w-4 cursor-pointer accent-emerald-700"
                             />
                             <CheckCircle2 className={`absolute pointer-events-none w-4 h-4 text-white left-0.5 opacity-0 ${formData.loadSampleData ? 'opacity-100' : ''}`} />
                         </div>
-                        <span className="text-sm font-bold text-gray-700 group-hover:text-emerald-700 transition-colors">Load sample data for exploration</span>
+                        <span className="text-sm font-semibold text-gray-700 group-hover:text-emerald-700 transition-colors">Load sample data for exploration</span>
                     </label>
 
                     <button
                         type="submit"
                         disabled={loading}
-                        className="bg-emerald-500 hover:bg-emerald-600 disabled:bg-emerald-300 text-white font-bold py-3.5 px-6 rounded-lg text-sm transition-colors flex items-center gap-2 relative shadow-lg shadow-emerald-500/20"
+                        className="ui-btn ui-btn-primary gap-2 relative"
                     >
                         {loading ? <Loader2 size={16} className="animate-spin" /> : 'Get Started'}
                         {!loading && <ChevronRight size={16} />}
 
                         {/* Decorator icon hanging off edge from screenshot */}
-                        <div className="absolute -right-3 -top-3 w-8 h-8 rounded-full bg-indigo-500 flex items-center justify-center text-white border-2 border-white shadow-sm rotate-12">
+                        <div className="absolute -right-3 -top-3 w-8 h-8 rounded-full bg-indigo-500 flex items-center justify-center text-white border-2 border-white rotate-12">
                             <Sparkles size={14} />
                         </div>
                     </button>

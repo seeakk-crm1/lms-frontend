@@ -138,7 +138,7 @@ const CallPerformanceSummarySection: React.FC<CallPerformanceSummarySectionProps
                 onClick={() => handleExport('pdf')}
                 className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-gray-700 hover:bg-emerald-50 hover:text-emerald-700 transition cursor-pointer"
               >
-                <span className="flex h-5 w-5 items-center justify-center rounded bg-rose-100 text-rose-600 font-extrabold text-[9px]">PDF</span>
+                <span className="flex h-5 w-5 items-center justify-center rounded bg-rose-100 text-rose-700 font-extrabold text-[9px]">PDF</span>
                 <span>PDF Report</span>
               </button>
               <button

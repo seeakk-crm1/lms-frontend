@@ -52,7 +52,7 @@ body:has(.app-shell, .glass-page) {
     --color-gray-100: #ebf2ec;
     --color-gray-200: #dce6de;
     --color-gray-300: #c5d2c8;
-    --color-gray-500: #57635b;
+    --color-gray-500: #4d5951;
     --color-gray-600: #47524a;
     --color-emerald-50: #f3f8f4;
     --color-emerald-100: #e4efe6;
@@ -65,6 +65,107 @@ body:has(.app-shell, .glass-page) {
     --color-emerald-800: #1d5e2d;
     --color-emerald-900: #164a23;
     --color-emerald-950: #0c2a14;
+    /* Second colours that tell states apart, at the depth and strength of the greens. */
+    --color-teal-50: oklch(0.972 0.012 178);
+    --color-teal-100: oklch(0.942 0.024 178);
+    --color-teal-200: oklch(0.89 0.045 178);
+    --color-teal-300: oklch(0.81 0.068 178);
+    --color-teal-400: oklch(0.68 0.088 178);
+    --color-teal-500: oklch(0.57 0.095 178);
+    --color-teal-600: oklch(0.48 0.09 178);
+    --color-teal-700: oklch(0.415 0.08 178);
+    --color-teal-800: oklch(0.36 0.068 178);
+    --color-teal-900: oklch(0.31 0.055 178);
+    --color-teal-950: oklch(0.24 0.04 178);
+    --color-cyan-50: oklch(0.972 0.012 205);
+    --color-cyan-100: oklch(0.942 0.024 205);
+    --color-cyan-200: oklch(0.89 0.045 205);
+    --color-cyan-300: oklch(0.81 0.068 205);
+    --color-cyan-400: oklch(0.68 0.088 205);
+    --color-cyan-500: oklch(0.57 0.095 205);
+    --color-cyan-600: oklch(0.48 0.09 205);
+    --color-cyan-700: oklch(0.415 0.08 205);
+    --color-cyan-800: oklch(0.36 0.068 205);
+    --color-cyan-900: oklch(0.31 0.055 205);
+    --color-cyan-950: oklch(0.24 0.04 205);
+    --color-sky-50: oklch(0.972 0.012 220);
+    --color-sky-100: oklch(0.942 0.024 220);
+    --color-sky-200: oklch(0.89 0.045 220);
+    --color-sky-300: oklch(0.81 0.068 220);
+    --color-sky-400: oklch(0.68 0.088 220);
+    --color-sky-500: oklch(0.57 0.095 220);
+    --color-sky-600: oklch(0.48 0.09 220);
+    --color-sky-700: oklch(0.415 0.08 220);
+    --color-sky-800: oklch(0.36 0.068 220);
+    --color-sky-900: oklch(0.31 0.055 220);
+    --color-sky-950: oklch(0.24 0.04 220);
+    --color-blue-50: oklch(0.972 0.012 238);
+    --color-blue-100: oklch(0.942 0.024 238);
+    --color-blue-200: oklch(0.89 0.045 238);
+    --color-blue-300: oklch(0.81 0.068 238);
+    --color-blue-400: oklch(0.68 0.088 238);
+    --color-blue-500: oklch(0.57 0.095 238);
+    --color-blue-600: oklch(0.48 0.09 238);
+    --color-blue-700: oklch(0.415 0.08 238);
+    --color-blue-800: oklch(0.36 0.068 238);
+    --color-blue-900: oklch(0.31 0.055 238);
+    --color-blue-950: oklch(0.24 0.04 238);
+    --color-indigo-50: oklch(0.972 0.012 268);
+    --color-indigo-100: oklch(0.942 0.024 268);
+    --color-indigo-200: oklch(0.89 0.045 268);
+    --color-indigo-300: oklch(0.81 0.068 268);
+    --color-indigo-400: oklch(0.68 0.088 268);
+    --color-indigo-500: oklch(0.57 0.095 268);
+    --color-indigo-600: oklch(0.48 0.09 268);
+    --color-indigo-700: oklch(0.415 0.08 268);
+    --color-indigo-800: oklch(0.36 0.068 268);
+    --color-indigo-900: oklch(0.31 0.055 268);
+    --color-indigo-950: oklch(0.24 0.04 268);
+    --color-violet-50: oklch(0.972 0.012 295);
+    --color-violet-100: oklch(0.942 0.024 295);
+    --color-violet-200: oklch(0.89 0.045 295);
+    --color-violet-300: oklch(0.81 0.068 295);
+    --color-violet-400: oklch(0.68 0.088 295);
+    --color-violet-500: oklch(0.57 0.095 295);
+    --color-violet-600: oklch(0.48 0.09 295);
+    --color-violet-700: oklch(0.415 0.08 295);
+    --color-violet-800: oklch(0.36 0.068 295);
+    --color-violet-900: oklch(0.31 0.055 295);
+    --color-violet-950: oklch(0.24 0.04 295);
+    --color-purple-50: oklch(0.972 0.012 312);
+    --color-purple-100: oklch(0.942 0.024 312);
+    --color-purple-200: oklch(0.89 0.045 312);
+    --color-purple-300: oklch(0.81 0.068 312);
+    --color-purple-400: oklch(0.68 0.088 312);
+    --color-purple-500: oklch(0.57 0.095 312);
+    --color-purple-600: oklch(0.48 0.09 312);
+    --color-purple-700: oklch(0.415 0.08 312);
+    --color-purple-800: oklch(0.36 0.068 312);
+    --color-purple-900: oklch(0.31 0.055 312);
+    --color-purple-950: oklch(0.24 0.04 312);
+    --color-pink-50: oklch(0.972 0.012 350);
+    --color-pink-100: oklch(0.942 0.024 350);
+    --color-pink-200: oklch(0.89 0.045 350);
+    --color-pink-300: oklch(0.81 0.068 350);
+    --color-pink-400: oklch(0.68 0.088 350);
+    --color-pink-500: oklch(0.57 0.095 350);
+    --color-pink-600: oklch(0.48 0.09 350);
+    --color-pink-700: oklch(0.415 0.08 350);
+    --color-pink-800: oklch(0.36 0.068 350);
+    --color-pink-900: oklch(0.31 0.055 350);
+    --color-pink-950: oklch(0.24 0.04 350);
+    /* Only Sheets uses slate: its dark theme is a very deep logo green. */
+    --color-slate-50: #f5f9f5;
+    --color-slate-100: #ebf2ec;
+    --color-slate-200: #dce6de;
+    --color-slate-300: #c5d2c8;
+    --color-slate-400: #9db0a2;
+    --color-slate-500: #6b7d70;
+    --color-slate-600: #47524a;
+    --color-slate-700: #2f4a38;
+    --color-slate-800: #1d3526;
+    --color-slate-900: #13271b;
+    --color-slate-950: #0c1c12;
 }
 
 /* Light mint with soft blobs of the two logo greens. Painted once, behind everything. */
@@ -226,6 +327,11 @@ body:has(.app-shell, .glass-page) {
 
 @utility ui-chip {
     @apply inline-flex max-w-full items-center gap-1.5 rounded-full align-middle border border-line bg-white/80 px-2 py-0.5 text-xs font-medium text-gray-700;
+}
+
+/* A code from the server ("ACTIVE") in sentence case; the text itself stays as it is. */
+@utility ui-code {
+    @apply inline-block lowercase first-letter:uppercase;
 }
 
 /* Initials or photo of a person. */

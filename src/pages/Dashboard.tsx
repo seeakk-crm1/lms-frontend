@@ -687,7 +687,7 @@ const Dashboard: React.FC<DashboardProps> = ({ mode = 'operations' }) => {
                                         animate={{ opacity: 1 }}
                                         exit={{ opacity: 0 }}
                                         onClick={() => setDeletingPipelineConfirm(null)}
-                                        className="absolute inset-0 bg-gray-900/60"
+                                        className="absolute inset-0 bg-emerald-950/50"
                                     />
 
                                     <motion.div

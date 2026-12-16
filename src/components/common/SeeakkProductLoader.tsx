@@ -55,7 +55,7 @@ const SeeakkProductLoader: React.FC<SeeakkProductLoaderProps> = ({
         <motion.div
           animate={{ scale: [1, 1.25, 1], opacity: [0.3, 0.6, 0.3] }}
           transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-          className="absolute inset-0 rounded-full bg-gradient-to-r from-emerald-400/30 via-teal-400/20 to-emerald-500/30 blur-2xl"
+          className="absolute inset-0 rounded-full bg-gradient-to-r from-emerald-400/30 via-accent/25 to-emerald-500/30 blur-2xl"
         />
 
         {/* Outer Expanding Radar Wave 1 */}
@@ -69,7 +69,7 @@ const SeeakkProductLoader: React.FC<SeeakkProductLoaderProps> = ({
         <motion.div
           animate={{ scale: [0.8, 1.4], opacity: [0.8, 0] }}
           transition={{ duration: 2.4, repeat: Infinity, ease: 'easeOut', delay: 1.2 }}
-          className="absolute inset-0 rounded-full border-2 border-teal-400/60"
+          className="absolute inset-0 rounded-full border-2 border-accent/60"
         />
 
         {/* Rotating Radar Line Sweep */}
@@ -87,17 +87,17 @@ const SeeakkProductLoader: React.FC<SeeakkProductLoaderProps> = ({
           transition={{ duration: 7, repeat: Infinity, ease: 'linear' }}
           className="absolute inset-0 rounded-full flex items-center justify-center"
         >
-          <div className="absolute top-1 left-4 w-3 h-3 rounded-full bg-teal-500 shadow-lg shadow-teal-500/60 flex items-center justify-center">
+          <div className="absolute top-1 left-4 w-3 h-3 rounded-full bg-accent shadow-sm flex items-center justify-center">
             <div className="w-1 h-1 rounded-full bg-white" />
           </div>
-          <div className="absolute bottom-2 right-4 w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-lg shadow-emerald-500/60" />
+          <div className="absolute bottom-2 right-4 w-2.5 h-2.5 rounded-full bg-emerald-600 shadow-sm" />
         </motion.div>
 
         {/* Central Core Circle (3D Glass Bullseye) */}
         <motion.div
           animate={{ scale: [0.96, 1.04, 0.96] }}
           transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut' }}
-          className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-br from-emerald-500 via-emerald-600 to-teal-700 p-0.5 shadow-xl shadow-emerald-600/30 flex items-center justify-center z-10"
+          className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-br from-[#55993a] via-emerald-700 to-emerald-800 p-0.5 shadow-lg flex items-center justify-center z-10"
         >
           <div className="w-full h-full rounded-full bg-white p-2 flex items-center justify-center shadow-inner">
             <div className="w-full h-full rounded-full bg-emerald-50 border-2 border-emerald-200 flex items-center justify-center relative overflow-hidden">
@@ -127,16 +127,16 @@ const SeeakkProductLoader: React.FC<SeeakkProductLoaderProps> = ({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.35 }}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-50/90 border border-emerald-200/90 text-emerald-800 text-xs sm:text-sm font-bold shadow-sm"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-50/90 border border-emerald-200/90 text-emerald-800 text-xs sm:text-sm font-medium shadow-sm"
           >
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
             <span>{message || currentStatus.text}</span>
           </motion.div>
         </AnimatePresence>
       </div>
 
       {/* Bottom Sub-indicator */}
-      <p className="mt-3 text-[11px] font-semibold text-slate-400 tracking-wider uppercase">
+      <p className="mt-3 text-xs font-medium text-gray-500">
         Lead Performance Dynamics • Seeakk Platform
       </p>
     </div>

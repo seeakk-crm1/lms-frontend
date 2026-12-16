@@ -85,7 +85,7 @@ const RowActions: React.FC<{
                   item.onClick();
                 }}
                 className={`flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-bold transition-colors ${
-                  item.destructive ? 'text-rose-600 hover:bg-rose-50' : 'text-gray-700 hover:bg-gray-50'
+                  item.destructive ? 'text-rose-700 hover:bg-rose-50' : 'text-gray-700 hover:bg-gray-50'
                 }`}
               >
                 <item.icon className="h-4 w-4" />

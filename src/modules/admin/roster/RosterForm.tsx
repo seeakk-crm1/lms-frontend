@@ -103,26 +103,26 @@ const RosterForm: React.FC<Props> = ({ user, defaultEntry, canDepartmentAssign, 
   return (
     <form onSubmit={handleSubmit((values) => onSubmit(values))} className="space-y-5">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-        <div className="p-3 rounded-xl border border-gray-100 bg-gray-50">
-          <p className="text-[10px] uppercase tracking-widest text-gray-400 font-black">User Name</p>
-          <p className="text-sm font-black text-gray-900 mt-1">{user.name}</p>
+        <div className="p-3 rounded-control border border-line bg-gray-50">
+          <p className="text-xs text-ink-faint">User Name</p>
+          <p className="text-sm font-semibold text-ink mt-1">{user.name}</p>
         </div>
-        <div className="p-3 rounded-xl border border-gray-100 bg-gray-50">
-          <p className="text-[10px] uppercase tracking-widest text-gray-400 font-black">Department</p>
-          <p className="text-sm font-black text-gray-900 mt-1">{user.department || 'Unassigned'}</p>
+        <div className="p-3 rounded-control border border-line bg-gray-50">
+          <p className="text-xs text-ink-faint">Department</p>
+          <p className="text-sm font-semibold text-ink mt-1">{user.department || 'Unassigned'}</p>
         </div>
-        <div className="p-3 rounded-xl border border-gray-100 bg-gray-50">
-          <p className="text-[10px] uppercase tracking-widest text-gray-400 font-black">Supervisor</p>
-          <p className="text-sm font-black text-gray-900 mt-1">{user.supervisor || 'N/A'}</p>
+        <div className="p-3 rounded-control border border-line bg-gray-50">
+          <p className="text-xs text-ink-faint">Supervisor</p>
+          <p className="text-sm font-semibold text-ink mt-1">{user.supervisor || 'N/A'}</p>
         </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <label className="text-[10px] uppercase tracking-widest text-gray-400 font-black">Roster Type</label>
+          <label className="ui-label">Roster Type</label>
           <select
             {...register('rosterType')}
-            className="w-full mt-1 px-3 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+            className="ui-input mt-1"
           >
             <option value="HOLIDAY">Holiday</option>
             <option value="WEEKLY_OFF">Weekly Off</option>
@@ -132,95 +132,95 @@ const RosterForm: React.FC<Props> = ({ user, defaultEntry, canDepartmentAssign, 
         </div>
 
         <div>
-          <label className="text-[10px] uppercase tracking-widest text-gray-400 font-black">Roster Name</label>
+          <label className="ui-label">Roster Name</label>
           <input
             {...register('name')}
-            className="w-full mt-1 px-3 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+            className="ui-input mt-1"
             placeholder="e.g. Public Holiday"
           />
-          {errors.name && <p className="text-[10px] text-red-500 font-bold mt-1">{errors.name.message}</p>}
+          {errors.name && <p className="text-xs text-red-700 font-semibold mt-1">{errors.name.message}</p>}
         </div>
       </div>
 
       {rosterType === 'SHIFT' ? (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
-            <label className="text-[10px] uppercase tracking-widest text-gray-400 font-black">Shift Session</label>
+            <label className="ui-label">Shift Session</label>
             <select
               {...register('shiftSession')}
-              className="w-full mt-1 px-3 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+              className="ui-input mt-1"
             >
               <option value="">Select session</option>
               <option value="DAY">Day Shift</option>
               <option value="NIGHT">Night Shift</option>
             </select>
-            {errors.shiftSession ? <p className="text-[10px] text-red-500 font-bold mt-1">{errors.shiftSession.message}</p> : null}
+            {errors.shiftSession ? <p className="text-xs text-red-700 font-semibold mt-1">{errors.shiftSession.message}</p> : null}
           </div>
           <div>
-            <label className="text-[10px] uppercase tracking-widest text-gray-400 font-black">Shift Start Time</label>
+            <label className="ui-label">Shift Start Time</label>
             <input
               type="time"
               {...register('shiftStartTime')}
-              className="w-full mt-1 px-3 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+              className="ui-input mt-1"
             />
-            {errors.shiftStartTime ? <p className="text-[10px] text-red-500 font-bold mt-1">{errors.shiftStartTime.message}</p> : null}
+            {errors.shiftStartTime ? <p className="text-xs text-red-700 font-semibold mt-1">{errors.shiftStartTime.message}</p> : null}
           </div>
           <div>
-            <label className="text-[10px] uppercase tracking-widest text-gray-400 font-black">Shift End Time</label>
+            <label className="ui-label">Shift End Time</label>
             <input
               type="time"
               {...register('shiftEndTime')}
-              className="w-full mt-1 px-3 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+              className="ui-input mt-1"
             />
-            {errors.shiftEndTime ? <p className="text-[10px] text-red-500 font-bold mt-1">{errors.shiftEndTime.message}</p> : null}
+            {errors.shiftEndTime ? <p className="text-xs text-red-700 font-semibold mt-1">{errors.shiftEndTime.message}</p> : null}
           </div>
         </div>
       ) : null}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <label className="text-[10px] uppercase tracking-widest text-gray-400 font-black">
+          <label className="ui-label">
             {rosterType === 'HOLIDAY' ? 'Date' : 'Start Date'}
           </label>
           <input
             type="date"
             {...register('startDate')}
-            className="w-full mt-1 px-3 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+            className="ui-input mt-1"
           />
-          {errors.startDate && <p className="text-[10px] text-red-500 font-bold mt-1">{errors.startDate.message}</p>}
+          {errors.startDate && <p className="text-xs text-red-700 font-semibold mt-1">{errors.startDate.message}</p>}
         </div>
 
         {rosterType !== 'HOLIDAY' ? (
           <div>
-            <label className="text-[10px] uppercase tracking-widest text-gray-400 font-black">End Date</label>
+            <label className="ui-label">End Date</label>
             <input
               type="date"
               {...register('endDate')}
-              className="w-full mt-1 px-3 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+              className="ui-input mt-1"
             />
-            {errors.endDate && <p className="text-[10px] text-red-500 font-bold mt-1">{errors.endDate.message}</p>}
+            {errors.endDate && <p className="text-xs text-red-700 font-semibold mt-1">{errors.endDate.message}</p>}
           </div>
         ) : (
-          <div className="p-3 rounded-xl border border-emerald-100 bg-emerald-50/40 mt-6 md:mt-0">
-            <p className="text-[11px] text-emerald-700 font-bold">Holiday uses a single date.</p>
+          <div className="p-3 rounded-control border border-emerald-100 bg-emerald-50/40 mt-6 md:mt-0">
+            <p className="text-xs text-emerald-700 font-semibold">Holiday uses a single date.</p>
           </div>
         )}
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <label className="text-[10px] uppercase tracking-widest text-gray-400 font-black">Assign Scope</label>
+          <label className="ui-label">Assign Scope</label>
           <Controller
             name="assignScope"
             control={control}
             render={({ field }) => (
-              <div className="mt-1 flex p-1 rounded-xl border border-gray-200 bg-gray-50">
+              <div className="mt-1 flex rounded-full border border-white/80 bg-emerald-900/8 p-0.5">
                 <button
                   type="button"
                   onClick={() => field.onChange('SINGLE')}
                   disabled={isEditMode}
-                  className={`flex-1 py-2 text-xs font-black rounded-lg ${
-                    field.value === 'SINGLE' ? 'bg-white text-emerald-600 shadow-sm' : 'text-gray-500'
+                  className={`flex-1 cursor-pointer py-2 text-sm font-medium rounded-full ${
+                    field.value === 'SINGLE' ? 'bg-white text-emerald-800 shadow-sm' : 'text-ink-soft'
                   } ${isEditMode ? 'opacity-60 cursor-not-allowed' : ''}`}
                 >
                   Single
@@ -229,8 +229,8 @@ const RosterForm: React.FC<Props> = ({ user, defaultEntry, canDepartmentAssign, 
                   type="button"
                   onClick={() => field.onChange('DEPARTMENT')}
                   disabled={isEditMode || !canDepartmentAssign}
-                  className={`flex-1 py-2 text-xs font-black rounded-lg ${
-                    field.value === 'DEPARTMENT' ? 'bg-white text-emerald-600 shadow-sm' : 'text-gray-500'
+                  className={`flex-1 cursor-pointer py-2 text-sm font-medium rounded-full ${
+                    field.value === 'DEPARTMENT' ? 'bg-white text-emerald-800 shadow-sm' : 'text-ink-soft'
                   } ${isEditMode || !canDepartmentAssign ? 'opacity-60 cursor-not-allowed' : ''}`}
                 >
                   Department
@@ -239,22 +239,22 @@ const RosterForm: React.FC<Props> = ({ user, defaultEntry, canDepartmentAssign, 
             )}
           />
           {!canDepartmentAssign && !isEditMode ? (
-            <p className="text-[10px] text-amber-600 font-bold mt-1">Select a department filter to enable department scope.</p>
+            <p className="text-xs text-amber-700 font-semibold mt-1">Select a department filter to enable department scope.</p>
           ) : null}
         </div>
 
         <div>
-          <label className="text-[10px] uppercase tracking-widest text-gray-400 font-black">Status</label>
+          <label className="ui-label">Status</label>
           <Controller
             name="status"
             control={control}
             render={({ field }) => (
-              <div className="mt-1 flex p-1 rounded-xl border border-gray-200 bg-gray-50">
+              <div className="mt-1 flex rounded-full border border-white/80 bg-emerald-900/8 p-0.5">
                 <button
                   type="button"
                   onClick={() => field.onChange('ACTIVE')}
-                  className={`flex-1 py-2 text-xs font-black rounded-lg ${
-                    field.value === 'ACTIVE' ? 'bg-white text-emerald-600 shadow-sm' : 'text-gray-500'
+                  className={`flex-1 cursor-pointer py-2 text-sm font-medium rounded-full ${
+                    field.value === 'ACTIVE' ? 'bg-white text-emerald-800 shadow-sm' : 'text-ink-soft'
                   }`}
                 >
                   Active
@@ -262,8 +262,8 @@ const RosterForm: React.FC<Props> = ({ user, defaultEntry, canDepartmentAssign, 
                 <button
                   type="button"
                   onClick={() => field.onChange('INACTIVE')}
-                  className={`flex-1 py-2 text-xs font-black rounded-lg ${
-                    field.value === 'INACTIVE' ? 'bg-white text-amber-600 shadow-sm' : 'text-gray-500'
+                  className={`flex-1 cursor-pointer py-2 text-sm font-medium rounded-full ${
+                    field.value === 'INACTIVE' ? 'bg-white text-amber-800 shadow-sm' : 'text-ink-soft'
                   }`}
                 >
                   Inactive
@@ -278,14 +278,14 @@ const RosterForm: React.FC<Props> = ({ user, defaultEntry, canDepartmentAssign, 
         <button
           type="button"
           onClick={onCancel}
-          className="w-full sm:flex-1 py-3 rounded-xl border border-gray-200 text-sm font-black text-gray-500 hover:bg-gray-50"
+          className="ui-btn ui-btn-secondary w-full sm:flex-1"
         >
           Cancel
         </button>
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full sm:flex-1 py-3 rounded-xl bg-emerald-500 text-white text-sm font-black hover:bg-emerald-600 inline-flex items-center justify-center gap-2 disabled:opacity-70"
+          className="ui-btn ui-btn-primary w-full sm:flex-1 gap-2"
         >
           {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
           {isEditMode ? 'Update Roster Entry' : 'Create Roster Entry'}

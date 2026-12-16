@@ -106,7 +106,7 @@ const FollowUpList: React.FC<Props> = ({
                         item.status === 'COMPLETED' ? 'bg-accent-soft text-emerald-800' : 'bg-amber-50 text-amber-700'
                       }`}
                     >
-                      {item.status}
+                      <span className="ui-code">{item.status?.replace(/_/g, ' ')}</span>
                     </span>
                   </td>
                   <td className="px-5 py-4" onClick={(e) => e.stopPropagation()}>
@@ -160,7 +160,7 @@ const FollowUpList: React.FC<Props> = ({
                     item.status === 'COMPLETED' ? 'bg-accent-soft text-emerald-800' : 'bg-amber-50 text-amber-700'
                   }`}
                 >
-                  {item.status}
+                  <span className="ui-code">{item.status?.replace(/_/g, ' ')}</span>
                 </span>
               </div>
               <div className="flex items-center justify-between gap-2 text-xs text-ink-faint">

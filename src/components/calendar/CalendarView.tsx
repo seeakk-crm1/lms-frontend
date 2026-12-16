@@ -9,6 +9,7 @@ import {
   type FollowUpView,
 } from '../../types/followup.types';
 import CalendarDetailsModal from './CalendarDetailsModal';
+import { stageTone } from '../../utils/stageTone';
 
 type SummaryDay = {
   date: string;
@@ -134,7 +135,7 @@ const CalendarView: React.FC<Props> = ({
                   className={`flex min-h-24 min-w-0 flex-col rounded-control border p-1 sm:min-h-36 sm:p-2 transition-colors ${
                     isCurrentMonth
                       ? 'border-accent/15 bg-canvas hover:border-accent/50 hover:bg-white'
-                      : 'border-transparent bg-canvas opacity-60'
+                      : 'border-transparent bg-canvas opacity-85'
                   }`}
                 >
                   <div className="mb-1 flex items-center justify-between">
@@ -151,7 +152,7 @@ const CalendarView: React.FC<Props> = ({
                     {showFollowUps
                       ? data?.stageFollowUps?.map((sf) => {
                           const isOverdueChip = (sf.overdueHistoryCount ?? sf.overdueExtendedCount ?? 0) > 0;
-                          const chipColor = isOverdueChip ? '#dc2626' : sf.color;
+                          const chipColor = isOverdueChip ? '#dc2626' : stageTone(sf.color);
 
                           return (
                             <button
@@ -189,7 +190,7 @@ const CalendarView: React.FC<Props> = ({
                             }
                             className="flex w-full cursor-pointer items-center gap-1.5 rounded-md border border-line bg-white px-1.5 py-1 text-left text-xs text-gray-700 transition-colors hover:bg-accent-faint"
                             >
-                              <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: st.color }} aria-hidden="true" />
+                              <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: stageTone(st.color) }} aria-hidden="true" />
                               <span className="min-w-0 flex-1 truncate max-sm:sr-only">
                                 {calendarStageLabel(st)} Created - {st.count}
                               </span>
@@ -205,7 +206,7 @@ const CalendarView: React.FC<Props> = ({
                             }
                             className="flex w-full cursor-pointer items-center gap-1.5 rounded-md border border-line bg-white px-1.5 py-1 text-left text-xs text-gray-700 transition-colors hover:bg-accent-faint"
                             >
-                              <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: st.color }} aria-hidden="true" />
+                              <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: stageTone(st.color) }} aria-hidden="true" />
                               <span className="min-w-0 flex-1 truncate max-sm:sr-only">
                                 {calendarStageLabel(st)} Created - {st.count}
                               </span>

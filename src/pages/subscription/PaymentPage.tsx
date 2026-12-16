@@ -155,42 +155,42 @@ const PaymentPage: React.FC = () => {
   if (!paymentRequest) {
     if (mode === 'RENEWAL_SETUP') {
       return (
-        <div className="min-h-screen flex items-center justify-center bg-slate-50 py-12 px-4 sm:px-6 lg:px-8 font-sans">
+        <div className="glass-page ui-backdrop min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 font-sans">
           <motion.div 
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-200 max-w-md w-full p-8"
+            className="border border-white/80 bg-white/97 shadow-float rounded-3xl overflow-hidden max-w-md w-full p-6 sm:p-8"
           >
             <div className="text-center mb-8">
-              <h1 className="text-2xl font-extrabold text-slate-900">Renew Subscription</h1>
-              <p className="mt-2 text-slate-600">Your current access has expired or requires payment.</p>
+              <h1 className="ui-page-title">Renew Subscription</h1>
+              <p className="mt-2 text-gray-600">Your current access has expired or requires payment.</p>
               {workspace?.approvedUserLimit ? (
-                <p className="mt-2 text-sm text-amber-600 font-medium">Previous Limit: {workspace.approvedUserLimit} Users</p>
+                <p className="mt-2 text-sm text-amber-700 font-medium">Previous Limit: {workspace.approvedUserLimit} Users</p>
               ) : null}
             </div>
 
             <div className="space-y-6">
               <div>
-                <label className="block text-sm font-semibold text-slate-700 mb-2">Number of Users</label>
+                <label className="ui-label block mb-2">Number of Users</label>
                 <div className="flex items-center space-x-4">
-                  <button onClick={() => setUsers(Math.max(workspace?.approvedUserLimit || 1, users - 1))} className="p-3 rounded-lg bg-slate-100 hover:bg-slate-200 transition-colors text-slate-700 font-bold w-12 h-12 flex items-center justify-center">-</button>
-                  <div className="flex-1 text-center font-bold text-2xl text-slate-800">{users}</div>
-                  <button onClick={() => setUsers(users + 1)} className="p-3 rounded-lg bg-slate-100 hover:bg-slate-200 transition-colors text-slate-700 font-bold w-12 h-12 flex items-center justify-center">+</button>
+                  <button onClick={() => setUsers(Math.max(workspace?.approvedUserLimit || 1, users - 1))} className="ui-btn ui-btn-secondary h-12 w-12 p-0 text-lg">-</button>
+                  <div className="flex-1 text-center font-semibold text-2xl text-gray-800">{users}</div>
+                  <button onClick={() => setUsers(users + 1)} className="ui-btn ui-btn-secondary h-12 w-12 p-0 text-lg">+</button>
                 </div>
               </div>
 
               <div>
-                <label className="block text-sm font-semibold text-slate-700 mb-2">Number of Months</label>
+                <label className="ui-label block mb-2">Number of Months</label>
                 <div className="flex items-center space-x-4">
-                  <button onClick={() => setMonths(Math.max(1, months - 1))} className="p-3 rounded-lg bg-slate-100 hover:bg-slate-200 transition-colors text-slate-700 font-bold w-12 h-12 flex items-center justify-center">-</button>
-                  <div className="flex-1 text-center font-bold text-2xl text-slate-800">{months}</div>
-                  <button onClick={() => setMonths(months + 1)} className="p-3 rounded-lg bg-slate-100 hover:bg-slate-200 transition-colors text-slate-700 font-bold w-12 h-12 flex items-center justify-center">+</button>
+                  <button onClick={() => setMonths(Math.max(1, months - 1))} className="ui-btn ui-btn-secondary h-12 w-12 p-0 text-lg">-</button>
+                  <div className="flex-1 text-center font-semibold text-2xl text-gray-800">{months}</div>
+                  <button onClick={() => setMonths(months + 1)} className="ui-btn ui-btn-secondary h-12 w-12 p-0 text-lg">+</button>
                 </div>
               </div>
 
               <button
                 onClick={handleCreateRenewal}
-                className="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-4 px-8 rounded-xl shadow-lg transition-all flex items-center justify-center"
+                className="ui-btn ui-btn-primary w-full"
               >
                 Proceed to Payment
               </button>
@@ -201,11 +201,11 @@ const PaymentPage: React.FC = () => {
     }
 
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
-        <div className="bg-white p-8 rounded-xl shadow-md text-center max-w-md w-full">
-          <AlertCircle className="w-12 h-12 text-red-500 mx-auto mb-4" />
-          <h2 className="text-xl font-bold text-slate-800">No Payment Request Found</h2>
-          <p className="text-slate-600 mt-2">Please contact support or set up your workspace billing first.</p>
+      <div className="glass-page ui-backdrop min-h-screen flex items-center justify-center p-4">
+        <div className="ui-surface p-8 text-center max-w-md w-full">
+          <AlertCircle className="w-12 h-12 text-red-700 mx-auto mb-4" />
+          <h2 className="text-xl font-semibold text-gray-800">No Payment Request Found</h2>
+          <p className="text-gray-600 mt-2">Please contact support or set up your workspace billing first.</p>
         </div>
       </div>
     );
@@ -218,11 +218,11 @@ const PaymentPage: React.FC = () => {
     : '';
 
   return (
-    <div className="min-h-screen bg-slate-50 py-12 px-4 sm:px-6 lg:px-8 font-sans">
+    <div className="glass-page ui-backdrop min-h-screen py-8 sm:py-12 px-4 sm:px-6 lg:px-8 font-sans">
       <div className="max-w-5xl mx-auto">
         <div className="text-center mb-10">
-          <h1 className="text-3xl font-extrabold text-slate-900">Workspace Subscription Payment</h1>
-          <p className="mt-3 text-lg text-slate-600">Please complete your payment to activate your account.</p>
+          <h1 className="ui-page-title">Workspace Subscription Payment</h1>
+          <p className="mt-2 text-sm text-gray-600">Please complete your payment to activate your account.</p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
@@ -231,12 +231,12 @@ const PaymentPage: React.FC = () => {
           <motion.div 
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
-            className="bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-200"
+            className="ui-surface ui-solid overflow-hidden"
           >
-            <div className="bg-emerald-500 p-6 text-white text-center relative overflow-hidden">
-              <div className="absolute top-0 right-0 -mt-4 -mr-4 w-24 h-24 bg-emerald-400 rounded-full opacity-50 blur-2xl"></div>
-              <h2 className="text-2xl font-bold mb-1">Amount Due</h2>
-              <div className="flex items-center justify-center text-4xl font-extrabold tracking-tight">
+            <div className="ui-rail p-6 text-white text-center relative overflow-hidden">
+              <div className="absolute top-0 right-0 -mt-4 -mr-4 w-24 h-24 bg-accent/40 rounded-full blur-2xl"></div>
+              <h2 className="text-base font-medium text-emerald-50 mb-1">Amount Due</h2>
+              <div className="flex items-center justify-center text-4xl font-bold tracking-tight">
                 <IndianRupee className="w-8 h-8 mr-1" />
                 {paymentRequest.calculatedAmount.toLocaleString()}
               </div>
@@ -248,29 +248,29 @@ const PaymentPage: React.FC = () => {
             <div className="p-8 flex flex-col items-center">
               {hasValidUpi ? (
                 <>
-                  <div className="bg-white p-4 rounded-xl shadow-inner border-2 border-slate-100 mb-6 relative group">
+                  <div className="rounded-surface border border-line bg-white p-4 mb-6 relative group">
                     <QRCodeSVG value={upiString} size={220} level="H" includeMargin={true} />
                   </div>
                   
-                  <p className="text-sm font-medium text-slate-500 mb-6 uppercase tracking-wider">Scan with any UPI App (GPay, PhonePe, Paytm)</p>
+                  <p className="text-sm font-medium text-ink-faint mb-6">Scan with any UPI App (GPay, PhonePe, Paytm)</p>
                   
                   <div className="w-full space-y-4">
-                    <div className="flex items-center justify-between p-3 bg-slate-50 rounded-lg border border-slate-100">
+                    <div className="flex items-center justify-between ui-tile p-3">
                       <div className="overflow-hidden">
-                        <p className="text-xs text-slate-500 uppercase font-semibold">UPI ID</p>
-                        <p className="font-medium text-slate-800 truncate">{settings?.upiId}</p>
+                        <p className="text-xs text-ink-faint">UPI ID</p>
+                        <p className="font-medium text-gray-800 truncate">{settings?.upiId}</p>
                       </div>
-                      <button onClick={() => copyToClipboard(settings?.upiId || '', 'UPI ID')} className="p-2 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-md transition-colors">
+                      <button onClick={() => copyToClipboard(settings?.upiId || '', 'UPI ID')} className="ui-icon-btn">
                         <Copy className="w-5 h-5" />
                       </button>
                     </div>
                     
-                    <div className="flex items-center justify-between p-3 bg-slate-50 rounded-lg border border-slate-100">
+                    <div className="flex items-center justify-between ui-tile p-3">
                       <div className="overflow-hidden">
-                        <p className="text-xs text-slate-500 uppercase font-semibold">Reference ID (Required)</p>
-                        <p className="font-mono font-medium text-slate-800 truncate">{paymentRequest.paymentReference}</p>
+                        <p className="text-xs text-ink-faint">Reference ID (Required)</p>
+                        <p className="font-mono font-medium text-gray-800 truncate">{paymentRequest.paymentReference}</p>
                       </div>
-                      <button onClick={() => copyToClipboard(paymentRequest.paymentReference, 'Reference ID')} className="p-2 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-md transition-colors">
+                      <button onClick={() => copyToClipboard(paymentRequest.paymentReference, 'Reference ID')} className="ui-icon-btn">
                         <Copy className="w-5 h-5" />
                       </button>
                     </div>
@@ -278,19 +278,19 @@ const PaymentPage: React.FC = () => {
                 </>
               ) : (
                 <div className="w-full">
-                  <div className="p-6 bg-amber-50 border border-amber-200 rounded-xl text-center mb-6 w-full">
-                    <AlertCircle className="w-8 h-8 text-amber-500 mx-auto mb-2" />
-                    <h3 className="font-bold text-amber-900 text-sm">Payment Receiving Account Not Configured</h3>
+                  <div className="p-6 bg-amber-50 border border-amber-200 rounded-control text-center mb-6 w-full">
+                    <AlertCircle className="w-8 h-8 text-amber-700 mx-auto mb-2" />
+                    <h3 className="font-semibold text-amber-900 text-sm">Payment Receiving Account Not Configured</h3>
                     <p className="text-xs text-amber-700 mt-1">Payment receiving account is not configured. Please contact SEEAKK support.</p>
                   </div>
 
                   <div className="w-full space-y-4">
-                    <div className="flex items-center justify-between p-3 bg-slate-50 rounded-lg border border-slate-100">
+                    <div className="flex items-center justify-between ui-tile p-3">
                       <div className="overflow-hidden">
-                        <p className="text-xs text-slate-500 uppercase font-semibold">Reference ID</p>
-                        <p className="font-mono font-medium text-slate-800 truncate">{paymentRequest.paymentReference}</p>
+                        <p className="text-xs text-ink-faint">Reference ID</p>
+                        <p className="font-mono font-medium text-gray-800 truncate">{paymentRequest.paymentReference}</p>
                       </div>
-                      <button onClick={() => copyToClipboard(paymentRequest.paymentReference, 'Reference ID')} className="p-2 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-md transition-colors">
+                      <button onClick={() => copyToClipboard(paymentRequest.paymentReference, 'Reference ID')} className="ui-icon-btn">
                         <Copy className="w-5 h-5" />
                       </button>
                     </div>
@@ -304,14 +304,14 @@ const PaymentPage: React.FC = () => {
           <motion.div 
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
-            className="bg-white rounded-2xl shadow-xl p-8 border border-slate-200"
+            className="ui-surface ui-solid p-6 sm:p-8"
           >
-            <h2 className="text-2xl font-bold text-slate-800 mb-6">Submit Payment Details</h2>
+            <h2 className="ui-section-title mb-6">Submit Payment Details</h2>
             
             <form onSubmit={handleSubmit} className="space-y-6">
               <div>
-                <label className="block text-sm font-semibold text-slate-700 mb-2">
-                  UTR / Transaction ID <span className="text-red-500">*</span>
+                <label className="ui-label block mb-2">
+                  UTR / Transaction ID <span className="text-red-700">*</span>
                 </label>
                 <input
                   type="text"
@@ -319,14 +319,14 @@ const PaymentPage: React.FC = () => {
                   value={utrNumber}
                   onChange={(e) => setUtrNumber(e.target.value)}
                   placeholder="e.g. 123456789012"
-                  className="w-full px-4 py-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all text-slate-800 bg-slate-50 font-mono"
+                  className="ui-input font-mono"
                 />
-                <p className="mt-1 text-xs text-slate-500">12-digit reference number from your bank or UPI app.</p>
+                <p className="mt-1 text-xs text-ink-faint">12-digit reference number from your bank or UPI app.</p>
               </div>
 
               <div>
-                <label className="block text-sm font-semibold text-slate-700 mb-2">
-                  Payment Date <span className="text-red-500">*</span>
+                <label className="ui-label block mb-2">
+                  Payment Date <span className="text-red-700">*</span>
                 </label>
                 <input
                   type="date"
@@ -334,19 +334,19 @@ const PaymentPage: React.FC = () => {
                   max={format(new Date(), 'yyyy-MM-dd')}
                   value={paymentDate}
                   onChange={(e) => setPaymentDate(e.target.value)}
-                  className="w-full px-4 py-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all text-slate-800 bg-slate-50"
+                  className="ui-input"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-semibold text-slate-700 mb-2">
-                  Upload Payment Screenshot <span className="text-red-500">*</span>
+                <label className="ui-label block mb-2">
+                  Upload Payment Screenshot <span className="text-red-700">*</span>
                 </label>
                 
                 <div 
                   onClick={() => fileInputRef.current?.click()}
-                  className={`border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-all ${
-                    file ? 'border-emerald-500 bg-emerald-50' : 'border-slate-300 bg-slate-50 hover:bg-slate-100 hover:border-slate-400'
+                  className={`border-2 border-dashed rounded-control p-6 text-center cursor-pointer transition-all ${
+                    file ? 'border-emerald-500 bg-emerald-50' : 'border-gray-300 bg-white/70 hover:bg-emerald-50 hover:border-emerald-400'
                   }`}
                 >
                   <input 
@@ -359,22 +359,22 @@ const PaymentPage: React.FC = () => {
                   
                   {file ? (
                     <div className="flex flex-col items-center">
-                      <CheckCircle2 className="w-10 h-10 text-emerald-500 mb-2" />
+                      <CheckCircle2 className="w-10 h-10 text-emerald-700 mb-2" />
                       <p className="text-sm font-medium text-emerald-800 truncate max-w-full">{file.name}</p>
-                      <p className="text-xs text-emerald-600 mt-1">{(file.size / 1024 / 1024).toFixed(2)} MB</p>
+                      <p className="text-xs text-emerald-700 mt-1">{(file.size / 1024 / 1024).toFixed(2)} MB</p>
                     </div>
                   ) : (
                     <div className="flex flex-col items-center">
-                      <Upload className="w-10 h-10 text-slate-400 mb-2" />
-                      <p className="text-sm font-medium text-slate-700">Click to upload screenshot</p>
-                      <p className="text-xs text-slate-500 mt-1">PNG, JPG, PDF up to 5MB</p>
+                      <Upload className="w-10 h-10 text-ink-faint mb-2" />
+                      <p className="text-sm font-medium text-gray-700">Click to upload screenshot</p>
+                      <p className="text-xs text-ink-faint mt-1">PNG, JPG, PDF up to 5MB</p>
                     </div>
                   )}
                 </div>
               </div>
 
               <div>
-                <label className="block text-sm font-semibold text-slate-700 mb-2">
+                <label className="ui-label block mb-2">
                   Remarks (Optional)
                 </label>
                 <textarea
@@ -382,7 +382,7 @@ const PaymentPage: React.FC = () => {
                   onChange={(e) => setRemarks(e.target.value)}
                   rows={2}
                   placeholder="Any additional information..."
-                  className="w-full px-4 py-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all text-slate-800 bg-slate-50 resize-none"
+                  className="ui-input resize-none"
                 />
               </div>
 
@@ -390,7 +390,7 @@ const PaymentPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={submitting || !hasValidUpi || !utrNumber || !file}
-                  className="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-4 px-8 rounded-xl shadow-lg transition-all flex items-center justify-center disabled:opacity-70 disabled:cursor-not-allowed group"
+                  className="ui-btn ui-btn-primary w-full"
                 >
                   {submitting ? (
                     <><Loader2 className="w-5 h-5 mr-2 animate-spin" /> Submitting...</>

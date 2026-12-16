@@ -163,7 +163,7 @@ const MandatoryOverdueFollowUpGate: React.FC<Props> = ({ children }) => {
 
       {blocked && !actionModalOpen && !isEditingFromFollowup ? (
         <>
-          <div style={{ zIndex: OVERLAY_Z_INDEX.MANDATORY_GATE }} className="fixed inset-0 bg-gray-900/60" />
+          <div style={{ zIndex: OVERLAY_Z_INDEX.MANDATORY_GATE }} className="fixed inset-0 bg-emerald-950/50" />
           {typeof document !== 'undefined'
             ? createPortal(
                 <div style={{ zIndex: OVERLAY_Z_INDEX.MANDATORY_GATE + 1 }} className="fixed inset-0 flex items-center justify-center p-4">

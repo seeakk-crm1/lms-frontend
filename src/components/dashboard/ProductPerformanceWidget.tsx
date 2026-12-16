@@ -90,7 +90,7 @@ export default function ProductPerformanceWidget() {
     return (
       <div className="rounded-surface border border-rose-100 bg-rose-50/50 p-6 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="h-10 w-10 rounded-surface bg-rose-100 text-rose-600 flex items-center justify-center font-medium">
+          <div className="h-10 w-10 rounded-surface bg-rose-100 text-rose-700 flex items-center justify-center font-medium">
             !
           </div>
           <div>
@@ -249,7 +249,7 @@ export default function ProductPerformanceWidget() {
 
       {/* Interactive Product Side Panel / Slide-Over Modal */}
       {selectedProduct && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/40 transition-opacity animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-50 flex justify-end bg-emerald-950/50 transition-opacity animate-in fade-in duration-200">
           <div className="w-full max-w-2xl bg-white h-full shadow-float overflow-y-auto flex flex-col animate-in slide-in-from-right duration-300">
             {/* Header */}
             <div className="sticky top-0 z-10 bg-white border-b border-line p-6 flex items-center justify-between">

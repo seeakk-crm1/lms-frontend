@@ -60,7 +60,7 @@ const FollowupReportsPage: React.FC = () => {
     <ReportPageShell
       title="Followup Reports"
       description="All follow-ups, scheduled dates, notes, completion notes, extension history, and status."
-      icon={<PhoneCall className="text-emerald-600" size={20} />}
+      icon={<PhoneCall className="text-emerald-700" size={20} />}
       filters={<ReportFiltersBar filters={filters} setFilters={setFilters} />}
       onExportCsv={handleExport}
     >

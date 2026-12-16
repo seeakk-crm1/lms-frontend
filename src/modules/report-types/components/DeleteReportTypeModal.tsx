@@ -37,11 +37,11 @@ const DeleteReportTypeModal: React.FC<DeleteReportTypeModalProps> = ({
         >
           <div className="flex items-start justify-between gap-4 border-b border-gray-100 px-4 py-4 sm:px-6 sm:py-5">
             <div className="flex min-w-0 items-start gap-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-rose-50 text-rose-600">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-rose-50 text-rose-700">
                 <AlertTriangle className="h-5 w-5" />
               </div>
               <div className="min-w-0">
-                <div className="mb-2 inline-flex rounded-full bg-rose-50 px-3 py-1 text-[10px] font-black uppercase tracking-[0.24em] text-rose-600">
+                <div className="mb-2 inline-flex rounded-full bg-rose-50 px-3 py-1 text-[10px] font-black uppercase tracking-[0.24em] text-rose-700">
                   Delete Report Type
                 </div>
                 <h2 className="text-xl font-black tracking-tight text-gray-900 sm:text-2xl">Delete this report type?</h2>

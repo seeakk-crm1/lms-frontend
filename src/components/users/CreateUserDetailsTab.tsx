@@ -42,17 +42,17 @@ const CreateUserDetailsTab: React.FC<CreateUserDetailsTabProps> = ({
   return (
     <div className="space-y-6">
       {detailsTabErrorCount > 0 ? (
-        <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3">
-          <p className="text-sm font-black text-rose-700">Please review the highlighted fields before continuing.</p>
-          <p className="mt-1 text-xs font-semibold text-rose-600">
+        <div className="rounded-surface border border-rose-200 bg-rose-50 px-4 py-3">
+          <p className="text-sm font-semibold text-rose-700">Please review the highlighted fields before continuing.</p>
+          <p className="mt-1 text-xs font-semibold text-rose-700">
             We have marked the inputs that need attention and moved you to the right section automatically.
           </p>
         </div>
       ) : null}
 
-      <section className="rounded-3xl border border-gray-100 bg-white p-5 shadow-sm">
+      <section className="ui-surface p-5">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-          <div className="relative h-28 w-28 shrink-0 rounded-full border-4 border-white bg-gray-50 shadow-md overflow-hidden flex items-center justify-center text-4xl font-bold text-gray-400">
+          <div className="relative h-28 w-28 shrink-0 rounded-full border-4 border-white bg-gray-50 shadow-card overflow-hidden flex items-center justify-center text-4xl font-medium text-ink-faint">
             {profileImagePreviewUrl || getImageUrl(watch('profileImageUrl')) ? (
               <img
                 src={profileImagePreviewUrl || getImageUrl(watch('profileImageUrl'))}
@@ -64,8 +64,8 @@ const CreateUserDetailsTab: React.FC<CreateUserDetailsTabProps> = ({
             )}
           </div>
           <div className="min-w-0 flex-1">
-            <h3 className="text-lg font-black text-gray-900">Profile Image</h3>
-            <p className="mt-1 text-sm font-semibold text-gray-500">
+            <h3 className="text-lg font-semibold text-ink">Profile Image</h3>
+            <p className="mt-1 text-sm text-ink-faint">
               JPG, PNG, or WEBP up to 20 MB. Images are optimized automatically.
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
@@ -80,7 +80,7 @@ const CreateUserDetailsTab: React.FC<CreateUserDetailsTabProps> = ({
                 type="button"
                 onClick={() => profileImageInputRef.current?.click()}
                 disabled={isProfileImageSaving}
-                className="inline-flex items-center gap-2 rounded-2xl bg-emerald-500 px-4 py-2 text-xs font-black uppercase tracking-wider text-white shadow-lg shadow-emerald-500/20 transition-all hover:bg-emerald-600 disabled:cursor-wait disabled:opacity-60"
+                className="ui-btn ui-btn-primary gap-2"
               >
                 <span className="h-4 w-4 flex items-center justify-center">
                   <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"></path><path d="M12 12v9"></path><path d="m16 16-4-4-4 4"></path></svg>
@@ -92,7 +92,7 @@ const CreateUserDetailsTab: React.FC<CreateUserDetailsTabProps> = ({
                   type="button"
                   onClick={handleRemoveProfileImage}
                   disabled={isProfileImageSaving}
-                  className="inline-flex items-center gap-2 rounded-2xl border border-rose-100 bg-rose-50 px-4 py-2 text-xs font-black uppercase tracking-wider text-rose-600 transition-all hover:bg-rose-100 disabled:cursor-wait disabled:opacity-60"
+                  className="ui-btn border-red-200 bg-red-50 text-red-700 hover:bg-red-100 gap-2"
                 >
                   <span className="h-4 w-4 flex items-center justify-center">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
@@ -107,7 +107,7 @@ const CreateUserDetailsTab: React.FC<CreateUserDetailsTabProps> = ({
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="space-y-1.5">
-          <label className="text-xs font-bold text-gray-500 uppercase tracking-wider">Full Name</label>
+          <label className="ui-label">Full Name</label>
           <input
             {...register('name', {
               required: 'Enter the user’s full name.',
@@ -124,7 +124,7 @@ const CreateUserDetailsTab: React.FC<CreateUserDetailsTabProps> = ({
           {renderFieldError(errors.name?.message)}
         </div>
         <div className="space-y-1.5">
-          <label className="text-xs font-bold text-gray-500 uppercase tracking-wider">Username</label>
+          <label className="ui-label">Username</label>
           <input
             {...register('username', {
               validate: (value) => {
@@ -140,7 +140,7 @@ const CreateUserDetailsTab: React.FC<CreateUserDetailsTabProps> = ({
             placeholder="johndoe123"
           />
           {!errors.username ? (
-            <p className="text-[11px] text-gray-400 font-semibold">Optional. Helpful when the team signs in with short handles.</p>
+            <p className="text-xs text-ink-faint">Optional. Helpful when the team signs in with short handles.</p>
           ) : null}
           {renderFieldError(errors.username?.message)}
         </div>
@@ -148,7 +148,7 @@ const CreateUserDetailsTab: React.FC<CreateUserDetailsTabProps> = ({
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="space-y-1.5">
-          <label className="text-xs font-bold text-gray-500 uppercase tracking-wider">Email Address</label>
+          <label className="ui-label">Email Address</label>
           <input
             {...register('email', {
               required: 'Enter a work email address.',
@@ -164,13 +164,13 @@ const CreateUserDetailsTab: React.FC<CreateUserDetailsTabProps> = ({
           />
           {renderFieldError(errors.email?.message)}
           {!selectedUserId && !errors.email ? (
-            <p className="text-[11px] text-gray-400 font-semibold">
+            <p className="text-xs text-ink-faint">
               An invitation email will be sent so the user can set their own password.
             </p>
           ) : null}
         </div>
         <div className="space-y-1.5">
-          <label className="text-xs font-bold text-gray-500 uppercase tracking-wider">Phone</label>
+          <label className="ui-label">Phone</label>
           <Controller
             name="phone"
             control={control}
@@ -189,7 +189,7 @@ const CreateUserDetailsTab: React.FC<CreateUserDetailsTabProps> = ({
                   error={Boolean(errors.phone)}
                 />
                 {!errors.phone ? (
-                  <p className="text-[11px] font-semibold text-gray-400">
+                  <p className="text-xs text-ink-faint">
                     Optional. If entered, it will be stored in international format.
                   </p>
                 ) : null}
@@ -202,9 +202,9 @@ const CreateUserDetailsTab: React.FC<CreateUserDetailsTabProps> = ({
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="space-y-1.5">
-          <label className="text-xs font-bold text-gray-500 uppercase tracking-wider">Monthly Salary</label>
+          <label className="ui-label">Monthly Salary</label>
           <div className="relative">
-            <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-gray-400">{getWorkspaceCurrencySymbol()}</span>
+            <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-medium text-ink-faint">{getWorkspaceCurrencySymbol()}</span>
             <input
               type="number"
               step="0.01"
@@ -221,7 +221,7 @@ const CreateUserDetailsTab: React.FC<CreateUserDetailsTabProps> = ({
               placeholder="0.00"
             />
           </div>
-          <p className="text-[11px] font-semibold text-gray-400">Base monthly salary for HR payroll calculations.</p>
+          <p className="text-xs text-ink-faint">Base monthly salary for HR payroll calculations.</p>
           {renderFieldError(errors.monthlySalary?.message)}
         </div>
       </div>

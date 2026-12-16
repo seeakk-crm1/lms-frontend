@@ -300,7 +300,7 @@ const AnchoredMenu: React.FC<AnchoredMenuProps> = ({
                     setSearchTerm(event.target.value);
                     setActiveIndex(0);
                   }}
-                  className="w-full border-none bg-transparent text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none"
+                  className="w-full border-none bg-transparent text-sm text-gray-900 placeholder:text-ink-faint focus:outline-none"
                 />
               </div>
             )}

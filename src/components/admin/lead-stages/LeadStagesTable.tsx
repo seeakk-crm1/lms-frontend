@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Calendar, CheckCircle2, Pencil, Search, Trash2, User, XCircle } from 'lucide-react';
 import { format } from 'date-fns';
 import { LeadStage } from '../../../types/leadStage.types';
+import { stageTone } from '../../../utils/stageTone';
 
 interface LeadStagesTableProps {
   items: LeadStage[];
@@ -159,7 +160,7 @@ const LeadStagesTable: React.FC<LeadStagesTableProps> = ({
                 >
                   <td className="ui-td">
                     <div className="flex items-center gap-2">
-                      <span className="h-3 w-3 rounded-full border border-line" style={{ backgroundColor: item.color }} />
+                      <span className="h-3 w-3 shrink-0 rounded-full" style={{ backgroundColor: stageTone(item.color) }} />
                       <span className="text-sm font-semibold text-ink">{item.name}</span>
                       <span className="ui-chip">#{item.stageOrder}</span>
                     </div>
@@ -228,7 +229,7 @@ const LeadStagesTable: React.FC<LeadStagesTableProps> = ({
               <div className="flex items-start justify-between">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="h-3 w-3 rounded-full border border-line" style={{ backgroundColor: item.color }} />
+                    <span className="h-3 w-3 shrink-0 rounded-full" style={{ backgroundColor: stageTone(item.color) }} />
                     <h4 className="text-sm font-semibold text-ink">{item.name}</h4>
                   </div>
                   <p className="text-xs text-ink-faint font-medium mt-1">{item.createdBy || 'System'}</p>
