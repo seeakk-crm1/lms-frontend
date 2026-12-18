@@ -97,7 +97,7 @@ export const describeMetaCapiError = (error: any): string => {
   const status = error?.response?.status;
   const data = error?.response?.data;
   if (status === 503 && data?.errorCode === 'META_CAPI_TOKEN_KEY_MISSING') return KEY_MISSING_MESSAGE;
-  if (status === 403) return 'You need the System configuration permission for this.';
+  if (status === 403) return 'You do not have permission to change the Meta Ads settings.';
   if (status === 422 && data?.errors && typeof data.errors === 'object') {
     const first = Object.values(data.errors as Record<string, unknown>).flat().find((item) => typeof item === 'string');
     if (typeof first === 'string') return `Not saved: ${first}`;

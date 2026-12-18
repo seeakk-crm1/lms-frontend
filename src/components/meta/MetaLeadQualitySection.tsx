@@ -22,7 +22,7 @@ import { OVERLAY_Z_INDEX } from '../../constants/overlayZIndex';
 import useAuthStore from '../../store/useAuthStore';
 import { useWorkspaceStore } from '../../store/useWorkspaceStore';
 import { isSuperAdmin } from '../../utils/permissions';
-import { hasPermission } from '../../utils/permission.util';
+import { hasAnyPermission } from '../../utils/permission.util';
 import {
   META_CAPI_SETTINGS_KEY,
   META_CAPI_STATUS_KEY,
@@ -55,8 +55,8 @@ import {
 } from '../../utils/metaCapi';
 
 /**
- * PO-71 phase E: "Lead Quality (Conversions API)" inside the Meta Ads settings page. Shown only to users who may
- * change system settings (SYSTEM_CONFIG, or superadmin), matching the backend routes. The access token is write-only:
+ * PO-71 phase E: "Lead Quality (Conversions API)" inside the Meta Ads settings page. Shown to the users who may open
+ * that page (LEAD_SOURCES_VIEW or SYSTEM_CONFIG, or superadmin), matching the backend routes. The access token is write-only:
  * it is never shown, prefilled, stored or logged, and the field is emptied as soon as the request is sent.
  */
 
@@ -289,7 +289,11 @@ const SetupGuide: React.FC<{ defaultOpen: boolean }> = ({ defaultOpen }) => {
 // Connection
 // ------------------------------------------------------------------------------------------------
 
-const ConnectionCard: React.FC<{ settings: MetaCapiSettingsView; onSaved: (view: MetaCapiSettingsView) => void }> = ({ settings, onSaved }) => {
+const ConnectionCard: React.FC<{
+  settings: MetaCapiSettingsView;
+  onSaved: (view: MetaCapiSettingsView) => void;
+  onTested?: (result: MetaCapiTestResult) => void;
+}> = ({ settings, onSaved, onTested }) => {
   const { format } = useTimeFormat();
   const ids = { dataset: useId(), datasetError: useId(), token: useId(), tokenError: useId(), code: useId(), codeError: useId() };
   const savedDatasetId = settings.datasetId ?? '';
@@ -353,7 +357,10 @@ const ConnectionCard: React.FC<{ settings: MetaCapiSettingsView; onSaved: (view:
       setTestResult(null);
       setTestError(null);
     },
-    onSuccess: (result) => setTestResult(result),
+    onSuccess: (result) => {
+      setTestResult(result);
+      onTested?.(result);
+    },
     onError: (error) => setTestError(describeMetaCapiError(error)),
   });
 
@@ -784,29 +791,45 @@ const StatusCard: React.FC = () => {
 // Section
 // ------------------------------------------------------------------------------------------------
 
+type Confirm = 'enable' | 'start' | 'disable';
+
+/**
+ * Progressive disclosure (owner amendment 2026-12-18):
+ * - Off: only the compact card (title, one line, switch).
+ * - Switched on without a saved connection: setup guide, Connection and Stage events with "Almost there"; nothing is
+ *   enabled yet. After a successful test SEEAKK asks "Start sending now?" and only then calls enable.
+ * - Switched on with a saved connection: confirmation, then enable.
+ * - On or Paused: status, connection and stage events (Paused adds the Resume notice).
+ * - Switching off: confirmation, disable, back to the compact card. Saved settings are kept.
+ */
 const LeadQualityContent: React.FC = () => {
   const queryClient = useQueryClient();
   const { format } = useTimeFormat();
   const settingsQuery = useQuery({ queryKey: META_CAPI_SETTINGS_KEY, queryFn: getMetaCapiSettings });
-  const [confirm, setConfirm] = useState<'enable' | 'disable' | null>(null);
+  const [setup, setSetup] = useState(false);
+  const [confirm, setConfirm] = useState<Confirm | null>(null);
   const [toggleError, setToggleError] = useState<string | null>(null);
   const [resumeError, setResumeError] = useState<string | null>(null);
   const switchLabelId = useId();
   const switchHintId = useId();
 
   const applyView = (view: MetaCapiSettingsView) => {
+    const before = queryClient.getQueryData<MetaCapiSettingsView>(META_CAPI_SETTINGS_KEY);
     queryClient.setQueryData(META_CAPI_SETTINGS_KEY, view);
     void queryClient.invalidateQueries({ queryKey: META_CAPI_STATUS_KEY });
+    // Removing the token switches sending off on the server; keep the sections open so a new token can be pasted.
+    if (before?.enabled && !view.enabled) setSetup(true);
   };
 
   const toggle = useMutation({
     gcTime: 0,
-    mutationFn: (next: 'enable' | 'disable') => (next === 'enable' ? enableMetaCapi() : disableMetaCapi()),
+    mutationFn: (next: Confirm) => (next === 'disable' ? disableMetaCapi() : enableMetaCapi()),
     onSuccess: (view, next) => {
       applyView(view);
+      setSetup(false);
       setConfirm(null);
       setToggleError(null);
-      toast.success(next === 'enable' ? 'Send to Meta is on.' : 'Send to Meta is off.');
+      toast.success(next === 'disable' ? 'Send to Meta is off.' : 'Send to Meta is on.');
     },
     onError: (error) => setToggleError(describeMetaCapiError(error)),
   });
@@ -848,18 +871,35 @@ const LeadQualityContent: React.FC = () => {
   const settings = settingsQuery.data;
   const state = metaCapiState(settings);
   const ready = Boolean(settings.datasetId) && settings.tokenSet;
-  const switchHint = !ready
-    ? 'Save the dataset ID and the token first.'
-    : !settings.tokenKeyConfigured && !settings.enabled
-      ? KEY_MISSING_MESSAGE
-      : settings.enabled
-        ? `On since ${format(settings.enabledAt) || 'now'}.`
-        : 'Off. Nothing is sent to Meta.';
-  const paused = settings.sendStatus !== 'ACTIVE';
+  const settingUp = setup && !settings.enabled;
+  const expanded = settings.enabled || settingUp;
+  const switchHint = settings.enabled
+    ? `On since ${format(settings.enabledAt) || 'now'}.`
+    : settingUp
+      ? 'Not sending yet. Finish the setup below.'
+      : ready
+        ? 'Off. Your saved settings are kept.'
+        : 'Off. Switch on to set it up.';
+  const paused = settings.enabled && settings.sendStatus !== 'ACTIVE';
+
+  const handleSwitch = () => {
+    setToggleError(null);
+    if (settings.enabled) setConfirm('disable');
+    else if (settingUp) setSetup(false);
+    else if (ready && settings.tokenKeyConfigured) setConfirm('enable');
+    else setSetup(true);
+  };
+
+  const handleTested = (result: MetaCapiTestResult) => {
+    if (result.ok && !settings.enabled && settings.tokenKeyConfigured) {
+      setToggleError(null);
+      setConfirm('start');
+    }
+  };
 
   return (
     <div className="space-y-4">
-      <div className="ui-surface ui-solid flex flex-col gap-4 p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between">
+      <div className="ui-surface ui-solid flex flex-col gap-4 p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between" data-testid="capi-header">
         <div className="flex min-w-0 items-start gap-3">
           <span className="ui-icon-tile-soft" aria-hidden="true">
             <TrendingUp size={18} />
@@ -885,85 +925,109 @@ const LeadQualityContent: React.FC = () => {
               {switchHint}
             </p>
           </div>
-          <Switch
-            checked={settings.enabled}
-            labelledBy={switchLabelId}
-            describedBy={switchHintId}
-            disabled={!settings.enabled && (!ready || !settings.tokenKeyConfigured)}
-            onClick={() => {
-              setToggleError(null);
-              setConfirm(settings.enabled ? 'disable' : 'enable');
-            }}
-          />
+          <Switch checked={settings.enabled || settingUp} labelledBy={switchLabelId} describedBy={switchHintId} onClick={handleSwitch} />
         </div>
       </div>
 
-      {!settings.tokenKeyConfigured ? (
-        <Notice tone="warning" title={KEY_MISSING_MESSAGE} testId="capi-key-missing">
-          <p>Until then the token cannot be saved and sending cannot be switched on. Your other Meta Ads settings work as usual.</p>
-        </Notice>
-      ) : null}
-      {!settings.senderEnabled ? (
-        <Notice tone="info" title="Sending is not active on the SEEAKK server yet." testId="capi-sender-off">
-          <p>You can set everything up now. Nothing is sent to Meta until SEEAKK support turns it on.</p>
-        </Notice>
-      ) : null}
-      {paused ? (
-        <Notice
-          tone="warning"
-          title={`Paused${settings.pausedAt ? ` since ${format(settings.pausedAt)}` : ''}: Meta refused the token or the dataset.`}
-          testId="capi-paused"
-          action={
-            <button type="button" className="ui-btn ui-btn-primary" onClick={() => resume.mutate()} disabled={resume.isPending}>
-              {resume.isPending ? <RefreshCw size={14} className="animate-spin" aria-hidden="true" /> : <PlayCircle size={14} aria-hidden="true" />}
-              Resume
-            </button>
-          }
-        >
-          <p>
-            The token may have expired or been removed, or its system user may have lost access to the dataset. Replace the token if needed,
-            then choose Resume. Events wait in the meantime and are sent after you resume, if they are not older than 7 days.
-          </p>
-          {settings.lastError ? <p className="text-xs">Meta said: {settings.lastError}</p> : null}
-          {resumeError ? (
-            <p role="alert" className="font-medium text-red-800">
-              {resumeError}
-            </p>
+      {expanded ? (
+        <div className="space-y-4" data-testid="capi-details">
+          {settingUp ? (
+            <Notice
+              tone="info"
+              title="Almost there — save and test your connection to start sending"
+              testId="capi-almost"
+              action={
+                ready ? (
+                  <button
+                    type="button"
+                    className="ui-btn ui-btn-primary"
+                    disabled={!settings.tokenKeyConfigured}
+                    onClick={() => {
+                      setToggleError(null);
+                      setConfirm('start');
+                    }}
+                  >
+                    Start sending now
+                  </button>
+                ) : undefined
+              }
+            >
+              <p>
+                {ready
+                  ? 'Your connection is saved. Test it below; SEEAKK then asks whether to start sending.'
+                  : 'Follow the guide, paste the dataset ID and the token, and save. Nothing is sent until you start sending.'}
+              </p>
+            </Notice>
           ) : null}
-        </Notice>
+          {!settings.tokenKeyConfigured ? (
+            <Notice tone="warning" title={KEY_MISSING_MESSAGE} testId="capi-key-missing">
+              <p>Until then the token cannot be saved and sending cannot be switched on. Your other Meta Ads settings work as usual.</p>
+            </Notice>
+          ) : null}
+          {!settings.senderEnabled ? (
+            <Notice tone="info" title="Sending is not active on the SEEAKK server yet." testId="capi-sender-off">
+              <p>You can set everything up now. Nothing is sent to Meta until SEEAKK support turns it on.</p>
+            </Notice>
+          ) : null}
+          {paused ? (
+            <Notice
+              tone="warning"
+              title={`Paused${settings.pausedAt ? ` since ${format(settings.pausedAt)}` : ''}: Meta refused the token or the dataset.`}
+              testId="capi-paused"
+              action={
+                <button type="button" className="ui-btn ui-btn-primary" onClick={() => resume.mutate()} disabled={resume.isPending}>
+                  {resume.isPending ? <RefreshCw size={14} className="animate-spin" aria-hidden="true" /> : <PlayCircle size={14} aria-hidden="true" />}
+                  Resume
+                </button>
+              }
+            >
+              <p>
+                The token may have expired or been removed, or its system user may have lost access to the dataset. Replace the token if
+                needed, then choose Resume. Events wait in the meantime and are sent after you resume, if they are not older than 7 days.
+              </p>
+              {settings.lastError ? <p className="text-xs">Meta said: {settings.lastError}</p> : null}
+              {resumeError ? (
+                <p role="alert" className="font-medium text-red-800">
+                  {resumeError}
+                </p>
+              ) : null}
+            </Notice>
+          ) : null}
+          {settings.enabled && !paused && isFuture(settings.rateLimitedUntil) ? (
+            <Notice tone="info" title={`Meta asked SEEAKK to slow down. Sending continues after ${format(settings.rateLimitedUntil)}.`} />
+          ) : null}
+
+          {settings.enabled ? <StatusCard /> : null}
+
+          <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
+            <ConnectionCard settings={settings} onSaved={applyView} onTested={handleTested} />
+            <SetupGuide key={settingUp ? "setup" : "on"} defaultOpen={settingUp} />
+          </div>
+
+          <MappingCard settings={settings} onSaved={applyView} />
+        </div>
       ) : null}
-      {!paused && isFuture(settings.rateLimitedUntil) ? (
-        <Notice tone="info" title={`Meta asked SEEAKK to slow down. Sending continues after ${format(settings.rateLimitedUntil)}.`} />
-      ) : null}
-
-      <StatusCard />
-
-      <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
-        <ConnectionCard settings={settings} onSaved={applyView} />
-        <SetupGuide defaultOpen={!ready} />
-      </div>
-
-      <MappingCard settings={settings} onSaved={applyView} />
 
       {confirm ? (
         <ConfirmDialog
-          title={confirm === 'enable' ? 'Switch on Send to Meta?' : 'Switch off Send to Meta?'}
-          confirmLabel={confirm === 'enable' ? 'Switch on' : 'Switch off'}
+          title={confirm === 'disable' ? 'Switch off Send to Meta?' : confirm === 'start' ? 'Start sending now?' : 'Switch on Send to Meta?'}
+          confirmLabel={confirm === 'disable' ? 'Switch off' : confirm === 'start' ? 'Start sending' : 'Switch on'}
           danger={confirm === 'disable'}
           busy={toggle.isPending}
           error={toggleError}
           onConfirm={() => toggle.mutate(confirm)}
           onCancel={() => setConfirm(null)}
         >
-          {confirm === 'enable' ? (
+          {confirm === 'disable' ? (
             <>
-              <p>From now on, SEEAKK tells Meta when a lead from an Instant Form arrives and when it moves to another stage.</p>
-              <p>Stage changes made before now are not sent.</p>
+              <p>SEEAKK stops recording new events for Meta. Stage changes made while it is off are never sent, even if you switch it on again.</p>
+              <p>Your dataset ID, token and stage events stay saved. Events already waiting are sent if you switch it on again within 7 days.</p>
             </>
           ) : (
             <>
-              <p>SEEAKK stops recording new events for Meta. Stage changes made while it is off are never sent, even if you switch it on again.</p>
-              <p>Events already waiting are kept, and are sent if you switch it on again within 7 days.</p>
+              {confirm === 'start' ? <p>The connection works.</p> : null}
+              <p>From now on, SEEAKK tells Meta when a lead from an Instant Form arrives and when it moves to another stage.</p>
+              <p>Stage changes made before now are not sent.</p>
             </>
           )}
         </ConfirmDialog>
@@ -972,12 +1036,16 @@ const LeadQualityContent: React.FC = () => {
   );
 };
 
-/** Renders nothing for users without SYSTEM_CONFIG (or superadmin): the Meta Ads page then looks exactly as before. */
+/**
+ * Same rule as the Meta Ads page and the backend routes (owner amendment 2026-12-18): LEAD_SOURCES_VIEW or
+ * SYSTEM_CONFIG (the SUPERADMIN or * key, or the superadmin role, also pass). Anyone else sees nothing new.
+ */
 const MetaLeadQualitySection: React.FC = () => {
   const user = useAuthStore((state) => state.user);
   const permissions = Array.isArray(user?.permissions) ? (user?.permissions as string[]) : [];
-  const canManage = isSuperAdmin(user) || hasPermission(permissions, 'SYSTEM_CONFIG') || permissions.includes('*');
-  if (!canManage) return null;
+  const canUse =
+    isSuperAdmin(user) || hasAnyPermission(permissions, ['LEAD_SOURCES_VIEW', 'SYSTEM_CONFIG']) || permissions.includes('*');
+  if (!canUse) return null;
   return (
     <section aria-labelledby="capi-title" data-testid="capi-section">
       <LeadQualityContent />
