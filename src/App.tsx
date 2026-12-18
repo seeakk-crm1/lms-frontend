@@ -27,6 +27,7 @@ import FollowUpReminderListener from './components/calendar/FollowUpReminderList
 import AuthenticatedWorkflowGates from './components/AuthenticatedWorkflowGates';
 import RealtimeSyncListener from './components/realtime/RealtimeSyncListener';
 import LocationTrackingClient from './components/location/LocationTrackingClient';
+import AssistantWidget from './modules/assistant/AssistantWidget';
 import { shouldRunAuthenticatedWorkflow } from './utils/publicRoutes';
 import { installNetworkRecovery } from './services/networkRecovery';
 import Login from './pages/Login';
@@ -209,6 +210,7 @@ function App() {
       {workflowEnabled ? <FollowUpReminderListener /> : null}
       {workflowEnabled ? <RealtimeSyncListener /> : null}
       {workflowEnabled ? <LocationTrackingClient /> : null}
+      {workflowEnabled ? <AssistantWidget /> : null}
       <RouteSeo />
       <Routes>
         <Route path="/" element={
