@@ -8,7 +8,8 @@
     "build": "tsc --noEmit && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "check:routes": "node scripts/check-spa-routes.mjs"
+    "check:routes": "node scripts/check-spa-routes.mjs",
+    "test:assistant": "node --test \"ui-tests/assistant/*.test.ts\""
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
@@ -31,8 +32,10 @@
     "react-hook-form": "^7.71.2",
     "react-hot-toast": "^2.6.0",
     "react-leaflet": "^5.0.0",
+    "react-markdown": "^10.1.0",
     "react-router-dom": "^7.13.1",
     "recharts": "^3.8.0",
+    "remark-gfm": "^4.0.1",
     "socket.io-client": "^4.8.3",
     "tailwindcss": "^4.2.1",
     "zod": "^4.3.6",
