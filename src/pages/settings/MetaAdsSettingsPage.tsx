@@ -52,6 +52,7 @@ import { getLeadSources } from '../../services/leadSource.api';
 import { getUsers } from '../../services/users.api';
 import DashboardLayout from '../../components/dashboard/DashboardLayout';
 import DialogFrame from '../../components/common/DialogFrame';
+import MetaLeadQualitySection from '../../components/meta/MetaLeadQualitySection';
 import { sentenceCase } from '../../utils/sentenceCase';
 
 const DEFAULT_AUTO_MAPPING: Record<string, string> = {
@@ -1271,6 +1272,9 @@ const MetaAdsSettingsPage: React.FC = () => {
             )}
           </div>
         </div>
+
+        {/* Lead Quality (Conversions API, PO-71): SYSTEM_CONFIG or superadmin only; renders nothing for anyone else. */}
+        <MetaLeadQualitySection />
 
         {/* Create / Edit Automation Modal */}
         {isModalOpen && (
