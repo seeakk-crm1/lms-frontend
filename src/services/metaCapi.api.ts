@@ -52,7 +52,10 @@ export interface MetaCapiStatusView {
 
 export interface MetaCapiTestResult {
   ok: boolean;
-  kind: 'ok' | 'auth' | 'invalid' | 'rate_limit' | 'transient' | string;
+  /** `unverified`: the token may not read the dataset (normal for Events Manager tokens); `not_found`: wrong dataset ID. */
+  kind: 'ok' | 'auth' | 'invalid' | 'not_found' | 'unverified' | 'rate_limit' | 'transient' | string;
+  /** How the result was reached: by sending a test event (with a test code) or by reading the dataset. */
+  verifiedBy?: 'test_event' | 'read';
   datasetName: string | null;
   error: string | null;
   traceId?: string | null;
