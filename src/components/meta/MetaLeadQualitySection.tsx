@@ -279,6 +279,12 @@ const SetupGuide: React.FC<{ defaultOpen: boolean }> = ({ defaultOpen }) => {
             connection, check the stage names, then switch on <em>Send to Meta</em>.
           </li>
         </ol>
+        <p>
+          <span className="font-medium text-ink">Testing:</span> for the surest check, open <em>Test events</em> on the dataset in
+          Events Manager, copy the test code, and paste it into <em>Meta test event code</em> below. SEEAKK then sends one test event.
+          A token made in the dataset&apos;s own Conversions API settings may send events without being allowed to read the dataset, so
+          a test without a code can only say that read access could not be verified. That is normal.
+        </p>
         <p className="text-xs text-ink-faint">Meta changes its screens from time to time, so the names there may differ slightly.</p>
       </div>
     </section>
@@ -526,7 +532,7 @@ const ConnectionCard: React.FC<{
           </div>
           <p id={`${ids.code}-hint`} className="mt-1 text-xs text-ink-faint">
             {canTest
-              ? 'Checks that the saved token can reach the saved dataset. With a code from the Test events tab in Events Manager, it also sends one test "Lead" event.'
+              ? 'With a code from the Test events tab in Events Manager, it sends one test "Lead" event, which is the surest check. Without a code, it only checks that the token can read the dataset.'
               : datasetChanged
                 ? 'Save the dataset ID first.'
                 : 'Save the dataset ID and the token first.'}

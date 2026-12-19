@@ -108,13 +108,56 @@ export const describeMetaCapiError = (error: any): string => {
 };
 
 export interface TestMessage {
-  tone: 'success' | 'warning' | 'error';
+  tone: 'success' | 'warning' | 'error' | 'info';
   title: string;
   detail: string | null;
 }
 
+export const TEST_UNVERIFIED_TITLE = "Can't verify read access — this is normal for Events Manager tokens.";
+export const TEST_UNVERIFIED_DETAIL = 'Add a test event code to confirm sending.';
+export const TEST_NOT_FOUND_TITLE = 'Meta did not find this dataset with this token. Check the dataset ID.';
+
+const noLeadMessage = (result: MetaCapiTestResult): TestMessage[] =>
+  result.testEvent && !result.testEvent.sent
+    ? [
+        {
+          tone: 'warning',
+          title: 'The test event was not sent.',
+          detail: result.testEvent.error ? `Reason: ${result.testEvent.error}` : null,
+        },
+      ]
+    : [];
+
 export const describeTestResult = (result: MetaCapiTestResult): TestMessage[] => {
   const said = result.error ? `Meta said: ${result.error}` : null;
+  const bySending = result.verifiedBy === 'test_event';
+
+  if (bySending) {
+    if (result.ok) {
+      return [
+        {
+          tone: 'success',
+          title: 'Test event sent. Sending works.',
+          detail: 'Look for it under Test events in Meta Events Manager. It does not count as a real event.',
+        },
+      ];
+    }
+    const title =
+      result.kind === 'auth'
+        ? 'Meta refused the token for sending to this dataset.'
+        : result.kind === 'not_found'
+          ? TEST_NOT_FOUND_TITLE
+          : result.kind === 'rate_limit'
+            ? 'Meta is limiting requests right now. Try again in a few minutes.'
+            : result.kind === 'transient'
+              ? 'Meta could not be reached. Try again in a few minutes.'
+              : 'Meta did not accept the test event.';
+    return [{ tone: 'error', title, detail: said }];
+  }
+
+  if (result.kind === 'unverified') {
+    return [{ tone: 'info', title: TEST_UNVERIFIED_TITLE, detail: TEST_UNVERIFIED_DETAIL }, ...noLeadMessage(result)];
+  }
   if (!result.ok) {
     const title =
       result.kind === 'auth'
@@ -123,8 +166,8 @@ export const describeTestResult = (result: MetaCapiTestResult): TestMessage[] =>
           ? 'Meta is limiting requests right now. Try again in a few minutes.'
           : result.kind === 'transient'
             ? 'Meta could not be reached. Try again in a few minutes.'
-            : 'Meta did not find this dataset with this token. Check the dataset ID.';
-    return [{ tone: 'error', title, detail: said }];
+            : TEST_NOT_FOUND_TITLE;
+    return [{ tone: 'error', title, detail: said }, ...noLeadMessage(result)];
   }
   const messages: TestMessage[] = [
     {
