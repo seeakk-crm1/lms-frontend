@@ -39,9 +39,13 @@ interface LeadFormDrawerProps {
   isOpen: boolean;
   mode: 'create' | 'edit' | 'bulk-edit';
   lead: LeadListItem | null;
+  /** Create mode only: prefilled, still editable contact details (for example from a WhatsApp chat) */
+  initialContact?: { phone: string; name: string } | null;
   selectedLeadIds?: string[];
   onClose: () => void;
   onSuccess?: () => void;
+  /** Create mode only: called with the new lead's id once it is saved, before the drawer closes */
+  onCreated?: (leadId: string) => void | Promise<void>;
 }
 
 const inputClassName = 'ui-input';
@@ -256,7 +260,7 @@ const buildValidationMap = (errors?: ValidationErrorItem[] | Record<string, stri
 const getValidationMessage = (errors: ValidationErrorMap, ...fields: string[]) =>
   fields.map((field) => errors[field]).find(Boolean) || '';
 
-const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, selectedLeadIds, onClose, onSuccess }) => {
+const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, initialContact, selectedLeadIds, onClose, onSuccess, onCreated }) => {
   const queryClient = useQueryClient();
   const { data: meta, isLoading: metaLoading } = useLeadMetaQuery(isOpen);
   const { data: leadDetails, isLoading: leadLoading } = useLeadDetailQuery(lead?.id, isOpen && mode === 'edit');
@@ -597,7 +601,7 @@ const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, sel
     }
 
     if (mode === 'create' || mode === 'bulk-edit') {
-      const initKey = mode;
+      const initKey = `${mode}:${initialContact?.phone ?? ''}:${initialContact?.name ?? ''}`;
       if (initializedLeadKeyRef.current === initKey) {
         return;
       }
@@ -607,12 +611,13 @@ const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, sel
       console.log(`[Frontend] Form Initialized for ${mode}`);
       setFormValues({
         ...createEmptyLeadFormValues(),
+        ...(mode === 'create' && initialContact ? { phone: initialContact.phone, name: initialContact.name } : {}),
         assignedToId: mode === 'create' ? (currentUser?.id || '') : '',
       });
       setValidationErrors({});
       setPreviousStageId('');
     }
-  }, [isOpen, mode, leadDetails, lead, leadLoading, currentUser?.id]);
+  }, [isOpen, mode, leadDetails, lead, leadLoading, currentUser?.id, initialContact?.phone, initialContact?.name]);
 
   const lifeCycleOptions = meta?.lifeCycles || [];
   const dynamicFields = (meta?.dynamicFields as LeadDynamicField[]) || [];
@@ -1017,6 +1022,7 @@ const LeadFormDrawer: React.FC<LeadFormDrawerProps> = ({ isOpen, mode, lead, sel
               }
             }
           }
+          if (createdLeadId && onCreated) await onCreated(createdLeadId);
           console.log('[Diagnostic] Lead created successfully');
         } else if (mode === 'bulk-edit' && selectedLeadIds && selectedLeadIds.length > 0) {
           const bulkPayload: Record<string, any> = {};

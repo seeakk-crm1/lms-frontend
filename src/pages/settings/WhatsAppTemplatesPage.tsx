@@ -39,6 +39,7 @@ import DialogFrame from '../../components/common/DialogFrame';
 
 const CATEGORIES: WhatsAppTemplateCategory[] = [
   'Follow-up',
+  'Welcome',
   'Meeting',
   'Quotation',
   'Payment',
@@ -67,6 +68,10 @@ export const WhatsAppTemplatesPage: React.FC = () => {
   const createMutation = useCreateWhatsAppTemplateMutation();
   const updateMutation = useUpdateWhatsAppTemplateMutation();
   const deleteMutation = useDeleteWhatsAppTemplateMutation();
+
+  const activeWelcome = templates.find((tpl) => tpl.category === 'Welcome' && tpl.status === 'ACTIVE');
+  // New Welcome templates, and templates changed into one, start inactive so they never replace the active one by surprise
+  const welcomeStartsInactive = category === 'Welcome' && (!editingTemplate || editingTemplate.category !== 'Welcome');
 
   const handleOpenCreateModal = () => {
     setEditingTemplate(null);
@@ -128,7 +133,8 @@ export const WhatsAppTemplatesPage: React.FC = () => {
           name: name.trim(),
           category,
           message: message.trim(),
-          status,
+          // A template that becomes a Welcome template starts inactive (the server applies the same rule)
+          status: welcomeStartsInactive ? 'INACTIVE' : status,
         },
       });
     } else {
@@ -136,7 +142,7 @@ export const WhatsAppTemplatesPage: React.FC = () => {
         name: name.trim(),
         category,
         message: message.trim(),
-        status,
+        status: welcomeStartsInactive ? 'INACTIVE' : status,
       });
     }
     setIsModalOpen(false);
@@ -144,10 +150,18 @@ export const WhatsAppTemplatesPage: React.FC = () => {
 
   const handleToggleStatus = async (tpl: WhatsAppTemplate) => {
     const newStatus: WhatsAppTemplateStatus = tpl.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE';
+    const replaced = tpl.category === 'Welcome' && newStatus === 'ACTIVE' && activeWelcome && activeWelcome.id !== tpl.id ? activeWelcome : null;
     await updateMutation.mutateAsync({
       id: tpl.id,
       payload: { status: newStatus },
     });
+    if (tpl.category === 'Welcome') {
+      toast.success(
+        newStatus === 'ACTIVE'
+          ? `"${tpl.name}" is now sent to customers who start a new WhatsApp chat.${replaced ? ` "${replaced.name}" was deactivated.` : ''}`
+          : 'No welcome message is sent until you activate a Welcome template.',
+      );
+    }
   };
 
   const handleDelete = async (tpl: WhatsAppTemplate) => {
@@ -192,6 +206,17 @@ export const WhatsAppTemplatesPage: React.FC = () => {
               <Plus className="h-4 w-4" />
               Create Template
             </button>
+          </div>
+
+          {/* Automatic welcome reply */}
+          <div data-testid="welcome-status" className="ui-surface flex items-start gap-3 p-4 text-sm">
+            <MessageSquare className="mt-0.5 h-4 w-4 shrink-0 text-emerald-800" aria-hidden="true" />
+            <p className="text-ink-soft">
+              <span className="font-medium text-ink">Welcome message: </span>
+              {activeWelcome
+                ? <>"{activeWelcome.name}" is sent automatically, once, when a customer starts a new WhatsApp chat.</>
+                : <>none active. Create a template in the Welcome category and activate it to greet customers who start a new WhatsApp chat. Only one can be active.</>}
+            </p>
           </div>
 
           {/* Filters Toolbar */}
@@ -266,6 +291,7 @@ export const WhatsAppTemplatesPage: React.FC = () => {
               {filteredTemplates.map((tpl) => (
                 <div
                   key={tpl.id}
+                  data-template-name={tpl.name}
                   className="ui-surface group flex flex-col justify-between p-5 h-full"
                 >
                   <div>
@@ -274,6 +300,9 @@ export const WhatsAppTemplatesPage: React.FC = () => {
                         <h3 className="ui-section-title truncate">
                           {tpl.name}
                         </h3>
+                        {tpl.category === 'Welcome' && tpl.status === 'ACTIVE' && (
+                          <span className="mt-1 inline-flex rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-800">Active welcome reply</span>
+                        )}
                         <span className="ui-chip mt-1">
                           <Tag className="h-3 w-3" />
                           {tpl.category}
@@ -282,7 +311,7 @@ export const WhatsAppTemplatesPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => handleToggleStatus(tpl)}
-                        title="Click to toggle status"
+                        title={tpl.category === 'Welcome' && tpl.status === 'INACTIVE' && activeWelcome ? 'Activating will replace the current active welcome template' : 'Click to toggle status'}
                         className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium border transition-colors shrink-0 ${
                           tpl.status === 'ACTIVE'
                             ? 'bg-accent-faint text-emerald-800 border-accent/40 hover:bg-accent-soft'
@@ -333,6 +362,7 @@ export const WhatsAppTemplatesPage: React.FC = () => {
                         onClick={() => handleOpenEditModal(tpl)}
                         className="ui-icon-btn"
                         title="Edit Template"
+                        aria-label="Edit Template"
                       >
                         <Edit2 className="h-4 w-4" />
                       </button>
@@ -341,6 +371,7 @@ export const WhatsAppTemplatesPage: React.FC = () => {
                         onClick={() => handleToggleStatus(tpl)}
                         className="ui-icon-btn"
                         title={tpl.status === 'ACTIVE' ? 'Deactivate' : 'Activate'}
+                        aria-label={tpl.status === 'ACTIVE' ? 'Deactivate' : 'Activate'}
                       >
                         {tpl.status === 'ACTIVE' ? <XCircle className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" />}
                       </button>
@@ -349,6 +380,7 @@ export const WhatsAppTemplatesPage: React.FC = () => {
                         onClick={() => handleDelete(tpl)}
                         className="ui-icon-btn hover:bg-red-50 hover:text-red-700"
                         title="Delete Template"
+                        aria-label="Delete Template"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -426,13 +458,21 @@ export const WhatsAppTemplatesPage: React.FC = () => {
                             Status
                           </label>
                           <select
-                            value={status}
+                            value={welcomeStartsInactive ? 'INACTIVE' : status}
                             onChange={(e) => setStatus(e.target.value as WhatsAppTemplateStatus)}
+                            disabled={welcomeStartsInactive}
+                            aria-label="Status"
                             className="ui-input"
                           >
                             <option value="ACTIVE">Active</option>
                             <option value="INACTIVE">Inactive</option>
                           </select>
+                          {welcomeStartsInactive && (
+                            <p className="mt-1 text-xs text-ink-faint">Saved as inactive. Activate it from the list when it is ready.</p>
+                          )}
+                          {!welcomeStartsInactive && category === 'Welcome' && status === 'ACTIVE' && activeWelcome && activeWelcome.id !== editingTemplate?.id && (
+                            <p className="mt-1 text-xs text-amber-800">Saving as active replaces "{activeWelcome.name}".</p>
+                          )}
                         </div>
                       </div>
 

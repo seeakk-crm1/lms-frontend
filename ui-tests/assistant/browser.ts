@@ -38,7 +38,8 @@ interface Reply {
   result?: any
 }
 
-export async function openBrowser(initScript: string) {
+/** `extraArgs`: more Chrome flags, such as a fake microphone for the WhatsApp voice tests */
+export async function openBrowser(initScript: string, extraArgs: string[] = []) {
   if (!CHROME) throw new Error('Chrome not found. Set CHROME_PATH.')
 
   const profile = mkdtempSync(join(tmpdir(), 'seeakk-ui-'))
@@ -51,6 +52,7 @@ export async function openBrowser(initScript: string) {
       '--no-first-run',
       // Only this computer can be reached, so no test can contact a real server
       '--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1',
+      ...extraArgs,
       'about:blank',
     ],
     { stdio: 'ignore' }
@@ -199,13 +201,18 @@ export async function openBrowser(initScript: string) {
       await command('Emulation.setTouchEmulationEnabled', { enabled: touch })
       await sleep(120)
     },
-    async goto(url: string) {
+    /**
+     * The first visit to a cold Vite dev server compiles the app on demand and can take far longer than a
+     * warm one, so callers pass a longer timeout for that visit.
+     */
+    async goto(url: string, timeoutMs = 30_000) {
       await command('Page.navigate', { url })
-      await waitFor(() => has('#root main, #root form, #root nav'), 'the page')
+      await waitFor(() => has('#root main, #root form, #root nav'), 'the page', timeoutMs)
       // The CRM covers the page with its logo for the first second
       await waitFor(
         async () => !(await has('#root > .fixed.inset-0.bg-white')),
-        'the loading screen to close'
+        'the loading screen to close',
+        timeoutMs
       )
       await sleep(150)
     },

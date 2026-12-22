@@ -50,7 +50,8 @@ import {
   useExtendLeadSlaMutation,
   useToggleLeadStarMutation,
 } from '../../hooks/useLeads';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { getWhatsAppChat, matchWhatsAppChat, WHATSAPP_CHATS_KEY } from '../../services/whatsappChat.api';
 import { LeadListItem, type LeadFilters as LeadFiltersState } from '../../types/lead.types';
 import { toCallActivityParam } from '../../utils/leadCallActivityFilter';
 import {
@@ -110,6 +111,9 @@ const LeadsPage: React.FC = () => {
   const [slaModalLead, setSlaModalLead] = useState<LeadListItem | null>(null);
   const [viewLead, setViewLead] = useState<LeadListItem | null>(null);
   const [historyLeadId, setHistoryLeadId] = useState<string | null>(null);
+  // Set when the Add Lead form was opened from an unmatched WhatsApp chat
+  const [whatsAppPrefill, setWhatsAppPrefill] = useState<{ phone: string; name: string; conversationId: string | null } | null>(null);
+  const queryClient = useQueryClient();
   const currentUser = useAuthStore((state) => state.user);
   const showOfficeFilter = canUseOfficeFilter(currentUser);
 
@@ -241,13 +245,37 @@ const LeadsPage: React.FC = () => {
   }, [dismissedSlaLeadIds, leads]);
 
   useEffect(() => {
-    if (!location.state || !(location.state as { openCreateLead?: boolean }).openCreateLead) {
+    const state = location.state as { openCreateLead?: boolean; whatsappPrefill?: { phone?: string; name?: string; conversationId?: string } } | null;
+    if (!state?.openCreateLead) {
       return;
     }
 
+    setWhatsAppPrefill(state.whatsappPrefill?.phone
+      ? { phone: state.whatsappPrefill.phone, name: state.whatsappPrefill.name ?? '', conversationId: state.whatsappPrefill.conversationId ?? null }
+      : null);
     openCreateDrawer();
     navigate(location.pathname, { replace: true, state: {} });
   }, [location.pathname, location.state, navigate, openCreateDrawer]);
+
+  /**
+   * A lead created from an unmatched WhatsApp chat is linked to that chat, then the chat opens again.
+   * The backend already links a unique phone match on creation; an explicit link covers a number that other
+   * leads share. A chat whose number no longer matches the saved lead stays unmatched.
+   */
+  const linkWhatsAppChat = useCallback(async (conversationId: string, leadId: string) => {
+    try {
+      const chat = await getWhatsAppChat(conversationId);
+      if (chat.lead?.id !== leadId) {
+        const { chat: linked } = await matchWhatsAppChat(conversationId, leadId);
+        if (linked.lead?.id !== leadId) throw new Error('not linked');
+      }
+      toast.success('The WhatsApp chat is now linked to this lead.');
+    } catch {
+      toast('Lead created. The WhatsApp chat was not linked because its number differs from the lead\'s phone number.');
+    }
+    await queryClient.invalidateQueries({ queryKey: WHATSAPP_CHATS_KEY });
+    navigate(`/leads/whatsapp?chat=${encodeURIComponent(conversationId)}`);
+  }, [navigate, queryClient]);
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);
@@ -887,9 +915,11 @@ const LeadsPage: React.FC = () => {
             isOpen={drawerState.isOpen}
             mode={drawerState.mode}
             lead={selectedLead}
+            initialContact={whatsAppPrefill}
             selectedLeadIds={selectedLeadIds}
-            onClose={closeDrawer}
-            onSuccess={() => setSelectedLeadIds([])}
+            onClose={() => { setWhatsAppPrefill(null); closeDrawer(); }}
+            onSuccess={() => { setSelectedLeadIds([]); setWhatsAppPrefill(null); }}
+            onCreated={whatsAppPrefill?.conversationId ? (leadId) => linkWhatsAppChat(whatsAppPrefill.conversationId!, leadId) : undefined}
           />
           <LeadViewDrawer
             isOpen={Boolean(viewLead)}
