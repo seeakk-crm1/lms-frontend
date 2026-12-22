@@ -9,7 +9,8 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "check:routes": "node scripts/check-spa-routes.mjs",
-    "test:assistant": "node --test \"ui-tests/assistant/*.test.ts\""
+    "test:assistant": "node --test \"ui-tests/assistant/*.test.ts\"",
+    "test:meta-capi-v2": "node --test \"ui-tests/meta-capi-v2/*.test.ts\""
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
