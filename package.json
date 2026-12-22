@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "check:routes": "node scripts/check-spa-routes.mjs",
     "test:assistant": "node --test \"ui-tests/assistant/*.test.ts\"",
-    "test:meta-capi-v2": "node --test \"ui-tests/meta-capi-v2/*.test.ts\""
+    "test:meta-capi-v2": "node --test ui-tests/meta-capi-v2/helpers.test.ts",
+    "test:meta-capi-v2:browser": "node --test ui-tests/meta-capi-v2/browser.test.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
