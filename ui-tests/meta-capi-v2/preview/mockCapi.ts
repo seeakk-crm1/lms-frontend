@@ -6,7 +6,7 @@ import { AxiosError, type AxiosResponse, type InternalAxiosRequestConfig } from 
 type Json = Record<string, any>;
 
 export interface MockOptions {
-  /** off | tabs (default) | paused | empty-rules | keymissing | busy | error | slow | no-events */
+  /** off | tabs (default) | paused | empty-rules | keymissing | stale | busy | error | slow | no-events */
   scenario: string;
   /** ok | auth | unverified | no-lead (the result of test connection and test send) */
   test: string;
@@ -224,6 +224,8 @@ export const installMockCapi = (api: { defaults: { adapter?: unknown } }) => {
     }
     if (method === 'POST' && route === '/connections') {
       if (options.scenario === 'keymissing') return Promise.reject(apiError(config, 503, { success: false, errorCode: 'META_CAPI_TOKEN_KEY_MISSING', message: 'key' }));
+      // A page that was open before the v2 switch: the server answers with the refresh message (409).
+      if (options.scenario === 'stale') return Promise.reject(apiError(config, 409, { success: false, errorCode: 'META_CAPI_LEGACY_SETTINGS', message: 'This page was updated — please refresh.' }));
       if (body.datasetId === '5555555555555555') return Promise.reject(apiError(config, 422, { success: false, errorCode: 'META_CAPI_DATASET_TAKEN', message: 'taken' }));
       const claimed = state.connections.flatMap((item) => item.metaPageIds);
       if (body.allPages && state.connections.some((item) => item.allPages)) return Promise.reject(apiError(config, 422, { success: false, errorCode: 'META_CAPI_ALL_PAGES_TAKEN', message: 'all' }));

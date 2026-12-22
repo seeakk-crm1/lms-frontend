@@ -172,6 +172,19 @@ describe('set-up tabs', () => {
     await waitFor(async () => /Server setup incomplete/.test(await text()), 'the key-missing message');
   });
 
+  it('shows the refresh message when the page is stale (409 META_CAPI_LEGACY_SETTINGS) and keeps what was typed', async () => {
+    await open('scenario=stale');
+    await clickTab('Connections');
+    await browser.click('button', 'Add connection');
+    await waitFor(() => browser.has('[data-testid="capi-connection-form"]'), 'the form');
+    await browser.type('[data-testid="capi-connection-form"] input', 'Sample');
+    await browser.type('[data-testid="capi-connection-form"] input[inputmode="numeric"]', '1234567890123456');
+    await browser.type('[data-testid="capi-connection-form"] input[type="password"]', 'SAMPLE-TOKEN-NOT-REAL-0003');
+    await browser.click('[data-testid="capi-connection-form"] button', 'Add connection');
+    await waitFor(async () => /This page was updated — please refresh\./.test(await text()), 'the refresh message');
+    assert.ok(await browser.has('[data-testid="capi-connection-form"]'), 'the form stays open with the typed values');
+  });
+
   it('shows the dataset-taken message next to the dataset field', async () => {
     await open('scenario=tabs');
     await clickTab('Connections');
