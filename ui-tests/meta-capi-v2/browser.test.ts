@@ -244,17 +244,24 @@ describe('set-up tabs', () => {
 describe('go live, pause and retry', () => {
   const clickSwitch = () => browser.run(`document.querySelector('[data-testid="capi-go-live"] [role="switch"]').click()`);
 
-  it('keeps Go live locked after a failed test send, then unlocks it after a successful one', async () => {
+  it('keeps Go live open after a failed test send, asks for "Go live anyway", then uses the normal confirm after a successful test', async () => {
     await open('scenario=ready&test=auth');
     await browser.click('button', 'Setup wizard');
     await browser.click('nav[aria-label="Setup steps"] button', 'Test and go live');
     await waitFor(() => browser.has('[data-testid="capi-go-live"]'), 'step 3');
-    assert.equal(await browser.run(`document.querySelector('[data-testid="capi-go-live"] [role="switch"]').disabled`), true);
+    assert.equal(await browser.run(`document.querySelector('[data-testid="capi-go-live"] [role="switch"]').disabled`), false, 'required items pass, so the switch is open');
+    assert.equal(await browser.has('[data-testid="capi-test-warning"]'), true, 'a warning shows until a test event succeeds');
     await browser.type('[data-testid="capi-go-live"] input', 'TEST12345');
     await browser.click('button', 'Send a test event');
     await waitFor(() => browser.has('[data-testid="capi-test-send-result"]'), 'the test send result');
     assert.match(await text(), /refused the token/);
-    assert.equal(await browser.run(`document.querySelector('[data-testid="capi-go-live"] [role="switch"]').disabled`), true);
+    assert.equal(await browser.run(`document.querySelector('[data-testid="capi-go-live"] [role="switch"]').disabled`), false, 'a failed test does not block Go live');
+    await clickSwitch();
+    await waitFor(() => browser.has('[data-testid="capi-go-live-dialog"]'), 'the go-live confirmation');
+    assert.match(await text(), /Go live anyway/);
+    assert.equal(await browser.has('[data-testid="capi-go-live-warning"]'), true, 'the dialog warns that no test event succeeded');
+    await browser.click('[data-testid="capi-go-live-dialog"] button', 'Cancel');
+    await waitFor(async () => !(await browser.has('[data-testid="capi-go-live-dialog"]')), 'the dialog to close');
 
     await open('scenario=ready&test=ok');
     await browser.click('button', 'Setup wizard');
@@ -264,10 +271,11 @@ describe('go live, pause and retry', () => {
     await browser.click('button', 'Send a test event');
     await waitFor(() => browser.has('[data-testid="capi-test-send-result"]'), 'the test send result');
     assert.match(await text(), /Meta received the test event/);
-    await waitFor(async () => (await browser.run(`document.querySelector('[data-testid="capi-go-live"] [role="switch"]').disabled`)) === false, 'Go live to unlock');
+    await waitFor(async () => !(await browser.has('[data-testid="capi-test-warning"]')), 'the warning to clear');
     await clickSwitch();
     await waitFor(() => browser.has('[data-testid="capi-go-live-dialog"]'), 'the go-live confirmation');
     assert.match(await text(), /will send 4 event names/);
+    assert.equal(await browser.has('[data-testid="capi-go-live-warning"]'), false, 'no warning after a successful test');
     await browser.click('[data-testid="capi-go-live-dialog"] button', 'Go live');
     await waitFor(async () => !(await browser.has('[data-testid="capi-go-live-dialog"]')), 'the dialog to close');
     await waitFor(async () => /Live/.test(await text()), 'the Live state');

@@ -15,7 +15,7 @@ import {
 } from '../../../services/metaCapi.api';
 import toast from 'react-hot-toast';
 import { validateTestEventCode } from '../../../utils/metaCapi.ts';
-import { canGoLive, goLiveChecklist, netEventNames } from '../../../utils/metaCapiV2.ts';
+import { canGoLive, goLiveChecklist, goLiveWarnings, netEventNames } from '../../../utils/metaCapiV2.ts';
 import { ChipTone, ConfirmDialog, FieldError, Notice, Spinner, Switch, useCapiAction, useCapiTime } from './shared';
 import { connectionStateLabel, connectionStateTone, coverageLabel } from './ConnectionsEditor';
 
@@ -201,17 +201,25 @@ const GoLivePanel: React.FC<{
               <li key={item.key} className="flex items-start gap-2" data-testid={`capi-check-${item.key}`}>
                 {item.ok ? (
                   <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-emerald-700" aria-hidden="true" />
-                ) : (
+                ) : item.required ? (
                   <Circle size={16} className="mt-0.5 shrink-0 text-ink-faint" aria-hidden="true" />
+                ) : (
+                  <AlertTriangle size={16} className="mt-0.5 shrink-0 text-amber-700" aria-hidden="true" />
                 )}
                 <span className={item.ok ? 'text-ink' : 'text-ink-soft'}>
                   {item.label}
-                  <span className="sr-only">{item.ok ? ' (done)' : ' (not done yet)'}</span>
+                  <span className="sr-only">
+                    {item.ok ? ' (done)' : item.required ? ' (not done yet, required)' : ' (not done yet, warning only)'}
+                  </span>
                 </span>
               </li>
             ))}
           </ul>
-          {!sessionSendOk ? <p className="text-xs text-ink-faint">Send a test event below, in this session, to tick the test item.</p> : null}
+          {goLiveWarnings(checklist).length > 0 ? (
+            <Notice tone="warning" title="No test event has been sent successfully in this session." testId="capi-test-warning">
+              <p>Send a test event below before you go live. You can still go live anyway, and you will be asked to confirm.</p>
+            </Notice>
+          ) : null}
         </div>
 
         <div className="ui-surface ui-solid min-w-0 space-y-4 p-4">
@@ -240,7 +248,7 @@ const GoLivePanel: React.FC<{
               />
             </div>
           </div>
-          {!isOn && !ready ? <p className="text-xs text-ink-faint">The switch unlocks when every item on the checklist is done.</p> : null}
+          {!isOn && !ready ? <p className="text-xs text-ink-faint">The switch unlocks when every required item on the checklist is done.</p> : null}
           <p className="text-xs text-ink-faint">
             {coverageLabel(connection)} · {connection.ruleCount} funnel{' '}
             {connection.ruleCount === 1 ? 'event' : 'events'}
@@ -322,8 +330,8 @@ const GoLivePanel: React.FC<{
 
       {confirm === 'live' ? (
         <ConfirmDialog
-          title={`Go live with "${connection.name}"?`}
-          confirmLabel="Go live"
+          title={sessionSendOk ? `Go live with "${connection.name}"?` : `Go live with "${connection.name}" without a test event?`}
+          confirmLabel={sessionSendOk ? 'Go live' : 'Go live anyway'}
           busy={switching.pending}
           error={switching.error}
           testId="capi-go-live-dialog"
@@ -335,6 +343,12 @@ const GoLivePanel: React.FC<{
             this connection: <span className="font-mono text-ink">{names.join(', ')}</span>.
           </p>
           <p>From now on, SEEAKK tells Meta when a Meta lead arrives and when it moves to a stage in a funnel event. Stage changes made before now are not sent.</p>
+          {sessionSendOk ? null : (
+            <p className="flex items-center gap-2 text-amber-800" data-testid="capi-go-live-warning">
+              <AlertTriangle size={14} aria-hidden="true" /> No test event was sent successfully in this session. Meta may show no events from this connection until a
+              real lead arrives.
+            </p>
+          )}
         </ConfirmDialog>
       ) : null}
 

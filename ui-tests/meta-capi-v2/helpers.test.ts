@@ -11,6 +11,8 @@ import {
   emptyRuleDraft,
   eventStatusTone,
   goLiveChecklist,
+  goLiveWarnings,
+  leadLinkTarget,
   INITIAL_EVENT,
   isStageChoiceOn,
   netEventNames,
@@ -200,13 +202,29 @@ describe('go-live checklist', () => {
     assert.equal(canGoLive(items), true);
   });
 
-  it('blocks when any single item fails', () => {
+  it('blocks when any single blocking item fails', () => {
     assert.equal(canGoLive(goLiveChecklist({ ...ready, tokenSet: false }, { testSendOk: true, tokenKeyConfigured: true })), false);
     assert.equal(canGoLive(goLiveChecklist({ ...ready, datasetId: null }, { testSendOk: true, tokenKeyConfigured: true })), false);
     assert.equal(canGoLive(goLiveChecklist({ ...ready, metaPageIds: [] }, { testSendOk: true, tokenKeyConfigured: true })), false);
     assert.equal(canGoLive(goLiveChecklist({ ...ready, ruleCount: 0 }, { testSendOk: true, tokenKeyConfigured: true })), false);
-    assert.equal(canGoLive(goLiveChecklist(ready, { testSendOk: false, tokenKeyConfigured: true })), false);
     assert.equal(canGoLive(goLiveChecklist(ready, { testSendOk: true, tokenKeyConfigured: false })), false);
+  });
+
+  it('does not block on a missing test event; it only warns (Go live anyway)', () => {
+    const items = goLiveChecklist(ready, { testSendOk: false, tokenKeyConfigured: true });
+    assert.equal(canGoLive(items), true);
+    assert.deepEqual(goLiveWarnings(items).map((item) => item.key), ['testSend']);
+    assert.deepEqual(goLiveWarnings(goLiveChecklist(ready, { testSendOk: true, tokenKeyConfigured: true })), []);
+  });
+
+  it('marks the test event as non-blocking and the others as required', () => {
+    const items = goLiveChecklist(ready, { testSendOk: false, tokenKeyConfigured: true });
+    assert.equal(items.find((item) => item.key === 'testSend')?.required, false);
+    assert.equal(items.filter((item) => item.required).length, 5);
+  });
+
+  it('links an event-log lead to the Leads list with the existing drawer state', () => {
+    assert.deepEqual(leadLinkTarget({ id: 'lead_1' }), { to: '/leads', state: { openLeadId: 'lead_1' } });
   });
 
   it('counts "All Pages" as covered pages', () => {

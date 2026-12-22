@@ -202,25 +202,38 @@ export interface ChecklistItem {
   key: 'token' | 'dataset' | 'pages' | 'rules' | 'testSend' | 'keyConfigured';
   label: string;
   ok: boolean;
+  /** Blocking items must pass before "Go live" is allowed. Non-blocking items only warn (owner decision 2026-12-22). */
+  required: boolean;
 }
 
 /**
- * Each item is a tick computed from loaded data. Every item is required before "Go live" is allowed.
- * `testSendOk` is true only when a test send succeeded in this browser session for this connection.
+ * Blocking: token and dataset saved, Pages covered (the server refuses to switch on without them), at least one funnel
+ * event besides the automatic initial_lead, and the server's token key. Non-blocking: a successful test event in this
+ * browser session. Without it the section warns and asks for "Go live anyway".
  */
 export const goLiveChecklist = (
   connection: Pick<CapiConnectionView, 'tokenSet' | 'datasetId' | 'allPages' | 'metaPageIds' | 'ruleCount'>,
   { testSendOk, tokenKeyConfigured }: { testSendOk: boolean; tokenKeyConfigured: boolean },
 ): ChecklistItem[] => [
-  { key: 'token', label: 'Token saved', ok: connection.tokenSet },
-  { key: 'dataset', label: 'Dataset ID set', ok: Boolean(connection.datasetId) },
-  { key: 'pages', label: 'Meta Pages covered', ok: connection.allPages || connection.metaPageIds.length > 0 },
-  { key: 'rules', label: 'At least one funnel event', ok: connection.ruleCount > 0 },
-  { key: 'testSend', label: 'Test event sent successfully (this session)', ok: testSendOk },
-  { key: 'keyConfigured', label: 'Token encryption configured on the server', ok: tokenKeyConfigured },
+  { key: 'token', label: 'Token saved', ok: connection.tokenSet, required: true },
+  { key: 'dataset', label: 'Dataset ID set', ok: Boolean(connection.datasetId), required: true },
+  { key: 'pages', label: 'Meta Pages covered', ok: connection.allPages || connection.metaPageIds.length > 0, required: true },
+  { key: 'rules', label: 'At least one funnel event', ok: connection.ruleCount > 0, required: true },
+  { key: 'keyConfigured', label: 'Token encryption configured on the server', ok: tokenKeyConfigured, required: true },
+  { key: 'testSend', label: 'Test event sent successfully (this session, recommended)', ok: testSendOk, required: false },
 ];
 
-export const canGoLive = (items: readonly ChecklistItem[]): boolean => items.every((item) => item.ok);
+/** Only the blocking items decide whether "Go live" can be used. */
+export const canGoLive = (items: readonly ChecklistItem[]): boolean => items.every((item) => !item.required || item.ok);
+
+/** Non-blocking items that are not done yet. The section shows a warning for each. */
+export const goLiveWarnings = (items: readonly ChecklistItem[]): ChecklistItem[] => items.filter((item) => !item.required && !item.ok);
+
+/** Where a lead name in the event log goes: the Leads list with the existing drawer state (LeadsPage opens openLeadId). */
+export const leadLinkTarget = (lead: { id: string }): { to: string; state: { openLeadId: string } } => ({
+  to: '/leads',
+  state: { openLeadId: lead.id },
+});
 
 // ------------------------------------------------------------------------------------------------
 // Errors and labels

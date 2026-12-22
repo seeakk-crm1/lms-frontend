@@ -12,7 +12,7 @@ import {
   type CapiEventItem,
   type CapiEventQuery,
 } from '../../../services/metaCapi.api';
-import { EVENT_STATUS_LABEL, dateRangeBounds, describeCapiError, eventStatusLabel, eventStatusTone, netEventNames } from '../../../utils/metaCapiV2.ts';
+import { EVENT_STATUS_LABEL, dateRangeBounds, describeCapiError, eventStatusLabel, eventStatusTone, leadLinkTarget, netEventNames } from '../../../utils/metaCapiV2.ts';
 import { ChipTone, ConfirmDialog, Notice, Spinner, useCapiAction, useCapiTime } from './shared';
 
 /**
@@ -34,7 +34,12 @@ const todayIn = (timeZone: string): string => {
 const LeadCell: React.FC<{ item: CapiEventItem }> = ({ item }) => {
   if (!item.leadVisible || !item.lead) return <span className="text-ink-faint">Lead hidden</span>;
   return (
-    <Link to="/leads" className="font-medium text-emerald-800 underline-offset-2 hover:underline" title="Open the Leads list">
+    <Link
+      to={leadLinkTarget(item.lead).to}
+      state={leadLinkTarget(item.lead).state}
+      className="font-medium text-emerald-800 underline-offset-2 hover:underline"
+      title="Open this lead in the Leads list"
+    >
       {item.lead.name}
     </Link>
   );
