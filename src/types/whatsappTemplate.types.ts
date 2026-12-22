@@ -1,5 +1,6 @@
 export type WhatsAppTemplateCategory =
   | 'Follow-up'
+  | 'Welcome'
   | 'Meeting'
   | 'Quotation'
   | 'Payment'

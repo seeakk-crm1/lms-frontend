@@ -100,6 +100,7 @@ const sidebarMenus: SidebarSection[] = [
                 subItems: [
                     { label: 'All Leads', path: '/leads', requiredPermissions: ['LEADS_VIEW_ALL', 'LEADS_VIEW_OWN', 'LEADS_VIEW_TEAM', 'LEADS_CREATE'] },
                     { label: 'Closed Leads', path: '/leads/closed', requiredPermissions: ['LEADS_CLOSE', 'LEADS_REOPEN', 'LEADS_VIEW_ALL', 'LEADS_VIEW_OWN', 'LEADS_VIEW_TEAM'] },
+                    { label: 'WhatsApp Chats', path: '/leads/whatsapp', requiredPermissions: ['WHATSAPP_CHAT_VIEW'], moduleKey: 'WHATSAPP_TEMPLATES' },
                     { label: 'Bulk Assign', path: '/leads/bulk-assign', requiredPermissions: ['LEADS_BULK_ASSIGN', 'LEADS_ASSIGN'] },
                     { label: 'Pending Approval', path: '/leads/pending-approval', requiredPermissions: ['LEAD_APPROVAL_VIEW'] },
                     {
@@ -125,6 +126,7 @@ const sidebarMenus: SidebarSection[] = [
                 subItems: [
                     { label: 'Meta Ads', path: '/admin/meta-ads', requiredPermissions: ['LEAD_SOURCES_VIEW', 'SYSTEM_CONFIG'], moduleKey: 'META_ADS' },
                     { label: 'Telephony', path: '/admin/telephony', requiredPermissions: ['SYSTEM_CONFIG'], moduleKey: 'TELEPHONY' },
+                    { label: 'WhatsApp', path: '/settings/whatsapp', requiredPermissions: ['SYSTEM_CONFIG'], moduleKey: 'WHATSAPP_TEMPLATES' },
                     { label: 'WhatsApp Templates', path: '/settings/whatsapp-templates', requiredPermissions: ['WHATSAPP_TEMPLATES_VIEW', 'SYSTEM_CONFIG', 'manage_followup_settings', 'LEADS_VIEW_ALL', 'LEADS_VIEW_OWN', 'LEADS_VIEW_TEAM'], moduleKey: 'WHATSAPP_TEMPLATES' },
                     { label: 'Automations', path: '/settings/automations', requiredPermissions: ['AUTOMATION_VIEW', 'SYSTEM_CONFIG'], moduleKey: 'AUTOMATIONS' },
                 ]

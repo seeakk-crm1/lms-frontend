@@ -60,12 +60,14 @@ import OfficePage from './pages/admin/office/OfficePage';
 import MetaAdsSettingsPage from './pages/settings/MetaAdsSettingsPage';
 import TelephonySettingsPage from './pages/settings/TelephonySettingsPage';
 import WhatsAppTemplatesPage from './pages/settings/WhatsAppTemplatesPage';
+import WhatsAppSettingsPage from './pages/settings/WhatsAppSettingsPage';
 import LeadLifeCyclePage from './pages/admin/lead-life-cycle/LeadLifeCyclePage';
 import HolidayPage from './pages/admin/holidays/HolidayPage';
 import CalendarPage from './pages/calendar/CalendarPage';
 import TodayFollowUps from './pages/calendar/TodayFollowUps';
 import LeadsPage from './pages/leads/LeadsPage';
 import ClosedLeadsPage from './pages/leads/ClosedLeadsPage';
+import WhatsAppChatsPage from './pages/leads/WhatsAppChatsPage';
 import LeadImportPage from './pages/leads/import/LeadImportPage';
 import BulkAssignPage from './pages/leads/BulkAssignPage';
 import FollowUpSettingsPage from './pages/leads/FollowUpSettingsPage';
@@ -333,6 +335,11 @@ function App() {
             <TelephonySettingsPage />
           </PermissionRoute>
         } />
+        <Route path="/settings/whatsapp" element={
+          <PermissionRoute permissions={['SYSTEM_CONFIG']}>
+            <WhatsAppSettingsPage />
+          </PermissionRoute>
+        } />
         <Route path="/settings/whatsapp-templates" element={
           <PermissionRoute permissions={['WHATSAPP_TEMPLATES_VIEW', 'SYSTEM_CONFIG', 'manage_followup_settings', 'LEADS_VIEW_ALL', 'LEADS_VIEW_OWN', 'LEADS_VIEW_TEAM']}>
             <WhatsAppTemplatesPage />
@@ -511,6 +518,11 @@ function App() {
           </PermissionRoute>
         } />
 
+        <Route path="/leads/whatsapp" element={
+          <PermissionRoute permissions={['WHATSAPP_CHAT_VIEW']}>
+            <WhatsAppChatsPage />
+          </PermissionRoute>
+        } />
         <Route path="/leads/import" element={
           <PermissionRoute permissions={['LEADS_CREATE']}>
             <LeadImportPage />

@@ -9,6 +9,7 @@ import { useMandatoryFollowUpBlocked } from '../../hooks/useMandatoryFollowUpBlo
 import useDashboardStore from '../../store/useDashboardStore';
 import { dispatchAttendanceRefresh } from '../../utils/attendanceRefresh';
 import { isLeadPipelineQuery } from '../../utils/leadPipelineCache';
+import { WHATSAPP_CHATS_KEY } from '../../services/whatsappChat.api';
 
 const PIPELINE_REFRESH_INTERVAL_MS = 1000;
 
@@ -120,6 +121,8 @@ const RealtimeSyncListener = () => {
       queryClient.invalidateQueries({ queryKey: ['followups', 'mandatory-continuation'], refetchType: 'all' });
       queryClient.invalidateQueries({ queryKey: ['lead-approvals'], refetchType: 'all' });
       queryClient.invalidateQueries({ queryKey: ['closed-leads'], refetchType: 'all' });
+      // WhatsApp chats show lead names, and a new or edited lead can match an unmatched chat
+      queryClient.invalidateQueries({ queryKey: WHATSAPP_CHATS_KEY });
       queryClient.invalidateQueries({ queryKey: ['dashboard'], refetchType: 'all' });
       queryClient.invalidateQueries({ queryKey: ['dashboard-header'], refetchType: 'all' });
       queryClient.invalidateQueries({ queryKey: ['lob-analysis'], refetchType: 'all' });
@@ -137,6 +140,10 @@ const RealtimeSyncListener = () => {
       dispatchAttendanceRefresh({ action: 'realtime' });
     };
 
+    const onWhatsAppUpdated = () => {
+      void queryClient.invalidateQueries({ queryKey: WHATSAPP_CHATS_KEY });
+    };
+
     socket.on('role_updated', onRoleUpdated);
     socket.on('permissions_updated', onPermissionsUpdated);
     socket.on('user_updated', onUserUpdated);
@@ -144,6 +151,7 @@ const RealtimeSyncListener = () => {
     socket.on('approval_updated', onLeadUpdated);
     socket.on('report_updated', onReportUpdated);
     socket.on('attendance_updated', onAttendanceUpdated);
+    socket.on('whatsapp_updated', onWhatsAppUpdated);
 
     return () => {
       window.clearTimeout(pipelineTimer);
@@ -154,6 +162,7 @@ const RealtimeSyncListener = () => {
       socket.off('approval_updated', onLeadUpdated);
       socket.off('report_updated', onReportUpdated);
       socket.off('attendance_updated', onAttendanceUpdated);
+      socket.off('whatsapp_updated', onWhatsAppUpdated);
     };
   }, [workflowEnabled, userId]);
 
