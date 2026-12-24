@@ -17,11 +17,13 @@ import {
   getWhatsAppAutomation,
   getWhatsAppConnection,
   getWhatsAppErrorText,
+  retryWhatsAppAppSync,
   updateWhatsAppAutomation,
   WHATSAPP_AUTOMATION_KEY,
   WHATSAPP_CONNECTION_KEY,
   WHATSAPP_RETENTION_DAYS,
 } from '../../services/whatsappChat.api';
+import { getSignupProblem, readSignupEvent, type SignupResult } from '../../utils/whatsappSignup';
 import type { WhatsAppAssignmentSettings, WhatsAppAutomationSettings, WhatsAppConnectionView } from '../../services/whatsappChat.api';
 
 const Alert: React.FC<{ tone: 'warning' | 'error'; children: React.ReactNode }> = ({ tone, children }) => (
@@ -132,7 +134,7 @@ const EmbeddedSignup: React.FC<{ config: SignupConfig; onSaved: (view: WhatsAppC
   const [coexistence, setCoexistence] = useState(false);
   const [pin, setPin] = useState('');
   const [problem, setProblem] = useState<string | null>(null);
-  const session = useRef<{ businessAccountId?: string; phoneNumberId?: string }>({});
+  const session = useRef<SignupResult | null>(null);
   const complete = useMutation({
     gcTime: 0,
     mutationFn: completeWhatsAppEmbeddedSignup,
@@ -146,20 +148,10 @@ const EmbeddedSignup: React.FC<{ config: SignupConfig; onSaved: (view: WhatsAppC
   useEffect(() => {
     if (config.mock) return undefined;
     const listen = (event: MessageEvent) => {
-      if (!/(^|\.)facebook\.com$/.test(new URL(event.origin).hostname)) return;
-      try {
-        const message = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
-        if (message?.type !== 'WA_EMBEDDED_SIGNUP') return;
-        if (String(message.event).startsWith('FINISH')) {
-          session.current = { businessAccountId: message.data?.waba_id, phoneNumberId: message.data?.phone_number_id };
-        } else if (message.event === 'CANCEL') {
-          setProblem('The signup was closed before it finished. Start it again when you are ready.');
-        } else if (message.event === 'ERROR') {
-          setProblem('Meta reported a problem during the signup. Start it again.');
-        }
-      } catch {
-        // Not a signup message
-      }
+      const signup = readSignupEvent(event.origin, event.data);
+      if (signup?.kind === 'finished') session.current = signup.result;
+      if (signup?.kind === 'cancelled') setProblem('The signup was closed before it finished. Start it again when you are ready.');
+      if (signup?.kind === 'failed') setProblem('Meta reported a problem during the signup. Start it again.');
     };
     window.addEventListener('message', listen);
     return () => window.removeEventListener('message', listen);
@@ -177,14 +169,22 @@ const EmbeddedSignup: React.FC<{ config: SignupConfig; onSaved: (view: WhatsAppC
     }
     try {
       const FB = await loadMetaSdk(config);
-      session.current = {};
+      session.current = null;
       FB.login(
         (response: any) => {
           const code = response?.authResponse?.code;
-          const { businessAccountId, phoneNumberId } = session.current;
           if (!code) return setProblem('The signup was not completed.');
-          if (!businessAccountId || !phoneNumberId) return setProblem('Meta did not report which number was chosen. Start the signup again.');
-          complete.mutate({ code, businessAccountId, phoneNumberId, coexistence, ...(!coexistence && { pin }) });
+          const result = session.current;
+          const signupProblem = getSignupProblem(result, coexistence);
+          if (signupProblem || !result?.businessAccountId) return setProblem(signupProblem);
+          const { businessAccountId, phoneNumberId } = result;
+          complete.mutate({
+            code,
+            businessAccountId,
+            ...(phoneNumberId && { phoneNumberId }),
+            coexistence: result.coexistence,
+            ...(!result.coexistence && { pin }),
+          });
         },
         {
           config_id: config.configurationId,
@@ -568,6 +568,8 @@ const WhatsAppSettingsPage: React.FC = () => {
   const [isDisconnecting, setIsDisconnecting] = useState(false);
   const connection = data?.connection;
 
+  const appSync = useMutation({ mutationFn: retryWhatsAppAppSync, onSuccess: (view) => queryClient.setQueryData(WHATSAPP_CONNECTION_KEY, view) });
+
   const save = (view: WhatsAppConnectionView) => {
     queryClient.setQueryData(WHATSAPP_CONNECTION_KEY, view);
     setIsEditing(false);
@@ -625,6 +627,26 @@ const WhatsAppSettingsPage: React.FC = () => {
                 {connection.status === 'TOKEN_INVALID' && (
                   <Alert tone="error">Meta no longer accepts this connection. Choose Change connection and connect the number again.</Alert>
                 )}
+                {connection.status === 'DISCONNECTED' && (
+                  <Alert tone="error">
+                    SEEAKK was unlinked from this number in the WhatsApp Business app. Choose Change connection and connect the number again.
+                  </Alert>
+                )}
+                {(connection.appSync === 'PENDING' || connection.appSync === 'EXPIRED') && (
+                  <div className="space-y-2" data-testid="whatsapp-app-sync">
+                    <Alert tone="warning">
+                      {connection.appSync === 'PENDING'
+                        ? 'The contacts and recent chats of your phone are not imported yet. Meta allows this only within 24 hours of connecting.'
+                        : 'The contacts and recent chats of your phone were not imported within 24 hours. Disconnect SEEAKK in the WhatsApp Business app (Settings, Account, Business Platform), then connect again.'}
+                    </Alert>
+                    {appSync.error && <Alert tone="error">{getWhatsAppErrorText(appSync.error)}</Alert>}
+                    {connection.appSync === 'PENDING' && (
+                      <button type="button" className="ui-btn ui-btn-secondary" onClick={() => appSync.mutate()} disabled={appSync.isPending}>
+                        {appSync.isPending ? 'Asking Meta...' : 'Import from the phone'}
+                      </button>
+                    )}
+                  </div>
+                )}
                 {!connection.webhookSubscribed && (
                   <Alert tone="warning">
                     Meta did not confirm that it will send messages to SEEAKK. Choose Change connection and connect again.
@@ -674,7 +696,8 @@ const WhatsAppSettingsPage: React.FC = () => {
             </h2>
             <p className="ui-hint">
               Set once by whoever manages the SEEAKK Meta app: under WhatsApp, Configuration, with the server's verify token and the
-              "messages" field switched on.
+              "messages" field switched on. Numbers that are also used in the WhatsApp Business app need "smb_message_echoes",
+              "smb_app_state_sync", "history" and "account_update" as well.
             </p>
             <div className="flex items-center gap-2">
               <code className="ui-tile min-w-0 flex-1 text-xs break-all">{data.webhookUrl}</code>
