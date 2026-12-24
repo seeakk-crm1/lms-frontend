@@ -131,8 +131,10 @@ export interface WhatsAppConnectionView {
   connection: {
     connectionMethod?: 'MANUAL' | 'EMBEDDED_SIGNUP' | 'MOCK';
     coexistence?: boolean;
-    /** TOKEN_INVALID: Meta refused the stored token; the company must reconnect */
-    status?: 'CONNECTED' | 'TOKEN_INVALID';
+    /** TOKEN_INVALID: Meta refused the stored token; the company must reconnect. DISCONNECTED: unlinked in the Business app */
+    status?: 'CONNECTED' | 'TOKEN_INVALID' | 'DISCONNECTED';
+    /** Coexistence: Meta's one-time import of the phone's contacts and recent chats, possible for 24 hours */
+    appSync?: 'DONE' | 'PENDING' | 'EXPIRED';
     businessAccountId: string;
     phoneNumberId: string;
     displayPhoneNumber: string | null;
@@ -249,12 +251,15 @@ export const disconnectWhatsApp = async (): Promise<WhatsAppConnectionView> =>
 export interface EmbeddedSignupPayload {
   code: string;
   businessAccountId: string;
-  phoneNumberId: string;
+  /** Meta leaves it out after a Coexistence signup */
+  phoneNumberId?: string;
   coexistence: boolean;
   pin?: string;
 }
 export const completeWhatsAppEmbeddedSignup = async (payload: EmbeddedSignupPayload): Promise<WhatsAppConnectionView> =>
   (await api.post(`${BASE}/connection/embedded-signup`, payload, quietOnce)).data.data;
+export const retryWhatsAppAppSync = async (): Promise<WhatsAppConnectionView> =>
+  (await api.post(`${BASE}/connection/app-sync`, {}, quietOnce)).data.data;
 
 // ---- Team inbox ----
 export const WHATSAPP_ASSIGNEES_KEY = ['whatsapp-assignees'] as const;
