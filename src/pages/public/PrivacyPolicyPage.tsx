@@ -4,10 +4,10 @@ import { Link } from 'react-router-dom';
 import LandingNavbar from '../../components/landing/LandingNavbar';
 import LandingFooter from '../../components/landing/LandingFooter';
 
-const COMPANY_NAME = 'Seeakk Inc.';
+const COMPANY_NAME = 'Seeakk LPE';
 const WEBSITE_URL = 'https://www.seeakk.com';
 const CONTACT_EMAIL = 'admin@seeakk.com';
-const LAST_UPDATED = 'August 14, 2026';
+const LAST_UPDATED = 'December 24, 2026';
 
 const sections = [
   { id: 'introduction', number: '01', title: 'Introduction' },
@@ -15,17 +15,18 @@ const sections = [
   { id: 'customer-data', number: '03', title: 'Information Provided by Customer Organizations' },
   { id: 'how-we-use', number: '04', title: 'How We Use Information' },
   { id: 'meta-integration', number: '05', title: 'Meta / Facebook Lead Ads Integration' },
-  { id: 'third-party-integrations', number: '06', title: 'Third-Party Integrations' },
-  { id: 'information-sharing', number: '07', title: 'How Information Is Shared' },
-  { id: 'data-security', number: '08', title: 'Data Security' },
-  { id: 'data-retention', number: '09', title: 'Data Retention' },
-  { id: 'data-deletion', number: '10', title: 'Data Deletion' },
-  { id: 'user-rights', number: '11', title: 'User Rights' },
-  { id: 'cookies', number: '12', title: 'Cookies and Similar Technologies' },
-  { id: 'childrens-privacy', number: '13', title: "Children's Privacy" },
-  { id: 'international-processing', number: '14', title: 'International Data Processing' },
-  { id: 'changes-policy', number: '15', title: 'Changes to This Privacy Policy' },
-  { id: 'contact-us', number: '16', title: 'Contact Us' },
+  { id: 'whatsapp-integration', number: '06', title: 'WhatsApp Business Integration' },
+  { id: 'third-party-integrations', number: '07', title: 'Third-Party Integrations' },
+  { id: 'information-sharing', number: '08', title: 'How Information Is Shared' },
+  { id: 'data-security', number: '09', title: 'Data Security' },
+  { id: 'data-retention', number: '10', title: 'Data Retention' },
+  { id: 'data-deletion', number: '11', title: 'Data Deletion' },
+  { id: 'user-rights', number: '12', title: 'User Rights' },
+  { id: 'cookies', number: '13', title: 'Cookies and Similar Technologies' },
+  { id: 'childrens-privacy', number: '14', title: "Children's Privacy" },
+  { id: 'international-processing', number: '15', title: 'International Data Processing' },
+  { id: 'changes-policy', number: '16', title: 'Changes to This Privacy Policy' },
+  { id: 'contact-us', number: '17', title: 'Contact Us' },
 ];
 
 const PrivacyPolicyPage: React.FC = () => {
@@ -114,6 +115,7 @@ const PrivacyPolicyPage: React.FC = () => {
                 <ul className="space-y-2 list-disc list-inside pl-2 text-slate-600">
                   <li><strong>Account Information:</strong> Name, business email address, phone number, company/organization details, job title, and authentication credentials.</li>
                   <li><strong>CRM & Sales Data:</strong> Lead records, customer contacts, lead stages, lead sources, remarks, follow-up schedules, activities, and operational performance records configured by customer organizations.</li>
+                  <li><strong>WhatsApp Business Data:</strong> If a customer organization connects its WhatsApp Business number, the messages, files, and contact details described in section 06.</li>
                   <li><strong>Technical & System Information:</strong> IP address, browser type, device information, operating system, timestamp logs, security session tokens, and request diagnostics.</li>
                 </ul>
               </section>
@@ -162,44 +164,71 @@ const PrivacyPolicyPage: React.FC = () => {
                   <li><strong>Optional Integration:</strong> Meta integration is strictly optional and must be explicitly authorized by an administrator of your organization.</li>
                   <li><strong>Authorized Data Access:</strong> When authorized via Meta OAuth 2.0, Seeakk requests access only to permissions approved by the user (including page lead forms and lead data retrieval).</li>
                   <li><strong>Data Utilization:</strong> Lead information generated via connected Meta Lead Forms (such as prospect name, phone, email, and custom form answers) is retrieved via official Meta Graph APIs solely to automatically populate customer CRM leads as requested by the workspace administrator.</li>
-                  <li><strong>No Unauthorized Access:</strong> Seeakk does not request, store, or access private personal Facebook profiles or unauthorized Meta data beyond the scope required for Lead Ads synchronization.</li>
+                  <li><strong>No Unauthorized Access:</strong> Seeakk does not request, store, or access private personal Facebook profiles or unauthorized Meta data beyond the scope required for Lead Ads synchronization and, where an organization connects it, WhatsApp messaging (section 06).</li>
                 </ul>
               </section>
 
               {/* Section 06 */}
+              <section id="whatsapp-integration" className="space-y-4 scroll-mt-32 bg-emerald-50/40 p-6 rounded-2xl border border-emerald-100">
+                <div className="flex items-center gap-3 border-b border-emerald-100 pb-3">
+                  <span className="text-xs font-mono font-bold text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-lg">06</span>
+                  <h2 className="text-xl font-bold text-slate-900">WhatsApp Business Integration</h2>
+                </div>
+                <p className="text-slate-700">
+                  A customer organization may connect its own WhatsApp Business number to Seeakk through the official WhatsApp Business Platform provided by Meta, so that its team can read and answer customer messages in the CRM. The connection is optional and is made by an administrator of the organization. The organization decides which messages it sends and is responsible for having permission to contact its customers.
+                </p>
+                <ul className="space-y-2 list-disc list-inside pl-2 text-slate-600">
+                  <li><strong>Information We Process:</strong> The customer's phone number or WhatsApp user ID, profile name and username; the text, photos, videos, audio, documents, and other content of messages sent and received; the time and the delivery and read status of messages; and, if a chat started from an advertisement, details of that advertisement.</li>
+                  <li><strong>Numbers Also Used in the WhatsApp Business App:</strong> If the organization keeps using its number in the WhatsApp Business app, Seeakk also receives the messages it sends from the app and, if the organization agrees to share them, its contacts and earlier chats. We store earlier messages only from the 7 days before the connection, and use contact names only to name chats that already exist in Seeakk.</li>
+                  <li><strong>How We Use It:</strong> To show chats to authorized users of the organization, send their replies, link chats to CRM leads, assign chats to salespeople, and send the automatic messages the organization has turned on. We do not sell WhatsApp messages or contact details.</li>
+                  <li><strong>Who Can See It:</strong> Only users of the organization whose role allows it. Messages travel through Meta, which handles them under its own terms and privacy policy.</li>
+                  <li><strong>AI Assistant:</strong> If a user asks the Seeakk AI Assistant to show or send WhatsApp messages, the request, and message text shown in that conversation, may be processed by our AI service providers.</li>
+                  <li><strong>Retention:</strong> Messages and their files are removed from Seeakk automatically after 7 days. The chat entry (the contact's number and name, dates, and the link to a CRM lead) is kept while the organization uses Seeakk, or until it is deleted on request. Removing data from Seeakk does not remove it from WhatsApp.</li>
+                  <li><strong>Security:</strong> The access token for the WhatsApp Business account is stored encrypted, and files are kept in private storage.</li>
+                  <li><strong>Disconnecting and Deletion:</strong> An administrator can disconnect the number at any time in Settings → WhatsApp. This deletes the stored access token and stops new messages from reaching Seeakk. See our{' '}
+                    <Link to="/data-deletion#whatsapp-deletion" className="text-emerald-600 font-semibold hover:underline">Data Deletion Page</Link>{' '}
+                    for how to request deletion.</li>
+                </ul>
+                <p className="text-slate-600">
+                  If you wrote to a business on WhatsApp and have a question about your messages, please contact that business first: it controls this information. You can also write to <strong>{CONTACT_EMAIL}</strong>, and we will help the business answer your request.
+                </p>
+              </section>
+
+              {/* Section 07 */}
               <section id="third-party-integrations" className="space-y-4 scroll-mt-32">
                 <div className="flex items-center gap-3 border-b border-slate-100 pb-3">
-                  <span className="text-xs font-mono font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-100">06</span>
+                  <span className="text-xs font-mono font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-100">07</span>
                   <h2 className="text-xl font-bold text-slate-900">Third-Party Integrations</h2>
                 </div>
                 <p>
-                  Customer organizations may choose to connect optional third-party services to Seeakk, including Meta Lead Ads, telephony providers (e.g., Knowlarity, Plivo, Exotel), or communication channels.
+                  Customer organizations may choose to connect optional third-party services to Seeakk, including Meta Lead Ads, WhatsApp Business, telephony providers (e.g., Knowlarity, Plivo, Exotel), or communication channels.
                 </p>
                 <p>
                   Third-party services are governed by their respective privacy policies and terms of service. Seeakk is not responsible for the independent privacy practices of external third-party service providers.
                 </p>
               </section>
 
-              {/* Section 07 */}
+              {/* Section 08 */}
               <section id="information-sharing" className="space-y-4 scroll-mt-32">
                 <div className="flex items-center gap-3 border-b border-slate-100 pb-3">
-                  <span className="text-xs font-mono font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-100">07</span>
+                  <span className="text-xs font-mono font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-100">08</span>
                   <h2 className="text-xl font-bold text-slate-900">How Information Is Shared</h2>
                 </div>
                 <p><strong>We do not sell, rent, or trade personal or customer CRM data to third parties.</strong></p>
                 <p>We share information only under the following limited circumstances:</p>
                 <ul className="space-y-2 list-disc list-inside pl-2 text-slate-600">
                   <li><strong>Service Providers:</strong> Cloud hosting, database infrastructure, and security vendors who process data under strict confidentiality obligations.</li>
+                  <li><strong>AI Service Providers:</strong> When an organization uses the Seeakk AI Assistant, the questions its users ask and the recent conversation with the assistant are processed by our AI service providers to produce the answer.</li>
                   <li><strong>Customer-Authorized Connections:</strong> Integrations explicitly connected by a customer organization's administrator.</li>
                   <li><strong>Legal Compliance:</strong> When required by law, legal process, subpoena, or enforceable governmental request.</li>
                   <li><strong>Business Transfers:</strong> In connection with any merger, acquisition, or sale of company assets, subject to standard confidentiality protections.</li>
                 </ul>
               </section>
 
-              {/* Section 08 */}
+              {/* Section 09 */}
               <section id="data-security" className="space-y-4 scroll-mt-32">
                 <div className="flex items-center gap-3 border-b border-slate-100 pb-3">
-                  <span className="text-xs font-mono font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-100">08</span>
+                  <span className="text-xs font-mono font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-100">09</span>
                   <h2 className="text-xl font-bold text-slate-900">Data Security</h2>
                 </div>
                 <p>
@@ -210,21 +239,24 @@ const PrivacyPolicyPage: React.FC = () => {
                 </p>
               </section>
 
-              {/* Section 09 */}
+              {/* Section 10 */}
               <section id="data-retention" className="space-y-4 scroll-mt-32">
                 <div className="flex items-center gap-3 border-b border-slate-100 pb-3">
-                  <span className="text-xs font-mono font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-100">09</span>
+                  <span className="text-xs font-mono font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-100">10</span>
                   <h2 className="text-xl font-bold text-slate-900">Data Retention</h2>
                 </div>
                 <p>
                   We retain information for as long as a customer organization maintains an active subscription or workspace account with Seeakk. We may retain data as necessary to fulfill contractual commitments, satisfy legal obligations, resolve disputes, and enforce our agreements.
                 </p>
+                <p>
+                  WhatsApp messages and files are kept for a shorter time: they are removed from Seeakk automatically after 7 days, as described in section 06.
+                </p>
               </section>
 
-              {/* Section 10 */}
+              {/* Section 11 */}
               <section id="data-deletion" className="space-y-4 scroll-mt-32">
                 <div className="flex items-center gap-3 border-b border-slate-100 pb-3">
-                  <span className="text-xs font-mono font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-100">10</span>
+                  <span className="text-xs font-mono font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-100">11</span>
                   <h2 className="text-xl font-bold text-slate-900">Data Deletion</h2>
                 </div>
                 <p>
@@ -235,10 +267,10 @@ const PrivacyPolicyPage: React.FC = () => {
                 </p>
               </section>
 
-              {/* Section 11 */}
+              {/* Section 12 */}
               <section id="user-rights" className="space-y-4 scroll-mt-32">
                 <div className="flex items-center gap-3 border-b border-slate-100 pb-3">
-                  <span className="text-xs font-mono font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-100">11</span>
+                  <span className="text-xs font-mono font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-100">12</span>
                   <h2 className="text-xl font-bold text-slate-900">User Rights</h2>
                 </div>
                 <p>Depending on your jurisdiction, you may have rights regarding your personal information, including:</p>
@@ -250,10 +282,10 @@ const PrivacyPolicyPage: React.FC = () => {
                 </ul>
               </section>
 
-              {/* Section 12 */}
+              {/* Section 13 */}
               <section id="cookies" className="space-y-4 scroll-mt-32">
                 <div className="flex items-center gap-3 border-b border-slate-100 pb-3">
-                  <span className="text-xs font-mono font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-100">12</span>
+                  <span className="text-xs font-mono font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-100">13</span>
                   <h2 className="text-xl font-bold text-slate-900">Cookies and Similar Technologies</h2>
                 </div>
                 <p>
@@ -261,10 +293,10 @@ const PrivacyPolicyPage: React.FC = () => {
                 </p>
               </section>
 
-              {/* Section 13 */}
+              {/* Section 14 */}
               <section id="childrens-privacy" className="space-y-4 scroll-mt-32">
                 <div className="flex items-center gap-3 border-b border-slate-100 pb-3">
-                  <span className="text-xs font-mono font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-100">13</span>
+                  <span className="text-xs font-mono font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-100">14</span>
                   <h2 className="text-xl font-bold text-slate-900">Children's Privacy</h2>
                 </div>
                 <p>
@@ -272,10 +304,10 @@ const PrivacyPolicyPage: React.FC = () => {
                 </p>
               </section>
 
-              {/* Section 14 */}
+              {/* Section 15 */}
               <section id="international-processing" className="space-y-4 scroll-mt-32">
                 <div className="flex items-center gap-3 border-b border-slate-100 pb-3">
-                  <span className="text-xs font-mono font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-100">14</span>
+                  <span className="text-xs font-mono font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-100">15</span>
                   <h2 className="text-xl font-bold text-slate-900">International Data Processing</h2>
                 </div>
                 <p>
@@ -283,10 +315,10 @@ const PrivacyPolicyPage: React.FC = () => {
                 </p>
               </section>
 
-              {/* Section 15 */}
+              {/* Section 16 */}
               <section id="changes-policy" className="space-y-4 scroll-mt-32">
                 <div className="flex items-center gap-3 border-b border-slate-100 pb-3">
-                  <span className="text-xs font-mono font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-100">15</span>
+                  <span className="text-xs font-mono font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-100">16</span>
                   <h2 className="text-xl font-bold text-slate-900">Changes to This Privacy Policy</h2>
                 </div>
                 <p>
@@ -294,10 +326,10 @@ const PrivacyPolicyPage: React.FC = () => {
                 </p>
               </section>
 
-              {/* Section 16 */}
+              {/* Section 17 */}
               <section id="contact-us" className="space-y-4 scroll-mt-32 bg-slate-50 p-6 rounded-2xl border border-slate-200">
                 <div className="flex items-center gap-3 border-b border-slate-200 pb-3">
-                  <span className="text-xs font-mono font-bold text-emerald-600 bg-emerald-100 px-2.5 py-1 rounded-lg">16</span>
+                  <span className="text-xs font-mono font-bold text-emerald-600 bg-emerald-100 px-2.5 py-1 rounded-lg">17</span>
                   <h2 className="text-xl font-bold text-slate-900">Contact Us</h2>
                 </div>
                 <p className="text-slate-600">If you have any questions, concerns, or requests regarding this Privacy Policy, please contact us at:</p>

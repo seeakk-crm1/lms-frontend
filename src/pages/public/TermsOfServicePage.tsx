@@ -4,7 +4,7 @@ import { FileCheck2, Clock, FileText, PhoneCall, ShieldAlert, CheckCircle2 } fro
 import LandingNavbar from '../../components/landing/LandingNavbar';
 import LandingFooter from '../../components/landing/LandingFooter';
 
-const COMPANY_NAME = 'Seeakk Inc.';
+const COMPANY_NAME = 'Seeakk LPE';
 const WEBSITE_URL = 'https://www.seeakk.com';
 const CONTACT_EMAIL = 'admin@seeakk.com';
 const LAST_UPDATED = 'August 14, 2026';
