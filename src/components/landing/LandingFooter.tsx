@@ -102,7 +102,7 @@ const LandingFooter: React.FC = () => {
 
         {/* Bottom Bar */}
         <div className="pt-8 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px]">
-          <p>© {new Date().getFullYear()} Seeakk Inc. All Rights Reserved. Enterprise Lead Performance & Loss Of Business (LOB) Prevention Platform.</p>
+          <p>© {new Date().getFullYear()} Seeakk LPE. All Rights Reserved. Enterprise Lead Performance & Loss Of Business (LOB) Prevention Platform.</p>
 
           <div className="flex items-center gap-6">
             <div className="flex gap-6">

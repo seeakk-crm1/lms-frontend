@@ -4,21 +4,22 @@ import { Link, useSearchParams } from 'react-router-dom';
 import LandingNavbar from '../../components/landing/LandingNavbar';
 import LandingFooter from '../../components/landing/LandingFooter';
 
-const COMPANY_NAME = 'Seeakk Inc.';
+const COMPANY_NAME = 'Seeakk LPE';
 const WEBSITE_URL = 'https://www.seeakk.com';
 const CONTACT_EMAIL = 'admin@seeakk.com';
 const PRIVACY_EMAIL = 'privacy@seeakk.com';
-const LAST_UPDATED = 'August 14, 2026';
+const LAST_UPDATED = 'December 24, 2026';
 
 const sections = [
   { id: 'about-deletion', number: '01', title: 'About Data Deletion' },
   { id: 'meta-deletion', number: '02', title: 'Meta / Facebook Data Deletion' },
-  { id: 'how-to-request', number: '03', title: 'How to Request Deletion' },
-  { id: 'info-to-include', number: '04', title: 'Information to Include' },
-  { id: 'after-request', number: '05', title: 'What Happens After a Request' },
-  { id: 'third-party-services', number: '06', title: 'Third-Party Services' },
-  { id: 'deletion-form', number: '07', title: 'Online Deletion Request Form' },
-  { id: 'contact-info', number: '08', title: 'Contact Information' },
+  { id: 'whatsapp-deletion', number: '03', title: 'WhatsApp Data Deletion' },
+  { id: 'how-to-request', number: '04', title: 'How to Request Deletion' },
+  { id: 'info-to-include', number: '05', title: 'Information to Include' },
+  { id: 'after-request', number: '06', title: 'What Happens After a Request' },
+  { id: 'third-party-services', number: '07', title: 'Third-Party Services' },
+  { id: 'deletion-form', number: '08', title: 'Online Deletion Request Form' },
+  { id: 'contact-info', number: '09', title: 'Contact Information' },
 ];
 
 const DataDeletionPage: React.FC = () => {
@@ -33,9 +34,8 @@ const DataDeletionPage: React.FC = () => {
     message: '',
   });
 
-  const [submitting, setSubmitting] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
-  const [submittedCode, setSubmittedCode] = useState('');
+  /** The prepared email. Nothing reaches us until the visitor sends it. */
+  const [mailLink, setMailLink] = useState<string | null>(null);
 
   useEffect(() => {
     document.title = 'Data Deletion | SEEAKK';
@@ -59,13 +59,18 @@ const DataDeletionPage: React.FC = () => {
     e.preventDefault();
     if (!formState.name.trim() || !formState.email.trim()) return;
 
-    setSubmitting(true);
-    setTimeout(() => {
-      const generatedCode = 'DEL-' + Math.random().toString(36).substring(2, 10).toUpperCase();
-      setSubmittedCode(generatedCode);
-      setSubmitted(true);
-      setSubmitting(false);
-    }, 800);
+    const body = [
+      `Request: ${formState.requestType}`,
+      `Name: ${formState.name.trim()}`,
+      `Business email: ${formState.email.trim()}`,
+      `Company / organization: ${formState.organization.trim() || '-'}`,
+      '',
+      'Details:',
+      formState.message.trim() || '-',
+    ].join('\r\n');
+    const link = `mailto:${PRIVACY_EMAIL}?subject=${encodeURIComponent(`Data deletion request: ${formState.requestType}`)}&body=${encodeURIComponent(body)}`;
+    setMailLink(link);
+    window.location.href = link;
   };
 
   return (
@@ -177,9 +182,30 @@ const DataDeletionPage: React.FC = () => {
               </section>
 
               {/* Section 03 */}
+              <section id="whatsapp-deletion" className="space-y-4 scroll-mt-32 bg-emerald-50/40 p-6 rounded-2xl border border-emerald-100">
+                <div className="flex items-center gap-3 border-b border-emerald-100 pb-3">
+                  <span className="text-xs font-mono font-bold text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-lg">03</span>
+                  <h2 className="text-xl font-bold text-slate-900">WhatsApp Data Deletion</h2>
+                </div>
+                <p className="text-slate-700">
+                  This applies when an organization has connected its WhatsApp Business number to Seeakk.
+                </p>
+                <ul className="space-y-2 list-disc list-inside pl-2 text-slate-600">
+                  <li><strong>Automatic Removal:</strong> WhatsApp messages and their files are removed from Seeakk automatically after 7 days.</li>
+                  <li><strong>One Chat:</strong> An authorized user can remove the messages of a chat from Seeakk at any time with <strong>Clear Chat</strong> in Leads → WhatsApp Chats.</li>
+                  <li><strong>Disconnecting the Number:</strong> An administrator can choose <strong>Disconnect</strong> in Settings → WhatsApp. This deletes the stored access token and stops new messages from reaching Seeakk. Messages already in Seeakk are removed after 7 days.</li>
+                  <li><strong>Everything Else:</strong> To delete the remaining chat entries (contact number and name, dates, and lead link), an administrator can email <strong>{PRIVACY_EMAIL}</strong>.</li>
+                  <li><strong>People Who Wrote to a Business:</strong> Please ask that business to delete your data, or email <strong>{PRIVACY_EMAIL}</strong> and we will help the business with your request.</li>
+                </ul>
+                <p className="text-xs text-slate-500 italic">
+                  Deleting data from Seeakk does not delete messages from WhatsApp, or from the phones of the business and its customers.
+                </p>
+              </section>
+
+              {/* Section 04 */}
               <section id="how-to-request" className="space-y-4 scroll-mt-32">
                 <div className="flex items-center gap-3 border-b border-slate-100 pb-3">
-                  <span className="text-xs font-mono font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-100">03</span>
+                  <span className="text-xs font-mono font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-100">04</span>
                   <h2 className="text-xl font-bold text-slate-900">How to Request Deletion</h2>
                 </div>
 
@@ -202,10 +228,10 @@ const DataDeletionPage: React.FC = () => {
                 </div>
               </section>
 
-              {/* Section 04 */}
+              {/* Section 05 */}
               <section id="info-to-include" className="space-y-4 scroll-mt-32">
                 <div className="flex items-center gap-3 border-b border-slate-100 pb-3">
-                  <span className="text-xs font-mono font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-100">04</span>
+                  <span className="text-xs font-mono font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-100">05</span>
                   <h2 className="text-xl font-bold text-slate-900">Information to Include</h2>
                 </div>
                 <p>To help us verify and process your request efficiently, please include:</p>
@@ -214,6 +240,7 @@ const DataDeletionPage: React.FC = () => {
                   <li>Company / Organization workspace name.</li>
                   <li>Details of the data or integration to be deleted (e.g. Meta Lead Ads connection tokens, account profile data).</li>
                   <li>Relevant Meta Page ID or Form ID if applicable.</li>
+                  <li>For WhatsApp data, the phone number the messages were sent from and the business that received them.</li>
                 </ul>
                 <div className="p-4 bg-amber-50 border border-amber-200 rounded-2xl flex items-center gap-3 text-xs text-amber-900 font-medium">
                   <Lock className="w-5 h-5 shrink-0 text-amber-600" />
@@ -221,10 +248,10 @@ const DataDeletionPage: React.FC = () => {
                 </div>
               </section>
 
-              {/* Section 05 */}
+              {/* Section 06 */}
               <section id="after-request" className="space-y-4 scroll-mt-32">
                 <div className="flex items-center gap-3 border-b border-slate-100 pb-3">
-                  <span className="text-xs font-mono font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-100">05</span>
+                  <span className="text-xs font-mono font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-100">06</span>
                   <h2 className="text-xl font-bold text-slate-900">What Happens After a Request</h2>
                 </div>
                 <ol className="space-y-2 list-decimal list-inside pl-2 text-slate-600">
@@ -238,39 +265,50 @@ const DataDeletionPage: React.FC = () => {
                 </p>
               </section>
 
-              {/* Section 06 */}
+              {/* Section 07 */}
               <section id="third-party-services" className="space-y-4 scroll-mt-32">
                 <div className="flex items-center gap-3 border-b border-slate-100 pb-3">
-                  <span className="text-xs font-mono font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-100">06</span>
+                  <span className="text-xs font-mono font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-100">07</span>
                   <h2 className="text-xl font-bold text-slate-900">Third-Party Services</h2>
                 </div>
                 <p>
-                  Deleting data from Seeakk does not automatically delete data stored independently by third-party providers (such as Meta, Facebook, or third-party telephony providers). You may manage data held by third parties directly within their respective platform settings.
+                  Deleting data from Seeakk does not automatically delete data stored independently by third-party providers (such as Meta, Facebook, WhatsApp, or third-party telephony providers). You may manage data held by third parties directly within their respective platform settings.
                 </p>
               </section>
 
-              {/* Section 07 - Deletion Form */}
+              {/* Section 08 - Deletion Form */}
               <section id="deletion-form" className="space-y-6 scroll-mt-32 bg-slate-50 p-6 sm:p-8 rounded-2xl border border-slate-200">
                 <div className="flex items-center gap-3 border-b border-slate-200 pb-4">
-                  <span className="text-xs font-mono font-bold text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-lg">07</span>
+                  <span className="text-xs font-mono font-bold text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-lg">08</span>
                   <div>
                     <h2 className="text-xl font-bold text-slate-900">Online Data Deletion Request Form</h2>
-                    <p className="text-xs text-slate-500">Submit an official data deletion request directly to our privacy compliance team.</p>
+                    <p className="text-xs text-slate-500">Fill in your details. We prepare an email to our privacy team, and you send it from your own email app.</p>
                   </div>
                 </div>
 
-                {submitted ? (
-                  <div className="bg-emerald-50 border border-emerald-200 p-6 rounded-2xl space-y-3">
-                    <div className="flex items-center gap-2 text-emerald-800 font-bold text-base">
-                      <CheckCircle2 className="w-5 h-5 text-emerald-600" />
-                      <span>Data Deletion Request Received</span>
+                {mailLink ? (
+                  <div role="status" className="bg-amber-50 border border-amber-200 p-6 rounded-2xl space-y-3" data-testid="deletion-email-ready">
+                    <div className="flex items-center gap-2 text-amber-900 font-bold text-base">
+                      <Mail className="w-5 h-5 text-amber-600" />
+                      <span>Send the email to finish your request</span>
                     </div>
-                    <p className="text-xs text-emerald-900 leading-relaxed">
-                      Thank you. Your request has been logged. Our privacy team will review and process your request shortly.
+                    <p className="text-xs text-amber-900 leading-relaxed">
+                      Your email app should now show a prepared message. <strong>We receive your request only after you send it.</strong>
                     </p>
-                    <div className="bg-white p-3 rounded-xl border border-emerald-200 text-xs font-mono">
-                      <span className="text-slate-400 block text-[10px] uppercase font-sans">Reference Request Code</span>
-                      <span className="font-bold text-slate-900">{submittedCode}</span>
+                    <p className="text-xs text-amber-900 leading-relaxed">
+                      If nothing opened, write to <strong>{PRIVACY_EMAIL}</strong> with your name, business email, company, and what you want deleted.
+                    </p>
+                    <div className="flex flex-wrap gap-3">
+                      <a href={mailLink} className="px-5 py-2.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition">
+                        Open the email again
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => setMailLink(null)}
+                        className="px-5 py-2.5 text-xs font-bold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl transition"
+                      >
+                        Change my details
+                      </button>
                     </div>
                   </div>
                 ) : (
@@ -320,6 +358,7 @@ const DataDeletionPage: React.FC = () => {
                           className="w-full text-xs p-3 rounded-xl border border-slate-200 bg-white font-medium text-slate-900 focus:outline-none focus:border-emerald-500"
                         >
                           <option value="Delete Meta-Connected Data">Delete Meta-Connected Data</option>
+                          <option value="Delete WhatsApp Data">Delete WhatsApp Data</option>
                           <option value="Delete Seeakk Account Data">Delete Seeakk Account Data</option>
                           <option value="Delete Integration Data">Delete Integration Data</option>
                           <option value="Other Privacy Request">Other Privacy Request</option>
@@ -331,6 +370,7 @@ const DataDeletionPage: React.FC = () => {
                       <label className="block text-xs font-semibold text-slate-700 mb-1">Request Details & Notes</label>
                       <textarea
                         rows={3}
+                        maxLength={1000}
                         value={formState.message}
                         onChange={(e) => setFormState({ ...formState, message: e.target.value })}
                         placeholder="Provide relevant details (e.g. Meta Page ID or specific items to delete)..."
@@ -340,20 +380,19 @@ const DataDeletionPage: React.FC = () => {
 
                     <button
                       type="submit"
-                      disabled={submitting}
-                      className="px-6 py-3 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition disabled:opacity-50 flex items-center gap-2"
+                      className="px-6 py-3 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition flex items-center gap-2"
                     >
-                      <Trash2 className="w-4 h-4" />
-                      <span>{submitting ? 'Submitting Request...' : 'Submit Deletion Request'}</span>
+                      <Mail className="w-4 h-4" />
+                      <span>Prepare the Email</span>
                     </button>
                   </form>
                 )}
               </section>
 
-              {/* Section 08 */}
+              {/* Section 09 */}
               <section id="contact-info" className="space-y-4 scroll-mt-32">
                 <div className="flex items-center gap-3 border-b border-slate-100 pb-3">
-                  <span className="text-xs font-mono font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-100">08</span>
+                  <span className="text-xs font-mono font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-100">09</span>
                   <h2 className="text-xl font-bold text-slate-900">Contact Information</h2>
                 </div>
                 <p className="text-slate-600">If you have any questions regarding data deletion, please contact us at:</p>
