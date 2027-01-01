@@ -4,6 +4,7 @@ import { toast } from 'react-hot-toast';
 import { RotateCcw, LayoutGrid, Plus, Trash2, Loader2 } from 'lucide-react';
 import DashboardLayout from '../components/dashboard/DashboardLayout';
 import KPICards from '../components/dashboard/KPICards';
+import TeamPerformanceSection from '../components/dashboard/TeamPerformanceSection';
 import LeadGrowthChart from '../components/dashboard/LeadGrowthChart';
 import PipelineStages from '../components/dashboard/PipelineStages';
 import RecentActivityWidget from '../components/dashboard/RecentActivityWidget';
@@ -550,9 +551,12 @@ const Dashboard: React.FC<DashboardProps> = ({ mode = 'operations' }) => {
                                         </div>
                                     ) : null;
                                 case 'cards_group':
-                                    return canSeeMetrics ? (
-                                        <KPICards key="cards_group" cardPreferences={preferencesData?.cards} />
-                                    ) : null;
+                                    return (
+                                        <React.Fragment key="cards_group">
+                                            {canSeeMetrics && <KPICards cardPreferences={preferencesData?.cards} />}
+                                            <TeamPerformanceSection />
+                                        </React.Fragment>
+                                    );
                                 case 'growth_and_pipeline':
                                     return canSeeGrowth ? (
                                         <div key="growth_and_pipeline" className="grid grid-cols-1 lg:grid-cols-3 gap-4">

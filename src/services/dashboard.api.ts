@@ -227,3 +227,73 @@ export const getProductAnalytics = async (filters: DashboardSummaryFilters): Pro
   }
 };
 
+export type TeamPerformanceView = 'revenue' | 'target';
+
+/** The dashboard's filters without `range`: this section has its own default period (this month). */
+export type TeamPerformanceFilters = Omit<DashboardSummaryFilters, 'range'>;
+
+export interface TeamPerformancePeriod {
+  from: string | null;
+  to: string;
+  isDefault: boolean;
+  label: string;
+}
+
+export interface TeamPerformanceMember {
+  id: string;
+  name: string;
+  photoUrl: string | null;
+  role: string | null;
+  office: string | null;
+}
+
+export interface TeamPerformanceSummary {
+  view: TeamPerformanceView;
+  canSeeRevenue: boolean;
+  period: TeamPerformancePeriod;
+  /** Best first. `value`: an amount or a percentage; null = no target */
+  users: Array<TeamPerformanceMember & { value: number | null; count: number }>;
+}
+
+export interface TeamMemberTarget {
+  category: 'LEADS' | 'REVENUE' | 'FOLLOW_UP' | 'PRODUCTS';
+  label: string;
+  /** Null for a revenue target when the viewer may not see revenue */
+  assigned: number | null;
+  achieved: number | null;
+  percent: number;
+}
+
+export interface TeamMemberPerformance {
+  user: TeamPerformanceMember;
+  canSeeRevenue: boolean;
+  period: TeamPerformancePeriod;
+  targets: {
+    overall: number | null;
+    groups: Array<{
+      cycleName: string;
+      periodLabel: string;
+      startDay: string;
+      endDay: string;
+      days: number;
+      rows: TeamMemberTarget[];
+    }>;
+  };
+  revenue: {
+    total: number;
+    count: number;
+    deals: Array<{ lead: { id: string; name: string } | null; closedOn: string; amount: number }>;
+  } | null;
+}
+
+export const getTeamPerformance = async (
+  view: TeamPerformanceView,
+  filters: TeamPerformanceFilters,
+): Promise<TeamPerformanceSummary> =>
+  (await api.get('/dashboard/team-performance', { params: { ...filters, view } })).data.data;
+
+export const getTeamMemberPerformance = async (
+  userId: string,
+  filters: TeamPerformanceFilters,
+): Promise<TeamMemberPerformance> =>
+  (await api.get(`/dashboard/team-performance/users/${userId}`, { params: filters })).data.data;
