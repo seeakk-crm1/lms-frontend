@@ -2,8 +2,20 @@
 import { AxiosError, type AxiosInstance, type InternalAxiosRequestConfig } from 'axios';
 
 const params = new URLSearchParams(window.location.search);
-/** ok | empty | error | slow | nobody */
-export const mock = { scenario: params.get('scenario') ?? 'ok', calls: [] as { path: string; query: Record<string, any> }[] };
+interface Call {
+  path: string;
+  query: Record<string, any>;
+}
+/**
+ * scenario (Team Performance): ok | empty | error | slow | nobody
+ * fail (the other parts): all = the whole summary, parts = some of its figures, capacity, users, pipelines; comma-separated
+ */
+export const mock = {
+  scenario: params.get('scenario') ?? 'ok',
+  fail: (params.get('fail') ?? '').split(','),
+  calls: [] as Call[],
+  dashboard: [] as Call[],
+};
 (window as any).mock = mock;
 
 const photo = (hue: number) =>
@@ -30,7 +42,28 @@ const text = (value: string) => new Date(`${value}T00:00:00Z`).toLocaleDateStrin
 const now = new Date();
 const monthStart = day(new Date(now.getFullYear(), now.getMonth(), 1));
 const monthEnd = day(new Date(now.getFullYear(), now.getMonth() + 1, 0));
-const periodOf = ({ dateFrom, dateTo }: Record<string, any>) => {
+const PRESETS: Record<string, () => [Date, Date, string]> = {
+  today: () => [now, now, `Today · ${text(day(now))}`],
+  this_week: () => {
+    const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7));
+    const sunday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 6);
+    return [monday, sunday, `This week · ${text(day(monday))} – ${text(day(sunday))}`];
+  },
+  last_month: () => {
+    const first = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    return [first, new Date(now.getFullYear(), now.getMonth(), 0), `Last month · ${first.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}`];
+  },
+  this_quarter: () => {
+    const first = new Date(now.getFullYear(), now.getMonth() - (now.getMonth() % 3), 1);
+    const last = new Date(first.getFullYear(), first.getMonth() + 3, 0);
+    return [first, last, `This quarter · ${text(day(first))} – ${text(day(last))}`];
+  },
+};
+const periodOf = ({ dateFrom, dateTo, period }: Record<string, any>) => {
+  if (!dateFrom && !dateTo && PRESETS[period]) {
+    const [from, to, label] = PRESETS[period]();
+    return { from: day(from), to: day(to), isDefault: false, label };
+  }
   if (!dateFrom && !dateTo) {
     return { from: monthStart, to: monthEnd, isDefault: true, label: `This month · ${now.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}` };
   }
@@ -95,17 +128,56 @@ const details = (id: string, query: Record<string, any>) => {
   };
 };
 
-/** Enough of the other dashboard data to draw the page around the section */
+/**
+ * Figures of 1 Dec 2026 – 31 Jan 2027 as the released and the new backend calculate them from the same seeded data:
+ * today, total, closed or won, open balance, revenue, advance, users
+ */
+const FIGURES = { released: [2, 17, 9, 214000, 90000, 6000, 2], fixed: [2, 17, 9, 359000, 370000, 31000, 2] };
+const CARDS = [
+  ['today_leads', "Today's Leads", "Today's Leads", 'Today', '+2 vs yesterday', 'Target'],
+  ['total_leads', 'Total Leads', 'Total Leads', 'Created in period', '15 added in last 30 days', 'Users'],
+  ['closed_leads', 'Closed Leads', 'Won deals', 'Won in period', '3 won this week', 'CheckCircle2'],
+  ['expected_revenue', 'Expected Revenue', 'Open pipeline balance (today)', 'Today', '18 open balances', 'IndianRupee'],
+  ['revenue', 'Revenue', 'Revenue', 'Won in period', '3 won this week', 'IndianRupee'],
+  ['total_advance', 'Total Advance', 'Total Advance', 'Approved in period', 'Approved advances', 'IndianRupee'],
+  ['active_users', 'Active Users', 'Active Users', 'Today', '0 joined this week', 'TrendingUp'],
+];
+
+/** The dashboard around the section. `?released` answers like the backend before the filter fixes. */
+const dashboardSummary = (query: Record<string, any>) => {
+  const released = params.has('released');
+  const values = FIGURES[released ? 'released' : 'fixed'];
+  const failed = mock.fail.includes('parts') ? ['revenue', 'lead_growth', 'pipeline', 'activities', 'lob', 'meetings'] : [];
+  const { from, to } = periodOf(query);
+  const today = day(now);
+  const end = released || to > today ? today : to;
+  const days: string[] = [];
+  const first = released ? new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6) : new Date(`${from ?? end}T00:00:00`);
+  for (let at = first; day(at) <= end && days.length < 62; at = new Date(at.getFullYear(), at.getMonth(), at.getDate() + 1)) days.push(day(at));
+  return {
+    kpis: CARDS.map(([key, title, label, basis, growth, iconName], i) => ({
+      key, title, label, basis, iconName, trend: 'up',
+      growth: released && (query.dateFrom || query.dateTo) ? 'During selected period' : growth,
+      value: failed.includes(key) ? 0 : values[i],
+      ...(failed.includes(key) && { failed: true }),
+      format: i > 2 && i < 6 ? 'currency' : undefined,
+    })),
+    failed,
+    period: periodOf(query),
+    leadGrowth: failed.length ? [] : days.map((name, i) => ({ name: text(name).slice(0, -5), leads: released ? (i === 6 ? 2 : 0) : [3, 0, 1, 2, 0, 4, 1][i % 7] })),
+    leadGrowthUnit: 'day',
+    pipeline: failed.length ? [] : [{ id: 'stage-2', name: 'New', count: 12, percent: 71, color: '#257638' }, { id: 'stage-1', name: 'Won', count: 3, percent: 18, color: '#55993a' }, { id: 'stage-3', name: 'LOB', count: 2, percent: 12, color: '#9ca3af' }],
+    activities: failed.length || released ? [] : [{ id: 'a1', user: 'Asha Menon', action: 'closed lead', target: 'Green Valley Solar', time: '3 days ago', avatar: null, status: 'closed' }, { id: 'a2', user: 'Ravi Kumar', action: 'updated stage', target: 'Backwater Interiors', time: '12 days ago', avatar: null, status: 'assigned' }],
+    lob: failed.length ? [] : [{ name: 'Contacted', lost: 2 }],
+    meetings: failed.length ? [] : [{ id: 'f1', title: 'CALL - Green Valley Solar', time: '2:30 PM', type: 'call' }, ...(released ? [] : [{ id: 'f2', title: 'CALL - Old Town Motors', time: '4:00 PM', type: 'call' }])],
+    meetingsTotal: failed.length ? 0 : 14,
+    scheduleDateLabel: now.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+    pendingApprovals: 0,
+    expectedRevenue: values[3],
+  };
+};
+
 const others = (path: string): any => {
-  if (path === '/dashboard/summary') {
-    const kpi = (title: string, value: number, iconName: string, format = 'number') => ({ title, value, growth: '+0%', trend: 'up', iconName, format });
-    return {
-      kpis: [kpi("Today's Leads", 6, 'Users'), kpi('Total Leads', 48, 'Users'), kpi('Closed Leads', 9, 'CheckCircle'), kpi('Revenue', 6614750, 'DollarSign', 'currency')],
-      leadGrowth: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].map((name, i) => ({ name, leads: 4 + ((i * 3) % 7) })),
-      pipeline: [{ name: 'New', count: 20, percent: 60, color: '#257638' }, { name: 'Contacted', count: 13, percent: 40, color: '#55993a' }],
-      activities: [], lob: [], meetings: [], scheduleDateLabel: 'Today', range: '7d', pendingApprovals: 0, expectedRevenue: 0,
-    };
-  }
   if (path === '/dashboard/product-analytics') return { hasProducts: false, hasProductActivity: false, products: [], stats: {} };
   return [];
 };
@@ -122,8 +194,27 @@ export const installMockApi = (api: AxiosInstance): void => {
       const id = path.split('/users/')[1];
       return answer(200, { success: true, data: id ? details(id, query) : summary(query) });
     }
+    const fails = (part: string) => {
+      if (mock.fail.includes(part)) throw new AxiosError('Mocked failure', 'ERR', config, null, answer(500, { success: false }) as any);
+    };
+    if (path === '/dashboard/summary') {
+      mock.dashboard.push({ path, query });
+      await new Promise((resolve) => setTimeout(resolve, 150));
+      fails('all');
+      return answer(200, { success: true, data: dashboardSummary(query) });
+    }
+    if (path === '/dashboard/filter-users') {
+      mock.dashboard.push({ path, query });
+      fails('users');
+      return answer(200, { success: true, data: USERS.filter(({ officeId }) => !query.officeId || officeId === query.officeId).map(({ id, name }) => ({ id, name })) });
+    }
+    if (path === '/followups/today-utilization') {
+      fails('capacity');
+      return answer(200, { success: true, data: { count: 14, limit: 30, limitEnabled: true } });
+    }
+    if (path.includes('pipeline')) fails('pipelines');
     if (path === '/leads/meta') return answer(200, { stages: [{ id: 'stage-1', label: 'Won' }], sources: [{ id: 'source-1', label: 'Website' }] });
-    if (path.includes('offices')) return answer(200, { success: true, offices: [{ id: 'office-1', name: 'Kochi', isActive: true }, { id: 'office-2', name: 'Kozhikode', isActive: true }], data: [] });
+    if (path.includes('offices')) return answer(200, { success: true, data: { offices: [{ id: 'office-1', name: 'Kochi', isActive: true }, { id: 'office-2', name: 'Kozhikode', isActive: true }] } });
     if (path.includes('assignees')) return answer(200, { success: true, data: USERS.map(({ id, name }) => ({ id, name })) });
     return answer(200, { success: true, data: others(path) });
   };

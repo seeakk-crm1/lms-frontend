@@ -2,11 +2,13 @@ import React from 'react';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 import { TrendingDown } from 'lucide-react';
 import { prefersReducedMotion } from '../../utils/reducedMotion';
+import { LoadError, retryDashboard, useWidgetFailed } from './LoadError';
 import useDashboardStore from '../../store/useDashboardStore';
 
 const LOBAnalysisWidget: React.FC = () => {
     const lobData = useDashboardStore((state) => state.lobData);
     const isLoading = useDashboardStore((state) => state.isLoading);
+    const failed = useWidgetFailed('lob');
 
     if (isLoading) {
         return (
@@ -41,7 +43,9 @@ const LOBAnalysisWidget: React.FC = () => {
             </div>
 
             <div className="h-[220px] min-w-0 w-full relative z-10 pt-2">
-                {lobData.length === 0 ? (
+                {failed ? (
+                <LoadError what="the LOB analysis" onRetry={retryDashboard} className="h-full" />
+            ) : lobData.length === 0 ? (
                     <div className="h-full flex items-center justify-center rounded-control bg-gray-50 px-4 text-center text-sm text-ink-soft">
                         No LOB movement recorded yet.
                     </div>

@@ -3,19 +3,14 @@ import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContai
 import { TrendingUp } from 'lucide-react';
 import { prefersReducedMotion } from '../../utils/reducedMotion';
 import useDashboardStore from '../../store/useDashboardStore';
+import { LoadError, retryDashboard, useWidgetFailed } from './LoadError';
 
 const LeadGrowthChart: React.FC = () => {
     const leadGrowthData = useDashboardStore((state) => state.leadGrowthData);
     const isLoading = useDashboardStore((state) => state.isLoading);
-    const isRefreshing = useDashboardStore((state) => state.isRefreshing);
-    const selectedRange = useDashboardStore((state) => state.selectedRange);
-    const fetchDashboardData = useDashboardStore((state) => state.fetchDashboardData);
-
-    const filters = [
-        { label: '7 Days', value: '7d' as const },
-        { label: '30 Days', value: '30d' as const },
-        { label: '12 Months', value: '12m' as const },
-    ];
+    const unit = useDashboardStore((state) => state.leadGrowthUnit);
+    const period = useDashboardStore((state) => state.period);
+    const failed = useWidgetFailed('lead_growth');
 
     if (isLoading) {
         return (
@@ -46,29 +41,17 @@ const LeadGrowthChart: React.FC = () => {
                             <span className="ui-icon-tile-soft"><TrendingUp size={18} aria-hidden="true" /></span>
                             <div className="min-w-0">
                                 <h3 className="ui-section-title">Growth Velocity — Lead Acquisition</h3>
-                                <p className="ui-hint">Daily new lead generation volume</p>
+                                <p className="ui-hint">New leads per {unit}{period ? ` · ${period.label}` : ''}</p>
                             </div>
                         </div>
                     </div>
-                    <div className="ui-segment h-8 self-start">
-                    {filters.map(({ label, value }) => (
-                        <button
-                            key={value}
-                            type="button"
-                            aria-pressed={selectedRange === value}
-                            onClick={() => void fetchDashboardData({ range: value })}
-                            disabled={isRefreshing}
-                            className="ui-segment-btn"
-                        >
-                            {label}
-                        </button>
-                    ))}
-                </div>
             </div>
             <div className="min-h-0 min-w-0 w-full flex-1">
-                {leadGrowthData.length === 0 ? (
+                {failed ? (
+                    <LoadError what="the chart" onRetry={retryDashboard} className="h-full" />
+                ) : leadGrowthData.length === 0 ? (
                     <div className="h-full flex items-center justify-center rounded-control bg-gray-50 px-4 text-center text-sm text-ink-soft">
-                        No lead activity available for this range yet.
+                        No lead activity available for this period yet.
                     </div>
                 ) : (
                 <ResponsiveContainer width="100%" height="100%" minWidth={0}>
@@ -83,7 +66,7 @@ const LeadGrowthChart: React.FC = () => {
                         <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: 'var(--color-gray-500)', fontSize: 12 }} dy={10} />
                         <YAxis axisLine={false} tickLine={false} tick={{ fill: 'var(--color-gray-500)', fontSize: 12 }} />
                         <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid var(--color-gray-200)', boxShadow: 'var(--shadow-float)', padding: '8px 12px', fontSize: 14 }} itemStyle={{ color: 'var(--color-emerald-700)' }} cursor={{ stroke: '#9ca3af', strokeWidth: 1 }} />
-                        <Area type="monotone" dataKey="leads" stroke="var(--color-emerald-700)" strokeWidth={2.5} fill="url(#lead-growth)" isAnimationActive={!prefersReducedMotion()} animationDuration={300} animationEasing="ease-in-out" />
+                        <Area type="monotone" dataKey="leads" stroke="var(--color-emerald-700)" strokeWidth={2.5} fill="url(#lead-growth)" dot={leadGrowthData.length === 1} isAnimationActive={!prefersReducedMotion()} animationDuration={300} animationEasing="ease-in-out" />
                     </AreaChart>
                 </ResponsiveContainer>
                 )}

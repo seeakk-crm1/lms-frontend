@@ -10,7 +10,8 @@ import {
 } from '../../services/dashboard.api';
 import useAuthStore from '../../store/useAuthStore';
 import { useCurrency } from '../../utils/currency';
-import { formatPercent, LoadError, TeamMemberAvatar } from './teamPerformanceParts';
+import { LoadError } from './LoadError';
+import { formatPercent, TeamMemberAvatar } from './teamPerformanceParts';
 
 const CATEGORY: Record<TeamMemberTarget['category'], string> = {
   LEADS: 'Leads',
@@ -64,7 +65,7 @@ const TeamMemberDetails: React.FC<TeamMemberDetailsProps> = ({ userId, filters, 
       </button>
       <div className="mt-3">
         {query.isError ? (
-          <LoadError onRetry={() => void query.refetch()} />
+          <LoadError what="team performance" onRetry={() => void query.refetch()} />
         ) : query.data ? (
           <Details data={query.data} />
         ) : (

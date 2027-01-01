@@ -52,11 +52,11 @@ export default function ProductPerformanceWidget() {
       if (res.success && res.data) {
         setData(res.data);
       } else {
-        setData(null);
+        setError("Couldn't load product analytics.");
       }
     } catch (err: any) {
       console.error('Error fetching product performance analytics:', err);
-      setError('Unable to load Product Analytics.');
+      setError("Couldn't load product analytics.");
     } finally {
       setLoading(false);
     }

@@ -1,11 +1,19 @@
 import api from './api';
 
-export type DashboardRange = '7d' | '30d' | '12m';
+export type DashboardPeriodPreset = 'today' | 'this_week' | 'this_month' | 'last_month' | 'this_quarter';
 
 export type DashboardStatusFilter = 'ACTIVE' | 'OPEN' | 'CLOSED' | 'LOB' | 'ARCHIVED';
 
+export interface DashboardPeriod {
+  from: string | null;
+  to: string;
+  isDefault: boolean;
+  label: string;
+}
+
 export interface DashboardSummaryFilters {
-  range: DashboardRange;
+  /** Without a period and dates: this month */
+  period?: DashboardPeriodPreset;
   officeId?: string;
   userId?: string;
   stageId?: string;
@@ -19,7 +27,13 @@ export interface DashboardSummaryResponse {
   success: boolean;
   data: {
     kpis: Array<{
+      key: string;
+      /** The card's former name, kept for other clients; show `label` */
       title: string;
+      label: string;
+      /** What its date means, e.g. "Won in period" */
+      basis: string;
+      failed?: boolean;
       value: number;
       growth: string;
       trend: 'up' | 'down';
@@ -30,6 +44,7 @@ export interface DashboardSummaryResponse {
       name: string;
       leads: number;
     }>;
+    leadGrowthUnit: 'day' | 'week' | 'month';
     pipeline: Array<{
       name: string;
       count: number;
@@ -55,8 +70,12 @@ export interface DashboardSummaryResponse {
       time: string;
       type: string;
     }>;
+    /** All of today's follow-ups; `meetings` has the first ones */
+    meetingsTotal: number;
     scheduleDateLabel: string;
-    range: DashboardRange;
+    period: DashboardPeriod;
+    /** Parts that could not be loaded; their 0 or empty list means nothing */
+    failed: string[];
     pendingApprovals: number;
     expectedRevenue: number;
   };
@@ -229,15 +248,8 @@ export const getProductAnalytics = async (filters: DashboardSummaryFilters): Pro
 
 export type TeamPerformanceView = 'revenue' | 'target';
 
-/** The dashboard's filters without `range`: this section has its own default period (this month). */
-export type TeamPerformanceFilters = Omit<DashboardSummaryFilters, 'range'>;
-
-export interface TeamPerformancePeriod {
-  from: string | null;
-  to: string;
-  isDefault: boolean;
-  label: string;
-}
+/** The dashboard's filters and its default period (this month) */
+export type TeamPerformanceFilters = DashboardSummaryFilters;
 
 export interface TeamPerformanceMember {
   id: string;
@@ -250,7 +262,7 @@ export interface TeamPerformanceMember {
 export interface TeamPerformanceSummary {
   view: TeamPerformanceView;
   canSeeRevenue: boolean;
-  period: TeamPerformancePeriod;
+  period: DashboardPeriod;
   /** Best first. `value`: an amount or a percentage; null = no target */
   users: Array<TeamPerformanceMember & { value: number | null; count: number }>;
 }
@@ -267,7 +279,7 @@ export interface TeamMemberTarget {
 export interface TeamMemberPerformance {
   user: TeamPerformanceMember;
   canSeeRevenue: boolean;
-  period: TeamPerformancePeriod;
+  period: DashboardPeriod;
   targets: {
     overall: number | null;
     groups: Array<{
@@ -297,3 +309,7 @@ export const getTeamMemberPerformance = async (
   filters: TeamPerformanceFilters,
 ): Promise<TeamMemberPerformance> =>
   (await api.get(`/dashboard/team-performance/users/${userId}`, { params: filters })).data.data;
+
+/** The people the viewer can filter by: their own scope, in the chosen office */
+export const getDashboardFilterUsers = async (officeId?: string): Promise<Array<{ id: string; name: string }>> =>
+  (await api.get('/dashboard/filter-users', { params: { officeId } })).data.data;

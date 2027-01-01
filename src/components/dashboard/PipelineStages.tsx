@@ -1,6 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Layers } from 'lucide-react';
+import { LoadError, retryDashboard, useWidgetFailed } from './LoadError';
 import useDashboardStore, { PipelineData } from '../../store/useDashboardStore';
 import { useLeadStore } from '../../store/leadStore';
 import useAuthStore from '../../store/useAuthStore';
@@ -12,6 +13,7 @@ const PipelineStages: React.FC = () => {
     const navigate = useNavigate();
     const pipelineData = useDashboardStore((state) => state.pipelineData);
     const isLoading = useDashboardStore((state) => state.isLoading);
+    const failed = useWidgetFailed('pipeline');
     const user = useAuthStore((state) => state.user);
 
     const canSeeLeads = hasAnyPermission(user?.permissions || [], [
@@ -69,7 +71,9 @@ const PipelineStages: React.FC = () => {
                     </div>
                 </div>
             </div>
-            {pipelineData.length === 0 ? (
+            {failed ? (
+                <LoadError what="the pipeline" onRetry={retryDashboard} className="flex-1" />
+            ) : pipelineData.length === 0 ? (
                 <div className="flex-1 flex items-center justify-center rounded-control bg-gray-50 px-4 text-center text-sm text-ink-soft">
                     No pipeline stages have lead data yet.
                 </div>

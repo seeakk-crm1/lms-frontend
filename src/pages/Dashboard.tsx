@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'react-hot-toast';
+import { useQuery } from '@tanstack/react-query';
 import { RotateCcw, LayoutGrid, Plus, Trash2, Loader2 } from 'lucide-react';
 import DashboardLayout from '../components/dashboard/DashboardLayout';
 import KPICards from '../components/dashboard/KPICards';
@@ -18,9 +19,11 @@ import { hasAnyPermission, hasPermission } from '../utils/permission.util';
 import OfficeFilterSelect from '../components/OfficeFilterSelect';
 import { canUseOfficeFilter } from '../utils/officeFilterAccess';
 import SearchableSelect, { type Option } from '../components/SearchableSelect';
+import PeriodFilter from '../components/dashboard/PeriodFilter';
+import { LoadError } from '../components/dashboard/LoadError';
 import { getLeadMeta, getLeadAssignees } from '../services/leads.api';
 import { getUsers } from '../services/users.api';
-import type { DashboardSummaryFilters, DashboardStatusFilter } from '../services/dashboard.api';
+import { getDashboardFilterUsers, type DashboardSummaryFilters, type DashboardStatusFilter } from '../services/dashboard.api';
 import { useNavigate } from 'react-router-dom';
 import {
   getPipelineSections,
@@ -47,7 +50,6 @@ type DashboardFilterMeta = {
 };
 
 let filterMetaRequest: Promise<DashboardFilterMeta> | null = null;
-const userOptionsRequests = new Map<string, Promise<Option[]>>();
 
 const loadDashboardFilterMeta = (): Promise<DashboardFilterMeta> => {
     if (!filterMetaRequest) {
@@ -64,12 +66,9 @@ const loadDashboardFilterMeta = (): Promise<DashboardFilterMeta> => {
     return filterMetaRequest;
 };
 
-const loadDashboardUserOptions = (officeId?: string): Promise<Option[]> => {
-    const key = officeId || 'ALL';
-    const existing = userOptionsRequests.get(key);
-    if (existing) return existing;
-
-    const request = getLeadAssignees()
+/** For the custom pipeline builder, whose filters do not follow the filter bar */
+const loadAssigneeOptions = (): Promise<Option[]> =>
+    getLeadAssignees()
         .then((payload) => {
             const rawUsers = payload?.data || payload?.users || (Array.isArray(payload) ? payload : []);
             return rawUsers
@@ -84,7 +83,6 @@ const loadDashboardUserOptions = (officeId?: string): Promise<Option[]> => {
                 page: 1,
                 limit: 500,
                 isActive: true,
-                officeId,
             }).then((payload) => {
                 const users = payload?.users || [];
                 return users
@@ -94,14 +92,7 @@ const loadDashboardUserOptions = (officeId?: string): Promise<Option[]> => {
                         label: item.name || item.username || item.email,
                     }));
             })
-        )
-        .finally(() => {
-            userOptionsRequests.delete(key);
-        });
-
-    userOptionsRequests.set(key, request);
-    return request;
-};
+        );
 
 const Dashboard: React.FC<DashboardProps> = ({ mode = 'operations' }) => {
     const fetchDashboardData = useDashboardStore((state) => state.fetchDashboardData);
@@ -111,13 +102,13 @@ const Dashboard: React.FC<DashboardProps> = ({ mode = 'operations' }) => {
     const error = useDashboardStore((state) => state.error);
     const user = useAuthStore((state) => state.user);
     const [filterMeta, setFilterMeta] = useState<DashboardFilterMeta>({ stages: [], sources: [] });
-    const [userOptions, setUserOptions] = useState<Option[]>([]);
-    const [isLoadingUsers, setIsLoadingUsers] = useState(false);
-    const selectedUserIdRef = useRef(dashboardFilters.userId);
+    const shownPeriod = useDashboardStore((state) => state.period);
+    const [isCustomPeriod, setIsCustomPeriod] = useState(Boolean(dashboardFilters.dateFrom || dashboardFilters.dateTo));
 
     const navigate = useNavigate();
     const [customSections, setCustomSections] = useState<PipelineSection[]>([]);
     const [isLoadingCustomSections, setIsLoadingCustomSections] = useState(false);
+    const [customSectionsFailed, setCustomSectionsFailed] = useState(false);
     const [isBuilderOpen, setIsBuilderOpen] = useState(false);
     const [isSectionManagerOpen, setIsSectionManagerOpen] = useState(false);
     const [isCustomizerDrawerOpen, setIsCustomizerDrawerOpen] = useState(false);
@@ -133,8 +124,10 @@ const Dashboard: React.FC<DashboardProps> = ({ mode = 'operations' }) => {
             setIsLoadingCustomSections(true);
             const data = await getPipelineSections();
             setCustomSections(data || []);
+            setCustomSectionsFailed(false);
         } catch (err) {
             console.error('Failed to load custom sections', err);
+            setCustomSectionsFailed(true);
         } finally {
             setIsLoadingCustomSections(false);
         }
@@ -239,7 +232,7 @@ const Dashboard: React.FC<DashboardProps> = ({ mode = 'operations' }) => {
     };
 
     const handleClearFilters = useCallback(() => {
-        selectedUserIdRef.current = undefined;
+        setIsCustomPeriod(false);
         clearFilters();
     }, [clearFilters]);
 
@@ -325,10 +318,6 @@ const Dashboard: React.FC<DashboardProps> = ({ mode = 'operations' }) => {
     const hasFetched = useRef(false);
 
     useEffect(() => {
-        selectedUserIdRef.current = dashboardFilters.userId;
-    }, [dashboardFilters.userId]);
-
-    useEffect(() => {
         if (!shouldFetchDashboardData) return;
         if (hasFetched.current) return;
         hasFetched.current = true;
@@ -351,29 +340,27 @@ const Dashboard: React.FC<DashboardProps> = ({ mode = 'operations' }) => {
         };
     }, []);
 
+    // Only people of the viewer's own scope, in the chosen office
+    const usersQuery = useQuery({
+        queryKey: ['dashboard', 'filter-users', user?.id, selectedOfficeId],
+        queryFn: () => getDashboardFilterUsers(selectedOfficeId),
+        enabled: showUserFilter,
+    });
+    const userOptions = useMemo<Option[]>(
+        () => (usersQuery.data ?? []).map(({ id, name }) => ({ value: id, label: name })),
+        [usersQuery.data],
+    );
+    const assigneesQuery = useQuery({
+        queryKey: ['dashboard', 'pipeline-assignees', user?.id],
+        queryFn: loadAssigneeOptions,
+        enabled: showUserFilter && isBuilderOpen,
+    });
     useEffect(() => {
-        if (!showUserFilter) return;
-        let mounted = true;
-        setIsLoadingUsers(true);
-        void loadDashboardUserOptions(selectedOfficeId || undefined)
-            .then((options) => {
-                if (!mounted) return;
-                setUserOptions(options);
-                const selectedUserId = selectedUserIdRef.current;
-                if (selectedUserId && !options.some((option) => option.value === selectedUserId)) {
-                    void fetchDashboardData({ userId: undefined });
-                }
-            })
-            .catch(() => {
-                if (mounted) setUserOptions([]);
-            })
-            .finally(() => {
-                if (mounted) setIsLoadingUsers(false);
-            });
-        return () => {
-            mounted = false;
-        };
-    }, [fetchDashboardData, selectedOfficeId, showUserFilter]);
+        const { userId } = dashboardFilters;
+        if (userId && usersQuery.data && !usersQuery.data.some(({ id }) => id === userId)) {
+            void fetchDashboardData({ userId: undefined });
+        }
+    }, [dashboardFilters, fetchDashboardData, usersQuery.data]);
 
     const applyDashboardFilters = useCallback((patch: Partial<DashboardSummaryFilters>) => {
         void fetchDashboardData(patch);
@@ -428,7 +415,7 @@ const Dashboard: React.FC<DashboardProps> = ({ mode = 'operations' }) => {
                                 <div className="mb-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
                                     <div>
                                         <h1 className="ui-page-title">Dashboard</h1>
-                                        <p className="ui-hint mt-0.5">Metrics refresh for every selected reporting filter.</p>
+                                        <p className="ui-hint mt-0.5">{shownPeriod ? shownPeriod.label : 'Metrics refresh for every selected reporting filter.'}</p>
                                     </div>
                                     <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap">
                                         {canCustomizeDashboard && (
@@ -461,7 +448,7 @@ const Dashboard: React.FC<DashboardProps> = ({ mode = 'operations' }) => {
                                         </button>
                                     </div>
                                 </div>
-                                <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4 xl:grid-cols-7">
+                                <div className={`grid grid-cols-2 gap-2.5 md:grid-cols-4 ${isCustomPeriod ? 'xl:grid-cols-8' : 'xl:grid-cols-6'}`}>
                                     {showOfficeFilter ? (
                                     <OfficeFilterSelect
                                         value={selectedOfficeId || ''}
@@ -475,7 +462,7 @@ const Dashboard: React.FC<DashboardProps> = ({ mode = 'operations' }) => {
                                             name="dashboardUserId"
                                             value={dashboardFilters.userId || ''}
                                             options={userOptions}
-                                            placeholder={isLoadingUsers ? 'Loading users...' : 'User'}
+                                            placeholder={usersQuery.isLoading ? 'Loading users...' : usersQuery.isError ? "Couldn't load users" : 'User'}
                                             allowClear
                                             clearLabel="All Users"
                                             onChange={(event) => applyDashboardFilters({ userId: event.target.value || undefined })}
@@ -508,19 +495,10 @@ const Dashboard: React.FC<DashboardProps> = ({ mode = 'operations' }) => {
                                         clearLabel="All Status"
                                         onChange={(event) => applyDashboardFilters({ status: (event.target.value || undefined) as DashboardStatusFilter | undefined })}
                                     />
-                                    <input
-                                        type="date"
-                                        value={dashboardFilters.dateFrom || ''}
-                                        onChange={(event) => applyDashboardFilters({ dateFrom: event.target.value || undefined })}
-                                        className="ui-input"
-                                        aria-label="Dashboard date from"
-                                    />
-                                    <input
-                                        type="date"
-                                        value={dashboardFilters.dateTo || ''}
-                                        onChange={(event) => applyDashboardFilters({ dateTo: event.target.value || undefined })}
-                                        className="ui-input"
-                                        aria-label="Dashboard date to"
+                                    <PeriodFilter
+                                        custom={isCustomPeriod}
+                                        onCustomChange={setIsCustomPeriod}
+                                        onApply={applyDashboardFilters}
                                     />
                                 </div>
                             </div>
@@ -625,6 +603,10 @@ const Dashboard: React.FC<DashboardProps> = ({ mode = 'operations' }) => {
                                     />
                                 ))}
                             </div>
+                        ) : customSectionsFailed ? (
+                            <div className="ui-surface p-4">
+                                <LoadError what="your custom pipelines" onRetry={() => void loadCustomSections()} />
+                            </div>
                         ) : (
                             <div className="ui-surface p-8 text-center">
                                 <h3 className="text-base font-semibold text-ink">Create Your Own Dashboard Pipelines</h3>
@@ -661,7 +643,7 @@ const Dashboard: React.FC<DashboardProps> = ({ mode = 'operations' }) => {
                             editPipeline={editingPipeline}
                             stages={useMemo(() => filterMeta.stages.map((s) => ({ id: s.value, name: s.label })), [filterMeta.stages])}
                             sources={useMemo(() => filterMeta.sources.map((s) => ({ id: s.value, name: s.label })), [filterMeta.sources])}
-                            users={useMemo(() => userOptions.map((u) => ({ id: u.value, name: u.label })), [userOptions])}
+                            users={useMemo(() => (assigneesQuery.data ?? []).map((u) => ({ id: u.value, name: u.label })), [assigneesQuery.data])}
                         />
 
                         <SectionManagerModal

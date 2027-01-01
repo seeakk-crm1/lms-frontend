@@ -1,10 +1,14 @@
 import { create } from 'zustand';
 import axios from 'axios';
-import { getDashboardSummary, type DashboardRange, type DashboardSummaryFilters } from '../services/dashboard.api';
+import { getDashboardSummary, type DashboardPeriod, type DashboardSummaryFilters, type DashboardSummaryResponse } from '../services/dashboard.api';
 import { formatCurrency } from '../utils/currency';
 
 export interface KPIData {
+    key: string;
     title: string;
+    label: string;
+    basis: string;
+    failed?: boolean;
     value: string;
     growth: string;
     trend: 'up' | 'down';
@@ -52,16 +56,21 @@ export interface Meeting {
 interface DashboardState {
     isLoading: boolean;
     isRefreshing: boolean;
-    selectedRange: DashboardRange;
+    /** What the figures on the screen were counted for */
+    period: DashboardPeriod | null;
+    /** Parts of the summary that could not be loaded */
+    failedWidgets: string[];
     filters: DashboardSummaryFilters;
     selectedOfficeId?: string;
     scheduleDateLabel: string;
     kpiData: KPIData[];
     leadGrowthData: LeadGrowthData[];
+    leadGrowthUnit: DashboardSummaryResponse['data']['leadGrowthUnit'];
     pipelineData: PipelineData[];
     activities: Activity[];
     lobData: LOBData[];
     meetings: Meeting[];
+    meetingsTotal: number;
     error: string | null;
     reset: () => void;
     clearFilters: () => void;
@@ -70,23 +79,25 @@ interface DashboardState {
     fetchDashboardData: (filters?: Partial<DashboardSummaryFilters>) => Promise<void>;
 }
 
-const initialFilters: DashboardSummaryFilters = {
-    range: '7d',
-};
+/** No choice: this month */
+const initialFilters: DashboardSummaryFilters = {};
 
 const createInitialDashboardSlice = (): Omit<DashboardState, 'reset' | 'clearFilters' | 'setSelectedOfficeId' | 'setFilters' | 'fetchDashboardData'> => ({
     isLoading: true,
     isRefreshing: false,
-    selectedRange: '7d',
+    period: null,
+    failedWidgets: [],
     filters: initialFilters,
     selectedOfficeId: undefined,
     scheduleDateLabel: '',
     kpiData: [],
     leadGrowthData: [],
+    leadGrowthUnit: 'day',
     pipelineData: [],
     activities: [],
     lobData: [],
     meetings: [],
+    meetingsTotal: 0,
     error: null,
 });
 
@@ -106,14 +117,11 @@ const useDashboardStore = create<DashboardState>((set) => ({
 
     reset: () => set(() => ({ ...createInitialDashboardSlice(), error: null })),
     clearFilters: () => {
-        const defaultFilters: DashboardSummaryFilters = {
-            range: useDashboardStore.getState().selectedRange || '7d',
-        };
         set({
             selectedOfficeId: undefined,
-            filters: defaultFilters,
+            filters: initialFilters,
         });
-        void useDashboardStore.getState().fetchDashboardData(defaultFilters);
+        void useDashboardStore.getState().fetchDashboardData();
     },
     setSelectedOfficeId: (officeId) => set((state) => ({
         selectedOfficeId: officeId,
@@ -123,7 +131,6 @@ const useDashboardStore = create<DashboardState>((set) => ({
         const nextFilters = { ...state.filters, ...patch };
         return {
             filters: nextFilters,
-            selectedRange: nextFilters.range,
             selectedOfficeId: nextFilters.officeId,
         };
     }),
@@ -134,17 +141,17 @@ const useDashboardStore = create<DashboardState>((set) => ({
             ...state.filters,
             ...(patch || {}),
         };
-        const requestedRange = requestedFilters.range;
         const requestedOfficeId = requestedFilters.officeId;
         const hasExistingData = state.kpiData.length > 0;
-        const requestId = dashboardRequestSequence + 1;
         const requestKey = buildDashboardRequestKey(requestedFilters);
-        dashboardRequestSequence = requestId;
 
         if (isFetchingAPI && requestKey === inFlightDashboardRequestKey) {
             return;
         }
 
+        // Only for a request that is sent: otherwise the answer under way would count as outdated and loading never end
+        const requestId = dashboardRequestSequence + 1;
+        dashboardRequestSequence = requestId;
         isFetchingAPI = true;
         inFlightDashboardRequestKey = requestKey;
 
@@ -152,7 +159,6 @@ const useDashboardStore = create<DashboardState>((set) => ({
             isLoading: true,
             isRefreshing: hasExistingData,
             error: null,
-            selectedRange: requestedRange,
             selectedOfficeId: requestedOfficeId,
             filters: requestedFilters,
             ...(hasExistingData ? {} : { kpiData: [] }),
@@ -166,6 +172,8 @@ const useDashboardStore = create<DashboardState>((set) => ({
             set({
                 isLoading: false,
                 isRefreshing: false,
+                period: dashboard.period,
+                failedWidgets: dashboard.failed,
                 scheduleDateLabel: dashboard.scheduleDateLabel,
                 kpiData: dashboard.kpis.map((kpi) => ({
                     ...kpi,
@@ -174,10 +182,12 @@ const useDashboardStore = create<DashboardState>((set) => ({
                         : new Intl.NumberFormat('en-US').format(kpi.value),
                 })),
                 leadGrowthData: dashboard.leadGrowth,
+                leadGrowthUnit: dashboard.leadGrowthUnit,
                 pipelineData: dashboard.pipeline,
                 activities: dashboard.activities,
                 lobData: dashboard.lob,
                 meetings: dashboard.meetings,
+                meetingsTotal: dashboard.meetingsTotal,
             });
         } catch (error) {
             if (requestId !== dashboardRequestSequence) return;

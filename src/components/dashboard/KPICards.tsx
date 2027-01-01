@@ -3,44 +3,20 @@ import { useNavigate } from 'react-router-dom';
 import { CheckCircle2, IndianRupee, Target, TrendingDown, TrendingUp, Users, type LucideIcon } from 'lucide-react';
 import CountUp from '../common/CountUp';
 import useDashboardStore from '../../store/useDashboardStore';
+import { LoadError, retryDashboard } from './LoadError';
 import type { DashboardPreferenceItem } from '../../types/dashboardPreferences.types';
 
 const iconMap: Record<string, LucideIcon> = { Target, Users, CheckCircle2, TrendingUp, IndianRupee };
 
 const getValueFontSize = (val: string | number) => (String(val ?? '').length >= 11 ? 'text-lg sm:text-xl' : 'text-2xl');
 
-const getKpiRoute = (title: string): string | null => {
-    const normalized = title.trim().toLowerCase();
-    if (normalized === 'closed leads') {
-        return '/leads/closed';
-    }
-    if (
-        normalized.includes('lead') ||
-        normalized.includes('revenue') ||
-        normalized === "today's leads" ||
-        normalized === 'total leads' ||
-        normalized === 'expected revenue' ||
-        normalized === 'revenue'
-    ) {
-        return '/leads';
-    }
-    if (
-        normalized.includes('user') ||
-        normalized === 'active users'
-    ) {
-        return '/admin/users';
-    }
-    return null;
-};
-
-const titleToKeyMap: Record<string, string> = {
-    "today's leads": 'today_leads',
-    "total leads": 'total_leads',
-    "closed leads": 'closed_leads',
-    "expected revenue": 'expected_revenue',
-    "revenue": 'revenue',
-    "total advance": 'total_advance',
-    "active users": 'active_users',
+const ROUTES: Record<string, string> = {
+    today_leads: '/leads',
+    total_leads: '/leads',
+    closed_leads: '/leads/closed',
+    expected_revenue: '/leads',
+    revenue: '/leads',
+    active_users: '/admin/users',
 };
 
 export interface KPICardsProps {
@@ -51,20 +27,19 @@ const KPICards: React.FC<KPICardsProps> = ({ cardPreferences }) => {
     const navigate = useNavigate();
     const kpiData = useDashboardStore((state) => state.kpiData);
     const isLoading = useDashboardStore((state) => state.isLoading);
+    const hasError = useDashboardStore((state) => state.error !== null);
 
     const orderedKpiCards = useMemo(() => {
         if (!cardPreferences || cardPreferences.length === 0) {
             return kpiData.map((kpi) => ({
                 ...kpi,
-                displayTitle: kpi.title,
-                originalTitle: kpi.title,
+                displayTitle: kpi.label,
             }));
         }
 
         const kpiMapByKey = new Map<string, any>();
         kpiData.forEach((kpi) => {
-            const key = titleToKeyMap[kpi.title.trim().toLowerCase()] || kpi.title;
-            kpiMapByKey.set(key, kpi);
+            kpiMapByKey.set(kpi.key, kpi);
         });
 
         const visiblePrefs = cardPreferences.filter((p) => p.isVisible);
@@ -75,8 +50,7 @@ const KPICards: React.FC<KPICardsProps> = ({ cardPreferences }) => {
                 if (!kpi) return null;
                 return {
                     ...kpi,
-                    displayTitle: pref.displayTitle || pref.customTitle || kpi.title,
-                    originalTitle: kpi.title,
+                    displayTitle: pref.displayTitle || pref.customTitle || kpi.label,
                 };
             })
             .filter(Boolean);
@@ -99,6 +73,10 @@ const KPICards: React.FC<KPICardsProps> = ({ cardPreferences }) => {
         );
     }
 
+    if (hasError) {
+        return <LoadError what="the figures" onRetry={retryDashboard} />;
+    }
+
     if (orderedKpiCards.length === 0) {
         return null;
     }
@@ -109,7 +87,7 @@ const KPICards: React.FC<KPICardsProps> = ({ cardPreferences }) => {
                 const isUp = kpi.trend === 'up';
                 const KpiIcon = iconMap[kpi.iconName] || Target;
                 const TrendIcon = isUp ? TrendingUp : TrendingDown;
-                const route = getKpiRoute(kpi.originalTitle || kpi.title);
+                const route = kpi.failed ? null : ROUTES[kpi.key];
                 const isClickable = Boolean(route);
 
                 const handleClick = () => {
@@ -127,7 +105,7 @@ const KPICards: React.FC<KPICardsProps> = ({ cardPreferences }) => {
 
                 return (
                     <div
-                        key={kpi.originalTitle || idx}
+                        key={kpi.key}
                         onClick={handleClick}
                         onKeyDown={handleKeyDown}
                         role={isClickable ? 'button' : undefined}
@@ -143,6 +121,20 @@ const KPICards: React.FC<KPICardsProps> = ({ cardPreferences }) => {
                             <KpiIcon size={20} aria-hidden="true" />
                         </span>
                         <div className="flex w-full min-w-0 flex-col-reverse gap-0.5 sm:flex-1">
+                            <p className="text-xs text-ink-faint">{kpi.basis}</p>
+                            {kpi.failed ? (
+                                <div role="alert" className="flex flex-wrap items-center gap-x-2 text-sm text-ink-soft">
+                                    Couldn&apos;t load
+                                    <button
+                                        type="button"
+                                        onClick={retryDashboard}
+                                        aria-label={`Retry ${kpi.displayTitle}`}
+                                        className="cursor-pointer rounded font-medium text-emerald-700 underline hover:text-emerald-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                                    >
+                                        Retry
+                                    </button>
+                                </div>
+                            ) : (
                             <div className="flex flex-wrap items-baseline justify-between gap-x-2">
                                 <h3 className={`font-semibold tracking-tight text-ink tabular-nums ${getValueFontSize(kpi.value)}`}>
                                     <CountUp value={kpi.value} />
@@ -154,9 +146,10 @@ const KPICards: React.FC<KPICardsProps> = ({ cardPreferences }) => {
                                     {kpi.growth}
                                 </span>
                             </div>
+                            )}
                             <p
-                                className="truncate text-xs text-ink-soft"
-                                title={kpi.displayTitle !== kpi.originalTitle ? `Original metric: ${kpi.originalTitle}` : undefined}
+                                className="text-xs font-medium text-ink-soft"
+                                title={kpi.displayTitle !== kpi.label ? `Original metric: ${kpi.label}` : undefined}
                             >
                                 {kpi.displayTitle}
                             </p>

@@ -1,10 +1,12 @@
 import React from 'react';
 import { Activity, CheckCircle2 } from 'lucide-react';
+import { LoadError, retryDashboard, useWidgetFailed } from './LoadError';
 import useDashboardStore from '../../store/useDashboardStore';
 
 const RecentActivityWidget: React.FC = () => {
     const activities = useDashboardStore((state) => state.activities);
     const isLoading = useDashboardStore((state) => state.isLoading);
+    const failed = useWidgetFailed('activities');
 
     if (isLoading) {
         return (
@@ -48,9 +50,11 @@ const RecentActivityWidget: React.FC = () => {
                 </div>
             </div>
 
-            {activities.length === 0 ? (
+            {failed ? (
+                <LoadError what="the activity" onRetry={retryDashboard} className="flex-1" />
+            ) : activities.length === 0 ? (
                 <div className="flex-1 flex items-center justify-center rounded-control bg-gray-50 px-4 text-center text-sm text-ink-soft">
-                    No recent activity in this workspace yet.
+                    No activity for these filters in this period.
                 </div>
             ) : (
             <div className="flex flex-col gap-3 flex-1">

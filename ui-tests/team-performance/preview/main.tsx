@@ -1,5 +1,6 @@
 // Dev-only: the real dashboard page with mocked data (mockApi.ts). Not part of the app bundle.
 //   ?perm=KEY,KEY   the viewer's permissions instead of a superadmin    ?scenario=ok|empty|error|slow|nobody
+//   ?fail=all,parts,capacity,users,pipelines   what cannot be loaded    ?released   figures from before the filter fixes
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { QueryClientProvider } from '@tanstack/react-query';

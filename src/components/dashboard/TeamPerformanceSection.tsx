@@ -13,7 +13,8 @@ import { useCurrency } from '../../utils/currency';
 import { hasAnyPermission } from '../../utils/permissions';
 import CountUp from '../common/CountUp';
 import TeamMemberDetails from './TeamMemberDetails';
-import { formatPercent, LoadError, TeamMemberAvatar } from './teamPerformanceParts';
+import { LoadError } from './LoadError';
+import { formatPercent, TeamMemberAvatar } from './teamPerformanceParts';
 
 const TOP_COUNT = 3;
 const COLUMN_HEIGHT = 168;
@@ -95,10 +96,10 @@ const TeamPerformance: React.FC<{ canSeeRevenue: boolean }> = ({ canSeeRevenue }
   const columns = useRef<HTMLDivElement>(null);
   const view: TeamPerformanceView = canSeeRevenue ? chosenView : 'target';
 
-  const { officeId, userId, stageId, sourceId, status, dateFrom, dateTo } = filters;
+  const { officeId, userId, stageId, sourceId, status, period, dateFrom, dateTo } = filters;
   const sectionFilters = useMemo<TeamPerformanceFilters>(
-    () => ({ officeId, userId, stageId, sourceId, status, dateFrom, dateTo }),
-    [officeId, userId, stageId, sourceId, status, dateFrom, dateTo],
+    () => ({ officeId, userId, stageId, sourceId, status, period, dateFrom, dateTo }),
+    [officeId, userId, stageId, sourceId, status, period, dateFrom, dateTo],
   );
   const query = useQuery({
     queryKey: ['dashboard', 'team-performance', viewerId, view, sectionFilters],
@@ -171,7 +172,7 @@ const TeamPerformance: React.FC<{ canSeeRevenue: boolean }> = ({ canSeeRevenue }
 
       <div ref={columns} className="mt-4">
         {query.isError ? (
-          <LoadError onRetry={() => void query.refetch()} />
+          <LoadError what="team performance" onRetry={() => void query.refetch()} />
         ) : !data ? (
           <ColumnSkeleton />
         ) : users.length === 0 ? (
@@ -210,12 +211,6 @@ const TeamPerformance: React.FC<{ canSeeRevenue: boolean }> = ({ canSeeRevenue }
           : "Average of each user's targets, each counted up to 100%, for the target period running at the end of the dates above (or today)."}{' '}
         Stage, source and status filters apply to revenue leads only.
       </p>
-      {/* Remove when the Revenue card counts by closing date too (DF-4) */}
-      {view === 'revenue' && (
-        <p className="mt-1 text-xs text-ink-faint">
-          Revenue here is counted by closing date; the Revenue card above currently counts by lead creation date.
-        </p>
-      )}
     </>
   );
 };

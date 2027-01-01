@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { CalendarClock, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { getTodayFollowUpUtilization } from '../../services/followupSettings.api';
+import { LoadError } from './LoadError';
 
 type FollowUpUtilization = { count: number; limit: number; limitEnabled: boolean };
 
@@ -21,28 +22,37 @@ const FollowUpCapacityWidget: React.FC = () => {
   const [data, setData] = useState<FollowUpUtilization | null>(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    let mounted = true;
-    const fetchUtilization = async () => {
-      try {
-        const nextData = await loadTodayFollowUpUtilization();
-        if (mounted && nextData) {
-          setData(nextData);
-        }
-      } catch (error) {
-        console.error('Failed to load today follow-up utilization', error);
-      } finally {
-        if (mounted) setLoading(false);
-      }
-    };
+  const mounted = useRef(true);
 
-    void fetchUtilization();
-    return () => {
-      mounted = false;
-    };
+  const fetchUtilization = useCallback(async () => {
+    setLoading(true);
+    try {
+      const nextData = await loadTodayFollowUpUtilization();
+      if (mounted.current && nextData) setData(nextData);
+    } catch (error) {
+      console.error('Failed to load today follow-up utilization', error);
+    } finally {
+      if (mounted.current) setLoading(false);
+    }
   }, []);
 
-  if (loading || !data) {
+  useEffect(() => {
+    mounted.current = true;
+    void fetchUtilization();
+    return () => {
+      mounted.current = false;
+    };
+  }, [fetchUtilization]);
+
+  if (!loading && !data) {
+    return (
+      <div className="ui-surface p-4">
+        <LoadError what="your follow-up capacity" onRetry={() => void fetchUtilization()} className="py-4" />
+      </div>
+    );
+  }
+
+  if (!data) {
     return (
       <div className="ui-surface w-full p-5 animate-pulse flex items-center justify-between h-20">
         <div className="flex items-center gap-3">

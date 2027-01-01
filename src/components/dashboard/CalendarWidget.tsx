@@ -1,6 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CalendarDays, Video, Phone } from 'lucide-react';
+import { LoadError, retryDashboard, useWidgetFailed } from './LoadError';
 import useDashboardStore, { type Meeting } from '../../store/useDashboardStore';
 import useAuthStore from '../../store/useAuthStore';
 import { hasAnyPermission } from '../../utils/permission.util';
@@ -10,6 +11,8 @@ const CalendarWidget: React.FC = () => {
     const user = useAuthStore((state) => state.user);
     const meetings = useDashboardStore((state) => state.meetings);
     const isLoading = useDashboardStore((state) => state.isLoading);
+    const failed = useWidgetFailed('meetings');
+    const meetingsTotal = useDashboardStore((state) => state.meetingsTotal);
     const scheduleDateLabel = useDashboardStore((state) => state.scheduleDateLabel);
 
     const canSeeCalendar = hasAnyPermission(user?.permissions || [], [
@@ -74,7 +77,9 @@ const CalendarWidget: React.FC = () => {
                 </div>
             </div>
 
-            {meetings.length === 0 ? (
+            {failed ? (
+                <LoadError what="today's schedule" onRetry={retryDashboard} className="flex-1" />
+            ) : meetings.length === 0 ? (
                 <div className="flex-1 flex items-center justify-center rounded-control bg-gray-50 px-4 text-center text-sm text-ink-soft">
                     No follow-ups scheduled for today.
                 </div>
@@ -113,7 +118,9 @@ const CalendarWidget: React.FC = () => {
                     onClick={() => canSeeCalendar && navigate('/calendar')}
                     className="cursor-pointer rounded text-sm font-medium text-emerald-700 hover:text-emerald-900"
                 >
-                    View full calendar
+                    {!failed && meetingsTotal > meetings.length
+                        ? `${meetingsTotal - meetings.length} more today. View full calendar`
+                        : 'View full calendar'}
                 </button>
             </div>
         </div>
