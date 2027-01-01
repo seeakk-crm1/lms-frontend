@@ -414,6 +414,39 @@ describe('assistant in the CRM', () => {
     }
     const confirm = () => page.click('.action-card .primary-button', 'Confirm')
 
+    it('shows the recipient and the whole WhatsApp message, and sends it only after Confirm', async () => {
+      const action = api.createAction()
+      const text = `Hello Asha,\n${'The quotation is ready. '.repeat(30)}\nLast line`
+      api.extra = {
+        action: {
+          ...action,
+          card: {
+            title: 'Send a WhatsApp message',
+            lead: 'Asha Nair',
+            changes: [
+              { label: 'To', to: 'Asha Nair (+919000000001)' },
+              { label: 'Message', to: text },
+            ],
+            fields: [],
+            warning: 'The customer gets this message as soon as you press Confirm.',
+          },
+        },
+      }
+      await ask('send a WhatsApp message to Asha')
+      await waitFor(() => page.has('.action-card'), 'the card')
+      const card = await page.text('.action-card')
+      assert.ok(card.includes('+919000000001'))
+      assert.ok(card.includes('Last line') && card.includes('as soon as you press Confirm'))
+      assert.equal(
+        await page.run(`getComputedStyle(document.querySelector('.action-card dd')).whiteSpace`),
+        'pre-wrap'
+      )
+      assert.deepEqual(api.confirmed, [])
+      await confirm()
+      await waitFor(() => page.has('.action-result.done'), 'the result')
+      assert.deepEqual(api.confirmed, [{}])
+    })
+
     it('shows what will change and sends it only after Confirm', async () => {
       await propose()
       const card = await page.text('.action-card')

@@ -159,7 +159,7 @@ describe('Welcome templates', () => {
     await clickInCard('Greeting', 'Activate')
     await waitFor(() => cardText('Greeting').then((text) => text.includes('Active welcome reply')), 'the active badge', STEP_MS)
     assert.equal(api.templates[0].status, 'ACTIVE')
-    assert.match(await page.text('[data-testid="welcome-status"]'), /"Greeting" is sent automatically/)
+    assert.match(await page.text('[data-testid="welcome-status"]'), /"Greeting" is the active one.*if an administrator switched that on/)
 
     // A second Welcome template replaces the first only when it is activated
     await page.click('button', 'Create Template')
@@ -560,6 +560,8 @@ describe('Saved replies (@), Clear Chat and automatic messages', () => {
   it('switches automatic messages and chooses the Thank You template', async () => {
     await open('/settings/whatsapp')
     await waitFor(() => page.has('[data-testid="automation-welcomeOnLeadCreated"]'), 'the automatic messages', STEP_MS)
+    assert.equal(await page.run(`document.querySelector('[data-testid="automation-welcomeOnFirstMessage"]').getAttribute('aria-checked')`), 'false')
+    assert.match(await bodyText(), /first message, they automatically get your active Welcome template/)
     await page.click('[data-testid="automation-welcomeOnLeadCreated"]')
     await waitFor(() => Promise.resolve(api.automationUpdates.length === 1), 'the saved switch', STEP_MS)
     await page.click('[data-testid="automation-thankYouOnLeadClosed"]')
@@ -567,6 +569,34 @@ describe('Saved replies (@), Clear Chat and automatic messages', () => {
     await chooseOption('[data-testid="automation-thank-you-template"]', 'tpl-thanks-2')
     await waitFor(() => Promise.resolve(api.automationUpdates.length === 3), 'the chosen template', STEP_MS)
     assert.deepEqual(api.automationUpdates, [{ welcomeOnLeadCreated: true }, { thankYouOnLeadClosed: true }, { thankYouTemplateId: 'tpl-thanks-2' }])
+  })
+})
+
+describe('Templates that are sent automatically', () => {
+  it('a user without the settings permission sees them but cannot change them or create new ones', async () => {
+    const input = (name: string, category: string) => fetch(`${api.url}/api/whatsapp-templates`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, category, message: 'Hello' }) })
+    await input('Greeting', 'Welcome')
+    await input('Thanks', 'Thank You')
+    await input('Plain', 'General')
+    const editor = { ...USER, role: { ...USER.role, name: 'Sales' }, permissions: ['LEADS_VIEW_ALL', 'WHATSAPP_TEMPLATES_VIEW', 'WHATSAPP_TEMPLATES_EDIT'] }
+    api.signInAs(editor)
+    try {
+      await page.run(`localStorage.setItem('user', ${JSON.stringify(JSON.stringify(editor))})`)
+      await open('/settings/whatsapp-templates')
+      await waitFor(() => cardText('Plain').then(Boolean), 'the templates', STEP_MS)
+      assert.match(await cardText('Greeting'), /Only an administrator/)
+      assert.match(await cardText('Thanks'), /Only an administrator/)
+      assert.doesNotMatch(await cardText('Plain'), /Only an administrator/)
+      assert.equal(await page.count('button[aria-label="Edit Template"]'), 1)
+      assert.equal(await page.count('button[aria-label="Delete Template"]'), 1)
+      await page.click('button', 'Create Template')
+      await waitFor(() => page.has('button[type="submit"]'), 'the form', STEP_MS)
+      const options = await page.run(`[...document.querySelectorAll('form option')].map(({ value }) => value).join()`)
+      assert.match(String(options), /General/)
+      assert.doesNotMatch(String(options), /Welcome|Thank You/)
+    } finally {
+      await page.run(`localStorage.setItem('user', ${JSON.stringify(JSON.stringify(USER))})`)
+    }
   })
 })
 
@@ -637,12 +667,19 @@ describe('Team inbox: assignment, the salesperson view and Embedded Signup', () 
     assert.match(await page.text('[data-testid="whatsapp-assignment-settings"]'), /no phone number/)
     await page.click('[data-testid="assignment-pool-user"]')
     await waitFor(() => Promise.resolve(api.assignmentUpdates.length === 2), 'the pool', STEP_MS)
+    // Off until an administrator switches it on; only then is there a text to write
+    assert.equal(await page.run(`document.querySelector('[data-testid="assignment-intro-switch"]').getAttribute('aria-checked')`), 'false')
+    assert.equal(await page.has('[data-testid="assignment-intro-text"]'), false)
+    assert.match(await page.text('[data-testid="whatsapp-assignment-settings"]'), /name and phone number[\s\S]*Off unless you switch it on/)
+    await page.click('[data-testid="assignment-intro-switch"]')
+    await waitFor(() => page.has('[data-testid="assignment-intro-text"]'), 'the introduction text field', STEP_MS)
     await page.type('[data-testid="assignment-intro-text"]', 'Hi {{lead_name}}, {{salesperson_name}} will call you.')
     await page.click('[data-testid="assignment-intro-save"]')
-    await waitFor(() => Promise.resolve(api.assignmentUpdates.length === 3), 'the introduction text', STEP_MS)
+    await waitFor(() => Promise.resolve(api.assignmentUpdates.length === 4), 'the introduction text', STEP_MS)
     assert.deepEqual(api.assignmentUpdates, [
       { autoAssignMode: 'ROUND_ROBIN' },
       { autoAssignUserIds: ['user-asha'] },
+      { introOnAssign: true },
       { introTemplate: 'Hi {{lead_name}}, {{salesperson_name}} will call you.', introMetaTemplateName: null, introMetaTemplateLanguage: null },
     ])
   })

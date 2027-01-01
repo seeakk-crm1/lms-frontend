@@ -36,6 +36,8 @@ import {
 import toast from 'react-hot-toast';
 import { format } from 'date-fns';
 import DialogFrame from '../../components/common/DialogFrame';
+import useAuthStore from '../../store/useAuthStore';
+import { hasPermission } from '../../utils/permissions';
 
 const CATEGORIES: WhatsAppTemplateCategory[] = [
   'Follow-up',
@@ -49,7 +51,13 @@ const CATEGORIES: WhatsAppTemplateCategory[] = [
   'Custom',
 ];
 
+// SEEAKK sends these to customers by itself, so the server lets only administrators change them
+const AUTOMATIC_CATEGORIES: WhatsAppTemplateCategory[] = ['Welcome', 'Thank You'];
+const ADMIN_ONLY = 'Sent to customers automatically. Only an administrator (system configuration permission) can change it.';
+
 export const WhatsAppTemplatesPage: React.FC = () => {
+  const canManageAutomatic = useAuthStore((state) => hasPermission(state.user, 'SYSTEM_CONFIG'));
+  const canChange = (tpl: WhatsAppTemplate) => canManageAutomatic || !AUTOMATIC_CATEGORIES.includes(tpl.category);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -214,8 +222,8 @@ export const WhatsAppTemplatesPage: React.FC = () => {
             <p className="text-ink-soft">
               <span className="font-medium text-ink">Welcome message: </span>
               {activeWelcome
-                ? <>"{activeWelcome.name}" is sent automatically, once, when a customer starts a new WhatsApp chat.</>
-                : <>none active. Create a template in the Welcome category and activate it to greet customers who start a new WhatsApp chat. Only one can be active.</>}
+                ? <>"{activeWelcome.name}" is the active one. It is sent, once, to a customer who starts a new WhatsApp chat, if an administrator switched that on in WhatsApp settings.</>
+                : <>none active. Create a template in the Welcome category and activate it, then switch on the welcome in WhatsApp settings. Only one can be active.</>}
             </p>
           </div>
 
@@ -311,8 +319,9 @@ export const WhatsAppTemplatesPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => handleToggleStatus(tpl)}
-                        title={tpl.category === 'Welcome' && tpl.status === 'INACTIVE' && activeWelcome ? 'Activating will replace the current active welcome template' : 'Click to toggle status'}
-                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium border transition-colors shrink-0 ${
+                        disabled={!canChange(tpl)}
+                        title={!canChange(tpl) ? ADMIN_ONLY : tpl.category === 'Welcome' && tpl.status === 'INACTIVE' && activeWelcome ? 'Activating will replace the current active welcome template' : 'Click to toggle status'}
+                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium border transition-colors shrink-0 disabled:cursor-not-allowed ${
                           tpl.status === 'ACTIVE'
                             ? 'bg-accent-faint text-emerald-800 border-accent/40 hover:bg-accent-soft'
                             : 'bg-gray-100 text-ink-soft border-line hover:bg-gray-200'
@@ -357,6 +366,7 @@ export const WhatsAppTemplatesPage: React.FC = () => {
                       >
                         <Eye className="h-4 w-4" />
                       </button>
+                      {canChange(tpl) ? <>
                       <button
                         type="button"
                         onClick={() => handleOpenEditModal(tpl)}
@@ -384,6 +394,7 @@ export const WhatsAppTemplatesPage: React.FC = () => {
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
+                      </> : <span className="text-xs text-ink-faint" data-testid="template-admin-only">{ADMIN_ONLY}</span>}
                     </div>
                   </div>
                 </div>
@@ -445,7 +456,7 @@ export const WhatsAppTemplatesPage: React.FC = () => {
                             onChange={(e) => setCategory(e.target.value as WhatsAppTemplateCategory)}
                             className="ui-input"
                           >
-                            {CATEGORIES.map((cat) => (
+                            {CATEGORIES.filter((cat) => canManageAutomatic || !AUTOMATIC_CATEGORIES.includes(cat)).map((cat) => (
                               <option key={cat} value={cat}>
                                 {cat}
                               </option>

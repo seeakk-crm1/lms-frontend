@@ -103,7 +103,7 @@ export function startMockWhatsAppApi() {
   let clearedAt: string | null = null
   const clearCalls: string[] = []
   const defaultAutomation = () => ({
-    welcomeOnFirstMessage: true, welcomeOnLeadCreated: false, thankYouOnLeadClosed: false, thankYouTemplateId: null as string | null,
+    welcomeOnFirstMessage: false, welcomeOnLeadCreated: false, thankYouOnLeadClosed: false, thankYouTemplateId: null as string | null,
     hasActiveWelcomeTemplate: true,
     thankYouTemplates: [{ id: 'tpl-thanks-1', name: 'Thanks short' }, { id: 'tpl-thanks-2', name: 'Thanks long' }],
   })
@@ -115,7 +115,7 @@ export function startMockWhatsAppApi() {
   const assignCalls: Array<string | null> = []
   const listQueries: Array<Record<string, string>> = []
   const defaultAssignment = () => ({
-    autoAssignMode: 'OFF', autoAssignUserIds: [] as string[], introOnAssign: true, introTemplate: null as string | null,
+    autoAssignMode: 'OFF', autoAssignUserIds: [] as string[], introOnAssign: false, introTemplate: null as string | null,
     defaultIntroTemplate: 'Hello! Your enquiry has been assigned to {{salesperson_name}} from our sales team at {{company_name}}.',
     introMetaTemplateName: null as string | null, introMetaTemplateLanguage: null as string | null,
     users: [{ ...ASSIGNEES[0], hasStaffPhone: true }, { ...ASSIGNEES[1], hasStaffPhone: false }],

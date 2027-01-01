@@ -279,7 +279,7 @@ const AUTOMATIONS: Array<{ key: Switchable; title: string; hint: string }> = [
   {
     key: 'welcomeOnFirstMessage',
     title: 'Welcome a customer who writes for the first time',
-    hint: 'Sends the active Welcome template as the reply to a new chat\'s first message.',
+    hint: 'When someone sends your WhatsApp number their first message, they automatically get your active Welcome template as a reply. Off unless you switch it on.',
   },
   {
     key: 'welcomeOnLeadCreated',
@@ -401,8 +401,9 @@ const AssignmentSection: React.FC = () => {
               <div>
                 <p id={ASSIGNMENT_SWITCH_ID} className="text-sm font-medium text-ink">Introduce the salesperson to the customer</p>
                 <p id={`${ASSIGNMENT_SWITCH_ID}-hint`} className="ui-hint">
-                  When a chat is assigned, the customer gets the salesperson's name and phone number from their SEEAKK profile. Not sent
-                  when that profile has no phone number.
+                  When a chat is assigned, the customer automatically gets a message with the salesperson's name and phone number from
+                  their SEEAKK profile. Switch it on only if your salespeople agree to share their number. Off unless you switch it
+                  on. Not sent when the profile has no phone number.
                 </p>
               </div>
               <Switch
