@@ -210,6 +210,12 @@ const TeamPerformance: React.FC<{ canSeeRevenue: boolean }> = ({ canSeeRevenue }
           : "Average of each user's targets, each counted up to 100%, for the target period running at the end of the dates above (or today)."}{' '}
         Stage, source and status filters apply to revenue leads only.
       </p>
+      {/* Remove when the Revenue card counts by closing date too (DF-4) */}
+      {view === 'revenue' && (
+        <p className="mt-1 text-xs text-ink-faint">
+          Revenue here is counted by closing date; the Revenue card above currently counts by lead creation date.
+        </p>
+      )}
     </>
   );
 };

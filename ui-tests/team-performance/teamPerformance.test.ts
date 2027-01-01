@@ -63,6 +63,7 @@ test('opens with the top 3 by revenue for this month', async () => {
   assert.deepEqual(await names(), ['Asha Menon: ₹18,45,000', 'Ravi Kumar: ₹12,30,500', 'Fathima Noor: ₹9,87,000'])
   assert.match(await section(), /This month · /)
   assert.match(await section(), /without an assigned user are not included/)
+  assert.match(await section(), /Revenue here is counted by closing date; the Revenue card above currently counts by lead creation date\./)
   assert.deepEqual(await lastQuery(), { view: 'revenue' })
   // Ravi's picture is broken: initials instead
   await waitText('RK')
@@ -84,6 +85,7 @@ test('target %: no target comes last, real 100% is full height', async () => {
   await page.click(`${SECTION} .ui-segment-btn`, 'Target %')
   await waitText('No target')
   await settle()
+  assert.doesNotMatch(await section(), /Revenue card above/)
   const all = await names()
   assert.deepEqual([all[0], all[1]], ['Ravi Kumar: 100%', 'Asha Menon: 88.1%'])
   assert.deepEqual(all.slice(-3).map((name) => name.split(': ')[1]), ['No target', 'No target', 'No target'])
