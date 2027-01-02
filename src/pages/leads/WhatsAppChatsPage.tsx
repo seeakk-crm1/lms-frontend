@@ -264,6 +264,7 @@ const INTRO_SKIPPED: Record<string, string> = {
   NO_STAFF_NAME: 'has no name in their SEEAKK profile, so no introduction was sent',
   WINDOW_CLOSED: 'was not introduced: the customer last wrote more than 24 hours ago and no approved Meta template is set',
   NO_PHONE_NUMBER: 'was not introduced: WhatsApp hides this customer\'s number',
+  'Check the phone country code': 'was not introduced: check the phone country code of the lead',
 };
 
 /**
