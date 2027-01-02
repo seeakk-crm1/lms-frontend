@@ -58,7 +58,7 @@ export interface WorkflowActionExecution {
 }
 
 export interface AutomationMeta {
-  stages: { id: string; name: string; isLOB?: boolean; hasRequiredRules?: boolean }[];
+  stages: { id: string; name: string; isLOB?: boolean; isClosed?: boolean; hasRequiredRules?: boolean }[];
   sources: { id: string; name: string }[];
   users: { id: string; name: string }[];
   departments: { id: string; name: string }[];

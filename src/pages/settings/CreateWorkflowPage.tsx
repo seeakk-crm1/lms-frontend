@@ -19,7 +19,7 @@ import useAuthStore from '../../store/useAuthStore';
 import { hasAnyPermission, hasPermission } from '../../utils/permissions';
 import WhatsAppTemplateStep from '../../components/whatsapp/WhatsAppTemplateStep';
 import { WHATSAPP_MESSAGE_TEMPLATES_KEY, type WhatsAppMessageTemplates } from '../../services/whatsappAutomation.api';
-import { getWhatsAppStepError, WHATSAPP_STEP } from '../../utils/whatsappTemplateStep';
+import { canRunOnClosedWon, getWhatsAppStepError, WHATSAPP_STEP } from '../../utils/whatsappTemplateStep';
 import { INACTIVITY_TRIGGER, INACTIVITY_UNITS, getInactivityError } from '../../utils/automationTrigger';
 
 // ----------------------------------------------------------------------
@@ -1025,6 +1025,7 @@ export const CreateWorkflowPage: React.FC = () => {
                         <WhatsAppTemplateStep
                           config={act.actionConfig}
                           canManage={mayManageWhatsApp}
+                          onClosedWon={canRunOnClosedWon(triggerType, triggerConfig.stageId, meta?.stages ?? [])}
                           onChange={(actionConfig) => setActions(actions.map((item, idx) => (idx === index ? { ...item, actionConfig } : item)))}
                         />
                       )}

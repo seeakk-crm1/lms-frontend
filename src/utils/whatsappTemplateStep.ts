@@ -42,3 +42,10 @@ export const getWhatsAppStepError = (config: WhatsAppStepConfig, template?: What
   });
   return missing ? `Choose what goes into {{${missing}}} of the WhatsApp template.` : null;
 };
+
+/** Can this trigger fire for a lead in a won stage? Changing a lead and entering such a stage also start the automatic Thank You. */
+export const canRunOnClosedWon = (triggerType: string, stageId: string | undefined, stages: { id: string; isClosed?: boolean; isLOB?: boolean }[]): boolean => {
+  const won = stages.filter((stage) => stage.isClosed && !stage.isLOB);
+  if (triggerType === 'lead.updated') return won.length > 0;
+  return triggerType === 'lead.stage_changed' && won.some((stage) => !stageId || stage.id === stageId);
+};

@@ -304,6 +304,23 @@ test('WhatsApp step: notes for a missing consent, a switch that is off and a tem
   assert.doesNotMatch(await body(), /switched off|customers agreed/)
 })
 
+test('WhatsApp step: warns when the automatic Thank You is on and the workflow can start on a won lead', async () => {
+  const warned = async () => { await sleep(400); return /The automatic Thank You message is also on — the customer may get two messages\./.test(await body()) }
+  const chooseStage = (id: string) => page.run(`(() => { const e = [...document.querySelectorAll('select')].find((s) => s.options[0].text === 'Any Stage Changes'); Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(e, '${id}'); e.dispatchEvent(new Event('change', { bubbles: true })) })()`)
+  await open('?page=edit&workflow=payment&thanks=on')
+  await waitFor(() => page.has('[data-testid="whatsapp-template-preview"]'), 'the preview')
+  assert.equal(await warned(), true, 'won stage')
+  await page.run(`document.querySelector('[data-testid="whatsapp-step"]').scrollIntoView()`)
+  await shot('whatsapp-thank-you')
+  for (const [stage, expected] of [['open', false], ['lost', false], ['', true]] as const) {
+    await chooseStage(stage)
+    assert.equal(await warned(), expected, stage || 'any stage')
+  }
+  await open('?page=edit&workflow=payment')
+  await waitFor(() => page.has('[data-testid="whatsapp-template-preview"]'), 'the preview')
+  assert.equal(await warned(), false, 'Thank You is off')
+})
+
 test('WhatsApp step: without "System Config" it is shown, but cannot be chosen or changed', async () => {
   await open('?page=edit&workflow=payment&perm=AUTOMATION_EDIT,AUTOMATION_ACTIVATE')
   assert.match(await page.text('[data-testid="whatsapp-step-locked"]'), /payment_reminder.*needs the "System Config" permission/s)

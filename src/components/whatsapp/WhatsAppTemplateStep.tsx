@@ -1,7 +1,7 @@
 import React, { useId } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { getWhatsAppErrorText } from '../../services/whatsappChat.api';
+import { getWhatsAppAutomation, getWhatsAppErrorText, WHATSAPP_AUTOMATION_KEY } from '../../services/whatsappChat.api';
 import {
   getMessageTemplates,
   getWorkflowMessageSettings,
@@ -19,10 +19,17 @@ const Note: React.FC<{ children: React.ReactNode }> = ({ children }) => (
 );
 
 /** Settings of the workflow step "Send WhatsApp template": the template, what goes into its fields, and a preview */
-const WhatsAppTemplateStep: React.FC<{ config: WhatsAppStepConfig; onChange: (config: WhatsAppStepConfig) => void; canManage: boolean }> = ({ config, onChange, canManage }) => {
+const WhatsAppTemplateStep: React.FC<{
+  config: WhatsAppStepConfig;
+  onChange: (config: WhatsAppStepConfig) => void;
+  canManage: boolean;
+  /** The workflow can start when a lead is won */
+  onClosedWon: boolean;
+}> = ({ config, onChange, canManage, onClosedWon }) => {
   const id = useId();
   const templates = useQuery({ queryKey: WHATSAPP_MESSAGE_TEMPLATES_KEY, queryFn: getMessageTemplates, enabled: canManage });
   const settings = useQuery({ queryKey: WORKFLOW_MESSAGES_KEY, queryFn: getWorkflowMessageSettings, enabled: canManage });
+  const automatic = useQuery({ queryKey: WHATSAPP_AUTOMATION_KEY, queryFn: getWhatsAppAutomation, enabled: canManage && onClosedWon });
 
   if (!canManage) {
     return (
@@ -59,6 +66,7 @@ const WhatsAppTemplateStep: React.FC<{ config: WhatsAppStepConfig; onChange: (co
         <Note>Before this workflow can be switched on, confirm in the {settingsLink} that your customers agreed to receive messages.</Note>
       )}
       {settings.data && !settings.data.enabled && <Note>"WhatsApp automations" is switched off, so this step sends nothing yet. Switch it on in the {settingsLink}.</Note>}
+      {onClosedWon && automatic.data?.thankYouOnLeadClosed && <Note>The automatic Thank You message is also on — the customer may get two messages.</Note>}
       {templates.error && <p role="alert" className="text-xs text-red-700">{getWhatsAppErrorText(templates.error)}</p>}
       {templates.data && !templates.data.connected && <Note>No WhatsApp number is connected. Connect one in the {settingsLink}.</Note>}
       <div>

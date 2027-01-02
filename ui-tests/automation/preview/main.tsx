@@ -63,8 +63,8 @@ const RUNS = [
 const META = {
   stages: [
     { id: 'open', name: 'Open', isLOB: false, hasRequiredRules: false },
-    { id: 'closed', name: 'Closed', isLOB: false, hasRequiredRules: false },
-    { id: 'lost', name: 'Lost', isLOB: true, hasRequiredRules: false },
+    { id: 'closed', name: 'Closed', isLOB: false, isClosed: true, hasRequiredRules: false },
+    { id: 'lost', name: 'Lost', isLOB: true, isClosed: true, hasRequiredRules: false },
     { id: 'quoted', name: 'Quoted', isLOB: false, hasRequiredRules: true },
   ],
   sources: [], users: [{ id: 'u1', name: 'Asha' }], departments: [], offices: [],

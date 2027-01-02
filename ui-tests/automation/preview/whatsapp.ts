@@ -1,5 +1,5 @@
 // Made-up WhatsApp answers for the preview. Changes are kept until the page is loaded again.
-//   ?consent=no   ?switch=off   ?templates=none|missing
+//   ?consent=no   ?switch=off   ?thanks=on   ?templates=none|missing
 const query = new URLSearchParams(window.location.search);
 const at = '2027-01-02T05:00:00.000Z';
 const template = (name: string, extra = {}) => ({
@@ -57,7 +57,7 @@ export const answerWhatsApp = (path: string, method: string, body: any): unknown
       connection: { connectionMethod: 'MOCK', status: 'CONNECTED', coexistence: false, businessAccountId: '100000000000001', phoneNumberId: '100000000000002', displayPhoneNumber: '+1 555 0100', verifiedName: 'Sample Company', webhookSubscribed: true, connectedAt: at },
     };
   }
-  if (route === '/automation') return { welcomeOnFirstMessage: false, welcomeOnLeadCreated: false, thankYouOnLeadClosed: false, thankYouTemplateId: null, hasActiveWelcomeTemplate: true, thankYouTemplates: [] };
+  if (route === '/automation') return { welcomeOnFirstMessage: false, welcomeOnLeadCreated: false, thankYouOnLeadClosed: query.get('thanks') === 'on', thankYouTemplateId: null, hasActiveWelcomeTemplate: true, thankYouTemplates: [] };
   if (route === '/assignment') return { autoAssignMode: 'OFF', autoAssignUserIds: [], introOnAssign: false, introTemplate: null, defaultIntroTemplate: 'Hello!', introMetaTemplateName: null, introMetaTemplateLanguage: null, users: [] };
   if (route === '/conversations') return { items: [chat()], pagination: { page: 1, limit: 30, total: 1 } };
   if (route === '/conversations/c1') return chat();
