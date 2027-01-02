@@ -8,6 +8,26 @@ import {
 } from 'lucide-react';
 import { getWorkflowRuns, getWorkflowById, WorkflowExecution } from '../../services/automation.api';
 
+const ACTION_LABELS: Record<string, string> = {
+  change_stage: 'Change Lead Stage',
+  assign_user: 'Assign to User',
+  create_followup: 'Create Follow-Up',
+  add_remark: 'Add Remark',
+  send_notification: 'Send In-App Notification',
+};
+
+// The actions as they were when the run started; the workflow may have been edited since
+const getStepLabels = (run: WorkflowExecution): string[] => {
+  try {
+    return (JSON.parse(run.workflowSnapshot).actions || []).map((act: any) => ACTION_LABELS[act.actionType] || act.actionType);
+  } catch (e) {
+    return [];
+  }
+};
+
+// Not errors: the workflow did what it was told, or was stopped on purpose
+const isReason = (status: string) => status === 'SKIPPED' || status === 'CANCELLED';
+
 export const WorkflowRunsPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -53,6 +73,10 @@ export const WorkflowRunsPage: React.FC = () => {
         return <span className="ui-chip">
           Skipped
         </span>;
+      case 'CANCELLED':
+        return <span className="ui-chip">
+          Cancelled
+        </span>;
       case 'PENDING':
         return <span className="ui-chip border-transparent bg-amber-50 text-amber-800">
           Pending
@@ -76,6 +100,10 @@ export const WorkflowRunsPage: React.FC = () => {
         return <span className="text-xs font-medium text-emerald-800">Running</span>;
       case 'SKIPPED':
         return <span className="text-xs font-medium text-ink-faint">Skipped</span>;
+      case 'CANCELLED':
+        return <span className="text-xs font-medium text-ink-faint">Cancelled</span>;
+      case 'PENDING':
+        return <span className="text-xs font-medium text-ink-faint">Not started</span>;
       default:
         return <span className="text-xs font-medium text-ink-faint">{status}</span>;
     }
@@ -133,6 +161,7 @@ export const WorkflowRunsPage: React.FC = () => {
               <div className="space-y-4">
                 {runs.map((run) => {
                   const isExpanded = expandedRunId === run.id;
+                  const stepLabels = getStepLabels(run);
 
                   return (
                     <div key={run.id} className="ui-surface overflow-hidden">
@@ -153,7 +182,7 @@ export const WorkflowRunsPage: React.FC = () => {
 
                         <div className="flex items-center gap-3">
                           <span className="text-xs font-medium text-ink-soft">
-                            {run.actionExecutions?.length || 0} step{(run.actionExecutions?.length !== 1) ? 's' : ''} executed
+                            {run.actionExecutions?.length || 0} step{(run.actionExecutions?.length !== 1) ? 's' : ''}
                           </span>
                           {isExpanded ? (
                             <ChevronUp className="h-4 w-4 text-ink-faint" />
@@ -171,6 +200,12 @@ export const WorkflowRunsPage: React.FC = () => {
                             <span>Execution Steps Timeline</span>
                           </div>
 
+                          {run.error && (
+                            <p className={`text-xs max-w-xl ${isReason(run.status) ? 'text-ink-soft' : 'text-red-700'}`}>
+                              <span className="font-medium">{isReason(run.status) ? 'Reason' : 'Error'}:</span> {run.error}
+                            </p>
+                          )}
+
                           {(!run.actionExecutions || run.actionExecutions.length === 0) ? (
                             <p className="text-xs text-ink-faint italic">No action steps logged for this run execution yet.</p>
                           ) : (
@@ -187,7 +222,7 @@ export const WorkflowRunsPage: React.FC = () => {
                                     <div className="flex flex-wrap items-center justify-between gap-4">
                                       <div className="flex items-center gap-2">
                                         <span className="text-xs font-semibold text-ink">
-                                          Action Position {step.position}
+                                          {stepLabels[step.position] || `Step ${step.position + 1}`}
                                         </span>
                                         {getStepStatusBadge(step.status)}
                                       </div>
@@ -199,9 +234,13 @@ export const WorkflowRunsPage: React.FC = () => {
                                     </div>
 
                                     {step.error && (
-                                      <div className="text-xs text-red-700 bg-red-50/50 p-2 rounded mt-1.5 font-mono max-w-xl">
-                                        Error: {step.error}
-                                      </div>
+                                      isReason(step.status) ? (
+                                        <div className="text-xs text-ink-soft mt-1 max-w-xl">Reason: {step.error}</div>
+                                      ) : (
+                                        <div className="text-xs text-red-700 bg-red-50/50 p-2 rounded mt-1.5 font-mono max-w-xl">
+                                          Error: {step.error}
+                                        </div>
+                                      )
                                     )}
 
                                   </div>

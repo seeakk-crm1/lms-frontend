@@ -45,9 +45,9 @@ export interface WorkflowExecution {
 export interface WorkflowActionExecution {
   id: string;
   workflowExecutionId: string;
-  actionId: string;
+  actionId: string | null;
   position: number;
-  status: 'PENDING' | 'RUNNING' | 'WAITING' | 'COMPLETED' | 'FAILED' | 'SKIPPED';
+  status: 'PENDING' | 'RUNNING' | 'WAITING' | 'COMPLETED' | 'FAILED' | 'SKIPPED' | 'CANCELLED';
   scheduledAt: string;
   startedAt?: string;
   completedAt?: string;
@@ -58,7 +58,7 @@ export interface WorkflowActionExecution {
 }
 
 export interface AutomationMeta {
-  stages: { id: string; name: string }[];
+  stages: { id: string; name: string; isLOB?: boolean; hasRequiredRules?: boolean }[];
   sources: { id: string; name: string }[];
   users: { id: string; name: string }[];
   departments: { id: string; name: string }[];

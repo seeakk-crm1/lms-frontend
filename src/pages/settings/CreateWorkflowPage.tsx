@@ -15,6 +15,8 @@ import {
   WorkflowAction
 } from '../../services/automation.api';
 import toast from 'react-hot-toast';
+import useAuthStore from '../../store/useAuthStore';
+import { hasAnyPermission } from '../../utils/permissions';
 
 // ----------------------------------------------------------------------
 // HELPER CONSTANTS
@@ -25,8 +27,12 @@ const TRIGGERS = [
   { id: 'lead.stage_changed', label: 'When lead stage is changed' },
   { id: 'lead.source_changed', label: 'When lead source is changed' },
   { id: 'meta.lead_resolved', label: 'When a Meta Lead submission is resolved to a CRM lead' },
-  { id: 'telephony.incoming_received', label: 'When an incoming call is received' },
-  { id: 'telephony.incoming_missed', label: 'When an incoming call is missed' },
+];
+
+// No phone provider sends these yet, so they are not offered (INT-4). A workflow that already uses one still shows it.
+const HIDDEN_TRIGGERS = [
+  { id: 'telephony.incoming_received', label: 'When an incoming call is received (not available yet)' },
+  { id: 'telephony.incoming_missed', label: 'When an incoming call is missed (not available yet)' },
 ];
 
 const FIELDS = [
@@ -47,6 +53,7 @@ const FIELDS = [
   { id: 'nextFollowUpAt', label: 'Next Follow-Up', type: 'DATE' },
   { id: 'lastRemark', label: 'Last Remark', type: 'STRING' },
   { id: 'hoursSinceLastActivity', label: 'Hours Since Last Activity', type: 'NUMBER' },
+  { id: 'minutesSinceLastActivity', label: 'Minutes Since Last Activity', type: 'NUMBER' },
 ];
 
 const ACTIONS = [
@@ -68,6 +75,25 @@ const OPERATORS_BY_TYPE: Record<string, string[]> = {
 // send_notification recipient: the lead's current assignee instead of a named user
 const LEAD_ASSIGNEE = 'lead_assignee';
 
+const IDLE_FIELDS = ['hoursSinceLastActivity', 'minutesSinceLastActivity'];
+const usesIdleTime = (groups: ConditionGroup[]) => groups.some(group => group.rules.some(rule => IDLE_FIELDS.includes(rule.field)));
+
+const readRunIf = (raw?: string | null): { groups: ConditionGroup[]; unreadable: boolean } => {
+  if (!raw) return { groups: [], unreadable: false };
+  try {
+    const groups = JSON.parse(raw);
+    if (Array.isArray(groups) && groups.every(group => Array.isArray(group?.rules))) return { groups, unreadable: false };
+  } catch (e) {}
+  return { groups: [], unreadable: true };
+};
+
+const StepNote: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <p className="rounded-control bg-amber-50 p-2 text-xs text-amber-800 flex gap-2">
+    <AlertTriangle className="h-3.5 w-3.5 flex-shrink-0 mt-0.5" />
+    <span>{children}</span>
+  </p>
+);
+
 // Types mapping frontend models
 interface ConditionRule {
   field: string;
@@ -84,6 +110,8 @@ export const CreateWorkflowPage: React.FC = () => {
   const isEditMode = !!id;
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const user = useAuthStore((state) => state.user);
+  const mayActivate = hasAnyPermission(user, ['AUTOMATION_ACTIVATE', 'SYSTEM_CONFIG', 'SUPERADMIN', '*']);
 
   // ----------------------------------------------------------------------
   // COMPONENT STATE
@@ -134,10 +162,12 @@ export const CreateWorkflowPage: React.FC = () => {
         try {
           actionConfig = typeof act.actionConfig === 'string' ? JSON.parse(act.actionConfig) : act.actionConfig;
         } catch (e) {}
+        // Older versions saved an empty "Run only if" here, which was never shown or checked
+        const { runIfConfig: _misplaced, ...cleanConfig } = actionConfig || {};
 
         return {
           ...act,
-          actionConfig,
+          actionConfig: cleanConfig,
         };
       });
       setActions(formattedActions);
@@ -252,6 +282,10 @@ export const CreateWorkflowPage: React.FC = () => {
     setActions(updated);
   };
 
+  const updateActionRunIf = (index: number, runIfConfig: string | null) => {
+    setActions(actions.map((act, idx) => (idx === index ? { ...act, runIfConfig } : act)));
+  };
+
   const updateNotificationRecipient = (index: number, value: string) => {
     const updated = [...actions];
     const { recipientType: _previous, ...config } = updated[index].actionConfig;
@@ -303,6 +337,7 @@ export const CreateWorkflowPage: React.FC = () => {
       active,
       actions: actions.map(act => ({
         ...act,
+        runIfConfig: readRunIf(act.runIfConfig).unreadable ? null : act.runIfConfig,
         actionConfig: act.actionConfig, // Sent as object, controller validator will validate it
       })),
     };
@@ -372,11 +407,16 @@ export const CreateWorkflowPage: React.FC = () => {
               type="checkbox" 
               id="active" 
               checked={active}
+              // Without the permission it can only be switched off, or back on before saving
+              disabled={!mayActivate && !active && !workflowData?.active}
               onChange={(e) => setActive(e.target.checked)}
-              className="accent-emerald-700 h-4 w-4"
+              className="accent-emerald-700 h-4 w-4 disabled:opacity-50"
             />
             <label htmlFor="active" className="text-sm text-gray-700 font-medium">Activate this workflow immediately</label>
           </div>
+          {!mayActivate && !workflowData?.active && (
+            <p className="text-xs text-ink-faint">Switching a workflow on needs the "Activate" permission. You can save it switched off.</p>
+          )}
         </div>
 
         {/* Card 2: WHEN Trigger Event */}
@@ -395,7 +435,7 @@ export const CreateWorkflowPage: React.FC = () => {
                 }}
                 className="ui-input"
               >
-                {TRIGGERS.map(t => (
+                {[...TRIGGERS, ...HIDDEN_TRIGGERS.filter(t => t.id === triggerType)].map(t => (
                   <option key={t.id} value={t.id}>{t.label}</option>
                 ))}
               </select>
@@ -575,7 +615,7 @@ export const CreateWorkflowPage: React.FC = () => {
                               ) : currentField?.type === 'NUMBER' ? (
                                 <input
                                   type="number"
-                                  value={rule.value || ''}
+                                  value={rule.value ?? ''}
                                   onChange={(e) => updateRule(gIdx, rIdx, 'value', e.target.value)}
                                   placeholder="0"
                                   className="ui-input w-20"
@@ -617,6 +657,11 @@ export const CreateWorkflowPage: React.FC = () => {
                 </div>
               ))}
             </div>
+          )}
+          {usesIdleTime(conditionGroups) && (
+            <p className="text-xs text-ink-faint">
+              Time since last activity: checked when the trigger fires — for "no activity for X time" use the new inactivity trigger (coming next).
+            </p>
           )}
         </div>
 
@@ -708,6 +753,20 @@ export const CreateWorkflowPage: React.FC = () => {
                               className="ui-input"
                             />
                           </div>
+                          {(() => {
+                            const stage = meta?.stages.find(s => s.id === act.actionConfig.stageId);
+                            if (!stage?.isLOB && !stage?.hasRequiredRules) return null;
+                            return (
+                              <div className="sm:col-span-2 space-y-2">
+                                {stage.isLOB && (
+                                  <StepNote>"{stage.name}" is a Loss of Business stage and needs a reason. A workflow cannot give one yet, so this step will fail.</StepNote>
+                                )}
+                                {stage.hasRequiredRules && (
+                                  <StepNote>"{stage.name}" has required questions. A workflow cannot answer them yet, so this step will fail.</StepNote>
+                                )}
+                              </div>
+                            );
+                          })()}
                         </div>
                       )}
 
@@ -929,13 +988,10 @@ export const CreateWorkflowPage: React.FC = () => {
                             </p>
                             
                             {(() => {
-                              let runIfGroups: ConditionGroup[] = [];
-                              try {
-                                runIfGroups = act.runIfConfig ? JSON.parse(act.runIfConfig) : [];
-                              } catch (e) {}
+                              const { groups: runIfGroups, unreadable } = readRunIf(act.runIfConfig);
 
                               const updateRunIf = (newGroups: ConditionGroup[]) => {
-                                updateActionConfig(index, 'runIfConfig', newGroups.length > 0 ? JSON.stringify(newGroups) : null);
+                                updateActionRunIf(index, newGroups.length > 0 ? JSON.stringify(newGroups) : null);
                               };
 
                               const addGroup = () => {
@@ -977,6 +1033,9 @@ export const CreateWorkflowPage: React.FC = () => {
 
                               return (
                                 <div className="space-y-3">
+                                  {unreadable && (
+                                    <StepNote>The saved conditions could not be read, so this step is skipped. Add them again, or save to remove them.</StepNote>
+                                  )}
                                   {runIfGroups.length === 0 ? (
                                     <div className="text-xs text-ink-faint italic flex justify-between items-center">
                                       <span>Always executes this step after delay.</span>
@@ -1093,7 +1152,7 @@ export const CreateWorkflowPage: React.FC = () => {
                                                       ) : currentField?.type === 'NUMBER' ? (
                                                         <input
                                                           type="number"
-                                                          value={rule.value || ''}
+                                                          value={rule.value ?? ''}
                                                           onChange={(e) => updateRuleLocal(gIdx, rIdx, 'value', e.target.value)}
                                                           placeholder="0"
                                                           className="ui-input w-16"
