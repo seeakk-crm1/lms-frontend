@@ -1,4 +1,4 @@
-// The automation editor and runs page (PO-78, phase 1) in headless Chrome, with mocked data (preview/main.tsx).
+// The automation editor and runs page (PO-78, phases 1 and 2) in headless Chrome, with mocked data (preview/main.tsx).
 //   node --test ui-tests/automation/automation.test.ts       SCREENSHOTS=<folder> also saves pictures.
 import assert from 'node:assert/strict'
 import { spawn, type ChildProcess } from 'node:child_process'
@@ -17,7 +17,7 @@ let page: Browser
 const open = async (query = '', width = 1440) => {
   await page.resize(width, 1000, width < 700)
   await page.goto(`${site}${PAGE}${query}`, 60_000)
-  await waitFor(() => page.run(`document.body.innerText.includes('Workflow Details') || document.body.innerText.includes('Execution Runs Log')`), 'the page', 30_000)
+  await waitFor(() => page.run(`document.body.innerText.includes('Workflow Details') || document.body.innerText.includes('Execution Runs Log') || document.body.innerText.includes('Trigger Event')`), 'the page', 30_000)
   await sleep(500)
 }
 const body = () => page.text('body')
@@ -75,7 +75,7 @@ test('"Run only if" appears when added and is saved on the step, not inside its 
   await set('Add Remark')
   await press('Conditional Execution')
   await press('+ Add Condition Group')
-  await set('Minutes Since Last Activity')
+  await set('Minutes since last activity (when this step runs)')
   await set('Between')
   await type('details input[placeholder="Min"]', '5')
   await type('details input[placeholder="Max"]', '60')
@@ -107,14 +107,14 @@ test('the empty rule older versions saved in the wrong place is dropped; unreada
 test('minutes and hours conditions carry the note; other conditions do not', async () => {
   await open()
   await press('Add OR Group')
-  assert.doesNotMatch(await body(), /checked when the trigger fires/)
-  for (const field of ['Minutes Since Last Activity', 'Hours Since Last Activity']) {
+  assert.doesNotMatch(await body(), /checked only when the trigger happens/)
+  for (const field of ['Minutes since last activity (when the trigger happens)', 'Hours since last activity (when the trigger happens)']) {
     await set(field)
-    assert.match(await body(), /checked when the trigger fires — for "no activity for X time" use the new inactivity trigger \(coming next\)/)
+    assert.match(await body(), /only when the trigger happens\. For "no activity for X time", choose "Lead has no activity for…" under WHEN\./)
   }
   await shot('idle-note')
-  await set('Hours Since Last Activity', 'Email')
-  assert.doesNotMatch(await body(), /checked when the trigger fires/)
+  await set('Hours since last activity (when the trigger happens)', 'Email')
+  assert.doesNotMatch(await body(), /checked only when the trigger happens/)
 })
 
 test('warnings: a Loss of Business stage and a stage with required questions', async () => {
@@ -172,8 +172,82 @@ test('runs page: steps have names, and reasons are not shown as errors', async (
   assert.match(text, /Reason: Not run: an earlier step failed\./)
 })
 
+const trigger = (label: string) => set('When a lead is created', label)
+const amount = '#inactivity-amount'
+test('the no-activity trigger: limits, help text and what is saved', async () => {
+  await open()
+  await type('input[placeholder^="e.g. Auto assign"]', 'Quiet')
+  await press('Add Action Step')
+  await set('Add Remark')
+  assert.equal(await page.run(`!!document.querySelector('${amount}')`), false)
+  await trigger('Lead has no activity for…')
+  assert.equal(await page.run(`document.querySelector('${amount}').value`), '2')
+  assert.match(await body(), /Minimum 10 minutes\. Checked every 5 minutes/)
+  assert.match(await body(), /Runs once, and again only after new activity/)
+  await shot('inactivity')
+  await set('minutes')
+  for (const [value, message] of [['9', /shortest time is 10 minutes/], ['', /whole number/], ['1.5', /whole number/]] as const) {
+    await type(amount, value)
+    assert.match(await body(), message)
+    await press('Save Workflow')
+    assert.equal(await page.run('window.saved.length'), 0, `saved ${value}`)
+  }
+  await type(amount, '10')
+  assert.equal(await page.run(`document.querySelector('${amount}').getAttribute('aria-invalid')`), 'false')
+  const sent = await save()
+  assert.deepEqual([sent.triggerType, sent.triggerConfig], ['lead.inactive', { amount: 10, unit: 'minutes' }])
+})
+
+test('a saved limit is shown; another trigger drops it', async () => {
+  await open('?page=edit&workflow=quiet')
+  assert.deepEqual(await page.run(`[document.querySelector('${amount}').value, document.querySelector('[aria-label="Unit of time"]').value]`), ['45', 'minutes'])
+  await trigger('When lead source is changed')
+  assert.equal(await page.run(`!!document.querySelector('${amount}')`), false)
+  assert.deepEqual((await save()).triggerConfig, {})
+})
+
+test('"Within X Days" takes a number of days, in IF and in "Run only if" (AUTO-14)', async () => {
+  await open()
+  await type('input[placeholder^="e.g. Auto assign"]', 'Days')
+  await press('Add OR Group')
+  await set('Created Date')
+  await type('input[type="date"]', '2027-01-05')
+  await set('Within Last X Days')
+  const days = '[aria-label="Number of days"]'
+  assert.deepEqual(await page.run(`[document.querySelectorAll('input[type="date"]').length, document.querySelector('${days}').value]`), [0, ''])
+  await type(days, '7')
+  await press('Add Action Step')
+  await set('Add Remark')
+  await press('Conditional Execution')
+  await press('+ Add Condition Group')
+  await set('Created Date', 'Next Follow-Up', 1)
+  await set('Within Next X Days', 'Within Next X Days', 1)
+  await press('Save Workflow')
+  assert.equal(await page.run('window.saved.length'), 0, 'an empty number of days is not saved')
+  assert.match(await body(), /whole number of days/)
+  await type(`details ${days}`, '3')
+  await shot('within-days')
+  const sent = await save()
+  assert.deepEqual(sent.conditionConfig, [{ rules: [{ field: 'createdAt', operator: 'Within Last X Days', value: '7' }] }])
+  assert.deepEqual(JSON.parse(sent.actions[0].runIfConfig), [{ rules: [{ field: 'nextFollowUpAt', operator: 'Within Next X Days', value: '3' }] }])
+  // A date saved by the old editor: shown as empty, to be filled in
+  await open('?page=edit&workflow=olddays')
+  assert.equal(await page.run(`document.querySelector('${days}').value`), '')
+  await press('Save Workflow')
+  assert.equal(await page.run('window.saved.length'), 0)
+})
+
+test('the list and the runs page name the no-activity trigger', async () => {
+  await open('?page=list')
+  assert.match(await body(), /No activity for 45 minutes/)
+  assert.match(await body(), /Lead Created/)
+  await open('?page=runs')
+  assert.match(await body(), /No activity for 2 hours/)
+  await shot('runs-inactivity')
+})
+
 test('nothing is cut off on a phone', async () => {
-  for (const query of ['', '?page=runs', '?page=edit&workflow=runif']) {
+  for (const query of ['', '?page=runs', '?page=edit&workflow=runif', '?page=edit&workflow=quiet']) {
     await open(query, 390)
     assert.ok(Number(await page.run('document.documentElement.scrollWidth - document.documentElement.clientWidth')) <= 0, query)
   }

@@ -7,6 +7,7 @@ import {
   HelpCircle, ChevronDown, ChevronUp, Database, Calendar 
 } from 'lucide-react';
 import { getWorkflowRuns, getWorkflowById, WorkflowExecution } from '../../services/automation.api';
+import { describeInactivity } from '../../utils/automationTrigger';
 
 const ACTION_LABELS: Record<string, string> = {
   change_stage: 'Change Lead Stage',
@@ -22,6 +23,16 @@ const getStepLabels = (run: WorkflowExecution): string[] => {
     return (JSON.parse(run.workflowSnapshot).actions || []).map((act: any) => ACTION_LABELS[act.actionType] || act.actionType);
   } catch (e) {
     return [];
+  }
+};
+
+// "No activity for 2 hours": the limit as it was when the run started
+const getTriggerText = (run: WorkflowExecution): string | null => {
+  try {
+    const { triggerType, triggerConfig } = JSON.parse(run.workflowSnapshot);
+    return describeInactivity(triggerType, triggerConfig);
+  } catch (e) {
+    return null;
   }
 };
 
@@ -162,6 +173,7 @@ export const WorkflowRunsPage: React.FC = () => {
                 {runs.map((run) => {
                   const isExpanded = expandedRunId === run.id;
                   const stepLabels = getStepLabels(run);
+                  const triggerText = getTriggerText(run);
 
                   return (
                     <div key={run.id} className="ui-surface overflow-hidden">
@@ -177,6 +189,7 @@ export const WorkflowRunsPage: React.FC = () => {
                             <span className="text-xs font-medium text-ink-soft font-mono">#{run.id.slice(-8)}</span>
                             <span className="text-xs text-ink-soft mx-2">•</span>
                             <span className="text-xs text-ink-soft font-medium">Triggered: {formatTime(run.createdAt)}</span>
+                            {triggerText && <span className="ui-chip ml-2">{triggerText}</span>}
                           </div>
                         </div>
 

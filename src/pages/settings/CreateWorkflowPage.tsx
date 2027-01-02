@@ -17,6 +17,7 @@ import {
 import toast from 'react-hot-toast';
 import useAuthStore from '../../store/useAuthStore';
 import { hasAnyPermission } from '../../utils/permissions';
+import { INACTIVITY_TRIGGER, INACTIVITY_UNITS, getInactivityError } from '../../utils/automationTrigger';
 
 // ----------------------------------------------------------------------
 // HELPER CONSTANTS
@@ -27,6 +28,7 @@ const TRIGGERS = [
   { id: 'lead.stage_changed', label: 'When lead stage is changed' },
   { id: 'lead.source_changed', label: 'When lead source is changed' },
   { id: 'meta.lead_resolved', label: 'When a Meta Lead submission is resolved to a CRM lead' },
+  { id: INACTIVITY_TRIGGER, label: 'Lead has no activity for…' },
 ];
 
 // No phone provider sends these yet, so they are not offered (INT-4). A workflow that already uses one still shows it.
@@ -52,8 +54,8 @@ const FIELDS = [
   { id: 'updatedAt', label: 'Updated Date', type: 'DATE' },
   { id: 'nextFollowUpAt', label: 'Next Follow-Up', type: 'DATE' },
   { id: 'lastRemark', label: 'Last Remark', type: 'STRING' },
-  { id: 'hoursSinceLastActivity', label: 'Hours Since Last Activity', type: 'NUMBER' },
-  { id: 'minutesSinceLastActivity', label: 'Minutes Since Last Activity', type: 'NUMBER' },
+  { id: 'hoursSinceLastActivity', label: 'Hours since last activity (when the trigger happens)', type: 'NUMBER' },
+  { id: 'minutesSinceLastActivity', label: 'Minutes since last activity (when the trigger happens)', type: 'NUMBER' },
 ];
 
 const ACTIONS = [
@@ -76,7 +78,24 @@ const OPERATORS_BY_TYPE: Record<string, string[]> = {
 const LEAD_ASSIGNEE = 'lead_assignee';
 
 const IDLE_FIELDS = ['hoursSinceLastActivity', 'minutesSinceLastActivity'];
+// A later step measures up to its own start
+const STEP_FIELD_LABELS: Record<string, string> = {
+  hoursSinceLastActivity: 'Hours since last activity (when this step runs)',
+  minutesSinceLastActivity: 'Minutes since last activity (when this step runs)',
+};
 const usesIdleTime = (groups: ConditionGroup[]) => groups.some(group => group.rules.some(rule => IDLE_FIELDS.includes(rule.field)));
+
+// These take a number of days, not a date (AUTO-14). The editor used to save a date, which never matched.
+const DAY_COUNT_OPERATORS = ['Within Last X Days', 'Within Next X Days'];
+// While typing, any number is kept; only a whole number from 1 can be saved
+const isDayCount = (value: any) => /^-?\d*\.?\d*$/.test(String(value ?? ''));
+const hasBadDayCount = (groups: ConditionGroup[]) => groups.some(group => group.rules.some(rule =>
+  DAY_COUNT_OPERATORS.includes(rule.operator) && !/^[1-9]\d{0,4}$/.test(String(rule.value ?? ''))));
+/** Changes the operator, and clears a value that the new one cannot use */
+const setOperator = (rule: ConditionRule, operator: string) => {
+  if (DAY_COUNT_OPERATORS.includes(rule.operator) !== DAY_COUNT_OPERATORS.includes(operator)) rule.value = '';
+  rule.operator = operator;
+};
 
 const readRunIf = (raw?: string | null): { groups: ConditionGroup[]; unreadable: boolean } => {
   if (!raw) return { groups: [], unreadable: false };
@@ -224,7 +243,8 @@ export const CreateWorkflowPage: React.FC = () => {
   const updateRule = (groupIndex: number, ruleIndex: number, key: keyof ConditionRule, val: any) => {
     const updated = [...conditionGroups];
     const rule = updated[groupIndex].rules[ruleIndex];
-    rule[key] = val;
+    if (key === 'operator') setOperator(rule, val);
+    else rule[key] = val;
 
     // Reset operator if field changes
     if (key === 'field') {
@@ -317,6 +337,8 @@ export const CreateWorkflowPage: React.FC = () => {
   // ----------------------------------------------------------------------
   // VALIDATION & SUBMIT
   // ----------------------------------------------------------------------
+  const inactivityError = triggerType === INACTIVITY_TRIGGER ? getInactivityError(triggerConfig) : null;
+
   const handleSave = () => {
     if (!name.trim()) {
       toast.error('Workflow Name is required');
@@ -324,6 +346,14 @@ export const CreateWorkflowPage: React.FC = () => {
     }
     if (actions.length === 0) {
       toast.error('At least one action step is required');
+      return;
+    }
+    if (inactivityError) {
+      toast.error(`No activity for: ${inactivityError}`);
+      return;
+    }
+    if (hasBadDayCount(conditionGroups) || actions.some(act => hasBadDayCount(readRunIf(act.runIfConfig).groups))) {
+      toast.error('Enter a whole number of days (1 or more) in the "Within … X Days" conditions.');
       return;
     }
 
@@ -347,7 +377,7 @@ export const CreateWorkflowPage: React.FC = () => {
 
   // Build Progress checklist state
   const isNameDone = !!name.trim();
-  const isTriggerDone = !!triggerType;
+  const isTriggerDone = !!triggerType && !inactivityError;
   const isActionsDone = actions.length > 0;
   const isAllValid = isNameDone && isTriggerDone && isActionsDone;
 
@@ -431,7 +461,7 @@ export const CreateWorkflowPage: React.FC = () => {
                 value={triggerType}
                 onChange={(e) => {
                   setTriggerType(e.target.value);
-                  setTriggerConfig({});
+                  setTriggerConfig(e.target.value === INACTIVITY_TRIGGER ? { amount: 2, unit: 'hours' } : {});
                 }}
                 className="ui-input"
               >
@@ -457,7 +487,43 @@ export const CreateWorkflowPage: React.FC = () => {
                 </select>
               </div>
             )}
+
+            {triggerType === INACTIVITY_TRIGGER && (
+              <div>
+                <label htmlFor="inactivity-amount" className="ui-label block mb-1">No Activity For</label>
+                <div className="flex gap-2">
+                  <input
+                    id="inactivity-amount"
+                    type="number"
+                    min={triggerConfig.unit === 'minutes' ? 10 : 1}
+                    step={1}
+                    value={triggerConfig.amount ?? ''}
+                    onChange={(e) => setTriggerConfig({ ...triggerConfig, amount: e.target.value === '' ? '' : Number(e.target.value) })}
+                    aria-invalid={!!inactivityError}
+                    aria-describedby="inactivity-help"
+                    className="ui-input w-24"
+                  />
+                  <select
+                    aria-label="Unit of time"
+                    value={triggerConfig.unit || 'hours'}
+                    onChange={(e) => setTriggerConfig({ ...triggerConfig, unit: e.target.value })}
+                    className="ui-input w-auto"
+                  >
+                    {INACTIVITY_UNITS.map(unit => <option key={unit} value={unit}>{unit}</option>)}
+                  </select>
+                </div>
+                {inactivityError && <p role="alert" className="mt-1 text-xs text-red-700">{inactivityError}</p>}
+              </div>
+            )}
           </div>
+
+          {triggerType === INACTIVITY_TRIGGER && (
+            <div id="inactivity-help" className="text-xs text-ink-faint space-y-1">
+              <p>Minimum 10 minutes. Checked every 5 minutes, so it can start up to about 5 minutes late.</p>
+              <p>Runs once, and again only after new activity: a call, WhatsApp message, remark, stage change or follow-up. What automations do does not count.</p>
+              <p>Only open leads that reach this time after the workflow is switched on. Leads already quiet for that long are left out.</p>
+            </div>
+          )}
         </div>
 
         {/* Card 3: IF Conditions */}
@@ -605,6 +671,20 @@ export const CreateWorkflowPage: React.FC = () => {
                                     <option key={u.id} value={u.id}>{u.name}</option>
                                   ))}
                                 </select>
+                              ) : DAY_COUNT_OPERATORS.includes(rule.operator) ? (
+                                <span className="inline-flex items-center gap-1.5">
+                                  <input
+                                    type="number"
+                                    min={1}
+                                    step={1}
+                                    aria-label="Number of days"
+                                    value={isDayCount(rule.value) ? rule.value : ''}
+                                    onChange={(e) => updateRule(gIdx, rIdx, 'value', e.target.value)}
+                                    placeholder="X"
+                                    className="ui-input w-20"
+                                  />
+                                  <span className="text-xs text-ink-faint">days</span>
+                                </span>
                               ) : currentField?.type === 'DATE' ? (
                                 <input
                                   type="date"
@@ -660,7 +740,7 @@ export const CreateWorkflowPage: React.FC = () => {
           )}
           {usesIdleTime(conditionGroups) && (
             <p className="text-xs text-ink-faint">
-              Time since last activity: checked when the trigger fires — for "no activity for X time" use the new inactivity trigger (coming next).
+              Time since last activity is checked only when the trigger happens. For "no activity for X time", choose "Lead has no activity for…" under WHEN.
             </p>
           )}
         </div>
@@ -1021,7 +1101,8 @@ export const CreateWorkflowPage: React.FC = () => {
                               const updateRuleLocal = (gIdx: number, rIdx: number, key: keyof ConditionRule, val: any) => {
                                 const updated = [...runIfGroups];
                                 const rule = updated[gIdx].rules[rIdx];
-                                rule[key] = val;
+                                if (key === 'operator') setOperator(rule, val);
+                                else rule[key] = val;
                                 if (key === 'field') {
                                   const fieldDef = FIELDS.find(f => f.id === val);
                                   const ops = fieldDef ? OPERATORS_BY_TYPE[fieldDef.type] : [];
@@ -1065,7 +1146,7 @@ export const CreateWorkflowPage: React.FC = () => {
                                                     className="ui-input w-auto"
                                                   >
                                                     {FIELDS.map(f => (
-                                                      <option key={f.id} value={f.id}>{f.label}</option>
+                                                      <option key={f.id} value={f.id}>{STEP_FIELD_LABELS[f.id] || f.label}</option>
                                                     ))}
                                                   </select>
 
@@ -1142,6 +1223,20 @@ export const CreateWorkflowPage: React.FC = () => {
                                                             <option key={u.id} value={u.id}>{u.name}</option>
                                                           ))}
                                                         </select>
+                                                      ) : DAY_COUNT_OPERATORS.includes(rule.operator) ? (
+                                                        <span className="inline-flex items-center gap-1.5">
+                                                          <input
+                                                            type="number"
+                                                            min={1}
+                                                            step={1}
+                                                            aria-label="Number of days"
+                                                            value={isDayCount(rule.value) ? rule.value : ''}
+                                                            onChange={(e) => updateRuleLocal(gIdx, rIdx, 'value', e.target.value)}
+                                                            placeholder="X"
+                                                            className="ui-input w-16"
+                                                          />
+                                                          <span className="text-xs text-ink-faint">days</span>
+                                                        </span>
                                                       ) : currentField?.type === 'DATE' ? (
                                                         <input
                                                           type="date"

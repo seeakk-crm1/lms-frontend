@@ -12,6 +12,7 @@ import {
   deleteWorkflow, 
   AutomationWorkflow 
 } from '../../services/automation.api';
+import { describeInactivity } from '../../utils/automationTrigger';
 import toast from 'react-hot-toast';
 
 export const AutomationsPage: React.FC = () => {
@@ -171,7 +172,7 @@ export const AutomationsPage: React.FC = () => {
                           </td>
                           <td className="ui-td">
                             <span className="ui-chip">
-                              {getTriggerLabel(flow.triggerType)}
+                              {describeInactivity(flow.triggerType, flow.triggerConfig) || getTriggerLabel(flow.triggerType)}
                             </span>
                           </td>
                           <td className="ui-td">
