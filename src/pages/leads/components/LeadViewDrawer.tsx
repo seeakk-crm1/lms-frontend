@@ -25,6 +25,7 @@ import type { LeadListItem } from '../../../types/lead.types';
 import FollowUpBadge from './FollowUpBadge';
 import StageChip from '../../../components/common/StageChip';
 import WhatsAppActionButton from '../../../components/common/WhatsAppActionButton';
+import LeadOptOutSection from '../../../components/whatsapp/LeadOptOutSection';
 import ShareLeadContactModal from '../../../components/common/ShareLeadContactModal';
 import { LEAD_WHATSAPP_PERMISSIONS } from '../../../constants/whatsappPermissions';
 import useAuthStore from '../../../store/useAuthStore';
@@ -364,6 +365,8 @@ const LeadViewDrawer: React.FC<LeadViewDrawerProps> = ({
                       </p>
                     ) : null}
                   </section>
+
+                  <LeadOptOutSection leadId={resolvedLead.id} phone={resolvedLead.phone} />
 
                   <section className="ui-surface ui-solid px-4 py-4">
                     <SectionHeading icon={MessageSquareText} title="Remarks" className="mb-3" />

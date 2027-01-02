@@ -15,6 +15,7 @@ const ACTION_LABELS: Record<string, string> = {
   create_followup: 'Create Follow-Up',
   add_remark: 'Add Remark',
   send_notification: 'Send In-App Notification',
+  send_whatsapp_template: 'Send WhatsApp template',
 };
 
 // The actions as they were when the run started; the workflow may have been edited since
@@ -37,7 +38,7 @@ const getTriggerText = (run: WorkflowExecution): string | null => {
 };
 
 // Not errors: the workflow did what it was told, or was stopped on purpose
-const isReason = (status: string) => status === 'SKIPPED' || status === 'CANCELLED';
+const isReason = (status: string) => status === 'SKIPPED' || status === 'CANCELLED' || status === 'WAITING';
 
 export const WorkflowRunsPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();

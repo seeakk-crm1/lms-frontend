@@ -5,6 +5,8 @@ import toast from 'react-hot-toast';
 import DialogFrame from '../../components/common/DialogFrame';
 import WhatsAppIcon from '../../components/common/WhatsAppIcon';
 import DashboardLayout from '../../components/dashboard/DashboardLayout';
+import { Alert, Switch } from '../../components/whatsapp/SettingsControls';
+import WorkflowMessagesSection from '../../components/whatsapp/WorkflowMessagesSection';
 import useAuthStore from '../../store/useAuthStore';
 import { hasPermission } from '../../utils/permissions';
 import {
@@ -23,19 +25,9 @@ import {
   WHATSAPP_CONNECTION_KEY,
   WHATSAPP_RETENTION_DAYS,
 } from '../../services/whatsappChat.api';
+import { WHATSAPP_MESSAGE_TEMPLATES_KEY } from '../../services/whatsappAutomation.api';
 import { getSignupProblem, readSignupEvent, type SignupResult } from '../../utils/whatsappSignup';
 import type { WhatsAppAssignmentSettings, WhatsAppAutomationSettings, WhatsAppConnectionView } from '../../services/whatsappChat.api';
-
-const Alert: React.FC<{ tone: 'warning' | 'error'; children: React.ReactNode }> = ({ tone, children }) => (
-  <p
-    role="alert"
-    className={`rounded-control border px-4 py-3 text-sm ${
-      tone === 'error' ? 'border-red-200 bg-red-50 text-red-800' : 'border-amber-200 bg-amber-50 text-amber-900'
-    }`}
-  >
-    {children}
-  </p>
-);
 
 const FIELDS = [
   { name: 'businessAccountId', label: 'WhatsApp Business Account ID', type: 'text' },
@@ -292,22 +284,6 @@ const AUTOMATIONS: Array<{ key: Switchable; title: string; hint: string }> = [
     hint: 'Sends the chosen Thank You template once per lead, if the customer wrote in the last 24 hours.',
   },
 ];
-
-const Switch: React.FC<{ checked: boolean; disabled?: boolean; onClick: () => void; labelledBy: string; describedBy: string; testId: string }> = ({ checked, disabled, onClick, labelledBy, describedBy, testId }) => (
-  <button
-    type="button"
-    role="switch"
-    aria-checked={checked}
-    aria-labelledby={labelledBy}
-    aria-describedby={describedBy}
-    data-testid={testId}
-    disabled={disabled}
-    onClick={onClick}
-    className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${checked ? 'bg-brand' : 'bg-gray-400'}`}
-  >
-    <span aria-hidden="true" className={`inline-block h-5 w-5 rounded-full bg-white shadow-sm transition-transform ${checked ? 'translate-x-6' : 'translate-x-1'}`} />
-  </button>
-);
 
 /** Automatic messages: each switch is saved as soon as it changes. */
 const ASSIGNMENT_SWITCH_ID = 'assignment-intro';
@@ -573,6 +549,7 @@ const WhatsAppSettingsPage: React.FC = () => {
 
   const save = (view: WhatsAppConnectionView) => {
     queryClient.setQueryData(WHATSAPP_CONNECTION_KEY, view);
+    void queryClient.invalidateQueries({ queryKey: WHATSAPP_MESSAGE_TEMPLATES_KEY });
     setIsEditing(false);
     setIsDisconnecting(false);
   };
@@ -688,6 +665,7 @@ const WhatsAppSettingsPage: React.FC = () => {
         )}
 
         {data && <AutomationSection />}
+        {data && <WorkflowMessagesSection />}
         {data && hasPermission(user, 'WHATSAPP_CHAT_ASSIGN') && <AssignmentSection />}
 
         {data?.webhookUrl && (

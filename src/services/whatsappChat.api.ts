@@ -24,6 +24,8 @@ export interface WhatsAppChat {
   /** The salesperson responsible for the chat. Null = unassigned. */
   assignedTo?: { id: string; name: string | null } | null;
   assignedAt?: string | null;
+  /** The customer gets no automatic messages. Staff can still reply. */
+  optedOut?: boolean;
 }
 
 /** A salesperson a chat can be assigned to. Names only; staff numbers are never sent to the browser. */

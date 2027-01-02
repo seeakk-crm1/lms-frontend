@@ -1,4 +1,4 @@
-// The automation editor and runs page (PO-78, phases 1 and 2) in headless Chrome, with mocked data (preview/main.tsx).
+// The automation editor and runs page (PO-78, phases 1 to 3) in headless Chrome, with mocked data (preview/main.tsx).
 //   node --test ui-tests/automation/automation.test.ts       SCREENSHOTS=<folder> also saves pictures.
 import assert from 'node:assert/strict'
 import { spawn, type ChildProcess } from 'node:child_process'
@@ -17,7 +17,7 @@ let page: Browser
 const open = async (query = '', width = 1440) => {
   await page.resize(width, 1000, width < 700)
   await page.goto(`${site}${PAGE}${query}`, 60_000)
-  await waitFor(() => page.run(`document.body.innerText.includes('Workflow Details') || document.body.innerText.includes('Execution Runs Log') || document.body.innerText.includes('Trigger Event')`), 'the page', 30_000)
+  await waitFor(() => page.run(`document.body.innerText.includes('Workflow Details') || document.body.innerText.includes('Execution Runs Log') || document.body.innerText.includes('Trigger Event') || !!document.querySelector('[data-testid="workflow-messages-consent"], [data-testid="whatsapp-opt-out"]')`), 'the page', 30_000)
   await sleep(500)
 }
 const body = () => page.text('body')
@@ -246,8 +246,135 @@ test('the list and the runs page name the no-activity trigger', async () => {
   await shot('runs-inactivity')
 })
 
+// Phase 3: WhatsApp ---------------------------------------------------------------------------------------------
+const choose = async (selector: string, value: string) => {
+  await page.run(`(() => { const e = document.querySelector(${JSON.stringify(selector)}); Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(e, ${JSON.stringify(value)}); e.dispatchEvent(new Event('change', { bubbles: true })) })()`)
+  await sleep(150)
+}
+const TEMPLATE = '[data-testid="whatsapp-step-template"]'
+const value = (name: string) => `[aria-label="Value for {{${name}}}"]`
+const preview = () => page.text('[data-testid="whatsapp-template-preview"]')
+const changes = () => page.run('window.whatsAppChanges') as Promise<Array<{ route: string; body: any }>>
+
+test('WhatsApp step: approved templates can be chosen, the others are greyed with reason and category', async () => {
+  await open()
+  await press('Add Action Step')
+  await set('Send WhatsApp template')
+  await waitFor(() => page.run(`document.querySelectorAll('${TEMPLATE} option').length > 1`), 'the templates')
+  const rows = await page.run(`[...document.querySelectorAll('${TEMPLATE} option')].slice(1).map((o) => [o.value, o.disabled, o.text])`) as Array<[string, boolean, string]>
+  assert.deepEqual(rows.map(([key, disabled]) => [key, disabled]), [['brochure|en', true], ['festival_offer|en', true], ['old_promo|en', true], ['payment_reminder|en', false], ['visit_thanks|en', false]])
+  assert.match(rows[1][2], /Marketing · Waiting for Meta's approval/)
+  assert.match(rows[3][2], /^payment_reminder \(en\) · Utility$/)
+})
+
+test('WhatsApp step: fields, fallback, live preview, and what is saved', async () => {
+  await open()
+  await type('input[placeholder^="e.g. Auto assign"]', 'Payment')
+  await press('Add Action Step')
+  await set('Send WhatsApp template')
+  await waitFor(() => page.run(`document.querySelectorAll('${TEMPLATE} option').length > 1`), 'the templates')
+  await press('Save Workflow')
+  assert.match(await body(), /Choose a WhatsApp template\./)
+  await choose(TEMPLATE, 'payment_reminder|en')
+  assert.match(await preview(), /Hello \{\{1\}\}, thank you for choosing \{\{2\}\}/)
+  await choose(value('1'), 'name')
+  await type('[aria-label="If empty, use for {{1}}"]', 'Customer')
+  await choose(value('2'), 'text')
+  await press('Save Workflow')
+  assert.match(await body(), /Choose what goes into \{\{2\}\}/)
+  assert.equal(await page.run('window.saved.length'), 0)
+  await type('[aria-label="Text for {{2}}"]', 'Nila Homes')
+  await choose(value('3'), 'balance')
+  assert.match(await preview(), /Payment\s+Hello Anjali Nair, thank you for choosing Nila Homes\. Your balance is ₹1,00,000\.\s+Reply STOP to stop these messages\s+Call us/)
+  await page.run(`document.querySelector('[data-testid="whatsapp-step"]').scrollIntoView()`)
+  await shot('whatsapp-step')
+  const { actions } = await save()
+  assert.deepEqual([actions[0].actionType, actions[0].actionConfig], ['send_whatsapp_template', {
+    templateName: 'payment_reminder', language: 'en', variables: { 1: { source: 'name', fallback: 'Customer' }, 2: { source: 'text', text: 'Nila Homes' }, 3: { source: 'balance' } },
+  }])
+})
+
+test('WhatsApp step: notes for a missing consent, a switch that is off and a template that is gone', async () => {
+  await open('?page=edit&workflow=payment&consent=no&switch=off&templates=missing')
+  await waitFor(async () => /Not found in Meta/.test(await page.text(TEMPLATE)), 'the templates')
+  assert.match(await body(), /confirm in the WhatsApp settings that your customers agreed/)
+  assert.match(await body(), /"WhatsApp automations" is switched off/)
+  await open('?page=edit&workflow=payment')
+  await waitFor(() => page.has('[data-testid="whatsapp-template-preview"]'), 'the preview')
+  assert.doesNotMatch(await body(), /switched off|customers agreed/)
+})
+
+test('WhatsApp step: without "System Config" it is shown, but cannot be chosen or changed', async () => {
+  await open('?page=edit&workflow=payment&perm=AUTOMATION_EDIT,AUTOMATION_ACTIVATE')
+  assert.match(await page.text('[data-testid="whatsapp-step-locked"]'), /payment_reminder.*needs the "System Config" permission/s)
+  assert.equal(await page.has(TEMPLATE), false)
+  await open('?perm=AUTOMATION_CREATE')
+  await press('Add Action Step')
+  assert.equal(await page.run(`[...document.querySelectorAll('option')].find((o) => o.text === 'Send WhatsApp template').disabled`), true)
+})
+
+test('WhatsApp settings: switch, consent with name and date, limit, words, refresh, template list', async () => {
+  await open('?page=whatsapp&consent=no&switch=off')
+  await waitFor(() => page.has('[data-testid="workflow-messages-templates"]'), 'the templates')
+  assert.match(await body(), /cannot be switched on/)
+  assert.match(await page.text('[data-testid="workflow-messages-templates"]'), /festival_offer.*Waiting for Meta's approval.*marketing · pending/s)
+  await page.run(`document.querySelector('[data-testid="workflow-messages"]').scrollIntoView()`)
+  await shot('whatsapp-settings')
+  await page.click('[data-testid="workflow-messages-consent"]')
+  await waitFor(async () => /Confirmed by Preview User on/.test(await body()), 'the consent')
+  await page.click('[data-testid="workflow-messages-switch"]')
+  await waitFor(() => page.run(`document.querySelector('[data-testid="workflow-messages-switch"]').getAttribute('aria-checked') === 'true'`), 'the switch')
+  await type('#workflow-messages-cap', '0')
+  assert.equal(await page.run(`document.querySelector('[data-testid="workflow-messages-save"]').disabled`), true)
+  await type('#workflow-messages-cap', '50')
+  await type('#workflow-messages-words', 'no more, വേണ്ട')
+  await page.click('[data-testid="workflow-messages-save"]')
+  await page.click('[data-testid="workflow-messages-refresh"]')
+  await waitFor(async () => (await changes()).length === 4, 'all changes')
+  assert.deepEqual((await changes()).map(({ route, body: sent }) => [route, sent]), [
+    ['/workflow-messages', { consent: true }], ['/workflow-messages', { enabled: true }],
+    ['/workflow-messages', { dailyCap: 50, optOutKeywords: ['no more', 'വേണ്ട'] }], ['/message-templates/refresh', {}],
+  ])
+})
+
+test('switching the workflow on without consent is refused with the reason', async () => {
+  await open('?page=list&consent=no')
+  await page.click('[aria-label="Activate Payment reminder"]')
+  await waitFor(async () => /confirm in Settings > WhatsApp/.test(await body()), 'the reason')
+})
+
+test('opt-out in the chat and on the lead: stopping is direct, allowing again asks first', async () => {
+  for (const [where, route] of [['chats', '/conversations/c1/opt-out'], ['lead', '/leads/l1/opt-out']]) {
+    await open(`?page=${where}`)
+    await waitFor(() => page.has('[data-testid="whatsapp-opt-out"]'), where)
+    if (where === 'chats') assert.doesNotMatch(await body(), /not supported/)
+    await press('Stop automatic messages')
+    await waitFor(async () => /the customer does not want them/.test(await body()), 'the change')
+    await shot(`opt-out-${where}`)
+    await press('Allow again')
+    assert.match(await body(), /Allow automatic messages again\?/)
+    await shot(`opt-out-${where}-confirm`)
+    assert.equal(await page.run(`(() => { const r = [...document.querySelectorAll('button')].filter((e) => e.textContent === 'Allow again').at(-1).getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2).textContent })()`), 'Allow again', 'the question is on top')
+    assert.equal((await changes()).filter((change) => change.route === route).length, 1)
+    await page.run(`[...document.querySelectorAll('[role="dialog"] button')].filter((e) => e.textContent === 'Allow again').at(-1).click()`)
+    await waitFor(async () => /Automatic messages are allowed/.test(await body()), 'allowed again')
+    assert.deepEqual((await changes()).filter((change) => change.route === route).map(({ body: sent }) => sent), [{ optedOut: true }, { optedOut: false }])
+  }
+})
+
+test('runs page: a held or skipped WhatsApp step shows its reason, not an error', async () => {
+  await open('?page=runs')
+  await page.run(`[...document.querySelectorAll('.cursor-pointer')].find((e) => e.textContent.includes('unning')).click()`)
+  await sleep(300)
+  const text = await body()
+  assert.match(text, /Send WhatsApp template/)
+  assert.match(text, /Reason: Not sent: this customer does not want automatic messages\./)
+  assert.match(text, /Reason: Waiting: WhatsApp messages go out from 9:00 to 20:00\./)
+  await shot('runs-whatsapp')
+})
+
 test('nothing is cut off on a phone', async () => {
-  for (const query of ['', '?page=runs', '?page=edit&workflow=runif', '?page=edit&workflow=quiet']) {
+  for (const query of ['', '?page=runs', '?page=edit&workflow=runif', '?page=edit&workflow=quiet', '?page=edit&workflow=payment', '?page=whatsapp', '?page=chats', '?page=lead']) {
     await open(query, 390)
     assert.ok(Number(await page.run('document.documentElement.scrollWidth - document.documentElement.clientWidth')) <= 0, query)
   }

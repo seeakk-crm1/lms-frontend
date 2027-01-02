@@ -16,7 +16,10 @@ import {
 } from '../../services/automation.api';
 import toast from 'react-hot-toast';
 import useAuthStore from '../../store/useAuthStore';
-import { hasAnyPermission } from '../../utils/permissions';
+import { hasAnyPermission, hasPermission } from '../../utils/permissions';
+import WhatsAppTemplateStep from '../../components/whatsapp/WhatsAppTemplateStep';
+import { WHATSAPP_MESSAGE_TEMPLATES_KEY, type WhatsAppMessageTemplates } from '../../services/whatsappAutomation.api';
+import { getWhatsAppStepError, WHATSAPP_STEP } from '../../utils/whatsappTemplateStep';
 import { INACTIVITY_TRIGGER, INACTIVITY_UNITS, getInactivityError } from '../../utils/automationTrigger';
 
 // ----------------------------------------------------------------------
@@ -64,6 +67,7 @@ const ACTIONS = [
   { id: 'create_followup', label: 'Create Follow-Up' },
   { id: 'add_remark', label: 'Add Remark' },
   { id: 'send_notification', label: 'Send In-App Notification' },
+  { id: WHATSAPP_STEP, label: 'Send WhatsApp template' },
 ];
 
 const OPERATORS_BY_TYPE: Record<string, string[]> = {
@@ -130,6 +134,7 @@ export const CreateWorkflowPage: React.FC = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const user = useAuthStore((state) => state.user);
+  const mayManageWhatsApp = hasPermission(user, 'SYSTEM_CONFIG');
   const mayActivate = hasAnyPermission(user, ['AUTOMATION_ACTIVATE', 'SYSTEM_CONFIG', 'SUPERADMIN', '*']);
 
   // ----------------------------------------------------------------------
@@ -288,6 +293,8 @@ export const CreateWorkflowPage: React.FC = () => {
       updated[index].actionConfig = { remarks: '' };
     } else if (type === 'send_notification') {
       updated[index].actionConfig = { recipientId: '', title: '', message: '' };
+    } else if (type === WHATSAPP_STEP) {
+      updated[index].actionConfig = {};
     }
 
     setActions(updated);
@@ -355,6 +362,18 @@ export const CreateWorkflowPage: React.FC = () => {
     if (hasBadDayCount(conditionGroups) || actions.some(act => hasBadDayCount(readRunIf(act.runIfConfig).groups))) {
       toast.error('Enter a whole number of days (1 or more) in the "Within … X Days" conditions.');
       return;
+    }
+
+    const templates = queryClient.getQueryData<WhatsAppMessageTemplates>(WHATSAPP_MESSAGE_TEMPLATES_KEY)?.items;
+    for (const { actionType, actionConfig } of actions) {
+      const problem = actionType === WHATSAPP_STEP && mayManageWhatsApp && getWhatsAppStepError(
+        actionConfig,
+        templates?.find(({ name: templateName, language }) => templateName === actionConfig.templateName && language === actionConfig.language),
+      );
+      if (problem) {
+        toast.error(problem);
+        return;
+      }
     }
 
     // Deep copy and map to strings for API compatibility
@@ -793,7 +812,7 @@ export const CreateWorkflowPage: React.FC = () => {
                           className="font-semibold text-ink bg-transparent border-none focus:outline-none focus:ring-0 p-0 text-sm cursor-pointer"
                         >
                           {ACTIONS.map(option => (
-                            <option key={option.id} value={option.id}>{option.label}</option>
+                            <option key={option.id} value={option.id} disabled={option.id === WHATSAPP_STEP && !mayManageWhatsApp && act.actionType !== WHATSAPP_STEP}>{option.label}</option>
                           ))}
                         </select>
                       </div>
@@ -1000,6 +1019,14 @@ export const CreateWorkflowPage: React.FC = () => {
                             />
                           </div>
                         </div>
+                      )}
+
+                      {act.actionType === WHATSAPP_STEP && (
+                        <WhatsAppTemplateStep
+                          config={act.actionConfig}
+                          canManage={mayManageWhatsApp}
+                          onChange={(actionConfig) => setActions(actions.map((item, idx) => (idx === index ? { ...item, actionConfig } : item)))}
+                        />
                       )}
 
                       {/* Step delay config */}

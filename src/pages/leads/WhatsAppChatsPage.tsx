@@ -5,6 +5,8 @@ import { ArrowLeft, Eraser, ExternalLink, Megaphone, RefreshCw, Search, UserChec
 import toast from 'react-hot-toast';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import WhatsAppIcon from '../../components/common/WhatsAppIcon';
+import OptOutControl from '../../components/whatsapp/OptOutControl';
+import { setChatOptOut } from '../../services/whatsappAutomation.api';
 import DashboardLayout from '../../components/dashboard/DashboardLayout';
 import DialogFrame from '../../components/common/DialogFrame';
 import useAuthStore from '../../store/useAuthStore';
@@ -53,6 +55,7 @@ const TYPE_LABELS: Record<string, string> = {
   order: 'Order',
   reaction: 'Reaction',
   system: 'WhatsApp notice',
+  template: 'WhatsApp template',
 };
 const PLAIN_TYPES = ['text', 'button', 'interactive'];
 
@@ -410,6 +413,15 @@ const ChatHeader: React.FC<{ chat: WhatsAppChat; onBack: () => void; onCleared: 
       )}
     </header>
     <AssignmentBar chat={chat} />
+    {chat.customerPhone && (
+      <OptOutControl
+        className="border-b border-line px-4 py-2"
+        optedOut={Boolean(chat.optedOut)}
+        canChange={hasPermission(viewer, 'WHATSAPP_CHAT_REPLY')}
+        save={(optedOut) => setChatOptOut(chat.id, optedOut)}
+        onSaved={() => void queryClient.invalidateQueries({ queryKey: WHATSAPP_CHATS_KEY })}
+      />
+    )}
     {ambiguous && candidates.length > 0 && (
       <section aria-label="Choose the matching lead" className="border-b border-line bg-amber-50 px-4 py-3">
         <p className="mb-2 text-sm font-medium text-amber-950">Several leads have this number. Select the correct lead to link this chat.</p>

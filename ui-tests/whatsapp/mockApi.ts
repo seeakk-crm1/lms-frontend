@@ -281,6 +281,10 @@ export function startMockWhatsAppApi() {
       assignment = { ...assignment, ...changes }
       return success(assignment)
     }
+    if (path === '/api/integrations/whatsapp/workflow-messages' && method === 'GET') {
+      return success({ enabled: false, switchedOffOnServer: false, consent: null, dailyCap: 200, sentToday: 0, builtInKeywords: ['STOP', 'UNSUBSCRIBE'], optOutKeywords: [] })
+    }
+    if (path === '/api/integrations/whatsapp/message-templates' && method === 'GET') return success({ connected: Boolean(connection), syncedAt: null, items: [] })
     if (path === '/api/integrations/whatsapp/automation' && method === 'GET') return success(automation)
     if (path === '/api/integrations/whatsapp/automation' && method === 'PUT') {
       const changes = body()
